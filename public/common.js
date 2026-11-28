@@ -122,6 +122,7 @@ document.addEventListener('click', (e) => {
     if (!href.startsWith('/') || href.startsWith('//')) return;
     if (/[?&]hub=/.test(href)) return; // 20b: ?hub=1 (retour au hub de la plateforme) : pas une page de club, jamais de club ajouté
     if (href.startsWith('/connexion.html') || href.startsWith('/inscription.html')) return; // 113: pages d'authentification plateforme : jamais de ?club= ajouté (le compte est global 17u, la session n est pas liée au club)
+    if (typeof pageSansClub20a === 'function' && pageSansClub20a()) return; // 114: depuis une page PLATEFORME (hub, compte, auth, joueurs, parametres, amis...), aucun ?club= n'est ajouté aux liens internes — vérifie tous les cas (parametres, amis, etc. depuis le hub)
     if (/[?&]club=/.test(href)) return; // le club est déjà explicite dans le lien
     const param17s = clubParam17s();
     if (!param17s) return;
