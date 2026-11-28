@@ -3783,9 +3783,9 @@ function matchCard(m, opts = {}) {
       opts.extra || null));
   // match virtuel (tableau à vide avant tirage) : pure affichage, pas de navigation
   if (!m.virtuel) {
-    card.addEventListener('click', () => {
-      // 109: un admin agit sur la card depuis N'IMPORTE quelle page (accueil, tableau, table de marque, suivi) : l'editeur a priorite sur la navigation onClick
-      if (typeof hasAdminPin === 'function' && hasAdminPin() && typeof openMatchEditor === 'function') {
+    card.addEventListener('click', async () => {
+      // 109+110: un admin agit sur la card depuis N'IMPORTE quelle page — par PIN ou par compte a privilege (admin/super_admin) — l'editeur a priorite sur la navigation
+      if (typeof estAdmin110 === 'function' && await estAdmin110() && typeof openMatchEditor === 'function') {
         openMatchEditor(m, () => { if (opts.onAdminChange) opts.onAdminChange(); });
         return;
       }
@@ -3794,6 +3794,7 @@ function matchCard(m, opts = {}) {
     });
     card.style.cursor = 'pointer';
     if (typeof hasAdminPin === 'function' && hasAdminPin()) card.title = 'Clic = éditer (admin)';
+    compteMoi110().then((c) => { if (c && (c.role === 'admin' || c.role === 'super_admin')) card.title = 'Clic = éditer (admin)'; }); // 110
   }
   return card;
 }
@@ -4086,6 +4087,17 @@ function matchUrl(m, extra = '') {
 
 function hasAdminPin() {
   return !!(localStorage.getItem('ebpc_admin_pin') || '');
+}
+
+let compteMoiP110 = null;
+function compteMoi110() { // 110: promise mise en cache du compte courant (/api/compte/moi)
+  if (!compteMoiP110) compteMoiP110 = api('/api/compte/moi').then((r) => (r && r.compte ? r.compte : null)).catch(() => null);
+  return compteMoiP110;
+}
+async function estAdmin110() { // 110: admin = PIN en memoire OU compte connecte avec role admin/super_admin
+  if (hasAdminPin()) return true;
+  const c = await compteMoi110();
+  return !!(c && (c.role === 'admin' || c.role === 'super_admin'));
 }
 
 async function adminCall(path, opts = {}) {
