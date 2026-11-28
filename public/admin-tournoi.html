@@ -444,6 +444,9 @@ function renderTournoi(t) {
       el('span', { class: 'chip' }, `${t.matchs.filter(m => m.etat === 'termine' || m.etat === 'forfait').length}/${t.matchs.length} matchs joués`),
       tn.consolante_id ? el('span', { class: 'chip', style: 'border-color:var(--gold)' }, `🎮 Consolante liée #${tn.consolante_id} (${tn.consolante_tours} tour${tn.consolante_tours > 1 ? 's' : ''})`) : null),
     t.champion ? el('p', { style: 'font-size:24px;font-weight:800;color:var(--gold)' }, ['🏆 Champion : ', t.champion.pseudo]) : null));
+  const prets = t.matchs.filter(m => m.etat === 'pret');
+  const enCours = t.matchs.filter(m => m.etat === 'en_cours');
+
   if (enCours.length > 0) {
     const p = el('div', { class: 'panel' }, el('h2', {}, `🔴 En cours (${enCours.length})`));
     for (const m of enCours) {
@@ -477,8 +480,6 @@ function renderTournoi(t) {
         [2, 3, 5, 7].map(n => el('option', { value: n, ...(n === r.manches ? { selected: '' } : {}) }, `${n} manches`)))))),
     el('div', { style: 'margin-top:12px' }, el('button', { class: 'secondary', onclick: sauverDistances }, 'Enregistrer'))));
 
-  const prets = t.matchs.filter(m => m.etat === 'pret');
-  const enCours = t.matchs.filter(m => m.etat === 'en_cours');
 
   if (prets.length > 0) {
     const p = el('div', { class: 'panel' }, el('h2', {}, `⏳ Prêts à lancer (${prets.length})`));
