@@ -3784,12 +3784,13 @@ function matchCard(m, opts = {}) {
   // match virtuel (tableau à vide avant tirage) : pure affichage, pas de navigation
   if (!m.virtuel) {
     card.addEventListener('click', () => {
-      if (opts.onClick) { opts.onClick(m); return; }
+      // 109: un admin agit sur la card depuis N'IMPORTE quelle page (accueil, tableau, table de marque, suivi) : l'editeur a priorite sur la navigation onClick
       if (typeof hasAdminPin === 'function' && hasAdminPin() && typeof openMatchEditor === 'function') {
         openMatchEditor(m, () => { if (opts.onAdminChange) opts.onAdminChange(); });
-      } else {
-        location.href = matchUrl(m);
+        return;
       }
+      if (opts.onClick) { opts.onClick(m); return; }
+      location.href = matchUrl(m);
     });
     card.style.cursor = 'pointer';
     if (typeof hasAdminPin === 'function' && hasAdminPin()) card.title = 'Clic = éditer (admin)';
@@ -4140,7 +4141,9 @@ function openMatchEditor(m, onDone) {
     el('div', { class: 'row', style: 'justify-content:center' }, man, motif),
     msg,
     el('div', { class: 'actions', style: 'display:flex;flex-direction:column;gap:8px;margin-top:12px' }, ...actions),
-    el('div', { style: 'margin-top:10px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: closeMatchEditor }, 'Fermer'))));
+    el('div', { class: 'row', style: 'gap:8px;margin-top:10px' }, // 109: lien vers la page publique du match (l'admin ouvre l'editeur depuis l'accueil aussi)
+      el('button', { class: 'secondary', style: 'flex:1', onclick: () => { location.href = matchUrl(m); } }, '\ud83d\udc41 Voir la page match'),
+      el('button', { class: 'secondary', style: 'flex:1', onclick: closeMatchEditor }, 'Fermer'))));
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeMatchEditor(); });
   document.body.append(overlay);
 }
