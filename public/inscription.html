@@ -22,7 +22,7 @@ const val = (id) => document.getElementById(id)?.value;
 async function inscription() { // 112: page dediee a la creation de compte (separee de la connexion)
   try {
     await api('/api/compte/inscription', { method: 'POST', body: JSON.stringify({ pseudo: val('i-pseudo'), email: val('i-email'), password: val('i-pass') }) });
-    location.href = '/compte.html';
+    location.href = /[?&]hub=1/.test(location.search) ? '/?hub=1' : '/compte.html'; // 113: retour au hub si on vient du hub
   } catch (e) { alert(e.message); }
 }
 async function init() {

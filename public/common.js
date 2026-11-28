@@ -118,6 +118,7 @@ document.addEventListener('click', (e) => {
     const href = a.getAttribute('href') || '';
     if (!href.startsWith('/') || href.startsWith('//')) return;
     if (/[?&]hub=/.test(href)) return; // 20b: ?hub=1 (retour au hub de la plateforme) : pas une page de club, jamais de club ajouté
+    if (href.startsWith('/connexion.html') || href.startsWith('/inscription.html')) return; // 113: pages d'authentification plateforme : jamais de ?club= ajouté (le compte est global 17u, la session n est pas liée au club)
     if (/[?&]club=/.test(href)) return; // le club est déjà explicite dans le lien
     const param17s = clubParam17s();
     if (!param17s) return;
@@ -3713,8 +3714,8 @@ function nav(active) {
   const btnCompte = el('a', { href: '/compte.html', class: 'nav-login' + (active === 'compte' ? ' active' : ''), 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Mon compte' }, 'Compte');
   menuDeroulant(btnCompte, (drop) => {
     if (!compteNav) {
-      drop.append(el('a', { href: '/connexion.html', role: 'menuitem' }, 'Connexion')); // 112: page connexion dediee
-      drop.append(el('a', { href: '/inscription.html', role: 'menuitem' }, 'Créer un compte')); // 112: page inscription dediee
+      drop.append(el('a', { href: '/connexion.html' + (sansClub92 ? '?hub=1' : ''), role: 'menuitem' }, 'Connexion')); // 113: depuis le hub, on revient au hub après login // 112: page connexion dediee
+      drop.append(el('a', { href: '/inscription.html' + (sansClub92 ? '?hub=1' : ''), role: 'menuitem' }, 'Créer un compte')); // 113: idem inscription // 112: page inscription dediee
       drop.append(el('a', { href: '/parametres.html', role: 'menuitem' }, 'Paramètres'));
       return;
     }

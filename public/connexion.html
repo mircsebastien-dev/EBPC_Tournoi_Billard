@@ -22,7 +22,7 @@ const val = (id) => document.getElementById(id)?.value;
 async function connexion() { // 112: page dediee a la connexion (separee de la creation de compte)
   try {
     await api('/api/compte/connexion', { method: 'POST', body: JSON.stringify({ pseudo: val('c-pseudo'), password: val('c-pass') }) });
-    location.href = '/';
+    location.href = /[?&]hub=1/.test(location.search) ? '/?hub=1' : '/'; // 113: retour au hub plateforme si on vient du hub
   } catch (e) { alert(e.message); }
 }
 async function init() {

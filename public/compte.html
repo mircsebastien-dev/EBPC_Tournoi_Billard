@@ -60,7 +60,7 @@ async function init() {
       } }, 'Exporter mes données (RGPD)'),
       el('p', { class: 'muted small', style: 'margin-top:6px' }, 'Voir aussi : 🔒 Confidentialité (menu ☰)')));
   } else {
-    location.replace('/connexion.html'); // 112: connexion et creation de compte sont des pages separees (/connexion.html, /inscription.html)
+    location.replace('/connexion.html' + (/[?&]hub=1/.test(location.search) ? '?hub=1' : '')); // 112+113: pages separees ; on conserve le retour hub
     return;
   }
 }
