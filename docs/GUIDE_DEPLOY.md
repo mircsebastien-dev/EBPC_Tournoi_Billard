@@ -52,3 +52,27 @@ Note : les sous-domaines de `*.fly.dev` ne sont PAS routables (Fly ne sert que `
 - Le mot de confirmation `PROD` du workflow manuel protège contre un déclenchement par erreur.
 - L'intégration GitHub de Fly a accès au repo en écriture (c'est son rôle) ; c'est le seul canal qui déploie la prod automatiquement, et il est auditable dans l'historique des releases (`fly releases -a ebpc-tournoi-billard`).
 - L'app de test est publique : utilise un PIN admin différent de la prod, et souviens-toi que ce qui s'y joue n'est pas critique (c'est son rôle).
+
+## Migration d'une prod existante (zéro perte de données) — checklist
+
+Contexte : la prod tourne aujourd'hui avec 1 club et des données réelles. La migration = déployer le code de `staging` (multi-club) sur l'app de prod. Tout ci-dessous est **lecture seule ou réversible** ; ne rien faire d'autre sur la prod avant le jour J.
+
+### Avant (à faire maintenant, sans toucher aux données)
+- [ ] Snapshot du volume prod : `fly volumes snapshots create -a ebpc-tournoi-billard` + téléchargement d'une copie de la DB hors plateforme (`fly sftp` / export).
+- [ ] Export JSON/CSV complet via la fonction d'export de l'app (lecture seule) → stocké avec la copie DB.
+- [ ] Tag de la prod actuelle : `git tag prod-<sha> 28648bd` (rollback image connu).
+- [ ] Dry-run : restaurer la COPIE de la DB prod dans un env jetable (local `DB_PATH=...` ou app de test dédiée), booter le code de `staging` dessus, lancer `test/batterie.js` + e2e, comparer les compteurs avant/après (clubs, comptes, joueurs, matchs, audit, abonnements push). Les migrations sont des `ALTER TABLE` additifs : ils s'appliquent seuls, l'ancien code sait relire la DB après rollback.
+- [ ] DNS : ajouter le domaine perso à l'app Fly + wildcard `*.domaine` vers l'app. Aujourd'hui un sous-domaine inconnu retombe sur le club par défaut (jamais de 404, 20c) → aucun impact visuel avant le jour J.
+- [ ] Parité des secrets : vérifier que prod a les mêmes noms de variables d'env que staging (VAPID, session, etc.). Ne rien changer ni rotater maintenant.
+- [ ] Monitoring externe : check uptime sur `GET /api/health` (lecture seule) + alerte sur logs/erreurs Fly.
+- [ ] Garde-fous à vérifier sur staging : quotas par défaut illimités (37) → le club existant n'est pas limité ; panneaux simulation/demo masqués hors club démo (90) ; purge auto à 18 mois (ne touche pas aux données récentes) ; login PIN admin inchangé ; auth compte en plus, pas à la place.
+- [ ] Process : merge staging→main via **PR avec CI verte obligatoire** (ne plus pousser directement sur main) ; fenêtre de maintenance communiquée au club ; déploiement en heures creuses.
+
+### Jour J (dans l'ordre)
+- [ ] Snapshot du volume prod juste avant le déploiement.
+- [ ] Merge de la PR staging→main (déploiement auto par l'intégration GitHub-Fly).
+- [ ] Smoke contre la prod : login PIN admin OK, tournoi existant visible, TV OK, push OK, /api/health OK, compteurs = dry-run.
+- [ ] Rollback si échec : redeploy de l'image taguée (`fly releases` / redeploy `prod-<sha>`) — la DB reste lisible par l'ancien code (migrations additives).
+
+### Interdit avant/après le jour J sur la prod
+- Pas de modification de schéma manuelle, pas d'édition de données, pas de rotation de secrets, pas de changement DNS effectif, pas de features démo/simulation.
