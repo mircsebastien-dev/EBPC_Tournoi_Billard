@@ -3713,8 +3713,8 @@ function nav(active) {
   const btnCompte = el('a', { href: '/compte.html', class: 'nav-login' + (active === 'compte' ? ' active' : ''), 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Mon compte' }, 'Compte');
   menuDeroulant(btnCompte, (drop) => {
     if (!compteNav) {
-      drop.append(el('a', { href: '/compte.html#connexion', role: 'menuitem' }, 'Connexion'));
-      drop.append(el('a', { href: '/compte.html#creer', role: 'menuitem' }, 'Créer un compte'));
+      drop.append(el('a', { href: '/connexion.html', role: 'menuitem' }, 'Connexion')); // 112: page connexion dediee
+      drop.append(el('a', { href: '/inscription.html', role: 'menuitem' }, 'Créer un compte')); // 112: page inscription dediee
       drop.append(el('a', { href: '/parametres.html', role: 'menuitem' }, 'Paramètres'));
       return;
     }

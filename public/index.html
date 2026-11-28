@@ -143,7 +143,7 @@ function render() {
           : el('button', { style: 'width:100%;max-width:420px', onclick: inscrireCompte }, `M'inscrire à « ${tn.nom} » en tant que ${compte.pseudo}`)));
     } else {
       main.append(el('div', { class: 'panel', style: 'text-align:center' },
-        el('p', { class: 'muted small' }, '💡 Crée un compte (pseudo + email + mot de passe) pour t\'inscrire en 1 clic et retrouver tes stats : ', el('a', { href: '/compte.html' }, '👤 Mon compte'))));
+        el('p', { class: 'muted small' }, '💡 Crée un compte (pseudo + email + mot de passe) pour t\'inscrire en 1 clic et retrouver tes stats : ', el('a', { href: '/inscription.html' }, '👤 Mon compte'))));
       const input = el('input', { id: 'pseudo', placeholder: 'Ton pseudo', maxlength: 40, autocomplete: 'off' });
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') inscrire(); });
       main.append(el('div', { class: 'panel' },

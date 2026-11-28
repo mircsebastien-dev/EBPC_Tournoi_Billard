@@ -444,11 +444,22 @@ function renderTournoi(t) {
       el('span', { class: 'chip' }, `${t.matchs.filter(m => m.etat === 'termine' || m.etat === 'forfait').length}/${t.matchs.length} matchs joués`),
       tn.consolante_id ? el('span', { class: 'chip', style: 'border-color:var(--gold)' }, `🎮 Consolante liée #${tn.consolante_id} (${tn.consolante_tours} tour${tn.consolante_tours > 1 ? 's' : ''})`) : null),
     t.champion ? el('p', { style: 'font-size:24px;font-weight:800;color:var(--gold)' }, ['🏆 Champion : ', t.champion.pseudo]) : null));
+  if (enCours.length > 0) {
+    const p = el('div', { class: 'panel' }, el('h2', {}, `🔴 En cours (${enCours.length})`));
+    for (const m of enCours) {
+      // 24a: un seul bouton par carte, les actions vivent dans la modale
+      p.append(el('div', { class: 'match-admin' },
+        matchCard(m, { t }),
+        el('div', { class: 'actions' }, el('button', { class: 'secondary', onclick: () => openGestion24a(m) }, '⚙️ Gérer'))));
+    }
+    main.append(p);
+  }
+
 
   // 23a: pendant le tournoi, chaque joueur reste gérable (remplacement post-tirage) depuis sa puce
-  main.append(el('div', { class: 'panel' },
-    el('h2', {}, '👥 Joueurs'),
-    el('div', { class: 'liste-joueurs' },
+  main.append(el('details', { class: 'panel' }, // 111: liste joueurs réduite au minimum (repliée, puces compactes)
+    el('summary', {}, '👥 Joueurs (' + t.joueurs.length + ') — clic sur une puce = gérer'),
+    el('div', { class: 'liste-joueurs compact' },
       t.joueurs.map(j => el('span', { class: 'chip', style: 'cursor:pointer', title: 'Gérer ' + j.pseudo + ' (remplacement après tirage)', onclick: () => openFicheJoueur(j, t) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}`)))));
 
 
@@ -459,8 +470,8 @@ function renderTournoi(t) {
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: majTables }, 'Enregistrer')),
       el('span', { class: 'muted small', style: 'align-self:center' }, `${t.tables.length} tables créées · ${t.tables.length - t.matchs.filter(m => m.etat === 'en_cours' && m.table != null).length} libres`))));
 
-  main.append(el('div', { class: 'panel' },
-    el('h2', {}, '📏 Distances (modifiables à tout moment)'),
+  main.append(el('details', { class: 'panel' }, // 111: panneau distances replié (modifiable à tout moment en le dépliant)
+    el('summary', {}, '📏 Distances par tour — modifiables à tout moment'),
     el('div', { class: 'row' }, t.rounds.map(r =>
       el('div', { style: 'flex:1 1 120px' }, el('label', { for: `dist-${r.key}` }, r.label), el('select', { id: `dist-${r.key}`, 'data-round': r.key },
         [2, 3, 5, 7].map(n => el('option', { value: n, ...(n === r.manches ? { selected: '' } : {}) }, `${n} manches`)))))),
@@ -481,16 +492,6 @@ function renderTournoi(t) {
     main.append(p);
   }
 
-  if (enCours.length > 0) {
-    const p = el('div', { class: 'panel' }, el('h2', {}, `🔴 En cours (${enCours.length})`));
-    for (const m of enCours) {
-      // 24a: un seul bouton par carte, les actions vivent dans la modale
-      p.append(el('div', { class: 'match-admin' },
-        matchCard(m, { t }),
-        el('div', { class: 'actions' }, el('button', { class: 'secondary', onclick: () => openGestion24a(m) }, '⚙️ Gérer'))));
-    }
-    main.append(p);
-  }
 
   // La gestion fine des matchs (corriger/rouvrir/forfait) se fait depuis /tableau.html en cliquant un match (éditeur inline admin).
   main.append(el('div', { class: 'panel' },

@@ -53,7 +53,7 @@ async function vueParametres(main) {
 
 async function vueAmis(main) {
   const { compte } = await api('/api/compte/moi');
-  if (!compte) { location.replace('/compte.html#connexion'); return; }
+  if (!compte) { location.replace('/connexion.html'); // 112 return; }
   async function renderAmis() {
     const box = document.getElementById('amis-box');
     if (!box) return;
@@ -114,7 +114,7 @@ async function vueAmis(main) {
 
 async function vueMesMatchs(main) {
   const { compte } = await api('/api/compte/moi');
-  if (!compte) { location.replace('/compte.html#connexion'); return; }
+  if (!compte) { location.replace('/connexion.html'); // 112 return; }
   // mes matchs (inscriptions en cours / matchs joues) ; init() global de la page mes-matchs.html rafraichit apres desinscription
   const mm = await api('/api/compte/moi/matchs');
   const t = (await api(urlEtat19a())).actif; // 19a: suit le tournoi choisi (sélecteur du bandeau)

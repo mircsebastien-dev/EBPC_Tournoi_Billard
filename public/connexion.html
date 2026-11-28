@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion — Pink City Billard</title>
+<link rel="stylesheet" href="/style.css">
+<script>try{if(localStorage.getItem('ebpc_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<header class="top">
+  <h1>🎱 Pink City Billard</h1>
+  <div id="nav"></div>
+</header>
+<main id="main"></main>
+<script src="/common.js"></script>
+<script>
+document.getElementById('nav').append(nav('connexion'));
+const main = document.getElementById('main');
+const val = (id) => document.getElementById(id)?.value;
+async function connexion() { // 112: page dediee a la connexion (separee de la creation de compte)
+  try {
+    await api('/api/compte/connexion', { method: 'POST', body: JSON.stringify({ pseudo: val('c-pseudo'), password: val('c-pass') }) });
+    location.href = '/';
+  } catch (e) { alert(e.message); }
+}
+async function init() {
+  const { compte } = await api('/api/compte/moi');
+  if (compte) { location.replace('/compte.html'); return; } // deja connecte -> page compte
+  main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:20px auto' },
+    el('h2', {}, '🔑 Connexion'),
+    el('div', {}, el('label', { for: 'c-pseudo' }, 'Pseudo'), el('input', { id: 'c-pseudo', maxlength: 24, autocomplete: 'username' })),
+    el('div', {}, el('label', { for: 'c-pass' }, 'Mot de passe'), el('input', { id: 'c-pass', type: 'password', autocomplete: 'current-password', onkeydown: (e) => { if (e.key === 'Enter') connexion(); } })),
+    el('div', { style: 'margin-top:10px' }, el('button', { style: 'width:100%', onclick: connexion }, 'Se connecter')),
+    el('p', { class: 'muted small', style: 'text-align:center' }, 'Un seul compte pour toute la plateforme : le même login dans tous les clubs.'),
+    el('p', { class: 'muted small', style: 'text-align:center' }, el('a', { href: '/oubli.html' }, 'Mot de passe oublié ?')),
+    el('hr', {}),
+    el('p', { class: 'muted small', style: 'text-align:center' }, 'Pas encore de compte ? ', el('a', { href: '/inscription.html' }, 'Créer un compte'))));
+  document.getElementById('c-pseudo').focus();
+}
+init();
+</script>
+</body>
+</html>

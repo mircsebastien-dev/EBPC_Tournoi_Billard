@@ -84,7 +84,7 @@ function renderAdminLogin(main) {
     el('div', { class: 'hero-title', style: 'text-align:center' }, '🔐 Table de marque'),
     el('label', {}, 'Code PIN'), input,
     el('div', { style: 'margin-top:14px' }, el('button', { onclick: entrer, style: 'width:100%' }, 'Se connecter')),
-    el('p', { class: 'muted small', style: 'text-align:center;margin-top:10px' }, 'Ou ', el('a', { href: '/compte.html' }, 'connecte-toi avec un compte admin'), '.')));
+    el('p', { class: 'muted small', style: 'text-align:center;margin-top:10px' }, 'Ou ', el('a', { href: '/connexion.html' }, 'connecte-toi avec un compte admin'), '.')));
   input.focus();
 }
 
