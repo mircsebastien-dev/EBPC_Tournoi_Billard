@@ -3711,7 +3711,7 @@ function nav(active) {
   // vers des pages dediees (parametres / amis / mes matchs) + fiche joueur ; admin : table de marque uniquement
   let compteNav = null, joueurIdNav = null;
   api('/api/compte/moi').then((r) => { compteNav = r && r.compte ? r.compte : null; joueurIdNav = r ? (r.joueur_id || null) : null; }).catch(() => {});
-  const btnCompte = el('a', { href: '/compte.html', class: 'nav-login' + (active === 'compte' ? ' active' : ''), 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Mon compte' }, 'Compte');
+  const btnCompte = el('a', { href: '/compte.html' + (sansClub92 ? '?hub=1' : ''), class: 'nav-login' + (active === 'compte' ? ' active' : ''), 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Mon compte' }, 'Compte'); // 113: depuis le hub, le bouton Compte reste plateforme (?hub=1 -> l intercepteur 17s ne rajoute pas de ?club=)
   menuDeroulant(btnCompte, (drop) => {
     if (!compteNav) {
       drop.append(el('a', { href: '/connexion.html' + (sansClub92 ? '?hub=1' : ''), role: 'menuitem' }, 'Connexion')); // 113: depuis le hub, on revient au hub après login // 112: page connexion dediee
