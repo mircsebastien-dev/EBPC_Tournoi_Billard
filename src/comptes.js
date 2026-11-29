@@ -428,6 +428,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     const t = c19c.t;
     if (!t) return res.status(404).json({ error: 'Aucun tournoi actif' });
     if (t.statut !== 'inscription') return res.status(409).json({ error: 'Les inscriptions sont fermées (tournoi lancé)' });
+    if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Les inscriptions sont clôturées — en attente du tirage au sort' }); // 128
     if (t.taille && t.nb_inscrits >= t.taille) return res.status(409).json({ error: 'Tournoi complet' });
     const q37 = quotasClub(req.club); // 37. quota de joueurs du club, tous tournois confondus (0 = illimité)
     if (q37.joueurs > 0 && req.club) {

@@ -52,6 +52,9 @@ const TOURNOI_SEL_KEY_19a = () => { try { return 'ebpc_tournoi_' + (clubCourant2
 let actifsIds19a = null; // 19a v2 (fix 84): ids des tournois actifs du club ouvert, connus du front (null = pas encore charge)
 function tournoiChoisi19a() {
   try {
+    // 128: lien direct /?tournoi_id=N (liste de l accueil, home table de marque) -> ce tournoi gagne
+    const u128 = new URLSearchParams(location.search).get('tournoi_id');
+    if (u128 != null && /^\d+$/.test(u128)) return Number(u128);
     const v = localStorage.getItem(TOURNOI_SEL_KEY_19a());
     const n = v == null ? NaN : Number(v);
     if (!(Number.isInteger(n) && n > 0)) return null;
@@ -66,6 +69,14 @@ function urlEtat19a() { const id = tournoiChoisi19a(); return '/api/etat' + (id 
 function avecTournoiCible19c(obj) {
   const id = tournoiChoisi19a();
   return id != null ? Object.assign({}, obj, { tournoi_id: id }) : obj;
+}
+// 128. Libellé de statut d un tournoi : inscription ouverte / clôturée (en attente du tirage) / live / terminé
+function statutTournoi128(tn) {
+  if (!tn) return { cls: '', label: '' };
+  if (tn.statut === 'en_cours') return { cls: 'en_cours', label: '🔴 Live' };
+  if (tn.statut === 'termine') return { cls: 'termine', label: '🏁 Terminé' };
+  if (tn.inscriptions_cloturees) return { cls: 'cloture', label: '⏳ En attente du tirage au sort' };
+  return { cls: 'inscription', label: '📝 Inscriptions ouvertes' };
 }
 // 19c v2 (fix 84): si le tournoi memorise est devenu perime (reset demo...) et que le serveur repond
 // 404 « tournoi_id inconnu ou pas actif », on oublie le choix et on reessaie UNE FOIS sans cible :
@@ -552,6 +563,10 @@ const I18N = {
   "Changer de club": "Change club",
   "M'inscrire": "Enter",
   "Inscriptions": "Entries",
+  "⏳ En attente du tirage au sort": "⏳ Awaiting the draw",
+  "📝 Inscriptions ouvertes": "📝 Entries open",
+  "🔴 Live": "🔴 Live",
+  "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "Nombre de joueurs": "Number of players",
   "Numéro de match": "Match number",
   "Aucun joueur trouvé": "No player found",
@@ -1331,6 +1346,10 @@ const I18N_ES = {
   "Changer de club": "Cambiar de club",
   "M'inscrire": "Inscribirme",
   "Inscriptions": "Inscripciones",
+  "⏳ En attente du tirage au sort": "⏳ Esperando el sorteo",
+  "📝 Inscriptions ouvertes": "📝 Inscripciones abiertas",
+  "🔴 Live": "🔴 En vivo",
+  "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "Nombre de joueurs": "Número de jugadores",
   "Numéro de match": "Número de partido",
   "Aucun joueur trouvé": "No se encontró jugador",
@@ -2110,6 +2129,10 @@ const I18N_IT = {
   "Changer de club": "Cambia club",
   "M'inscrire": "Iscrivimi",
   "Inscriptions": "Iscrizioni",
+  "⏳ En attente du tirage au sort": "⏳ In attesa del sorteggio",
+  "📝 Inscriptions ouvertes": "📝 Iscrizioni aperte",
+  "🔴 Live": "🔴 Live",
+  "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "Nombre de joueurs": "Numero di giocatori",
   "Numéro de match": "Numero di partita",
   "Aucun joueur trouvé": "Nessun giocatore trovato",
@@ -2889,6 +2912,10 @@ const I18N_DE = {
   "Changer de club": "Club wechseln",
   "M'inscrire": "Einschreiben",
   "Inscriptions": "Anmeldungen",
+  "⏳ En attente du tirage au sort": "⏳ Warten auf die Auslosung",
+  "📝 Inscriptions ouvertes": "📝 Anmeldung offen",
+  "🔴 Live": "🔴 Live",
+  "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "Nombre de joueurs": "Spieleranzahl",
   "Numéro de match": "Spielnummer",
   "Aucun joueur trouvé": "Kein Spieler gefunden",
@@ -3758,7 +3785,7 @@ function nav(active) {
   menuDeroulant(btnTournoi19a, (drop) => {
     const choisi19a = tournoiChoisi19a();
     for (const tn of tournoisNav19a) { // 28b: statut traduit à côté du nom ; variable locale renommée pour liberer la fonction de traduction t()
-      drop.append(el('a', { href: '#', role: 'menuitem', class: tn.id === choisi19a ? 'active' : null, onclick: (e) => { e.preventDefault(); if (tn.id !== choisi19a) { try { localStorage.setItem(TOURNOI_SEL_KEY_19a(), String(tn.id)); } catch {} location.reload(); } } }, `${tn.nom} · ${t(tn.statut === 'inscription' ? 'Inscriptions' : 'En cours')}`));
+      drop.append(el('a', { href: '#', role: 'menuitem', class: tn.id === choisi19a ? 'active' : null, onclick: (e) => { e.preventDefault(); if (tn.id !== choisi19a) { try { localStorage.setItem(TOURNOI_SEL_KEY_19a(), String(tn.id)); } catch {} location.reload(); } } }, `${tn.nom} · ${t(statutTournoi128(tn).label)}`)); // 128: statut complet (dont clôturé)
     }
   });
   api('/api/tournois').then((r19a) => {

@@ -25,6 +25,8 @@ function render() {
   main.innerHTML = '';
   if (!adminPin && !adminCompte) { renderAdminLogin(main); return; }
   const t = adminTournoiActif();
+  // 128: ?creer=1 (bouton « Nouveau tournoi » de la home table de marque) -> modale de création directe
+  if (!window.__creer128 && new URLSearchParams(location.search).get('creer') === '1') { window.__creer128 = true; if (t) ouvrirCreation19c(t); else renderCreer(t); return; }
   if (!t) renderCreer(t);
   else {
     // 19c: plusieurs tournois actifs possibles, la création reste accessible pendant un tournoi actif
@@ -284,9 +286,9 @@ function renderInscriptions(t) {
       el('div', { style: 'flex:0 0 190px' }, el('label', { for: 'edit-zone' }, '🎯 Zone de tables'), el('input', { id: 'edit-zone', value: tn.zone_tables || '', maxlength: 60, placeholder: 'ex : 1-4 ou 5-8 (vide = toutes)' })),
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: majInfos }, 'Enregistrer date/lieu'))),
     el('div', { class: 'row' },
-      el('div', {}, el('label', { for: 'pseudo' }, 'Pseudo'), el('input', { id: 'pseudo', maxlength: 40, placeholder: 'Nouveau joueur', autocomplete: 'off' })),
-      tn.tetes_de_serie ? el('div', { style: 'flex:0 0 90px' }, el('label', { for: 'tds' }, 'N° série'), el('input', { id: 'tds', type: 'number', min: 1 })) : null,
-      el('div', { style: 'flex:0 0 auto' }, el('button', { onclick: ajouter }, 'Inscrire'))),
+      el('div', {}, el('label', { for: 'pseudo' }, 'Pseudo'), el('input', { id: 'pseudo', maxlength: 40, placeholder: 'Nouveau joueur', autocomplete: 'off', disabled: tn.inscriptions_cloturees ? '' : null })), // 128
+      tn.tetes_de_serie ? el('div', { style: 'flex:0 0 90px' }, el('label', { for: 'tds' }, 'N° série'), el('input', { id: 'tds', type: 'number', min: 1, disabled: tn.inscriptions_cloturees ? '' : null })) : null, // 128
+      el('div', { style: 'flex:0 0 auto' }, el('button', { onclick: ajouter, disabled: tn.inscriptions_cloturees ? '' : null }, 'Inscrire'))), // 128: plus d ajout une fois clôturé
     el('div', { class: 'liste-joueurs', style: 'margin-top:10px' },
       // 17y: la gestion d un joueur (pseudo, paiement, retrait) vit dans la modale ouvert au clic sur sa puce
       t.joueurs.map(j => el('span', { class: 'chip', style: 'cursor:pointer', title: 'Gérer ' + j.pseudo + ' (pseudo, paiement, retrait)', onclick: () => openFicheJoueur(j, t) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}`,
@@ -308,7 +310,11 @@ function renderInscriptions(t) {
     el('div', { style: 'margin-top:12px' }, el('button', { class: 'secondary', onclick: sauverDistances }, 'Enregistrer'))));
 
   main.append(el('div', { class: 'panel' },
-    el('button', { class: 'secondary', style: 'width:100%', onclick: rappelInscriptions }, '🔔 Rappel inscriptions ouvertes (push aux joueurs abonnés)'),
+    el('button', { class: 'secondary', style: 'width:100%', onclick: rappelInscriptions, disabled: tn.inscriptions_cloturees ? '' : null }, '🔔 Rappel inscriptions ouvertes (push aux joueurs abonnés)'),
+    // 128: clôture explicite AVANT le tirage
+    tn.inscriptions_cloturees
+      ? el('div', { style: 'margin-top:12px' }, el('span', { class: 'badge cloture' }, t('⏳ Inscriptions clôturées — en attente du tirage au sort')), el('p', { class: 'muted small', style: 'margin:6px 0 0' }, 'Liste figée : plus aucune inscription. Tu peux lancer le tirage.'))
+      : el('div', { style: 'margin-top:12px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: cloturer128 }, t('🔒 Clôturer les inscriptions'))),
     el('div', { style: 'margin-top:12px' }, el('button', { onclick: tirage, disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `Lancer le tirage (${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)),
     el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', onclick: () => ouvrirTirageManuel117(t), disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `✍️ Tirage manuel (saisir le 1er tour, ${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)), // 117
     el('div', { style: 'margin-top:12px' }, el('button', { class: 'danger', style: 'width:100%', onclick: supprimer }, 'Supprimer le tournoi'))));
@@ -365,6 +371,11 @@ function renderInscriptions(t) {
   async function tirage() {
     if (!confirmer('Lancer le tirage ? Inscriptions closes.')) return;
     try { await adminApi('/api/admin/tirage', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({})) }); } catch (e) { alert(e.message); }
+  }
+  // 128. clôture explicite des inscriptions avant le tirage (le serveur fige la liste, 409 aux ajouts ensuite)
+  async function cloturer128() {
+    if (!confirmer('Clôturer les inscriptions de ce tournoi ? Plus aucun joueur ne pourra s\'inscrire avant le tirage.')) return;
+    try { await adminApi('/api/admin/tournoi/cloturer', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({})) }); } catch (e) { alert(e.message); }
   }
   async function supprimer() {
     if (!confirmer('Supprimer le tournoi et TOUT son contenu ?')) return;

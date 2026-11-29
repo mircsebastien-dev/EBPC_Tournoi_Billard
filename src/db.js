@@ -287,6 +287,7 @@ if (tournoiCols.length > 0 && (manquantes.length > 0 || idFixe)) {
     "  date_heure TEXT,",
     "  lieu TEXT,",
     "  statut TEXT NOT NULL DEFAULT 'inscription' CHECK (statut IN ('inscription', 'en_cours', 'termine')),",
+    "  inscriptions_cloturees INTEGER NOT NULL DEFAULT 0,", // 128
     "  champion_id INTEGER,",
     "  created_at TEXT NOT NULL DEFAULT (datetime('now'))",
     ");"
@@ -308,6 +309,11 @@ if (tournoiCols.length > 0 && (manquantes.length > 0 || idFixe)) {
   db.exec('ALTER TABLE tournoi_mig RENAME TO tournoi');
   db.exec('COMMIT');
   db.pragma('foreign_keys = ON');
+}
+// 128. clôture explicite des inscriptions avant le tirage : colonne ADDITIVE (l ancien code la relit sans broncher)
+{
+  const colsTournoi128 = db.prepare('PRAGMA table_info(tournoi)').all().map(c => c.name);
+  if (colsTournoi128.length > 0 && !colsTournoi128.includes('inscriptions_cloturees')) db.exec('ALTER TABLE tournoi ADD COLUMN inscriptions_cloturees INTEGER NOT NULL DEFAULT 0');
 }
 
 const matchCols = db.prepare('PRAGMA table_info(match)').all().map(c => c.name);

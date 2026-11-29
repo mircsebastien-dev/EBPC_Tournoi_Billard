@@ -778,7 +778,7 @@ function etatGlobal(req) {
     actif,
     historique: vueTournoiListe(clubId).filter(t => t.statut === 'termine'),
     club: req && req.club ? { id: req.club.id, slug: req.club.slug, nom: req.club.nom, accent: themeDuClub(req.club).accent, demo: !!req.club.demo } : null, // 84: mode démo exposé au front
-    actifs: clubId == null ? [] : db.prepare("SELECT id, nom, statut FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours') ORDER BY id DESC").all(clubId), // 19a: tournois ouverts du club (sélecteur du bandeau)
+    actifs: clubId == null ? [] : db.prepare("SELECT id, nom, statut, inscriptions_cloturees FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours') ORDER BY id DESC").all(clubId), // 19a + 128: tournois ouverts du club (sélecteur du bandeau, liste accueil)
     auto: getSetting('auto_on') === '1',
     alertes: alertes82Seui(), // 82. alertes table de marque (push admins club)
     table_pref: getSetting('table_pref') || '',
@@ -1493,6 +1493,7 @@ app.post('/api/admin/joueur', requireAdmin, (req, res) => {
   const t = tournoiCibleOuErreur19c(req, res, true); // 19c: inscription ciblée (sans cible: l unique ouvert aux inscriptions = origine, plusieurs = 409 explicite)
   if (!t) return;
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Inscriptions closes : le tournoi en cours n\'est pas terminé' });
+  if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Inscriptions clôturées — en attente du tirage au sort' }); // 128
   const pseudo = cleanPseudo(req.body.pseudo, 40);
   if (!pseudo) return res.status(400).json({ error: 'Pseudo requis' });
   const count = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(t.id).c;
@@ -1530,6 +1531,7 @@ app.post('/api/admin/joueurs/simulation', requireAdmin, (req, res) => {
   const t = tournoiCibleOuErreur19c(req, res, true); // 19c: simulation ciblée sur le tournoi ouvert aux inscriptions
   if (!t) return;
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Inscriptions closes' });
+  if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Inscriptions clôturées — en attente du tirage au sort' }); // 128
   const count = Math.max(1, Math.min(128, Number(req.body.count) || 8));
   const prefix = String(req.body.prefix || 'Simu').replace(/[^\w\-]/g, '').slice(0, 20) || 'Simu';
   const deja = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(t.id).c;
@@ -1559,6 +1561,7 @@ app.post('/api/joueur', (req, res) => {
   const t = tournoiCibleOuErreur19c(req, res, true); // 19c: l inscription rejoint le tournoi CHOISI (le sélecteur du bandeau l envoie), sinon l unique ouvert aux inscriptions
   if (!t) return;
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Inscriptions closes : le tournoi en cours n\'est pas terminé' });
+  if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Inscriptions clôturées — en attente du tirage au sort' }); // 128
   const pseudo = cleanPseudo(req.body.pseudo, 40);
   if (!pseudo) return res.status(400).json({ error: 'Pseudo requis' });
   // compte connecté : l'inscription anonyme n'est pas proposée (l'accueil n'affiche plus le champ pseudo),
@@ -1667,10 +1670,28 @@ app.post('/api/admin/joueur/:id/remplace', requireAdmin, (req, res) => { // rout
   res.json({ ok: true, joueur: db.prepare('SELECT * FROM joueur WHERE id = ?').get(j.id) });
 });
 
+// 128. Clôture EXPLICITE des inscriptions avant le tirage (la liste est figée, plus aucun ajout n est accepté ;
+// le tirage reste possible ensuite et clôt de toute façon au moment du tirage). Paiement et désinscription restent possibles.
+app.post('/api/admin/tournoi/cloturer', requireAdmin, (req, res) => {
+  const t = tournoiCibleOuErreur19c(req, res, true); // 19c: clôture ciblée sur le tournoi choisi
+  if (!t) return;
+  if (t.statut !== 'inscription') return res.status(409).json({ error: 'Clôture impossible : le tournoi n est pas en phase inscriptions' });
+  if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Inscriptions déjà clôturées' });
+  db.prepare('UPDATE tournoi SET inscriptions_cloturees = 1 WHERE id = ?').run(t.id);
+  logAuditReq(req, 'inscriptions_cloturees', `tournoi ${t.id}`, { inscriptions_cloturees: 0, nom: t.nom }, { inscriptions_cloturees: 1 });
+  majEtBroadcast();
+  res.json({ ok: true, inscriptions_cloturees: 1 });
+});
+
 app.post('/api/admin/tirage', requireAdmin, (req, res) => {
   const t = tournoiCibleOuErreur19c(req, res); // 19c: tirage ciblé sur le tournoi CHOISI
   if (!t) return;
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Tirage déjà effectué' });
+  if (!t.inscriptions_cloturees) { // 128: le tirage clôt implicitement (comme avant), mais la colonne le trace désormais
+    db.prepare('UPDATE tournoi SET inscriptions_cloturees = 1 WHERE id = ?').run(t.id);
+    logAuditReq(req, 'inscriptions_cloturees', `tournoi ${t.id} (auto au tirage)`, { inscriptions_cloturees: 0 }, { inscriptions_cloturees: 1, nom: t.nom });
+    t.inscriptions_cloturees = 1;
+  }
   const joueurs = db.prepare(`SELECT * FROM joueur WHERE tournoi_id = ? AND statut = 'paye' ORDER BY id`).all(t.id);
   if (joueurs.length < 2) return res.status(400).json({ error: `Au moins 2 joueurs payés requis (actuellement ${joueurs.length})` });
   if (t.ajustement_auto) {

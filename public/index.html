@@ -92,6 +92,27 @@ function render() {
   }
   const tn = t.tournoi;
 
+  // 128: plusieurs tournois actifs et AUCUN choisi (ni ?tournoi_id= ni choix mémorisé) -> simple liste de liens avec statut
+  const actifs128 = (state.actifs || []).filter(a => a.statut === 'inscription' || a.statut === 'en_cours');
+  if (actifs128.length > 1 && tournoiChoisi19a() == null) {
+    main.append(el('div', { class: 'panel' },
+      el('h2', {}, `🎯 ${actifs128.length} tournois en cours`),
+      el('p', { class: 'muted small' }, 'Choisis un tournoi pour voir le détail (inscriptions, matchs en direct) :'),
+      el('div', { class: 'liste-tournois-128', style: 'display:flex;flex-direction:column;gap:8px;margin-top:10px' },
+        actifs128.map(a => {
+          const st128 = statutTournoi128(a);
+          return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text)' },
+            el('b', {}, a.nom),
+            el('span', { class: 'badge ' + st128.cls }, t(st128.label)));
+        }))));
+    const pFil128 = panneauFil(t);
+    if (pFil128) main.append(pFil128);
+    return;
+  }
+  // 128: en vue détail avec plusieurs actifs, un lien permet de revenir à la liste
+  if (actifs128.length > 1) main.append(el('div', { style: 'text-align:center;margin-bottom:8px' },
+    el('a', { href: '/', class: 'small', onclick: (e) => { e.preventDefault(); try { localStorage.removeItem(TOURNOI_SEL_KEY_19a()); } catch {} location.href = '/'; } }, `← Tous les tournois (${actifs128.length})`)));
+
   // ---- Affiche du tournoi à venir (poster auto-généré, phase inscription) ----
   if (tn.statut === 'inscription') {
     const inscrits = t.joueurs.length;

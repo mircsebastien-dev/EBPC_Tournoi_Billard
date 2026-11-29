@@ -30,8 +30,16 @@ function render() {
   main.append(el('div', { class: 'panel' },
     el('div', { class: 'hero-title' }, 'Espace table de marque'),
     el('p', { class: 'muted' }, tn
-      ? `Tournoi en cours : « ${tn.tournoi.nom} » (${tn.tournoi.statut === 'inscription' ? 'inscriptions ouvertes' : 'en cours'}, ${tn.joueurs.length} inscrits, ${tn.matchs.filter(m => m.etat === 'termine' || m.etat === 'forfait').length}/${tn.matchs.length} matchs joués)`
+      ? `Tournoi en cours : « ${tn.tournoi.nom} » (${t(statutTournoi128(tn.tournoi).label).toLowerCase()}, ${tn.joueurs.length} inscrits, ${tn.matchs.filter(m => m.etat === 'termine' || m.etat === 'forfait').length}/${tn.matchs.length} matchs joués)` // 128: statut complet (clôturé...)
       : 'Aucun tournoi actif pour le moment.')));
+  // 128: créer un (autre) tournoi directement depuis la home de la table de marque + liste des actifs avec statut
+  const actifs128a = (adminState && adminState.actifs) || [];
+  main.append(el('div', { class: 'panel' },
+    el('div', { class: 'row', style: 'align-items:center;flex-wrap:wrap' },
+      el('a', { href: '/admin-tournoi.html?creer=1' }, el('button', {}, '➕ Nouveau tournoi')),
+      actifs128a.length > 1 ? el('span', { class: 'muted small' }, `${actifs128a.length} tournois actifs — choisis-en un :`) : null),
+    actifs128a.length > 1 ? el('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:10px' },
+      actifs128a.map(a => { const st128 = statutTournoi128(a); return el('a', { href: '/admin-tournoi.html?tournoi_id=' + a.id, style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--text)' }, el('b', {}, a.nom), el('span', { class: 'badge ' + st128.cls }, t(st128.label))); })) : null));
   if (adminState && adminState.club && adminState.club.demo) { // 84. bannière bac à sable + reset
     main.append(el('div', { class: 'panel', style: 'border-color:var(--gold)' },
       el('h2', {}, '🧪 Mode démo — données jetables'),
