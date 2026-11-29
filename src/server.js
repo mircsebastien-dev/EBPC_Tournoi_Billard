@@ -1683,10 +1683,40 @@ app.post('/api/admin/tirage', requireAdmin, (req, res) => {
       Object.assign(t, { taille: tailleEff });
     }
   }
+  // 117. Tirage MANUEL : body.slots = [[j1, j2], ...] pour les matchs du 1er tour WB
+  // (j = id d un joueur PAYÉ du tournoi, null/'' = blanc/bye). Validé ici, appliqué dans genererBracket.
+  let slotsManuel117 = null;
+  if (req.body && Array.isArray(req.body.slots)) {
+    const attendu117 = t.taille / 2;
+    if (!Number.isInteger(attendu117) || req.body.slots.length !== attendu117)
+      return res.status(400).json({ error: `Tableau manuel : ${attendu117} match(s) attendus au 1er tour (taille ${t.taille}), ${req.body.slots.length} reçu(s)` });
+    const idsPayes117 = new Set(joueurs.map(j => j.id));
+    const vus117 = new Set();
+    let nbReels117 = 0;
+    slotsManuel117 = [];
+    for (let i = 0; i < req.body.slots.length; i++) {
+      const paire = req.body.slots[i];
+      if (!Array.isArray(paire) || paire.length !== 2)
+        return res.status(400).json({ error: `Tableau manuel : le match ${i + 1} doit être une paire [j1, j2]` });
+      const a117 = paire[0] == null || paire[0] === '' ? null : Number(paire[0]);
+      const b117 = paire[1] == null || paire[1] === '' ? null : Number(paire[1]);
+      for (const [v117, s117] of [[a117, 1], [b117, 2]]) {
+        if (v117 === null) continue;
+        if (!Number.isInteger(v117) || !idsPayes117.has(v117))
+          return res.status(400).json({ error: `Tableau manuel : match ${i + 1}, côté ${s117} — joueur inconnu ou non payé (${paire[s117 - 1]})` });
+        if (vus117.has(v117))
+          return res.status(400).json({ error: `Tableau manuel : le joueur #${v117} est placé deux fois` });
+        vus117.add(v117); nbReels117++;
+      }
+      slotsManuel117.push([a117, b117]);
+    }
+    if (nbReels117 < 2)
+      return res.status(400).json({ error: `Tableau manuel : au moins 2 joueurs réels requis (reçu ${nbReels117})` });
+  }
   const manchesMap = distancesMap(t.id);
   // Tirage VRAIMENT aléatoire (crypto), pas Math.random prévisible
   const rngCrypto = () => crypto.randomInt(0, 2 ** 31) / 2 ** 31;
-  bracket.genererBracket(t, joueurs, manchesMap, rngCrypto);
+  bracket.genererBracket(t, joueurs, manchesMap, rngCrypto, slotsManuel117);
   db.prepare(`UPDATE tournoi SET statut = 'en_cours' WHERE id = ?`).run(t.id);
   // 81. Consolante automatique : au tirage du principal, création du tournoi consolante
   // (même club, même règle/taille effective, format double k tours SANS WB : seuls les matchs LB+F
@@ -1709,7 +1739,7 @@ app.post('/api/admin/tirage', requireAdmin, (req, res) => {
       logAuditReq(req, 'consolante_creee', `tournoi ${t.id} -> consolante ${tC.id} (${k81} tour(s))`, null, { nom: tC.nom, taille: tC.taille, dko_tours: k81, club_id: tC.club_id });
     }
   }
-  logAuditReq(req, 'tirage', `tournoi ${t.id}`, { nb_joueurs: joueurs.length }, null);
+  logAuditReq(req, 'tirage', `tournoi ${t.id}`, { nb_joueurs: joueurs.length, mode: slotsManuel117 ? 'manuel' : 'aleatoire', nb_blancs: slotsManuel117 ? slotsManuel117.flat().filter(x => x == null).length : undefined }, null); // 117: mode manuel tracé
   majEtBroadcast();
   res.json({ ok: true, ...etatGlobal(req) });
 });

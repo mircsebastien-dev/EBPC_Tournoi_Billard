@@ -310,6 +310,7 @@ function renderInscriptions(t) {
   main.append(el('div', { class: 'panel' },
     el('button', { class: 'secondary', style: 'width:100%', onclick: rappelInscriptions }, '🔔 Rappel inscriptions ouvertes (push aux joueurs abonnés)'),
     el('div', { style: 'margin-top:12px' }, el('button', { onclick: tirage, disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `Lancer le tirage (${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)),
+    el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', onclick: () => ouvrirTirageManuel117(t), disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `✍️ Tirage manuel (saisir le 1er tour, ${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)), // 117
     el('div', { style: 'margin-top:12px' }, el('button', { class: 'danger', style: 'width:100%', onclick: supprimer }, 'Supprimer le tournoi'))));
 
   function toLocalInput(dh) {
@@ -372,6 +373,68 @@ function renderInscriptions(t) {
   }
   renderPanneauAuto();
   renderPanneauAlertes(); // 82
+}
+
+/* ---------- 117. Tirage manuel : saisie du 1er tour match par match (inscrits payés + blanc) ---------- */
+function ouvrirTirageManuel117(t) {
+  const tn = t.tournoi;
+  const payes117 = t.joueurs.filter(j => j.statut === 'paye');
+  if (payes117.length < 2) { alert('Au moins 2 joueurs payés requis'); return; }
+  // taille effective, comme le serveur : ajustement auto éventuel (tailleAuto)
+  let tailleEff117 = tn.taille;
+  if (tn.ajustement_auto) { tailleEff117 = 4; while (tailleEff117 < payes117.length) tailleEff117 <<= 1; tailleEff117 = Math.min(tailleEff117, tn.taille); }
+  const nbMatchs117 = tailleEff117 / 2;
+  const selects117 = [];
+  const overlay = el('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999' });
+  const box = el('div', { class: 'panel', style: 'max-width:560px;width:94%;max-height:86vh;overflow:auto' },
+    el('h3', {}, `✍️ Tirage manuel — 1er tour (${nbMatchs117} matchs)`),
+    el('p', { class: 'muted small' }, `Taille effective ${tailleEff117} · ${payes117.length} payé(s). Chaque joueur n'est placé qu'une seule fois ; « blanc » = bye (passe direct). Les têtes de série ne s'appliquent pas en saisie manuelle : c'est toi qui places.`),
+    ...Array.from({ length: nbMatchs117 }, (_, i) => {
+      const p = i + 1;
+      const s1 = el('select', { id: `tm117-j1-${p}`, style: 'flex:1 1 auto' });
+      const s2 = el('select', { id: `tm117-j2-${p}`, style: 'flex:1 1 auto' });
+      selects117.push(s1, s2);
+      return el('div', { class: 'row', style: 'margin-top:6px' },
+        el('div', { style: 'flex:0 0 70px' }, el('label', { class: 'small muted' }, `Match ${p}`)),
+        s1, el('span', {}, ' vs '), s2);
+    }),
+    el('div', { class: 'row', style: 'margin-top:14px;justify-content:flex-end' },
+      el('button', { class: 'secondary', onclick: () => overlay.remove() }, 'Annuler'),
+      el('button', { style: 'margin-left:8px', onclick: async () => {
+        const slots = [];
+        let nbReels = 0;
+        for (let p = 1; p <= nbMatchs117; p++) {
+          const v1 = document.getElementById(`tm117-j1-${p}`).value;
+          const v2 = document.getElementById(`tm117-j2-${p}`).value;
+          const a = v1 === '' ? null : Number(v1), b = v2 === '' ? null : Number(v2);
+          if (a != null) nbReels++; if (b != null) nbReels++;
+          slots.push([a, b]);
+        }
+        if (nbReels < 2) { alert('Au moins 2 joueurs réels dans le tableau'); return; }
+        if (!confirmer('Lancer le tirage MANUEL avec ce tableau ? Les inscriptions seront closes.')) return;
+        try {
+          await adminApi('/api/admin/tirage', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ slots })) }); // 117: slots = saisie manuelle
+          overlay.remove();
+        } catch (e) { alert(e.message); }
+      } }, 'Lancer le tirage manuel')));
+  // options dynamiques : un joueur déjà choisi ailleurs disparaît des autres listes
+  function majOptions117() {
+    const pris117 = new Set(selects117.map(s => s.value).filter(v => v !== ''));
+    for (const s of selects117) {
+      const cur117 = s.value;
+      s.innerHTML = '';
+      s.append(el('option', { value: '' }, '— blanc —'));
+      for (const j of payes117) {
+        if (pris117.has(String(j.id)) && String(j.id) !== cur117) continue;
+        s.append(el('option', { value: String(j.id), ...(String(j.id) === cur117 ? { selected: '' } : {}) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}`));
+      }
+      s.value = cur117;
+    }
+  }
+  selects117.forEach(s => s.addEventListener('change', majOptions117));
+  majOptions117();
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+  document.body.append(overlay);
 }
 
 /* ---------- 17y. Fiche joueur en modale : gestion au clic sur la puce d un inscrit ---------- */

@@ -274,7 +274,7 @@ function structureBracket(tournoi, manchesMap) {
   return matchs;
 }
 
-function genererBracket(tournoi, joueurs, manchesMap, rng = Math.random) {
+function genererBracket(tournoi, joueurs, manchesMap, rng = Math.random, slotsFixes = null) { // 117: slotsFixes = tirage manuel (déjà validé)
   const taille = tournoi.taille;
   const tournoiId = tournoi.id;
 
@@ -298,7 +298,8 @@ function genererBracket(tournoi, joueurs, manchesMap, rng = Math.random) {
     const index = {}; // "WB:1:2" -> index dans structure
     structure.forEach((sm, i) => { index[`${sm.bracket}:${sm.tour}:${sm.position}`] = i; });
     // Tirage VRAIMENT aléatoire : joueurs + blancs mélangés dans les slots du tour 1 WB
-    const slots = appariementPremierTour(ids, taille, ids, rng);
+    // (117: slotsFixes = saisie manuelle du 1er tour fournie par la route admin, prioritaire sur le hasard)
+    const slots = slotsFixes || appariementPremierTour(ids, taille, ids, rng);
     for (let p = 1; p <= taille / 2; p++) {
       db.prepare('UPDATE match SET joueur1_id = ?, joueur2_id = ? WHERE id = ?')
         .run(slots[p - 1][0], slots[p - 1][1], idsReels[index[`WB:1:${p}`]]);
