@@ -58,6 +58,27 @@ function payloadClub17s(p, clubId) {
   return JSON.stringify({ ...p, url: urlClub17s(p.url, clubId) });
 }
 
+// 116: icône de la notification push = icône DU CLUB (17o/17t). /icone-<slug>.png ne sert un PNG que si le club a
+// une icône raster (champ icone PNG généré par le front, ou logo png/jpeg) ; sinon on met directement l icône
+// générique de l app (JAMAIS de 302 ici : le fetch d icône d une notif ne suit pas forcément les redirections).
+const ICONE_DATA_RE_116 = /^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+function urlIconeClub116(clubId) {
+  if (clubId == null) return '/icon-192.png';
+  const cl116 = db.prepare('SELECT slug, theme_json FROM club WHERE id = ?').get(clubId);
+  if (!cl116 || !cl116.slug) return '/icon-192.png';
+  let p116 = {}; try { p116 = JSON.parse(cl116.theme_json || '{}') || {}; } catch (e) { p116 = {}; }
+  const ic116 = typeof p116.icone === 'string' ? p116.icone : '';
+  const lg116 = typeof p116.logo === 'string' ? p116.logo : '';
+  if (ICONE_DATA_RE_116.test(ic116) || lg116.startsWith('data:image/png') || lg116.startsWith('data:image/jpeg'))
+    return '/icone-' + encodeURIComponent(cl116.slug) + '.png';
+  return '/icon-192.png';
+}
+// 116: ajoute icon+badge au payload (déjà stringifié) ; payload inchangé si JSON illisible
+function avecIcone116(payloadStr, clubId) {
+  const ic116 = urlIconeClub116(clubId);
+  try { const p = JSON.parse(payloadStr); p.icon = ic116; p.badge = ic116; return JSON.stringify(p); } catch (e) { return payloadStr; }
+}
+
 function subscribe(compteId, subscription, clubId) {
   if (!subscription || !subscription.endpoint || !subscription.keys) throw new Error('Subscription invalide');
   db.prepare(`INSERT INTO push_subscription (compte_id, club_id, endpoint, keys_json) VALUES (?, ?, ?, ?)
@@ -103,7 +124,8 @@ async function notifierMatchLance(m, pseudo1, pseudo2, tableNumero, codeMatch) {
     `).all(m.joueur1_id, m.joueur2_id, m.joueur1_id, m.joueur2_id, m.joueur1_id, m.joueur2_id, m.joueur1_id, m.joueur2_id);
     // payloads par langue du destinataire (compte.lang, defaut fr) : "Table" est identique fr/en
     // 17s: le club du tournoi (joueur -> tournoi -> club) dans l URL de la card
-    const urlMatch17s = urlClub17s(`/match.html?id=${m.id}`, clubIdDeJoueur17s(m.joueur1_id != null ? m.joueur1_id : m.joueur2_id));
+    const clubIdMatch116 = clubIdDeJoueur17s(m.joueur1_id != null ? m.joueur1_id : m.joueur2_id); // 116: même club pour l icône de la notif
+    const urlMatch17s = urlClub17s(`/match.html?id=${m.id}`, clubIdMatch116);
     const payloadMatch = {
       fr: JSON.stringify({
         title: '🎱 À toi de jouer !',
@@ -170,12 +192,12 @@ async function notifierMatchLance(m, pseudo1, pseudo2, tableNumero, codeMatch) {
     };
     for (const s of subsAmis) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, payloadAmi[s.lang] || payloadAmi.fr);
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloadAmi[s.lang] || payloadAmi.fr, clubIdMatch116));
       } catch (e) {}
     }
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, payloadMatch[s.lang] || payloadMatch.fr);
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloadMatch[s.lang] || payloadMatch.fr, clubIdMatch116));
       } catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) {
           db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); // abonnement mort
@@ -212,7 +234,8 @@ async function notifierProchainMatch17p(matchId) {
     adversaireDe17p[m.joueur1_id] = j2.pseudo;
     adversaireDe17p[m.joueur2_id] = j1.pseudo;
     // payloads par langue du destinataire (compte.lang, defaut fr), adversaire propre à chaque joueur
-    const urlProchain17s = urlClub17s('/match.html?id=' + m.id, clubIdDeJoueur17s(m.joueur1_id != null ? m.joueur1_id : m.joueur2_id)); // 17s: le club du tournoi dans l URL
+    const clubIdProch116 = clubIdDeJoueur17s(m.joueur1_id != null ? m.joueur1_id : m.joueur2_id); // 116: même club pour l icône de la notif
+    const urlProchain17s = urlClub17s('/match.html?id=' + m.id, clubIdProch116); // 17s: le club du tournoi dans l URL
     const titres17p = {
       fr: '🕐 Ton prochain match arrive',
       en: "🕐 Your next match is coming up",
@@ -232,7 +255,7 @@ async function notifierProchainMatch17p(matchId) {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: JSON.parse(s.keys_json) },
-          JSON.stringify({ title: titres17p[s.lang] || titres17p.fr, body: (corps17p[s.lang] || corps17p.fr)(adversaireDe17p[s.joueur_id], tableNum), url: urlProchain17s, tag: 'prochain-' + m.id })
+          avecIcone116(JSON.stringify({ title: titres17p[s.lang] || titres17p.fr, body: (corps17p[s.lang] || corps17p.fr)(adversaireDe17p[s.joueur_id], tableNum), url: urlProchain17s, tag: 'prochain-' + m.id }), clubIdProch116)
         );
         n++;
       } catch (e) {
@@ -312,7 +335,7 @@ async function notifierInscriptionAmi(compteId, pseudoAmi, tournoiNom, clubId) {
     let n = 0;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, payloads[s.lang] || payloads.fr);
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, clubId));
         n++;
       } catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) {
@@ -343,7 +366,7 @@ async function envoyerTous(payloadObj, clubId, autres) {
     let n = 0;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, traduits[s.lang] || payload);
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(traduits[s.lang] || payload, clubId));
         n++;
       } catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) {
@@ -386,7 +409,7 @@ async function envoyerAdminsClub(payloadObj, clubId, autres) {
     let n = 0;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, traduits[s.lang] || payload);
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(traduits[s.lang] || payload, clubId));
         n++;
       } catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) {
@@ -428,7 +451,7 @@ async function envoyerTest(compteId, langHint) {
   let n = 0;
   for (const s of subs) { // 17s: URL portant le club de CETTE souscription (inchangée si sans club)
     const p17s = payloadsTest[c.lang] || payloadsTest.fr;
-    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, JSON.stringify(s.club_id != null ? { ...p17s, url: urlClub17s(p17s.url, s.club_id) } : p17s)); n++; } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); } }
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(JSON.stringify(s.club_id != null ? { ...p17s, url: urlClub17s(p17s.url, s.club_id) } : p17s), s.club_id)); n++; } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); } }
   return { envoyes: n, subs: subs.length };
 }
 // simule le push "match d'un ami" pour un joueur donné (envoie à tous les comptes qui l'ont en ami ou suivent son pseudo)
@@ -450,7 +473,8 @@ async function envoyerTestAmi(joueurId) {
     WHERE j.id = ? AND s.compte_id IS NOT NULL
   `).all(joueurId, joueurId);
   // payloads bilingues selon la langue du destinataire (compte.lang, defaut fr)
-  const urlAccueil17s = urlClub17s('/', clubIdDeJoueur17s(joueurId)); // 17s: le club du joueur dans l URL
+  const clubIdAmiT116 = clubIdDeJoueur17s(joueurId); // 116: même club pour l icône de la notif
+  const urlAccueil17s = urlClub17s('/', clubIdAmiT116); // 17s: le club du joueur dans l URL
   const payloadsAmiTest = {
     fr: JSON.stringify({ title: "👥 Match d'un ami en cours (TEST)", body: `${j.pseudo} est en match — ceci est une notification de test`, url: urlAccueil17s, tag: 'test-ami-' + Date.now() }),
     en: JSON.stringify({ title: "👥 A friend's match is live (TEST)", body: `${j.pseudo} is playing — this is a test notification`, url: urlAccueil17s, tag: 'test-ami-' + Date.now() }),
@@ -459,7 +483,7 @@ async function envoyerTestAmi(joueurId) {
     de: JSON.stringify({ title: "👥 Spiel eines Freundes läuft (TEST)", body: `${j.pseudo} spielt gerade — dies ist eine Testbenachrichtigung`, url: urlAccueil17s, tag: 'test-ami-' + Date.now() }),
   };
   let n = 0;
-  for (const s of subs) { try { await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, payloadsAmiTest[s.lang] || payloadsAmiTest.fr); n++; } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); } }
+  for (const s of subs) { try { await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloadsAmiTest[s.lang] || payloadsAmiTest.fr, clubIdAmiT116)); n++; } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); } }
   return { envoyes: n, ami_de: j.pseudo };
 }
 

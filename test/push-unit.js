@@ -251,6 +251,24 @@ const push = require('../src/push');
   const en82 = envois.find(e => e.endpoint === 'https://push.example/adm-' + c82d.lastInsertRowid);
   check('82: traduction selon compte.lang du destinataire', !!(en82 && en82.payload.title === 'en title'), JSON.stringify(envois.map(e => [e.endpoint, e.payload.title])));
 
+  // --- 116. icône du club dans la notif push ---
+  envois.length = 0;
+  comportement = 'ok';
+  const clubId116 = db.prepare('SELECT MIN(id) id FROM club').get().id;
+  const slug116 = db.prepare('SELECT slug FROM club WHERE id = ?').get(clubId116).slug;
+  db.prepare('UPDATE push_subscription SET club_id = ? WHERE club_id IS NULL').run(clubId116);
+  const png1x1_116 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  db.prepare('UPDATE club SET theme_json = ? WHERE id = ?').run(JSON.stringify({ icone: png1x1_116 }), clubId116);
+  await push.envoyerTous({ title: 't116', body: 'b', url: '/tournoi.html', tag: 'x116' }, clubId116);
+  check('116: club AVEC icône raster -> payload.icon = badge = /icone-<slug>.png', envois.length > 0 && envois.every(e => e.payload.icon === '/icone-' + slug116 + '.png' && e.payload.badge === '/icone-' + slug116 + '.png'), JSON.stringify(envois.map(e => e.payload.icon)));
+  db.prepare('UPDATE club SET theme_json = NULL WHERE id = ?').run(clubId116);
+  envois.length = 0;
+  await push.envoyerTous({ title: 't116b', body: 'b', url: '/tournoi.html', tag: 'x116b' }, clubId116);
+  check('116: club SANS icône -> payload.icon = badge = /icon-192.png (générique direct, pas de 302)', envois.length > 0 && envois.every(e => e.payload.icon === '/icon-192.png' && e.payload.badge === '/icon-192.png'), JSON.stringify(envois.map(e => e.payload.icon)));
+  envois.length = 0;
+  await push.envoyerTous({ title: 't116c', body: 'b', url: '/', tag: 'x116c' }, null);
+  check('116: clubId null -> icône générique /icon-192.png', envois.length > 0 && envois.every(e => e.payload.icon === '/icon-192.png'), JSON.stringify(envois.map(e => e.payload.icon)));
+
   db.close();
   for (const ext of ['', '-wal', '-shm']) { try { fs.unlinkSync(DB_PATH + ext); } catch (e) {} }
   console.log(`\n=== ${passed} OK / ${failed} ÉCHEC ===`);

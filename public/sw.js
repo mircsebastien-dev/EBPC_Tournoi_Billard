@@ -8,8 +8,8 @@ self.addEventListener('push', (e) => {
   const title = data.title || 'Pink City Billard';
   const options = {
     body: data.body || '',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: data.icon || '/icon-192.png', // 116: icône du club envoyée par le serveur dans le payload, repli icône générique
+    badge: data.badge || '/icon-192.png',
     tag: data.tag || 'pcb',
     renotify: true,
     data: { url: data.url || '/' },
