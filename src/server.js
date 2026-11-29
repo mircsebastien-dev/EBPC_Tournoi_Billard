@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs'); // 115: lecture des pages .html pour injecter les <link> splash dans le <head> initial
 const crypto = require('crypto');
 const { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37 } = require('./db');
 const bracket = require('./bracket');
@@ -301,6 +302,35 @@ app.get('/manifest-:slug17t.webmanifest', (req, res) => {
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
     ],
   }));
+});
+// 115. Splash iOS dans le HTML INITIAL : Safari ne lit apple-touch-startup-image qu'au parse du <head>,
+// les liens poses en JS (common.js 17q) arrivaient trop tard -> le splash n'a jamais marche. Ici on sert les
+// pages .html nous-memes (avant express.static) avec les <link> splash du club résolu (host/?club=/X-Club).
+const TAILLES_SPLASH_115 = [[320,568,2,640,1136],[375,667,2,750,1334],[375,812,3,1125,2436],[390,844,3,1170,2532],[393,852,3,1179,2556],[414,736,3,1242,2208],[414,896,2,828,1792],[414,896,3,1242,2688],[428,926,3,1284,2778],[430,932,3,1290,2796]];
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  let p115 = req.path === '/' ? '/index.html' : req.path;
+  if (!p115.endsWith('.html')) return next();
+  const racinePub = path.join(__dirname, '..', 'public');
+  const fichier115 = path.join(racinePub, p115);
+  if (!fichier115.startsWith(racinePub + path.sep)) return next();
+  fs.readFile(fichier115, (err, data) => {
+    if (err) return next(); // 404 gere par la suite
+    const slugQ115 = String(req.headers['x-club'] || req.query.club || '').trim();
+    let club115 = slugQ115 ? clubParSlug(slugQ115) : null;
+    if (!club115) club115 = clubDepuisHote20(req.headers.host) || clubParDefaut();
+    const p115s = club115 && club115.slug ? encodeURIComponent(club115.slug) : '';
+    const liens115 = TAILLES_SPLASH_115.map((d) => {
+      const media = `screen and (device-width: ${d[0]}px) and (device-height: ${d[1]}px) and (-webkit-device-pixel-ratio: ${d[2]})`;
+      const href = p115s ? `/splash/${p115s}/${d[3]}x${d[4]}.png` : `/api/club-splash?w=${d[3]}&h=${d[4]}`;
+      return `<link rel="apple-touch-startup-image" media="${media}" href="${href}">`;
+    }).join('\n');
+    let body = data.toString('utf8');
+    if (body.includes('</head>')) body = body.replace('</head>', liens115 + '\n</head>');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store, must-revalidate');
+    res.send(body);
+  });
 });
 app.use(express.static(path.join(__dirname, '..', 'public'), {
   setHeaders: (res, filePath) => {
