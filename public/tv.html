@@ -77,16 +77,16 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 .tv-bottom .tv-qr { position: static; pointer-events: auto; }
 .tv-flash { display: none; position: static; flex: 1 1 auto; min-width: 0; height: 64px; container-type: size; align-items: center; background: #c1121f; /* 125: container de taille fixe (64px) -> le texte se taille en cqh PAR RAPPORT AU BANDEAU ; 101: breaking news TOUJOURS rouge #c1121f + blanc, jamais la couleur d accent du club (couleurs fixees ici, hors variables thematiques) */ border-radius: 12px; overflow: hidden; box-shadow: 0 6px 28px rgba(193,18,31,.5); }
 .tv-flash.on { display: flex; }
-.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: 24px; font-size: 37cqh; letter-spacing: .08em; } /* 125: px fixe en repli, cqh (37% du bandeau) sinon */
+.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: 18px; font-size: 28cqh; letter-spacing: .08em; } /* 125 + 127: px fixe en repli, cqh (28% du bandeau, -25%) sinon */
 .tv-flash-viewport { flex: 1 1 auto; height: 100%; overflow: hidden; display: flex; align-items: center; } /* 123: la perspective est sur .tv-flash-track (parent des spans), pas ici */
-.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: 44px; font-size: 68cqh; line-height: 1.15; perspective: 500px; } /* 125: 44px fixe en repli, 68cqh = 68% de la HAUTEUR DU BANDEAU (frame) -> le texte suit toujours le bandeau // 124: taille FIXE 44px dans un bandeau FIXE 64px (~70% de la hauteur, quoi que vaille la largeur de la fenêtre) + perspective sur la piste = vrai relief 3D */
+.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: 33px; font-size: 51cqh; line-height: 1.15; perspective: 500px; } /* 125 + 127: 33px fixe en repli, 51cqh = 51% de la HAUTEUR DU BANDEAU (frame ; -25% vs les 68% de 125) -> le texte suit toujours le bandeau // 124: taille FIXE dans un bandeau FIXE 64px + perspective sur la piste = vrai relief 3D */
 .tv-flash-track.scroll { animation: tvflash 40s linear infinite; } /* 86 v2: défilement lent, seulement si le texte déborde */
 @keyframes tvflash { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* 122: effet "aéroport" au changement de message du bandeau flash : chaque caractère se retourne en cascade (split-flap) */
 .tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 0; animation: tvflapchar .5s cubic-bezier(.3,.7,.4,1) backwards; background: linear-gradient(180deg, rgba(255,255,255,.12) 0 50%, rgba(0,0,0,.22) 50% 100%); border-radius: 3px; } /* 124: carte split-flap, ligne de partage 50%, anim 0.5s */
 .tv-flash-track .flapchar.dup { animation: none; } /* copie pour la boucle horizontale : pas d anim */
 @keyframes tvflapchar { 0% { transform: rotateX(-90deg); opacity: 0; } 55% { transform: rotateX(12deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } } /* 124: rabat qui tombe du haut (-90°) avec overshoot */
-@media (max-width: 900px) { .tv-flash { height: 52px; } .tv-flash-track { font-size: 30px; font-size: 65cqh; } } /* 125 */
+@media (max-width: 900px) { .tv-flash { height: 52px; } .tv-flash-track { font-size: 22px; font-size: 49cqh; } } /* 125 + 127: -25% */
 </style>
 </head>
 <body class="tv">
@@ -135,7 +135,7 @@ let state = null;
 let slideIdx = 0;
 let timer = null;
 let prevSlideIdx119 = -1; // 119: pour ne jouer l animation flap QUE au changement de page
-const SLIDE_MS = 10000; // 21a + 119: 10 s entre chaque page TV (40 matchs = 4 pages, cycle 40 s) ; une page seule ne tourne pas
+const SLIDE_MS = 15000; // 21a + 119 + 127: 15 s entre chaque page TV (40 matchs = 4 pages, cycle 60 s) ; une page seule ne tourne pas
 
 function slidesList() {
   const t = state && state.actif;
@@ -157,7 +157,7 @@ function slidesList() {
 let flashIdx122 = 0;   // index du message affiché dans la rotation
 let flashTxt122 = '';   // dernier texte affiché (évite de rejouer l'anim à chaque rendu SSE)
 let flashCle122 = '';   // empreinte des messages courants (nouveau message en tête -> on repart du plus récent)
-const FLASH_ROT_MS_122 = 8000; // 8 s par message dans le bandeau
+const FLASH_ROT_MS_122 = 12000; // 127: 12 s par message dans le bandeau
 function msgsFlash122() {
   const l = state && state.actif ? lignesFil(state.actif) : [];
   return l.slice(0, 3).map(x => x.parties.map(y => globalThis.t(y)).join(' ')).filter(Boolean); // les 3 derniers
@@ -294,7 +294,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   const elc = document.getElementById('tv-clock');
   const maj = () => { if (elc) elc.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
   maj(); setInterval(maj, 10000);
-  setInterval(() => { const m = msgsFlash122(); if (m.length > 1) flashIdx122 = (flashIdx122 + 1) % m.length; majFlash122(m); }, FLASH_ROT_MS_122); // 122: rotation du bandeau flash, 1 message / 8 s
+  setInterval(() => { const m = msgsFlash122(); if (m.length > 1) flashIdx122 = (flashIdx122 + 1) % m.length; majFlash122(m); }, FLASH_ROT_MS_122); // 122 + 127: rotation du bandeau flash, 1 message / 12 s
 })();
 
 let prevTermine = new Set();

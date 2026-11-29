@@ -1146,6 +1146,21 @@ const I18N_DYN = [
   [/^🔥 (.+) lance une série de (\d+) victoires$/, "🔥 $1 starts a streak of $2 wins"],
   [/^🔥 (.+) enchaîne (\d+) victoires d'affilée$/, "🔥 $1 strings together $2 wins in a row"],
   [/^🔥 (.+) est imbattable : (\d+) victoires de suite$/, "🔥 $1 is unstoppable: $2 straight wins"],
+  [/^(.+) laisse parler son billard contre (.+) (\d+)-(\d+)$/, "$1 lets his cue do the talking against $2 $3-$4"],
+  [/^(.+) prend le contrôle de la table face à (.+) (\d+)-(\d+)$/, "$1 takes control of the table against $2 $3-$4"],
+  [/^(.+) passe son tour, (.+) continue sa route$/, "$1 sits this one out, $2 carries on"],
+  [/^(.+) forfait, (.+) avance$/, "$1 forfeits, $2 moves on"],
+  [/^🏆 (.+) écrit son nom au tableau du club !$/, "🏆 $1 writes his name on the club board!"],
+  [/^🏆 La finale rend son verdict : (.+) champion !$/, "🏆 The final delivers its verdict: $1 champion!"],
+  [/^Dernier acte à la table (\d+) : (.+) contre (.+), tout se joue !$/, "Final act at table $1: $2 vs $3, everything is decided!"],
+  [/^À la table (\d+), (.+) et (.+) jouent la manche qui décide tout !$/, "At table $1, $2 and $3 play the frame that decides it all!"],
+  [/^Tout se joue maintenant entre (.+) et (.+) !$/, "It all comes down to $1 and $2 now!"],
+  [/^🔥 (.+) et (.+) dos à dos, personne ne lâche !$/, "🔥 $1 and $2 back to back, neither gives an inch!"],
+  [/^🔥 Match nul au bilan entre (.+) et (.+) : la revanche s'impose !$/, "🔥 Even record between $1 and $2: the decider is on!"],
+  [/^🔥 (.+) contre (.+) : la revanche est là !$/, "🔥 $1 vs $2: the revenge is on!"],
+  [/^🔥 (.+) a une revanche à prendre sur (.+) !$/, "🔥 $1 has a score to settle with $2!"],
+  [/^🔥 (.+) monte en puissance : (\d+) victoires d'affilée$/, "🔥 $1 building momentum: $2 straight wins"],
+  [/^🔥 (.+) en feu : (\d+) succès consécutifs$/, "🔥 $1 on fire: $2 wins in a row"],
 ];
 // --- i18n ES : dictionnaire espagnol (cles = textes fr, meme jeu que I18N) + remplacements dynamiques ---
 const I18N_ES = {
@@ -1909,6 +1924,21 @@ const REPS_DYN_ES = [
   "🔥 $1 empieza una racha de $2 victorias",
   "🔥 $1 encadena $2 victorias seguidas",
   "🔥 $1 es imparable: $2 victorias seguidas",
+  "$1 deja que su taco hable contra $2 $3-$4",
+  "$1 toma el control de la mesa contra $2 $3-$4",
+  "$1 pasa esta, $2 sigue adelante",
+  "$1 forfait, $2 avanza",
+  "🏆 ¡$1 graba su nombre en el cuadro del club!",
+  "🏆 La final da su veredicto: ¡$1 campeón!",
+  "Acto final en la mesa $1: $2 contra $3, ¡todo se decide!",
+  "En la mesa $1, $2 y $3 juegan la jugada que lo decide todo",
+  "¡Todo se juega ahora entre $1 y $2!",
+  "🔥 $1 y $2 espalda con espalda, ¡nadie cede!",
+  "🔥 Balance nulo entre $1 y $2: ¡el desempate está servido!",
+  "🔥 $1 contra $2: ¡la revancha está servida!",
+  "🔥 $1 tiene una revancha pendiente con $2",
+  "🔥 $1 tomando carrerilla: $2 victorias seguidas",
+  "🔥 $1 en racha: $2 victorias seguidas",
 ];
 
 // --- i18n IT : dictionnaire italien (cles = textes fr, meme jeu que I18N) + remplacements dynamiques ---
@@ -2673,6 +2703,21 @@ const REPS_DYN_IT = [
   "🔥 $1 inizia una serie di $2 vittorie",
   "🔥 $1 colleziona $2 vittorie di fila",
   "🔥 $1 è imbattibile: $2 vittorie di fila",
+  "$1 lascia parlare la sua stecca contro $2 $3-$4",
+  "$1 prende il controllo del tavolo contro $2 $3-$4",
+  "$1 passa, $2 continua",
+  "$1 forfait, $2 avanza",
+  "🏆 $1 scrive il suo nome sulla tabella del club!",
+  "🏆 La finale dà il verdetto: $1 campione!",
+  "Ultimo atto al tavolo $1: $2 contro $3, tutto si decide!",
+  "Al tavolo $1, $2 e $3 giocano la frame decisiva!",
+  "Tutto si decide ora tra $1 e $2!",
+  "🔥 $1 e $2 schiena a schiena, nessuno cede!",
+  "🔥 Pareggio tra $1 e $2: lo spareggio è servito!",
+  "🔥 $1 contro $2: la rivincita è servita!",
+  "🔥 $1 ha un conto in sospeso con $2",
+  "🔥 $1 in crescendo: $2 vittorie di fila",
+  "🔥 $1 in fiamme: $2 vittorie di fila",
 ];
 
 // --- i18n DE : dictionnaire allemand (cles = textes fr, meme jeu que I18N) + remplacements dynamiques ---
@@ -3437,6 +3482,21 @@ const REPS_DYN_DE = [
   "🔥 $1 startet eine Serie von $2 Siegen",
   "🔥 $1 reiht $2 Siege aneinander",
   "🔥 $1 ist unaufhaltsam: $2 Siege in Folge",
+  "$1 lässt sein Queue gegen $2 $3-$4 sprechen",
+  "$1 übernimmt den Tisch gegen $2 $3-$4",
+  "$1 passt, $2 zieht weiter",
+  "$1 forfait, $2 rückt vor",
+  "🏆 $1 schreibt seinen Namen auf die Clubtafel!",
+  "🏆 Das Finale fällt das Urteil: $1 Champion!",
+  "Letzter Akt an Tisch $1: $2 gegen $3, alles ist entschieden!",
+  "An Tisch $1 spielen $2 und $3 das alles entscheidende Frame!",
+  "Jetzt entscheidet sich alles zwischen $1 und $2!",
+  "🔥 $1 und $2 Kopf an Kopf, keiner gibt nach!",
+  "🔥 Ausgeglichen zwischen $1 und $2: das Entscheidungsspiel steht an!",
+  "🔥 $1 gegen $2: die Revanche steht an!",
+  "🔥 $1 hat mit $2 noch eine Rechnung offen",
+  "🔥 $1 legt zu: $2 Siege in Folge",
+  "🔥 $1 in Serie: $2 Siege hintereinander",
 ];
 
 ;
@@ -4196,6 +4256,8 @@ function lignesFil(tv) {
     `🏆 ${tv.champion.pseudo} a eu le dernier mot : le titre est à lui !`,
     `🏆 ${tv.champion.pseudo} entre au palmarès du club !`,
     `🏆 ${tv.champion.pseudo} règne sur le tournoi !`,
+    `🏆 ${tv.champion.pseudo} écrit son nom au tableau du club !`,
+    `🏆 La finale rend son verdict : ${tv.champion.pseudo} champion !`,
   ])] });
   // instants chauds : la belle (manche décisive en cours, les deux à une manche du match)
   const belles = new Set();
@@ -4211,12 +4273,15 @@ function lignesFil(tv) {
             `Tous debout : ${m.joueur1.pseudo} et ${m.joueur2.pseudo} disputent la belle à la table ${m.table} !`,
             `Le tournoi se joue maintenant : ${m.joueur1.pseudo} et ${m.joueur2.pseudo} à la belle à la table ${m.table} !`,
             `Dernière manche pour ${m.joueur1.pseudo} et ${m.joueur2.pseudo} à la table ${m.table} !`,
+            `Dernier acte à la table ${m.table} : ${m.joueur1.pseudo} contre ${m.joueur2.pseudo}, tout se joue !`,
+            `À la table ${m.table}, ${m.joueur1.pseudo} et ${m.joueur2.pseudo} jouent la manche qui décide tout !`,
           ])
         : filPick(String(m.id) + 'b', [
             `Suspense : ${m.joueur1.pseudo} et ${m.joueur2.pseudo} sont à la belle`,
             `La belle entre ${m.joueur1.pseudo} et ${m.joueur2.pseudo} !`,
             `Ça se joue à la belle entre ${m.joueur1.pseudo} et ${m.joueur2.pseudo} !`,
             `Manche décisive entre ${m.joueur1.pseudo} et ${m.joueur2.pseudo} !`,
+            `Tout se joue maintenant entre ${m.joueur1.pseudo} et ${m.joueur2.pseudo} !`,
           ])] });
     }
   }
@@ -4235,6 +4300,8 @@ function lignesFil(tv) {
         `🔥 Égalité parfaite avant ce round : ${m.joueur1.pseudo} vs ${m.joueur2.pseudo} !`,
         `🔥 Vieilles connaissances dos à dos : ${m.joueur1.pseudo} et ${m.joueur2.pseudo} se retrouvent !`,
         `🔥 Rien à départager : ${m.joueur1.pseudo} et ${m.joueur2.pseudo} rejouent leur histoire !`,
+        `🔥 ${m.joueur1.pseudo} et ${m.joueur2.pseudo} dos à dos, personne ne lâche !`,
+        `🔥 Match nul au bilan entre ${m.joueur1.pseudo} et ${m.joueur2.pseudo} : la revanche s'impose !`,
       ]));
     } else {
       const dom = h.v1 < h.v2 ? m.joueur1 : m.joueur2;   // bilan défavorable contre lui : une revanche à prendre
@@ -4247,6 +4314,8 @@ function lignesFil(tv) {
         `🔥 À ${dom.pseudo} de trouver la faille face à ${adv.pseudo} !`,
         `🔥 Un compte à régler pour ${dom.pseudo} face à ${adv.pseudo} !`,
         `🔥 Ce match sent la revanche : ${dom.pseudo} défie ${adv.pseudo} !`,
+        `🔥 ${dom.pseudo} contre ${adv.pseudo} : la revanche est là !`,
+        `🔥 ${dom.pseudo} a une revanche à prendre sur ${adv.pseudo} !`,
       ]));
       parties.push(`${adv.pseudo} mène ${Math.max(h.v1, h.v2)}-${Math.min(h.v1, h.v2)}`);
     }
@@ -4276,6 +4345,8 @@ function lignesFil(tv) {
       `🔥 ${x.pseudo} lance une série de ${x.n} victoires`,
       `🔥 ${x.pseudo} enchaîne ${x.n} victoires d'affilée`,
       `🔥 ${x.pseudo} est imbattable : ${x.n} victoires de suite`,
+      `🔥 ${x.pseudo} monte en puissance : ${x.n} victoires d'affilée`,
+      `🔥 ${x.pseudo} en feu : ${x.n} succès consécutifs`,
     ])] });
   }
   // faits : fins de match (les byes contre blanc ne font pas de ligne), plus récents d'abord
@@ -4302,6 +4373,8 @@ function lignesFil(tv) {
         `forfait de ${p.pseudo}, ${g.pseudo} avance sans jouer`,
         `${p.pseudo} ne se présente pas, ${g.pseudo} passe au tour suivant`,
         `forfait de ${p.pseudo} : ${g.pseudo} file au tour suivant`,
+        `${p.pseudo} passe son tour, ${g.pseudo} continue sa route`,
+        `${p.pseudo} forfait, ${g.pseudo} avance`,
       ]));
         if (revancheF) parties.push(revancheF);
       }
@@ -4314,6 +4387,8 @@ function lignesFil(tv) {
           `${g.pseudo} écarte ${p.pseudo} ${gs}-${ps}`,
           `${g.pseudo} surclasse ${p.pseudo} ${gs}-${ps}`,
           `${g.pseudo} fait la loi face à ${p.pseudo} ${gs}-${ps}`,
+          `${g.pseudo} laisse parler son billard contre ${p.pseudo} ${gs}-${ps}`,
+          `${g.pseudo} prend le contrôle de la table face à ${p.pseudo} ${gs}-${ps}`,
         ]));
         if (ps === m.manches - 1) parties.push('· après la belle');   // trace persistante : la manche décisive a départagé les deux
         if (revancheF) parties.push(revancheF);
