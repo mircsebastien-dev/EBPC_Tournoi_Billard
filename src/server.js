@@ -9,6 +9,7 @@ const comptes = require('./comptes');
 const QRCode = require('qrcode');
 const push = require('./push');
 const { traduireErreur } = require('./i18n');
+const MAX_TABLES = 64; // 118: plafond de tables par tournoi (grande salle ~40 tables ; au-delà -> 400 explicite, jamais de clamp silencieux)
 
 // robustesse process: on logue sans crasher (écritures SQLite synchrones + WAL = état toujours cohérent)
 process.on('unhandledRejection', (e) => console.error('[unhandledRejection]', e));
@@ -1283,6 +1284,7 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
     if (consTours81 > bracket.log2int(Number(taille)) - 1) return res.status(400).json({ error: `Trop de tours de consolante pour une taille de ${taille} (max ${bracket.log2int(Number(taille)) - 1})` });
   }
   const nbTables19d = Math.max(1, Number(nb_tables) || 8);
+  if (nbTables19d > MAX_TABLES) return res.status(400).json({ error: `Trop de tables : ${MAX_TABLES} max par tournoi (reçu ${nbTables19d})` }); // 118
   let zoneSave19d = null;
   if (req.body.zone_tables != null && typeof req.body.zone_tables !== 'string') {
     return res.status(400).json({ error: 'Zone de tables invalide (attendu : ex 1-4 ou 1,3)' });
@@ -1406,7 +1408,8 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   const setDate = (typeof date_heure === 'string' && date_heure.trim()) ? date_heure.trim().slice(0, 16) : t.date_heure;
   const setLieu = (typeof lieu === 'string') ? (lieu.trim() ? lieu.trim().slice(0, 200) : t.lieu) : t.lieu;
   // En cours : nom/têtes/ajustement verrouillés, mais nb_tables modifiable (ajout ou retrait de tables LIBRES)
-  const nbCible = Math.max(1, Math.min(20, Number(nb_tables) || t.nb_tables));
+  const nbCible = Math.max(1, Number(nb_tables) || t.nb_tables);
+  if (nbCible > MAX_TABLES) return res.status(400).json({ error: `Trop de tables : ${MAX_TABLES} max par tournoi (reçu ${Number(nb_tables)})` }); // 118: plus de clamp silencieux à 20
   if (enCours && nbCible !== t.nb_tables) {
     const rows = db.prepare('SELECT id, numero FROM table_billard WHERE tournoi_id = ? ORDER BY numero').all(t.id);
     const occupees = new Set(db.prepare(`SELECT table_id FROM match WHERE tournoi_id = ? AND etat = 'en_cours' AND table_id IS NOT NULL`).all(t.id).map(r => r.table_id));

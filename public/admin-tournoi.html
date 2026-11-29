@@ -94,7 +94,7 @@ function renderCreer() {
       el('div', {}, el('label', { for: 'format' }, 'Format'), el('select', { id: 'format' }, el('option', { value: 'simple' }, 'Élimination directe'), el('option', { value: 'double', selected: '' }, 'Double KO + tableau final'))),
       el('div', {}, el('label', { for: 'dko' }, 'Double KO sur'), el('select', { id: 'dko' }, [1, 2, 3].map(n => el('option', { value: n, ...(n === 2 ? { selected: '' } : {}) }, `${n} tour${n > 1 ? 's' : ''}`))))),
     el('div', { class: 'row' },
-      el('div', {}, el('label', { for: 'nbtables' }, 'Tables'), el('input', { id: 'nbtables', type: 'number', value: 8, min: 1, max: 20 })),
+      el('div', {}, el('label', { for: 'nbtables' }, 'Tables'), el('input', { id: 'nbtables', type: 'number', value: 8, min: 1, max: 64 })),
       el('div', { style: 'flex:1 1 170px' }, el('label', { for: 'zone' }, '🎯 Zone de tables'), el('input', { id: 'zone', placeholder: 'ex : 1-4 ou 5-8 (vide = toutes)', maxlength: 60 })),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'tds', type: 'checkbox', class: 'toggle-mini' }), 'Têtes de série')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'auto', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Ajuster auto la taille au nombre de payés')),
@@ -175,7 +175,7 @@ function ouvrirCreation19c(t) { // modale (même pattern que 17y/24a) : la saisi
       el('div', {}, el('label', { for: 'format' }, 'Format'), el('select', { id: 'format' }, el('option', { value: 'simple' }, 'Élimination directe'), el('option', { value: 'double', selected: '' }, 'Double KO + tableau final'))),
       el('div', {}, el('label', { for: 'dko' }, 'Double KO sur'), el('select', { id: 'dko' }, [1, 2, 3].map(n => el('option', { value: n, ...(n === 2 ? { selected: '' } : {}) }, `${n} tour${n > 1 ? 's' : ''}`))))),
     el('div', { class: 'row' },
-      el('div', {}, el('label', { for: 'nbtables' }, 'Tables'), el('input', { id: 'nbtables', type: 'number', value: 8, min: 1, max: 20 })),
+      el('div', {}, el('label', { for: 'nbtables' }, 'Tables'), el('input', { id: 'nbtables', type: 'number', value: 8, min: 1, max: 64 })),
       el('div', { style: 'flex:1 1 170px' }, el('label', { for: 'zone' }, '🎯 Zone de tables'), el('input', { id: 'zone', placeholder: 'ex : 1-4 ou 5-8 (vide = toutes)', maxlength: 60 })),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'tds', type: 'checkbox', class: 'toggle-mini' }), 'Têtes de série')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'auto', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Ajuster auto la taille au nombre de payés')),
@@ -532,7 +532,7 @@ function renderTournoi(t) {
   main.append(el('div', { class: 'panel' },
     el('h2', {}, '🎱 Tables disponibles'),
     el('div', { class: 'row' },
-      el('div', {}, el('label', { for: 'edit-nbtables' }, 'Nombre de tables'), el('input', { id: 'edit-nbtables', type: 'number', value: tn.nb_tables, min: 1, max: 20 })),
+      el('div', {}, el('label', { for: 'edit-nbtables' }, 'Nombre de tables'), el('input', { id: 'edit-nbtables', type: 'number', value: tn.nb_tables, min: 1, max: 64 })),
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: majTables }, 'Enregistrer')),
       el('span', { class: 'muted small', style: 'align-self:center' }, `${t.tables.length} tables créées · ${t.tables.length - t.matchs.filter(m => m.etat === 'en_cours' && m.table != null).length} libres`))));
 
