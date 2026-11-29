@@ -161,9 +161,12 @@ function render() {
   // ---- Uniquement les matchs EN COURS ----
   const enCours = t.matchs.filter(m => m.etat === 'en_cours');
   if (enCours.length > 0) {
+    const MAX_DIRECT_120 = 12; // 120: comme la TV (12 matchs/page, 21a/119), l accueil n affiche pas 40 cards d un coup
     main.append(el('div', { class: 'panel' },
       el('h2', {}, `🔴 En direct (${enCours.length})`),
-      el('div', { class: 'matchs-grid' }, enCours.map(m => matchCard(m, { t, onClick: () => location.href = matchUrl(m) })))));
+      el('div', { class: 'matchs-grid' }, enCours.slice(0, MAX_DIRECT_120).map(m => matchCard(m, { t, onClick: () => location.href = matchUrl(m) }))),
+      enCours.length > MAX_DIRECT_120 ? el('div', { style: 'text-align:center;margin-top:10px' },
+        el('a', { href: '/tv.html', class: 'small' }, `+${enCours.length - MAX_DIRECT_120} autres matchs en direct — voir l'écran TV →`)) : null));
   }
 
   // ---- Fil du tournoi (3 dernières lignes, « Voir tout » pour étendre) ----
