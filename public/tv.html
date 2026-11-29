@@ -8,13 +8,13 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
 body.tv { background: #050508; overflow: hidden; }
-body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; } // 86 v3 + 119: 184px reserves en bas = .tv-bottom (bottom:44px + QR 130px = 174px + marge) -> les cards ne passent JAMAIS sous le QR/le flash
-@media (max-width: 900px) { body.tv main { padding: 0 0 124px; } } // 119: petit ecran = QR 64px -> 124px suffisent
+body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; } /* 86 v3 + 119: 184px reserves en bas = .tv-bottom (bottom:44px + QR 130px = 174px + marge) -> les cards ne passent JAMAIS sous le QR/le flash */
+@media (max-width: 900px) { body.tv main { padding: 0 0 124px; } } /* 119: petit ecran = QR 64px -> 124px suffisent */
 .slide { display: none; width: 100%; text-align: center; padding: 20px; animation: fadein 0.5s; }
 .slide.on { display: block; }
 @keyframes fadein { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
 /* 119: animation "aeroport" (split-flap) au changement de page TV : les cartes du slide actif se retournent en cascade */
-.slide.flap { perspective: 900px; animation: none; } // le fadein global est remplace par le flap des cartes
+.slide.flap { perspective: 900px; animation: none; } /* le fadein global est remplace par le flap des cartes */
 .slide.flap .tv-live-cell, .slide.flap .tv-next-title, .slide.flap .tv-vs, .slide.flap .tv-big, .slide.flap .tv-qr-big { transform-origin: 50% 0; animation: tvflap .45s cubic-bezier(.3,.7,.4,1) backwards; }
   .slide.flap .tv-live-cell:nth-child(1) { animation-delay: 0.000s; }
   .slide.flap .tv-live-cell:nth-child(2) { animation-delay: 0.045s; }
@@ -41,7 +41,7 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 .tv-next-list.scrolling { animation: tvscroll 12s linear infinite; }
 @keyframes tvscroll { 0% { transform: translateY(0); } 80% { transform: translateY(calc(-100% + 45vh)); } 100% { transform: translateY(calc(-100% + 45vh)); } }
 #tv-clock { position: fixed; top: 74px; right: 18px; z-index: 50; color: var(--text); font-size: clamp(20px, 3vw, 34px); font-weight: 700; font-variant-numeric: tabular-nums; opacity: .9; pointer-events: none; }
-#tv-page { position: fixed; top: 74px; left: 18px; z-index: 50; color: var(--pink-soft); background: rgba(11,11,16,.75); border: 1px solid var(--line); border-radius: 999px; padding: 5px 16px; font-size: clamp(16px, 2.4vw, 28px); font-weight: 800; pointer-events: none; } // 121: « Page X/Y » bien visible pour rendre la rotation explicite
+#tv-page { position: fixed; top: 74px; left: 18px; z-index: 50; color: var(--pink-soft); background: rgba(11,11,16,.75); border: 1px solid var(--line); border-radius: 999px; padding: 5px 16px; font-size: clamp(16px, 2.4vw, 28px); font-weight: 800; pointer-events: none; } /* 121: « Page X/Y » bien visible pour rendre la rotation explicite */
 #rotate-overlay { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(5,5,8,0.96); color: var(--text); flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 20px; }
 #rotate-overlay .big { font-size: clamp(40px, 10vw, 90px); }
 #rotate-overlay .small { color: var(--muted); font-size: clamp(16px, 3vw, 26px); }
@@ -77,16 +77,16 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 .tv-bottom .tv-qr { position: static; pointer-events: auto; }
 .tv-flash { display: none; position: static; flex: 1 1 auto; min-width: 0; height: 64px; container-type: size; align-items: center; background: #c1121f; /* 125: container de taille fixe (64px) -> le texte se taille en cqh PAR RAPPORT AU BANDEAU ; 101: breaking news TOUJOURS rouge #c1121f + blanc, jamais la couleur d accent du club (couleurs fixees ici, hors variables thematiques) */ border-radius: 12px; overflow: hidden; box-shadow: 0 6px 28px rgba(193,18,31,.5); }
 .tv-flash.on { display: flex; }
-.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: 24px; font-size: 37cqh; letter-spacing: .08em; } // 125: px fixe en repli, cqh (37% du bandeau) sinon
-.tv-flash-viewport { flex: 1 1 auto; height: 100%; overflow: hidden; display: flex; align-items: center; } // 123: la perspective est sur .tv-flash-track (parent des spans), pas ici
-.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: 44px; font-size: 68cqh; line-height: 1.15; perspective: 500px; } // 125: 44px fixe en repli, 68cqh = 68% de la HAUTEUR DU BANDEAU (frame) -> le texte suit toujours le bandeau // 124: taille FIXE 44px dans un bandeau FIXE 64px (~70% de la hauteur, quoi que vaille la largeur de la fenêtre) + perspective sur la piste = vrai relief 3D
-.tv-flash-track.scroll { animation: tvflash 40s linear infinite; } // 86 v2: défilement lent, seulement si le texte déborde
+.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: 24px; font-size: 37cqh; letter-spacing: .08em; } /* 125: px fixe en repli, cqh (37% du bandeau) sinon */
+.tv-flash-viewport { flex: 1 1 auto; height: 100%; overflow: hidden; display: flex; align-items: center; } /* 123: la perspective est sur .tv-flash-track (parent des spans), pas ici */
+.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: 44px; font-size: 68cqh; line-height: 1.15; perspective: 500px; } /* 125: 44px fixe en repli, 68cqh = 68% de la HAUTEUR DU BANDEAU (frame) -> le texte suit toujours le bandeau // 124: taille FIXE 44px dans un bandeau FIXE 64px (~70% de la hauteur, quoi que vaille la largeur de la fenêtre) + perspective sur la piste = vrai relief 3D */
+.tv-flash-track.scroll { animation: tvflash 40s linear infinite; } /* 86 v2: défilement lent, seulement si le texte déborde */
 @keyframes tvflash { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* 122: effet "aéroport" au changement de message du bandeau flash : chaque caractère se retourne en cascade (split-flap) */
-.tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 0; animation: tvflapchar .5s cubic-bezier(.3,.7,.4,1) backwards; background: linear-gradient(180deg, rgba(255,255,255,.12) 0 50%, rgba(0,0,0,.22) 50% 100%); border-radius: 3px; } // 124: carte split-flap, ligne de partage 50%, anim 0.5s
-.tv-flash-track .flapchar.dup { animation: none; } // copie pour la boucle horizontale : pas d anim
-@keyframes tvflapchar { 0% { transform: rotateX(-90deg); opacity: 0; } 55% { transform: rotateX(12deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } } // 124: rabat qui tombe du haut (-90°) avec overshoot
-@media (max-width: 900px) { .tv-flash { height: 52px; } .tv-flash-track { font-size: 30px; font-size: 65cqh; } } // 125
+.tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 0; animation: tvflapchar .5s cubic-bezier(.3,.7,.4,1) backwards; background: linear-gradient(180deg, rgba(255,255,255,.12) 0 50%, rgba(0,0,0,.22) 50% 100%); border-radius: 3px; } /* 124: carte split-flap, ligne de partage 50%, anim 0.5s */
+.tv-flash-track .flapchar.dup { animation: none; } /* copie pour la boucle horizontale : pas d anim */
+@keyframes tvflapchar { 0% { transform: rotateX(-90deg); opacity: 0; } 55% { transform: rotateX(12deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } } /* 124: rabat qui tombe du haut (-90°) avec overshoot */
+@media (max-width: 900px) { .tv-flash { height: 52px; } .tv-flash-track { font-size: 30px; font-size: 65cqh; } } /* 125 */
 </style>
 </head>
 <body class="tv">
@@ -99,7 +99,7 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 <div id="tv-page"></div>
 <main id="slides"></main>
 <div class="tv-dots" id="dots"></div>
-<div id="tv-ver">v125</div>
+<div id="tv-ver">v126</div>
 <div class="tv-bottom">
 <div class="tv-flash" id="tv-flash"><div class="tv-flash-label">⚡ FLASH</div><div class="tv-flash-viewport"><div class="tv-flash-track" id="tv-flash-track"></div></div></div>
 <div class="tv-qr" title="Scanner pour ouvrir le site sur ton téléphone">
