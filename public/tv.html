@@ -41,6 +41,7 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 .tv-next-list.scrolling { animation: tvscroll 12s linear infinite; }
 @keyframes tvscroll { 0% { transform: translateY(0); } 80% { transform: translateY(calc(-100% + 45vh)); } 100% { transform: translateY(calc(-100% + 45vh)); } }
 #tv-clock { position: fixed; top: 74px; right: 18px; z-index: 50; color: var(--text); font-size: clamp(20px, 3vw, 34px); font-weight: 700; font-variant-numeric: tabular-nums; opacity: .9; pointer-events: none; }
+#tv-page { position: fixed; top: 74px; left: 18px; z-index: 50; color: var(--pink-soft); background: rgba(11,11,16,.75); border: 1px solid var(--line); border-radius: 999px; padding: 5px 16px; font-size: clamp(16px, 2.4vw, 28px); font-weight: 800; pointer-events: none; } // 121: « Page X/Y » bien visible pour rendre la rotation explicite
 #rotate-overlay { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(5,5,8,0.96); color: var(--text); flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 20px; }
 #rotate-overlay .big { font-size: clamp(40px, 10vw, 90px); }
 #rotate-overlay .small { color: var(--muted); font-size: clamp(16px, 3vw, 26px); }
@@ -90,6 +91,7 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
   <div id="nav"></div>
 </header>
 <div id="tv-clock"></div>
+<div id="tv-page"></div>
 <main id="slides"></main>
 <div class="tv-dots" id="dots"></div>
 <div class="tv-bottom">
@@ -165,7 +167,9 @@ function render() {
   const qrCoin = document.querySelector('.tv-qr');
   if (qrCoin) qrCoin.style.display = showBigQr ? 'none' : '';
   slides.forEach((s, i) => {
-    const div = el('div', { class: 'slide' + (i === slideIdx ? ' on' : '') + (i === slideIdx && pageChangee119 ? ' flap' : '') }); // 119: classe flap uniquement sur le slide actif quand la page change
+    dotsEl.append(el('span', { class: i === slideIdx ? 'on' : '' }));
+    if (i !== slideIdx) return; // 121: SEUL le slide actif entre dans le DOM -> jamais plus de 12 cards a l ecran, meme si le CSS display:none ne jouait pas
+    const div = el('div', { class: 'slide on' + (pageChangee119 ? ' flap' : '') }); // 119/121: flap uniquement quand la page change
     if (s.type === 'live-group') {
       const grid = el('div', { class: 'tv-live-grid' });
       // 21a: taille des cartes adaptée au nombre de matchs de la page (1-2: 1 colonne, 3-4: 2, 5-6: 3, 7-12: 4 ; --tvs resserre les textes au-delà de 8)
@@ -217,8 +221,10 @@ function render() {
         el('div', { class: 'tv-big', style: 'color:var(--muted);font-size:clamp(14px,2.4vw,24px)' }, siteUrl.replace(/^https?:\/\//, ''))));
     }
     slidesEl.append(div);
-    dotsEl.append(el('span', { class: i === slideIdx ? 'on' : '' }));
   });
+  // 121: indicateur de page explicite ("Page X/Y"), masque si une seule page
+  const pageInd121 = document.getElementById('tv-page');
+  if (pageInd121) { const np121 = slides.length > 1; pageInd121.style.display = np121 ? '' : 'none'; pageInd121.textContent = np121 ? `Page ${slideIdx + 1}/${slides.length}` : ''; }
 
   // 86. bandeau breaking news : la DERNIERE ligne du fil, maintenue jusqu'a la suivante, en bas a cote du QR
   const flash86 = document.getElementById('tv-flash');
