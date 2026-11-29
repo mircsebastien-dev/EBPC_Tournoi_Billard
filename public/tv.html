@@ -76,16 +76,16 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 .tv-bottom .tv-qr { position: static; pointer-events: auto; }
 .tv-flash { display: none; position: static; flex: 1 1 auto; min-width: 0; height: 64px; align-items: center; background: #c1121f; // 123: bandeau plus haut pour un texte TV bien gros /* 101: breaking news TOUJOURS rouge #c1121f + blanc, jamais la couleur d accent du club (couleurs fixees ici, hors variables thematiques) */ border-radius: 12px; overflow: hidden; box-shadow: 0 6px 28px rgba(193,18,31,.5); }
 .tv-flash.on { display: flex; }
-.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: clamp(16px, 2.6vw, 28px); letter-spacing: .08em; // 123 }
+.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: 24px; letter-spacing: .08em; // 124: px fixe comme le bandeau }
 .tv-flash-viewport { flex: 1 1 auto; height: 100%; overflow: hidden; display: flex; align-items: center; } // 123: la perspective est sur .tv-flash-track (parent des spans), pas ici
-.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: clamp(22px, 4.5vw, 46px); perspective: 500px; } // 123: texte TV bien lisible + perspective sur la piste (et pas le viewport) = vrai relief 3D des caractères
+.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: 44px; line-height: 1.15; perspective: 500px; } // 124: taille FIXE 44px dans un bandeau FIXE 64px (~70% de la hauteur, quoi que vaille la largeur de la fenêtre) + perspective sur la piste = vrai relief 3D
 .tv-flash-track.scroll { animation: tvflash 40s linear infinite; } // 86 v2: défilement lent, seulement si le texte déborde
 @keyframes tvflash { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* 122: effet "aéroport" au changement de message du bandeau flash : chaque caractère se retourne en cascade (split-flap) */
-.tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 100%; animation: tvflapchar .38s cubic-bezier(.3,.7,.4,1) backwards; background: linear-gradient(180deg, rgba(255,255,255,.12) 0 50%, rgba(0,0,0,.22) 50% 100%); border-radius: 3px; } // 123: carte split-flap avec ligne de partage à 50%
+.tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 0; animation: tvflapchar .5s cubic-bezier(.3,.7,.4,1) backwards; background: linear-gradient(180deg, rgba(255,255,255,.12) 0 50%, rgba(0,0,0,.22) 50% 100%); border-radius: 3px; } // 124: carte split-flap, ligne de partage 50%, anim 0.5s
 .tv-flash-track .flapchar.dup { animation: none; } // copie pour la boucle horizontale : pas d anim
-@keyframes tvflapchar { 0% { transform: rotateX(90deg); opacity: 0; } 60% { transform: rotateX(-12deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } }
-@media (max-width: 900px) { .tv-flash { height: 52px; } } // 123
+@keyframes tvflapchar { 0% { transform: rotateX(-90deg); opacity: 0; } 55% { transform: rotateX(12deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } } // 124: rabat qui tombe du haut (-90°) avec overshoot
+@media (max-width: 900px) { .tv-flash { height: 52px; } .tv-flash-track { font-size: 30px; } .tv-flash-label { font-size: 18px; } } // 124
 </style>
 </head>
 <body class="tv">
@@ -176,15 +176,16 @@ function majFlash122(msgs) {
   track.classList.remove('scroll');
   track.style.animationDuration = '';
   track.textContent = '';
-  for (let i = 0; i < txt.length; i++) { // 122: effet aéroport, chaque caractère se retourne en cascade
-    const sp = el('span', { class: 'flapchar' }, txt[i] === ' ' ? '\u00a0' : txt[i]);
-    sp.style.animationDelay = Math.min(i * 12, 700) + 'ms';
+  const chars124 = Array.from(txt); // 124: itération par POINT DE CODE -> les emojis (paires de substitution UTF-16) ne sont plus découpés
+  for (let i = 0; i < chars124.length; i++) { // 122: effet aéroport, chaque caractère se retourne en cascade
+    const sp = el('span', { class: 'flapchar' }, chars124[i] === ' ' ? '\u00a0' : chars124[i]);
+    sp.style.animationDelay = Math.min(i * 10, 900) + 'ms';
     track.append(sp);
   }
   const vp = flash.querySelector('.tv-flash-viewport');
   if (vp && track.scrollWidth > vp.clientWidth) { // trop long : copie + boucle horizontale lente (86 v2, keyframes tvflash en -50%)
     track.append(el('span', { class: 'flapchar dup' }, '   \u2022   '));
-    for (let i = 0; i < txt.length; i++) track.append(el('span', { class: 'flapchar dup' }, txt[i] === ' ' ? '\u00a0' : txt[i]));
+    for (let i = 0; i < chars124.length; i++) track.append(el('span', { class: 'flapchar dup' }, chars124[i] === ' ' ? '\u00a0' : chars124[i]));
     track.style.animationDuration = Math.max(30, Math.round(txt.length / 2)) + 's';
     track.classList.add('scroll');
   }
