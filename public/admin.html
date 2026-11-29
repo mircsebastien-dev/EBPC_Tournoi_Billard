@@ -67,7 +67,7 @@ function render() {
   main.append(el('div', { class: 'panel' },
     el('h2', {}, '🔗 Liens publics'),
     el('div', { class: 'row' },
-      el('a', { href: '/' }, el('button', { class: 'secondary' }, 'Accueil')),
+      el('a', { href: '/', onclick: () => accueilSansChoix129() }, el('button', { class: 'secondary' }, 'Accueil')), // 129: Accueil = liste des tournois ouverts
       el('a', { href: '/tableau.html' }, el('button', { class: 'secondary' }, 'Tableau')),
       el('a', { href: '/tv.html' }, el('button', { class: 'secondary' }, 'TV')),
       el('a', { href: '/stats.html' }, el('button', { class: 'secondary' }, 'Stats')),

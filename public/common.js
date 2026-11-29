@@ -78,6 +78,10 @@ function statutTournoi128(tn) {
   if (tn.inscriptions_cloturees) return { cls: 'cloture', label: '⏳ En attente du tirage au sort' };
   return { cls: 'inscription', label: '📝 Inscriptions ouvertes' };
 }
+// 129. Le bouton Accueil renvoie TOUJOURS à la vue d ensemble du club (liste des tournois ouverts, 128),
+// même si un tournoi est sélectionné/mémorisé : on efface le choix mémorisé. Un ?tournoi_id= explicite
+// (lien direct) continue de gagner, et les autres pages gardent le contexte via urlEtat19a/avecTournoiCible19c.
+function accueilSansChoix129() { try { localStorage.removeItem(TOURNOI_SEL_KEY_19a()); } catch {} }
 // 19c v2 (fix 84): si le tournoi memorise est devenu perime (reset demo...) et que le serveur repond
 // 404 « tournoi_id inconnu ou pas actif », on oublie le choix et on reessaie UNE FOIS sans cible :
 // l'inscription refonctionne (unique tournoi ouvert), le contrat 404 serveur reste intact.
@@ -3756,7 +3760,7 @@ function nav(active) {
   ];
   const btn = el('button', { class: 'nav-burger', type: 'button', 'aria-label': 'Menu', 'aria-expanded': 'false' }, '☰ Menu');
   menuDeroulant(btn, (drop) => {
-    for (const [href, key, label, tournoiSeul] of links) { if (tournoiSeul && tournoiOuvert === false) continue; drop.append(el('a', { href, class: active === key ? 'active' : null, role: 'menuitem' }, label)); }
+    for (const [href, key, label, tournoiSeul] of links) { if (tournoiSeul && tournoiOuvert === false) continue; const a129 = el('a', { href, class: active === key ? 'active' : null, role: 'menuitem' }, label); if (key === 'home' && !sansClub92) a129.onclick = () => accueilSansChoix129(); drop.append(a129); } // 129: Accueil = vue d ensemble, même avec un tournoi mémorisé
     // 100. « Table de marque » réservé aux comptes admin/super_admin : ajouté à chaque ouverture du burger
     // selon le compte connecté (compteNav chargé en async par /api/compte/moi, déclaration plus bas dans nav() :
     // le callback ne tourne qu au clic, donc compteNav est initialisé) ; jamais sur le hub (sansClub92)
