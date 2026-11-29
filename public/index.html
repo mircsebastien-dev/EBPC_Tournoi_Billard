@@ -103,7 +103,7 @@ function render() {
           const st128 = statutTournoi128(a);
           return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text)' },
             el('b', {}, a.nom),
-            el('span', { class: 'badge ' + st128.cls }, t(st128.label)));
+            el('span', { class: 'badge ' + st128.cls }, st128.label)); // el() traduit les enfants string (t est masqué ici par la variable locale t = state.actif)
         }))));
     const pFil128 = panneauFil(t);
     if (pFil128) main.append(pFil128);

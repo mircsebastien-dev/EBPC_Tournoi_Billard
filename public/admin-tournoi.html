@@ -313,8 +313,8 @@ function renderInscriptions(t) {
     el('button', { class: 'secondary', style: 'width:100%', onclick: rappelInscriptions, disabled: tn.inscriptions_cloturees ? '' : null }, '🔔 Rappel inscriptions ouvertes (push aux joueurs abonnés)'),
     // 128: clôture explicite AVANT le tirage
     tn.inscriptions_cloturees
-      ? el('div', { style: 'margin-top:12px' }, el('span', { class: 'badge cloture' }, t('⏳ Inscriptions clôturées — en attente du tirage au sort')), el('p', { class: 'muted small', style: 'margin:6px 0 0' }, 'Liste figée : plus aucune inscription. Tu peux lancer le tirage.'))
-      : el('div', { style: 'margin-top:12px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: cloturer128 }, t('🔒 Clôturer les inscriptions'))),
+      ? el('div', { style: 'margin-top:12px' }, el('span', { class: 'badge cloture' }, '⏳ Inscriptions clôturées — en attente du tirage au sort'), el('p', { class: 'muted small', style: 'margin:6px 0 0' }, 'Liste figée : plus aucune inscription. Tu peux lancer le tirage.'))
+      : el('div', { style: 'margin-top:12px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: cloturer128 }, '🔒 Clôturer les inscriptions')), // libellé brut passe à el qui le traduit (t = paramètre tournoi ici)
     el('div', { style: 'margin-top:12px' }, el('button', { onclick: tirage, disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `Lancer le tirage (${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)),
     el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', onclick: () => ouvrirTirageManuel117(t), disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `✍️ Tirage manuel (saisir le 1er tour, ${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)), // 117
     el('div', { style: 'margin-top:12px' }, el('button', { class: 'danger', style: 'width:100%', onclick: supprimer }, 'Supprimer le tournoi'))));
