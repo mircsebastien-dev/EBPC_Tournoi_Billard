@@ -74,18 +74,18 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 /* 86. Bandeau breaking news + QR dans un conteneur bas commun : jamais de chevauchement (le texte est tronque par son propre viewport, pas cache sous le QR) */
 .tv-bottom { position: fixed; left: 16px; right: 16px; bottom: 44px; z-index: 50; display: flex; align-items: flex-end; gap: 12px; pointer-events: none; }
 .tv-bottom .tv-qr { position: static; pointer-events: auto; }
-.tv-flash { display: none; position: static; flex: 1 1 auto; min-width: 0; height: 52px; align-items: center; background: #c1121f; /* 101: breaking news TOUJOURS rouge #c1121f + blanc, jamais la couleur d accent du club (couleurs fixees ici, hors variables thematiques) */ border-radius: 12px; overflow: hidden; box-shadow: 0 6px 28px rgba(193,18,31,.5); }
+.tv-flash { display: none; position: static; flex: 1 1 auto; min-width: 0; height: 64px; align-items: center; background: #c1121f; // 123: bandeau plus haut pour un texte TV bien gros /* 101: breaking news TOUJOURS rouge #c1121f + blanc, jamais la couleur d accent du club (couleurs fixees ici, hors variables thematiques) */ border-radius: 12px; overflow: hidden; box-shadow: 0 6px 28px rgba(193,18,31,.5); }
 .tv-flash.on { display: flex; }
-.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: clamp(14px, 2vw, 22px); letter-spacing: .08em; }
-.tv-flash-viewport { flex: 1 1 auto; height: 100%; overflow: hidden; display: flex; align-items: center; perspective: 500px; } // 122: relief 3D pour le split-flap du texte
-.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: clamp(16px, 2.4vw, 28px); }
+.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: clamp(16px, 2.6vw, 28px); letter-spacing: .08em; // 123 }
+.tv-flash-viewport { flex: 1 1 auto; height: 100%; overflow: hidden; display: flex; align-items: center; } // 123: la perspective est sur .tv-flash-track (parent des spans), pas ici
+.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: clamp(22px, 4.5vw, 46px); perspective: 500px; } // 123: texte TV bien lisible + perspective sur la piste (et pas le viewport) = vrai relief 3D des caractères
 .tv-flash-track.scroll { animation: tvflash 40s linear infinite; } // 86 v2: défilement lent, seulement si le texte déborde
 @keyframes tvflash { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* 122: effet "aéroport" au changement de message du bandeau flash : chaque caractère se retourne en cascade (split-flap) */
-.tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 100%; animation: tvflapchar .38s cubic-bezier(.3,.7,.4,1) backwards; }
+.tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 100%; animation: tvflapchar .38s cubic-bezier(.3,.7,.4,1) backwards; background: linear-gradient(180deg, rgba(255,255,255,.12) 0 50%, rgba(0,0,0,.22) 50% 100%); border-radius: 3px; } // 123: carte split-flap avec ligne de partage à 50%
 .tv-flash-track .flapchar.dup { animation: none; } // copie pour la boucle horizontale : pas d anim
 @keyframes tvflapchar { 0% { transform: rotateX(90deg); opacity: 0; } 60% { transform: rotateX(-12deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } }
-@media (max-width: 900px) { .tv-flash { height: 42px; } }
+@media (max-width: 900px) { .tv-flash { height: 52px; } } // 123
 </style>
 </head>
 <body class="tv">
