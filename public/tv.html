@@ -8,10 +8,27 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
 body.tv { background: #050508; overflow: hidden; }
-body.tv main { max-width: none; padding: 0 0 108px; box-sizing: border-box; height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; } // 86 v3: 108px reserves en bas pour le conteneur flash+QR (les cards ne passent plus dessous)
+body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; } // 86 v3 + 119: 184px reserves en bas = .tv-bottom (bottom:44px + QR 130px = 174px + marge) -> les cards ne passent JAMAIS sous le QR/le flash
+@media (max-width: 900px) { body.tv main { padding: 0 0 124px; } } // 119: petit ecran = QR 64px -> 124px suffisent
 .slide { display: none; width: 100%; text-align: center; padding: 20px; animation: fadein 0.5s; }
 .slide.on { display: block; }
 @keyframes fadein { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+/* 119: animation "aeroport" (split-flap) au changement de page TV : les cartes du slide actif se retournent en cascade */
+.slide.flap { perspective: 900px; animation: none; } // le fadein global est remplace par le flap des cartes
+.slide.flap .tv-live-cell, .slide.flap .tv-next-title, .slide.flap .tv-vs, .slide.flap .tv-big, .slide.flap .tv-qr-big { transform-origin: 50% 0; animation: tvflap .45s cubic-bezier(.3,.7,.4,1) backwards; }
+  .slide.flap .tv-live-cell:nth-child(1) { animation-delay: 0.000s; }
+  .slide.flap .tv-live-cell:nth-child(2) { animation-delay: 0.045s; }
+  .slide.flap .tv-live-cell:nth-child(3) { animation-delay: 0.090s; }
+  .slide.flap .tv-live-cell:nth-child(4) { animation-delay: 0.135s; }
+  .slide.flap .tv-live-cell:nth-child(5) { animation-delay: 0.180s; }
+  .slide.flap .tv-live-cell:nth-child(6) { animation-delay: 0.225s; }
+  .slide.flap .tv-live-cell:nth-child(7) { animation-delay: 0.270s; }
+  .slide.flap .tv-live-cell:nth-child(8) { animation-delay: 0.315s; }
+  .slide.flap .tv-live-cell:nth-child(9) { animation-delay: 0.360s; }
+  .slide.flap .tv-live-cell:nth-child(10) { animation-delay: 0.405s; }
+  .slide.flap .tv-live-cell:nth-child(11) { animation-delay: 0.450s; }
+  .slide.flap .tv-live-cell:nth-child(12) { animation-delay: 0.495s; }
+@keyframes tvflap { 0% { transform: rotateX(90deg); opacity: 0; } 55% { transform: rotateX(-14deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } }
 .tv-big { font-size: clamp(28px, 6vw, 56px); font-weight: 800; margin: 10px 0; }
 .tv-vs { display: flex; justify-content: center; align-items: center; gap: 5vw; margin: 20px 0; }
 .tv-vs .p { font-size: clamp(26px, 5.5vw, 64px); font-weight: 800; }
@@ -109,7 +126,8 @@ const dotsEl = document.getElementById('dots');
 let state = null;
 let slideIdx = 0;
 let timer = null;
-const SLIDE_MS = 20000; // 21a: au moins 20 s entre chaque défilement de page TV (une page seule ne tourne pas)
+let prevSlideIdx119 = -1; // 119: pour ne jouer l animation flap QUE au changement de page
+const SLIDE_MS = 10000; // 21a + 119: 10 s entre chaque page TV (40 matchs = 4 pages, cycle 40 s) ; une page seule ne tourne pas
 
 function slidesList() {
   const t = state && state.actif;
@@ -130,6 +148,8 @@ let flashTxt86 = ''; // 86 v2: derniere ligne affichee (evite de relancer l'anim
 function render() {
   const slides = slidesList();
   if (slideIdx >= slides.length) slideIdx = 0;
+  const pageChangee119 = slideIdx !== prevSlideIdx119; // 119: flap seulement si la page visible a change (pas a chaque SSE)
+  prevSlideIdx119 = slideIdx;
   slidesEl.innerHTML = '';
   dotsEl.innerHTML = '';
   const t = state && state.actif;
@@ -145,7 +165,7 @@ function render() {
   const qrCoin = document.querySelector('.tv-qr');
   if (qrCoin) qrCoin.style.display = showBigQr ? 'none' : '';
   slides.forEach((s, i) => {
-    const div = el('div', { class: 'slide' + (i === slideIdx ? ' on' : '') });
+    const div = el('div', { class: 'slide' + (i === slideIdx ? ' on' : '') + (i === slideIdx && pageChangee119 ? ' flap' : '') }); // 119: classe flap uniquement sur le slide actif quand la page change
     if (s.type === 'live-group') {
       const grid = el('div', { class: 'tv-live-grid' });
       // 21a: taille des cartes adaptée au nombre de matchs de la page (1-2: 1 colonne, 3-4: 2, 5-6: 3, 7-12: 4 ; --tvs resserre les textes au-delà de 8)
