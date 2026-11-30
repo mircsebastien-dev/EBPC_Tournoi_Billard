@@ -21,6 +21,23 @@ document.getElementById('nav').append(nav('admin'));
 const main = document.getElementById('main');
 const val = (id) => document.getElementById(id)?.value;
 
+/* ---------- 145. Checklist « prêt pour le tournoi » (créer -> inscrire -> clôturer 128 -> tirer -> lancer) ---------- */
+function checklist146(t) {
+  if (!t || !t.tournoi) return null;
+  const tn = t.tournoi;
+  const payes = t.joueurs.filter(j => j.statut === 'paye').length;
+  const etapes = [
+    ['Tournoi créé', true],
+    ['Au moins 2 joueurs payés (' + payes + ')', payes >= 2],
+    ['Inscriptions clôturées (128)', !!tn.inscriptions_cloturees],
+    ['Tirage lancé', tn.statut === 'en_cours' || t.matchs.some(m => !m.virtuel)],
+  ];
+  return el('div', { class: 'panel', style: 'padding:12px 16px' },
+    el('h2', {}, '✅ Prêt pour le tournoi ?'),
+    el('ul', { class: 'checklist-146' }, etapes.map(([label, ok]) =>
+      el('li', {}, el('span', { class: ok ? 'ok' : 'todo' }, ok ? '✅' : '⬜'), el('span', {}, label)))));
+}
+
 function render() {
   main.innerHTML = '';
   if (!adminPin && !adminCompte) { renderAdminLogin(main); return; }
@@ -31,6 +48,8 @@ function render() {
   else {
     // 19c: plusieurs tournois actifs possibles, la création reste accessible pendant un tournoi actif
     main.append(el('div', { style: 'display:flex;justify-content:flex-end' }, el('button', { class: 'secondary', onclick: () => ouvrirCreation19c(t) }, '➕ Nouveau tournoi')));
+    main.append(checklist146(t)); // 145: checklist « prêt pour le tournoi »
+
     if (t.tournoi.statut === 'inscription') renderInscriptions(t);
     else renderTournoi(t);
   }

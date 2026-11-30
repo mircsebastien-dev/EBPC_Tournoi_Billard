@@ -4436,6 +4436,28 @@ function lignesFil(tv) {
 }
 
 rafraichirThemeClub();
+// 145: a11y — skip-link « Aller au contenu » injecté sur toutes les pages (repris de rackndish)
+try {
+  const mainEl146 = document.querySelector('main');
+  if (mainEl146 && !mainEl146.id) mainEl146.id = 'main';
+  if (mainEl146 && !document.querySelector('.skip-link')) {
+    const sk146 = document.createElement('a');
+    sk146.href = '#main'; sk146.className = 'skip-link'; sk146.textContent = 'Aller au contenu';
+    document.body.prepend(sk146);
+  }
+} catch {}
+// 145: coach mark à la première visite de l'accueil du club
+try {
+  const p146 = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '';
+  if ((p146 === '' || p146 === '/index') && !localStorage.getItem('ebpc_coach_146')) {
+    localStorage.setItem('ebpc_coach_146', '1');
+    const b146 = el('div', { class: 'coach-146' },
+      el('p', {}, '👋 Bienvenue ! Ouvre un tournoi pour t\'inscrire, ou suis les matchs en direct.'),
+      el('button', { onclick: () => b146.remove() }, 'Compris'));
+    document.body.append(b146);
+    setTimeout(() => b146.remove(), 12000);
+  }
+} catch {}
 
 // 31. KPI d usage : un beacon léger par chargement de page, envoyé au serveur (fire-and-forget,
 // jamais bloquant). Aucune donnée personnelle : juste le nom de la page ; le serveur en déduit

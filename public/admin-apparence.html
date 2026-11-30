@@ -28,12 +28,30 @@ let banniere17n = ''; // 17n: bannière de l accueil ('' = aucune)
 let fondTv17n = ''; // 17n: photo de fond de la TV ('' = décor noir d origine)
 
 // 17j. Personnalisation du club : couleur d accent + défauts de tournoi (nom, jour récurrent, heure)
+// 142: presets d'accent (repris de rackndish : thème « feutre » vert + saumon) avec aperçu live bandeau/TV
+const ACCENT_PRESETS_146 = [
+  { nom: 'Rose EBPC', hex: '#d6336c' },
+  { nom: 'Feutre vert', hex: '#2f9e63' },
+  { nom: 'Saumon', hex: '#ff9987' },
+  { nom: 'Or', hex: '#d9b878' },
+  { nom: 'Bleu nuit', hex: '#5b8def' },
+];
+function majApercuAccent146() {
+  const hex146 = (document.getElementById('pref-accent') || {}).value || '#d6336c';
+  const ap = document.getElementById('apercu-accent-146');
+  if (!ap) return;
+  const b = ap.querySelector('.ap-bandeau'), tv = ap.querySelector('.ap-tv');
+  if (b) b.style.background = 'linear-gradient(90deg, ' + hex146 + ', ' + hex146 + 'cc)';
+  if (tv) { tv.style.color = hex146; tv.style.borderColor = hex146 + '88'; }
+}
+
 // geste NON sensible: PIN du club déjà requis pour l espace admin, aucun confirm_pin supplémentaire
 async function chargerPrefsApparence() {
   try {
     const rep = await adminApi('/api/admin/club/prefs');
     const p = rep && rep.prefs ? rep.prefs : {};
     document.getElementById('pref-accent').value = p.accent || '#d6336c';
+    majApercuAccent146();
     document.getElementById('pref-nom').value = p.defaut_nom || '';
     document.getElementById('pref-jour').value = p.defaut_jour == null ? '' : String(p.defaut_jour);
     document.getElementById('pref-heure').value = p.defaut_heure || '20:00';
@@ -210,7 +228,13 @@ function render() {
     el('h2', {}, t('🎨 Apparence du club')),
     el('p', { class: 'muted' }, t('Visible par tous les visiteurs du club.')),
     el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px' },
-      el('div', {}, el('label', {}, t('Couleur d accent')), el('input', { id: 'pref-accent', type: 'color', value: '#d6336c', style: 'width:74px;height:38px;padding:2px' })),
+      el('div', {}, el('label', {}, t('Couleur d accent')), el('input', { id: 'pref-accent', type: 'color', value: '#d6336c', style: 'width:74px;height:38px;padding:2px', oninput: () => majApercuAccent146() })),
+      el('div', { class: 'row', id: 'presets-accent-146', style: 'gap:6px;align-items:center' },
+        ...ACCENT_PRESETS_146.map(p => el('button', { class: 'secondary', title: p.nom, 'aria-label': p.nom, style: 'width:30px;height:30px;padding:0;border-radius:50%;background:' + p.hex + ';border:2px solid var(--line)', onclick: () => { document.getElementById('pref-accent').value = p.hex; majApercuAccent146(); } }))),
+      el('div', { class: 'apercu-accent-146', id: 'apercu-accent-146' },
+        el('div', { class: 'ap-bandeau', style: 'background:linear-gradient(90deg,#d6336c,#d6336ccc)' }, 'Nom du club'),
+        el('div', { class: 'ap-tv', style: 'color:#d6336c;border-color:rgba(214,51,108,.5)' }, el('div', {}, '3 – 1'), el('div', { style: 'font-size:11px;color:var(--muted);font-family:var(--font-mono)' }, 'TABLE 4'))),
+
       el('div', {}, el('label', {}, t('Nom par défaut des tournois')), el('input', { id: 'pref-nom', maxlength: 80, placeholder: 'ex : Open du Mercredi', style: 'width:220px' })),
       el('div', {}, el('label', {}, t('Jour récurrent')), el('select', { id: 'pref-jour' },
         el('option', { value: '' }, t('Aucun')),

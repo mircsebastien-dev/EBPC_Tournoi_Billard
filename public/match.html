@@ -70,6 +70,9 @@ function render() {
     el('div', { class: 'muted small', style: 'text-align:center' },
       m.started_at ? `Début : ${fmtHeureSql(m.started_at)}` : '',
       m.started_at && m.ended_at && m.duree_s != null ? ` · Durée : ${fmtDuree(m.duree_s)}` : ''),
+    el('div', { style: 'display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 6px' },
+      m.table != null ? el('span', { class: 'chip' }, '🎱 table ' + m.table) : null, // 143: n° de table
+      el('button', { class: 'secondary', style: 'padding:6px 14px;font-size:14px', onclick: () => { const sb146 = document.querySelector('.scoreboard'); if (sb146 && sb146.requestFullscreen) sb146.requestFullscreen().catch(() => {}); } }, '⛶ Plein écran')), // 144
     el('div', { class: 'scoreboard' },
       el('div', {}, el('div', { class: 'p' }, m.joueur1 ? el('a', { href: `/joueur.html?id=${m.joueur1.id}`, style: 'color:inherit;text-decoration:none' }, (m.casseur && m.casseur.id === m.joueur1.id ? el('span', { class: 'bille' }, '⚪') : null), m.joueur1.pseudo) : '—'), el('div', { class: 's' }, String(m.score1))),
       el('div', { class: 'mid' }, `race to ${m.manches}`),

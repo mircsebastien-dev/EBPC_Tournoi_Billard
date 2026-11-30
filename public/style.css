@@ -1,4 +1,10 @@
 /* ===== Thème pro "Charbon & cuivre" : sobre, pas de néon ===== */
+/* 140: police display Big Shoulders (SIL OFL, auto-hébergée dans /fonts) — pensée scoreboard/TV, reprise de rackndish */
+@font-face {
+  font-family: 'Big Shoulders Display';
+  src: url('/fonts/bigshoulders-latin.woff2') format('woff2');
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
 :root {
   --bg: #0b0c10;
   --bg2: #101218;
@@ -14,7 +20,9 @@
   --gold: #d9b878;
   --green: #3ecf8e;
   --red: #e5484d;
-  --radius: 1px;
+  --radius: 12px; /* 141: arrondis produit (cards 12px comme rackndish) */
+  --font-display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif; /* 140 */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 /* ===== Thème clair (switch dans /compte.html — la page TV reste sombre) ===== */
 html[data-theme="light"] {
@@ -213,7 +221,8 @@ details.panel > summary { cursor: pointer; font-weight: 800; }
 }
 .scoreboard .p { font-size: clamp(17px, 4.5vw, 24px); font-weight: 800; word-break: break-word; }
 .scoreboard .s {
-  font-size: clamp(64px, 18vw, 110px); font-weight: 800; line-height: 1;
+  font-family: var(--font-display); /* 140: chiffres display */
+  font-size: clamp(72px, 20vw, 128px); font-weight: 800; line-height: 1;
   /* 17j v4: degradé ancré sur var(--text) (lisible clair ET sombre, quelle que soit la teinte derivée).
      NE PAS reintroduire un override `background:` seul (raccourci) pour ce selecteur: shorthand = reset
      de background-clip (retour a border-box) -> degradé peint en ZONE pleine + chiffres transparents
@@ -357,7 +366,7 @@ nav { display: flex; align-items: center; gap: 10px; justify-content: flex-start
 }
 
 /* harmonisation globale: tous les boutons radius 1px */
-button, .btn-score, .btn-manche, .btn-bande, .nav-burger, .nav-login, .nav-lang, a.btn, .chip-btn { border-radius: 1px !important; }
+button, .btn-score, .btn-manche, .btn-bande, .nav-burger, .nav-login, .nav-lang, a.btn, .chip-btn { border-radius: 999px !important; } /* 141: boutons pill */
 
 /* ===== Bracket: alignement strict ===== */
 .bracket .match-card { height: 78px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
@@ -408,3 +417,28 @@ button, .btn-score, .btn-manche, .btn-bande, .nav-burger, .nav-login, .nav-lang,
   .fil-ligne { flex-direction: column; align-items: flex-start; gap: 2px; }
   .fil-temps { order: 2; }
 }
+
+/* ===== 145: a11y — skip-link + focus visible ===== */
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 9999; background: var(--pink-fort); color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 0 0 12px 0; text-decoration: none; }
+.skip-link:focus { left: 0; }
+:focus-visible { outline: 3px solid var(--pink-soft); outline-offset: 2px; border-radius: 6px; }
+/* ===== 143: table de billard en pur CSS (repris de rackndish .pool-table) ===== */
+.pool-table { position: absolute; width: min(430px, 82%); height: 150px; right: -46px; bottom: -34px; transform: rotate(-12deg); border: 12px solid #4a3423; border-radius: 16px; background: repeating-linear-gradient(90deg, #1e5c38, #1e5c38 4px, #226b40 5px); box-shadow: 0 18px 40px rgba(0,0,0,.5), inset 0 0 22px rgba(0,0,0,.45); outline: 3px solid rgba(217,184,120,.45); pointer-events: none; z-index: 0; opacity: .9; }
+.pool-table .pt-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 46px; color: rgba(255,255,255,.88); text-shadow: 0 2px 8px rgba(0,0,0,.65); letter-spacing: .02em; }
+/* ===== 144: scoreboard en plein écran (bouton ⛶ de /match.html) ===== */
+.scoreboard:fullscreen { background: var(--bg); margin: 0; padding: 6vh 4vw; display: flex; flex-direction: column; justify-content: center; }
+.scoreboard:fullscreen .s { font-size: clamp(120px, 30vw, 320px); }
+.scoreboard:fullscreen .p { font-size: clamp(24px, 6vw, 56px); }
+.scoreboard:fullscreen .mid { font-size: clamp(16px, 3vw, 30px); }
+/* ===== 145: coach mark 1ère visite ===== */
+.coach-146 { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9998; max-width: 92vw; background: var(--panel); border: 1px solid var(--pink-fort); border-radius: 16px; box-shadow: 0 14px 44px rgba(0,0,0,.55); padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+.coach-146 p { margin: 0; font-size: 14px; }
+/* ===== 142: aperçu accent (presets admin-apparence) ===== */
+.apercu-accent-146 { display: flex; gap: 10px; align-items: stretch; margin-top: 8px; flex-wrap: wrap; }
+.apercu-accent-146 .ap-bandeau { flex: 1 1 200px; border-radius: 10px; padding: 10px 14px; color: #fff; font-weight: 800; border: 1px solid var(--line); }
+.apercu-accent-146 .ap-tv { width: 130px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; font-family: var(--font-display); font-weight: 800; }
+/* ===== 145: checklist « prêt pour le tournoi » (admin-tournoi) ===== */
+.checklist-146 { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.checklist-146 li { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.checklist-146 li .ok { color: var(--green); font-weight: 800; }
+.checklist-146 li .todo { color: var(--muted); }

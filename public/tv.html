@@ -87,6 +87,8 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 .tv-flash-track .flapchar.dup { animation: none; } /* copie pour la boucle horizontale : pas d anim */
 @keyframes tvflapchar { 0% { transform: rotateX(-90deg); opacity: 0; } 55% { transform: rotateX(12deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } } /* 124: rabat qui tombe du haut (-90°) avec overshoot */
 @media (max-width: 900px) { .tv-flash { height: 52px; } .tv-flash-track { font-size: 22px; font-size: 49cqh; } } /* 125 + 127: -25% */
+/* 140: chiffres et bandeau en police display Big Shoulders (scoreboard signage) */
+.tv-vs .s, .tv-live-cell .cell-score, #tv-page, #tv-clock, .tv-flash-track, .tv-big, #celebration .score-line { font-family: var(--font-display, 'Arial Narrow', sans-serif); letter-spacing: .01em; }
 </style>
 </head>
 <body class="tv">

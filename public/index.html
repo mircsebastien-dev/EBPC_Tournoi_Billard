@@ -132,6 +132,7 @@ function render() {
           el('div', { class: 'poster-bar' }, el('div', { style: `width:${pct}%` })),
           el('p', { class: 'muted small', style: 'margin:8px 0 0' },
             restantes > 0 ? `${inscrits}/${tn.taille} inscrits · ${restantes} place${restantes > 1 ? 's' : ''} restante${restantes > 1 ? 's' : ''}` : `Complet · ${inscrits}/${tn.taille} inscrits`))),
+      el('div', { class: 'pool-table', 'aria-hidden': 'true' }, el('div', { class: 'pt-num' }, '🎱')), // 143: table de billard en CSS (repris de rackndish)
       el('div', { class: 'poster-ball', 'aria-hidden': 'true' }, el('div', { class: 'poster-ball-num' }, '8'))));
   } else {
     main.append(el('div', { class: 'panel', style: 'text-align:center' },
