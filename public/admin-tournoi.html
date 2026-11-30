@@ -332,7 +332,7 @@ function renderInscriptions(t) {
     el('button', { class: 'secondary', style: 'width:100%', onclick: rappelInscriptions, disabled: tn.inscriptions_cloturees ? '' : null }, '🔔 Rappel inscriptions ouvertes (push aux joueurs abonnés)'),
     // 128: clôture explicite AVANT le tirage
     tn.inscriptions_cloturees
-      ? el('div', { style: 'margin-top:12px' }, el('span', { class: 'badge cloture' }, '⏳ Inscriptions clôturées — en attente du tirage au sort'), el('p', { class: 'muted small', style: 'margin:6px 0 0' }, 'Liste figée : plus aucune inscription. Tu peux lancer le tirage.'))
+      ? el('div', { style: 'margin-top:12px' }, el('span', { class: 'badge cloture' }, '⏳ Inscriptions clôturées — en attente du tirage au sort'), el('p', { class: 'muted small', style: 'margin:6px 0 0' }, 'Liste figée : plus aucune inscription. Tu peux lancer le tirage.'), el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: rouvrir148 }, '🔓 Réouvrir les inscriptions'))) // 148
       : el('div', { style: 'margin-top:12px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: cloturer128 }, '🔒 Clôturer les inscriptions')), // libellé brut passe à el qui le traduit (t = paramètre tournoi ici)
     el('div', { style: 'margin-top:12px' }, el('button', { onclick: tirage, disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `Lancer le tirage (${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)),
     el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', onclick: () => ouvrirTirageManuel117(t), disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `✍️ Tirage manuel (saisir le 1er tour, ${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)), // 117
@@ -395,6 +395,12 @@ function renderInscriptions(t) {
   async function cloturer128() {
     if (!confirmer('Clôturer les inscriptions de ce tournoi ? Plus aucun joueur ne pourra s\'inscrire avant le tirage.')) return;
     try { await adminApi('/api/admin/tournoi/cloturer', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({})) }); } catch (e) { alert(e.message); }
+  }
+
+  // 148. réouverture des inscriptions (inverse de la clôture 128) : le serveur repasse inscriptions_cloturees à 0, les ajouts redeviennent possibles
+  async function rouvrir148() {
+    if (!confirmer('Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s\'inscrire à nouveau avant le tirage.')) return;
+    try { await adminApi('/api/admin/tournoi/rouvrir', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({})) }); } catch (e) { alert(e.message); }
   }
   async function supprimer() {
     if (!confirmer('Supprimer le tournoi et TOUT son contenu ?')) return;
@@ -462,6 +468,7 @@ function ouvrirTirageManuel117(t) {
     }
   }
   selects117.forEach(s => s.addEventListener('change', majOptions117));
+  overlay.append(box); /* 149: la box était construite mais JAMAIS accrochée à l overlay -> modale « fond sombre mais vide » */
   majOptions117();
   overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
   document.body.append(overlay);

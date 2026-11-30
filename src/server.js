@@ -1683,6 +1683,19 @@ app.post('/api/admin/tournoi/cloturer', requireAdmin, (req, res) => {
   res.json({ ok: true, inscriptions_cloturees: 1 });
 });
 
+// 148. Réouverture EXPLICITE des inscriptions (inverse de 128) : possible uniquement en phase inscriptions
+// (tirage pas encore lancé) ; la liste redevient modifiable, les routes d ajout bloquées en 128 redeviennent OK.
+app.post('/api/admin/tournoi/rouvrir', requireAdmin, (req, res) => {
+  const t = tournoiCibleOuErreur19c(req, res, true); // 19c: réouverture ciblée sur le tournoi choisi, phase inscription uniquement
+  if (!t) return;
+  if (t.statut !== 'inscription') return res.status(409).json({ error: 'Réouverture impossible : le tirage est déjà lancé' });
+  if (!t.inscriptions_cloturees) return res.status(409).json({ error: 'Inscriptions déjà ouvertes' });
+  db.prepare('UPDATE tournoi SET inscriptions_cloturees = 0 WHERE id = ?').run(t.id);
+  logAuditReq(req, 'inscriptions_rouvrires', `tournoi ${t.id}`, { inscriptions_cloturees: 1, nom: t.nom }, { inscriptions_cloturees: 0 });
+  majEtBroadcast();
+  res.json({ ok: true, inscriptions_cloturees: 0 });
+});
+
 app.post('/api/admin/tirage', requireAdmin, (req, res) => {
   const t = tournoiCibleOuErreur19c(req, res); // 19c: tirage ciblé sur le tournoi CHOISI
   if (!t) return;
