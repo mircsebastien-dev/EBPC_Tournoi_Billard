@@ -68,7 +68,9 @@ function urlEtat19a() { const id = tournoiChoisi19a(); return '/api/etat' + (id 
 // serveur garde le comportement d origine: l unique tournoi actif, ou 409 explicite s il y en a plusieurs.
 function avecTournoiCible19c(obj) {
   const id = tournoiChoisi19a();
-  return id != null ? Object.assign({}, obj, { tournoi_id: id }) : obj;
+  // 150: un tournoi_id EXPLICITE gagne toujours (la page qui affiche LE tournoi l épingle) ; le choix mémorisé ne s applique que s il n y en a pas
+  if (id != null && (!obj || obj.tournoi_id == null)) return Object.assign({}, obj, { tournoi_id: id });
+  return obj;
 }
 // 128. Libellé de statut d un tournoi : inscription ouverte / clôturée (en attente du tirage) / live / terminé
 function statutTournoi128(tn) {
