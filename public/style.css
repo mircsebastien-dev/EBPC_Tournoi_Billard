@@ -20,7 +20,7 @@
   --gold: #d9b878;
   --green: #3ecf8e;
   --red: #e5484d;
-  --radius: 12px; /* 141: arrondis produit (cards 12px comme rackndish) */
+  --radius: 2px; /* 147: quasi rectangulaire (était 12px en 141) */
   --font-display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif; /* 140 */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -95,7 +95,7 @@ header.top h1 {
 nav { display: flex; gap: 4px; }
 nav a {
   color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600;
-  padding: 8px 12px; border-radius: 999px; transition: all 0.15s;
+  padding: 8px 12px; border-radius: var(--radius); transition: all 0.15s;
 }
 nav a:hover { color: var(--text); background: var(--panel2); }
 nav a.active { color: #fff; background: var(--pink-fort); }
@@ -113,7 +113,7 @@ p { line-height: 1.5; }
 button {
   font-family: inherit;
   background: var(--pink-fort); color: #fff;
-  color: #fff; border: none; border-radius: 999px;
+  color: #fff; border: none; border-radius: var(--radius);
   padding: 12px 22px; font-size: 16px; font-weight: 700; cursor: pointer;
   box-shadow: 0 2px 8px rgba(0,0,0,0.35);
   transition: transform 0.12s, filter 0.12s;
@@ -129,7 +129,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 input, select {
   font-family: inherit;
   background: var(--bg2); color: var(--text);
-  border: 1px solid var(--line); border-radius: 12px;
+  border: 1px solid var(--line); border-radius: var(--radius);
   padding: 13px 15px; font-size: 17px; width: 100%;
   outline: none; transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -149,14 +149,14 @@ label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px
 .row > div { flex: 1; min-width: 130px; }
 .badge {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  padding: 4px 12px; border-radius: var(--radius); font-size: 12px; font-weight: 700;
   background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
 }
 .badge.en_cours { background: rgba(46, 230, 168, 0.12); color: var(--green); border-color: rgba(46, 230, 168, 0.5); }
 .badge.inscription { background: rgba(46, 230, 168, 0.12); color: var(--green); border-color: rgba(46, 230, 168, 0.5); } /* 128 */
 .badge.cloture { background: rgba(255, 209, 102, 0.12); color: var(--gold); border-color: rgba(255, 209, 102, 0.5); } /* 128 */
 /* 105: statut paiement en rectangle plein dans la liste d'inscription (table de marque) : vert = payé, rouge = attente */
-.paiement-ok, .paiement-attente { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:6px; font-size:.72em; font-weight:800; color:#fff; white-space:nowrap; }
+.paiement-ok, .paiement-attente { display:inline-block; margin-left:6px; padding:1px 8px; border-radius: var(--radius); font-size:.72em; font-weight:800; color:#fff; white-space:nowrap; }
 .paiement-ok { background:#1e8e5a; }
 .paiement-attente { background:#c1121f; }
 .badge.pret { background: rgba(255, 209, 102, 0.12); color: var(--gold); border-color: rgba(255, 209, 102, 0.5); }
@@ -183,7 +183,7 @@ label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px
 .table-badge {
   display: inline-flex; align-items: center; gap: 4px;
   background: rgba(255, 209, 102, 0.14); color: var(--gold);
-  border: 1px solid rgba(255, 209, 102, 0.55); border-radius: 8px;
+  border: 1px solid rgba(255, 209, 102, 0.55); border-radius: var(--radius);
   padding: 2px 9px; font-size: 12px; font-weight: 800;
 }
 .view-switch { display: flex; gap: 8px; margin-top: 12px; }
@@ -196,7 +196,7 @@ label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
   background: var(--panel); border: 1px solid var(--line);
-  border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600;
+  border-radius: var(--radius); padding: 8px 14px; font-size: 14px; font-weight: 600;
 }
 .chip button { padding: 3px 10px; font-size: 12px; box-shadow: none; }
 .liste-joueurs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -205,8 +205,8 @@ label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px
 .liste-joueurs.compact { gap: 4px; }
 .liste-joueurs.compact .chip { font-size: 12px; padding: 3px 9px; }
 details.panel > summary { cursor: pointer; font-weight: 800; }
-.liste-joueurs button.joueur-btn { border-radius: 999px; padding: 12px 20px; font-size: 16px; }
-.msg { padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; font-size: 15px; font-weight: 600; }
+.liste-joueurs button.joueur-btn { border-radius: var(--radius); padding: 12px 20px; font-size: 16px; }
+.msg { padding: 12px 16px; border-radius: var(--radius); margin-bottom: 12px; font-size: 15px; font-weight: 600; }
 .msg.ok { background: rgba(46, 230, 168, 0.14); color: var(--green); }
 .msg.err { background: rgba(255, 77, 94, 0.14); color: var(--red); }
 .muted { color: var(--muted); }
@@ -245,7 +245,7 @@ details.panel > summary { cursor: pointer; font-weight: 800; }
 .table-info {
   text-align: center; font-size: clamp(18px, 5vw, 24px); font-weight: 800; color: var(--gold);
   background: rgba(255, 209, 102, 0.1); border: 1px solid rgba(255, 209, 102, 0.4);
-  border-radius: 14px; padding: 12px; margin: 10px 0;
+  border-radius: var(--radius); padding: 12px; margin: 10px 0;
 }
 
 /* ===== TV ===== */
@@ -286,7 +286,7 @@ table.audit th { color: var(--muted); }
   .match-admin .actions button { width: 100%; }
 }
 
-.code-match { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: var(--pink-soft); background: rgba(214,51,108,.12); border: 1px solid rgba(214,51,108,.35); border-radius: 6px; padding: 1px 6px; letter-spacing: .5px; }
+.code-match { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: var(--pink-soft); background: rgba(214,51,108,.12); border: 1px solid rgba(214,51,108,.35); border-radius: var(--radius); padding: 1px 6px; letter-spacing: .5px; }
 .node .code-match { font-size: 10px; padding: 0 5px; }
 
 .tv-live-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; max-width: 1400px; margin: 10px auto 0; }
@@ -326,20 +326,20 @@ table.audit th { color: var(--muted); }
 #nav { flex: 1 1 auto; min-width: 0; }
 nav { display: flex; align-items: center; gap: 10px; justify-content: flex-start; }
 .nav-menu { position: relative; }
-.nav-burger { cursor: pointer; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-weight: 700; font-size: 15px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.nav-burger { cursor: pointer; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); font-weight: 700; font-size: 15px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .nav-burger:hover { border-color: var(--pink-fort); }
 /* selecteur de langue du bandeau : meme gabarit que le burger, un peu plus compact ;
    margin-left: auto le colle a l extremite droite du bandeau, a l oppose des burgers */
-.nav-lang { cursor: pointer; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-weight: 700; font-size: 15px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; margin-left: auto; }
+.nav-lang { cursor: pointer; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); font-weight: 700; font-size: 15px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; margin-left: auto; }
 .nav-lang:hover { border-color: var(--pink-fort); }
-.nav-dropdown { display: none; position: fixed; min-width: 220px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; flex-direction: column; gap: 2px; box-shadow: 0 12px 30px rgba(0,0,0,.5); z-index: 1000; }
+.nav-dropdown { display: none; position: fixed; min-width: 220px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; flex-direction: column; gap: 2px; box-shadow: 0 12px 30px rgba(0,0,0,.5); z-index: 1000; }
 .nav-dropdown.open { display: flex; }
-.nav-dropdown a { padding: 9px 12px; border-radius: 8px; text-decoration: none; color: var(--text); font-weight: 600; }
+.nav-dropdown a { padding: 9px 12px; border-radius: var(--radius); text-decoration: none; color: var(--text); font-weight: 600; }
 .nav-dropdown a:hover, .nav-dropdown a.active { background: rgba(214,51,108,.12); color: var(--pink-soft); }
-.nav-login { padding: 8px 14px; border-radius: 10px; background: var(--pink-fort); color: #fff !important; font-weight: 800; text-decoration: none; }
+.nav-login { padding: 8px 14px; border-radius: var(--radius); background: var(--pink-fort); color: #fff !important; font-weight: 800; text-decoration: none; }
 /* 22a. Logo plateforme en haut a gauche du bandeau : retour au hub discret (remplace le bouton Plateforme) */
-.logo-plateforme-22a { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 38px; height: 38px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.logo-plateforme-22a img { width: 100%; height: 100%; display: block; border-radius: 6px; }
+.logo-plateforme-22a { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 38px; height: 38px; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.logo-plateforme-22a img { width: 100%; height: 100%; display: block; border-radius: var(--radius); }
 .logo-plateforme-22a:hover { border-color: var(--pink-fort); }
 @media (max-width: 700px) {
   .nav-burger, .nav-login, .nav-lang { padding: 7px 10px; font-size: 14px; }
@@ -366,7 +366,8 @@ nav { display: flex; align-items: center; gap: 10px; justify-content: flex-start
 }
 
 /* harmonisation globale: tous les boutons radius 1px */
-button, .btn-score, .btn-manche, .btn-bande, .nav-burger, .nav-login, .nav-lang, a.btn, .chip-btn { border-radius: 999px !important; } /* 141: boutons pill */
+button, .btn-score, .btn-manche, .btn-bande, .nav-burger, .nav-login, .nav-lang, a.btn, .chip-btn { border-radius: var(--radius) !important; } /* 147: quasi rectangulaire (était pill en 141) */
+button.toggle-mini, input[type="checkbox"].toggle-mini { border-radius: 999px !important; } /* 147: les interrupteurs restent pill */
 
 /* ===== Bracket: alignement strict ===== */
 .bracket .match-card { height: 78px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
@@ -394,7 +395,7 @@ button, .btn-score, .btn-manche, .btn-bande, .nav-burger, .nav-login, .nav-lang,
 .poster-title { font-size: clamp(28px, 6vw, 42px); line-height: 1.1; }
 .poster-when { font-size: clamp(17px, 4vw, 21px); font-weight: 800; color: var(--gold); margin: 10px 0 14px; }
 .poster-fill { margin-top: 18px; max-width: 420px; }
-.poster-bar { height: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.poster-bar { height: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .poster-bar > div { height: 100%; background: linear-gradient(90deg, var(--gold), #f0d9a8); transition: width 0.4s; }
 /* boule 8 en filigrane derrière le texte (bord droit du panneau) */
 .poster-ball { position: absolute; right: -34px; top: 50%; transform: translateY(-50%); width: 230px; height: 230px; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0.45; background: radial-gradient(circle at 32% 28%, #343945, #14161d 58%, #0b0c10); border: 1px solid rgba(217,184,120,0.28); }
@@ -419,9 +420,9 @@ button, .btn-score, .btn-manche, .btn-bande, .nav-burger, .nav-login, .nav-lang,
 }
 
 /* ===== 145: a11y — skip-link + focus visible ===== */
-.skip-link { position: absolute; left: -9999px; top: 0; z-index: 9999; background: var(--pink-fort); color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 0 0 12px 0; text-decoration: none; }
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 9999; background: var(--pink-fort); color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 0 0 var(--radius) 0; text-decoration: none; }
 .skip-link:focus { left: 0; }
-:focus-visible { outline: 3px solid var(--pink-soft); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--pink-soft); outline-offset: 2px; border-radius: var(--radius); }
 /* ===== 143: table de billard en pur CSS (repris de rackndish .pool-table) ===== */
 .pool-table { position: absolute; width: min(430px, 82%); height: 150px; right: -46px; bottom: -34px; transform: rotate(-12deg); border: 12px solid #4a3423; border-radius: 16px; background: repeating-linear-gradient(90deg, #1e5c38, #1e5c38 4px, #226b40 5px); box-shadow: 0 18px 40px rgba(0,0,0,.5), inset 0 0 22px rgba(0,0,0,.45); outline: 3px solid rgba(217,184,120,.45); pointer-events: none; z-index: 0; opacity: .9; }
 .pool-table .pt-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 46px; color: rgba(255,255,255,.88); text-shadow: 0 2px 8px rgba(0,0,0,.65); letter-spacing: .02em; }
@@ -431,12 +432,12 @@ button, .btn-score, .btn-manche, .btn-bande, .nav-burger, .nav-login, .nav-lang,
 .scoreboard:fullscreen .p { font-size: clamp(24px, 6vw, 56px); }
 .scoreboard:fullscreen .mid { font-size: clamp(16px, 3vw, 30px); }
 /* ===== 145: coach mark 1ère visite ===== */
-.coach-146 { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9998; max-width: 92vw; background: var(--panel); border: 1px solid var(--pink-fort); border-radius: 16px; box-shadow: 0 14px 44px rgba(0,0,0,.55); padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+.coach-146 { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9998; max-width: 92vw; background: var(--panel); border: 1px solid var(--pink-fort); border-radius: var(--radius); box-shadow: 0 14px 44px rgba(0,0,0,.55); padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
 .coach-146 p { margin: 0; font-size: 14px; }
 /* ===== 142: aperçu accent (presets admin-apparence) ===== */
 .apercu-accent-146 { display: flex; gap: 10px; align-items: stretch; margin-top: 8px; flex-wrap: wrap; }
-.apercu-accent-146 .ap-bandeau { flex: 1 1 200px; border-radius: 10px; padding: 10px 14px; color: #fff; font-weight: 800; border: 1px solid var(--line); }
-.apercu-accent-146 .ap-tv { width: 130px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; font-family: var(--font-display); font-weight: 800; }
+.apercu-accent-146 .ap-bandeau { flex: 1 1 200px; border-radius: var(--radius); padding: 10px 14px; color: #fff; font-weight: 800; border: 1px solid var(--line); }
+.apercu-accent-146 .ap-tv { width: 130px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; font-family: var(--font-display); font-weight: 800; }
 /* ===== 145: checklist « prêt pour le tournoi » (admin-tournoi) ===== */
 .checklist-146 { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .checklist-146 li { display: flex; gap: 8px; align-items: center; font-size: 14px; }

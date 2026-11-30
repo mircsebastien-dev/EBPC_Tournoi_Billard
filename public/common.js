@@ -301,7 +301,7 @@ function rafraichirThemeClub() {
               if (!bd17r) {
                 bd17r = document.createElement('span');
                 bd17r.id = 'club-badge-17r';
-                bd17r.style.cssText = 'margin-left:10px;padding:2px 10px;border-radius:99px;font-size:.72em;font-weight:700;border:1px solid var(--pink);color:var(--pink);white-space:nowrap;vertical-align:middle;max-width:58vw;overflow:hidden;text-overflow:ellipsis';
+                bd17r.style.cssText = 'margin-left:10px;padding:2px 10px;border-radius:var(--radius);font-size:.72em;font-weight:700;border:1px solid var(--pink);color:var(--pink);white-space:nowrap;vertical-align:middle;max-width:58vw;overflow:hidden;text-overflow:ellipsis';
                 h1b17r.append(bd17r); // 24b: dans le titre (plus jamais un frère sous le h1, empilé en colonne mobile)
               }
               if (bd17r.textContent !== th.nom) bd17r.textContent = th.nom;
@@ -312,7 +312,7 @@ function rafraichirThemeClub() {
               if (!bd84) {
                 bd84 = document.createElement('span');
                 bd84.id = 'demo-badge-84';
-                bd84.style.cssText = 'margin-left:8px;padding:2px 10px;border-radius:99px;font-size:.72em;font-weight:700;border:1px solid var(--gold);color:var(--gold);white-space:nowrap;vertical-align:middle';
+                bd84.style.cssText = 'margin-left:8px;padding:2px 10px;border-radius:var(--radius);font-size:.72em;font-weight:700;border:1px solid var(--gold);color:var(--gold);white-space:nowrap;vertical-align:middle';
                 h1b17r.append(bd84);
               }
               const lbl84 = t('🧪 Mode démo');
@@ -362,7 +362,7 @@ function appliquerLogoClub(logo, mode) {
           chip = document.createElement('img');
           chip.id = 'logo-entete-club';
           chip.alt = '';
-          chip.style.cssText = 'height:1.25em;vertical-align:-.25em;margin-right:8px;border-radius:6px;';
+          chip.style.cssText = 'height:1.25em;vertical-align:-.25em;margin-right:8px;border-radius:var(--radius);';
           h1.prepend(chip);
         }
         chip.src = chemin;

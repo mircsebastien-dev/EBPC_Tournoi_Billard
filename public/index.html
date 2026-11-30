@@ -32,7 +32,7 @@ if (CLUB_EXPLICITE_20A) (function () {
   boite17n.style.cssText = 'max-width:1100px;margin:14px auto -4px;padding:0 18px';
   const img17n = document.createElement('img');
   img17n.alt = 'Bannière du club';
-  img17n.style.cssText = 'width:100%;height:auto;max-height:230px;object-fit:cover;border-radius:8px;display:none';
+  img17n.style.cssText = 'width:100%;height:auto;max-height:230px;object-fit:cover;border-radius:var(--radius);display:none';
   img17n.onload = function () { img17n.style.display = 'block'; };
   img17n.src = '/api/club-banniere' + qsClub17n();
   boite17n.appendChild(img17n);
@@ -65,7 +65,7 @@ if (CLUB_EXPLICITE_20A) (function () {
       const icone17v = document.createElement('img');
       icone17v.alt = 'Icône de ' + c.nom;
       icone17v.src = '/icone-' + encodeURIComponent(c.slug) + '.png'; // 17t : chemin par club, repli générique côté serveur
-      icone17v.style.cssText = 'width:42px;height:42px;border-radius:8px;object-fit:cover;flex:0 0 auto';
+      icone17v.style.cssText = 'width:42px;height:42px;border-radius:var(--radius);object-fit:cover;flex:0 0 auto';
       icone17v.onerror = function () { icone17v.remove(); };
       const nom17v = document.createElement('div');
       nom17v.style.cssText = 'font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
@@ -101,7 +101,7 @@ function render() {
       el('div', { class: 'liste-tournois-128', style: 'display:flex;flex-direction:column;gap:8px;margin-top:10px' },
         actifs128.map(a => {
           const st128 = statutTournoi128(a);
-          return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text)' },
+          return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:var(--text)' },
             el('b', {}, a.nom),
             el('span', { class: 'badge ' + st128.cls }, st128.label)); // el() traduit les enfants string (t est masqué ici par la variable locale t = state.actif)
         }))));
@@ -334,7 +334,7 @@ async function initHub20a() {
     carte17v.className = 'panel';
     carte17v.style.cssText = 'flex:1 1 200px;min-width:180px;max-width:420px;display:flex;align-items:center;gap:12px;padding:12px 14px;text-decoration:none;color:inherit';
     const icone17v = el('img', { alt: 'Icône de ' + c.nom, src: '/icone-' + encodeURIComponent(c.slug) + '.png' });
-    icone17v.style.cssText = 'width:42px;height:42px;border-radius:8px;object-fit:cover;flex:0 0 auto';
+    icone17v.style.cssText = 'width:42px;height:42px;border-radius:var(--radius);object-fit:cover;flex:0 0 auto';
     icone17v.onerror = function () { icone17v.remove(); };
     const nom17v = el('div', { style: 'font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, c.nom + (c.demo ? ' 🧪' : ''));
     carte17v.append(icone17v, nom17v);
