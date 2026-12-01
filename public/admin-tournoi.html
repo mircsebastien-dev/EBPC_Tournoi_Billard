@@ -53,6 +53,7 @@ function render() {
     if (t.tournoi.statut === 'inscription') renderInscriptions(t);
     else renderTournoi(t);
   }
+  renderOverlays160(t); // 160: overlays embarquables OBS
   renderIo(t);
 }
 
@@ -409,6 +410,35 @@ function renderInscriptions(t) {
   }
   renderPanneauAuto();
   renderPanneauAlertes(); // 82
+}
+
+/* ---------- 160. Overlays embarquables (OBS/Wirecast) : /embed.html#... + /tableau.html?bare=1 ---------- */
+function renderOverlays160(etat) {
+  const slug = adminState && adminState.club && adminState.club.slug;
+  const p = [];
+  if (slug) p.push('club=' + encodeURIComponent(slug));
+  if (etat && etat.tournoi) p.push('tournoi_id=' + etat.tournoi.id);
+  const qs = p.length ? '?' + p.join('&') : '';
+  const base = location.origin + '/embed.html' + qs + '#';
+  const rows = [
+    ['En direct', base + 'live'],
+    ['Prochains matchs', base + 'next'],
+    ['Fil d’actu', base + 'flash'],
+    ['Inscrits', base + 'inscrits'],
+    ['Tableau', location.origin + '/tableau.html' + qs + (qs ? '&' : '?') + 'bare=1'],
+  ];
+  if (etat && Array.isArray(etat.matchs)) {
+    for (const m of etat.matchs.filter(m => m.etat === 'en_cours' || m.etat === 'pret').slice(0, 8)) {
+      rows.push([t('Scoreboard') + ' ' + codeMatch(m) + ' — ' + (m.joueur1 ? m.joueur1.pseudo : '…') + ' vs ' + (m.joueur2 ? m.joueur2.pseudo : '…'), base + 'scoreboard?id=' + m.id]);
+    }
+  }
+  main.append(el('div', { class: 'panel' },
+    el('h2', {}, '🎥 Overlays embarquables (OBS)'),
+    el('p', { class: 'muted small' }, 'Coller l’URL dans une source navigateur OBS/Wirecast — ajouter &bg=transparent pour un fond transparent.'),
+    ...rows.map(([label, url]) => el('div', { class: 'row', style: 'margin-top:8px;align-items:center;gap:8px' },
+      el('b', { style: 'flex:0 0 auto;min-width:130px' }, label),
+      el('input', { readonly: '', value: url, style: 'flex:1 1 auto;font-size:12px', onclick: (e) => e.target.select() }),
+      el('button', { class: 'secondary', style: 'flex:0 0 auto', onclick: async (e) => { const b = e.target; try { await navigator.clipboard.writeText(url); } catch (e2) {} b.textContent = 'Copié ✅'; setTimeout(() => { b.textContent = 'Copier'; }, 1500); } }, 'Copier')))));
 }
 
 /* ---------- 117. Tirage manuel : saisie du 1er tour match par match (inscrits payés + blanc) ---------- */

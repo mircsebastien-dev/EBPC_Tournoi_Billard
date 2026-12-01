@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay — Pink City Billard</title>
+<link rel="stylesheet" href="/style.css">
+<script>try{if(localStorage.getItem('ebpc_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+/* 160: composant embarque (OBS/Wirecast) : pas de chrome, fond sombre par defaut, transparent sur demande */
+html, body { margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); }
+main#main { padding: 12px; max-width: none; }
+.emb-box { background: rgba(11,11,16,.88); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; text-align: center; }
+html.bg-transparent .emb-box { background: rgba(11,11,16,.55); }
+.emb-code { font-family: var(--font-mono); color: var(--pink-soft); font-weight: 700; letter-spacing: .5px; font-size: clamp(13px, 2.4vw, 24px); }
+.emb-vs { display: flex; align-items: center; justify-content: center; gap: 18px; font-weight: 800; font-size: clamp(26px, 5.5vw, 60px); margin: 10px 0; }
+.emb-vs .j { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emb-vs .j.gagnant { color: var(--green); }
+.emb-score { font-family: var(--font-display, 'Arial Narrow', sans-serif); font-size: clamp(56px, 16vw, 170px); line-height: 1; color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+.emb-meta { display: flex; gap: 14px; justify-content: center; align-items: center; color: var(--muted); font-weight: 700; font-size: clamp(14px, 2.4vw, 26px); flex-wrap: wrap; }
+.emb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.emb-cell { background: rgba(11,11,16,.88); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+html.bg-transparent .emb-cell { background: rgba(11,11,16,.55); }
+.emb-cell .meta { color: var(--muted); font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+.emb-cell .vs { font-weight: 800; font-size: clamp(17px, 2.8vw, 28px); display: flex; justify-content: space-between; gap: 10px; margin: 6px 0; }
+.emb-cell .sc { font-family: var(--font-display, 'Arial Narrow', sans-serif); color: var(--gold); font-weight: 800; font-size: clamp(22px, 4vw, 40px); text-align: center; font-variant-numeric: tabular-nums; }
+.emb-flash { background: #c1121f; color: #fff; border-radius: var(--radius); padding: 14px 20px; font-weight: 800; font-size: clamp(20px, 4.5vw, 44px); margin-bottom: 10px; }
+.emb-flash + .emb-flash { font-size: clamp(15px, 3vw, 30px); opacity: .92; }
+.emb-list { display: flex; flex-direction: column; gap: 6px; }
+.emb-list .row { display: flex; justify-content: space-between; gap: 10px; background: rgba(11,11,16,.88); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; font-weight: 700; font-size: clamp(15px, 2.6vw, 26px); }
+html.bg-transparent .emb-list .row { background: rgba(11,11,16,.55); }
+.emb-empty { color: var(--muted); font-weight: 700; font-size: clamp(16px, 3vw, 30px); padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script src="/common.js"></script>
+<script>
+document.body.classList.add('bare'); // 160: jamais de header/skip-link sur un overlay
+// 160. parseEmbedHash : '#scoreboard?id=12&bg=transparent' -> { comp: 'scoreboard', params: URLSearchParams }
+function parseEmbedHash(h) {
+  const brut = String(h || '').replace(/^#/, '');
+  const i = brut.indexOf('?');
+  const comp = (i >= 0 ? brut.slice(0, i) : brut).trim().toLowerCase() || 'live';
+  const params = new URLSearchParams(i >= 0 ? brut.slice(i + 1) : '');
+  return { comp, params };
+}
+const main = document.getElementById('main');
+const Q160 = new URLSearchParams(location.search);
+const EMB = parseEmbedHash(location.hash);
+if (EMB.params.get('bg') === 'transparent' || Q160.get('bg') === 'transparent') document.documentElement.classList.add('bg-transparent');
+let state = null;
+
+function nomJ160(j) { return j && j.pseudo ? j.pseudo : '…'; }
+function etatSym160(m) { return m.etat === 'en_cours' ? '▶' : m.etat === 'pret' ? '⏳' : m.etat === 'termine' ? '✅' : m.etat === 'forfait' ? '⚑' : m.etat; }
+function gagnantSide160(m) { if (!(m.etat === 'termine' || m.etat === 'forfait') || m.gagnant_id == null) return 0; return m.joueur1 && m.gagnant_id === m.joueur1.id ? 1 : 2; }
+
+function renderScoreboard160(m) {
+  if (!m) { main.append(el('div', { class: 'emb-empty' }, 'Rien à afficher')); return; }
+  const g = gagnantSide160(m);
+  main.append(el('div', { class: 'emb-box' },
+    el('div', { class: 'emb-code' }, codeMatch(m) + (m.table != null ? ' · 🎱 ' + m.table : '') + ' · ' + etatSym160(m)),
+    el('div', { class: 'emb-vs' },
+      el('span', { class: 'j' + (g === 1 ? ' gagnant' : '') }, nomJ160(m.joueur1)),
+      el('span', { class: 'emb-score' }, m.score1 + ' - ' + m.score2),
+      el('span', { class: 'j' + (g === 2 ? ' gagnant' : '') }, nomJ160(m.joueur2))),
+    el('div', { class: 'emb-meta' }, 'race to ' + m.manches)));
+}
+function renderLive160(t) {
+  const ms = (t.matchs || []).filter(m => m.etat === 'en_cours');
+  if (!ms.length) { main.append(el('div', { class: 'emb-empty' }, 'Rien à afficher')); return; }
+  main.append(el('div', { class: 'emb-grid' }, ms.map(m => el('div', { class: 'emb-cell' },
+    el('div', { class: 'meta' }, el('span', { class: 'emb-code' }, codeMatch(m)), el('span', {}, m.table != null ? '🎱 ' + m.table : '')),
+    el('div', { class: 'vs' }, el('span', {}, nomJ160(m.joueur1)), el('span', {}, nomJ160(m.joueur2))),
+    el('div', { class: 'sc' }, m.score1 + ' - ' + m.score2)))));
+}
+function renderNext160(t) {
+  const ms = (t.matchs || []).filter(m => m.etat === 'pret');
+  if (!ms.length) { main.append(el('div', { class: 'emb-empty' }, 'Rien à afficher')); return; }
+  main.append(el('div', { class: 'emb-list' }, ms.map(m => el('div', { class: 'row' },
+    el('span', { class: 'emb-code' }, codeMatch(m)),
+    el('span', {}, nomJ160(m.joueur1) + ' vs ' + nomJ160(m.joueur2)),
+    el('span', {}, m.table != null ? '🎱 ' + m.table : '')))));
+}
+function renderFlash160(t) {
+  const lignes = lignesFil(t).slice(0, 3).map(x => x.parties.map(y => globalThis.t(y)).join(' ')).filter(Boolean);
+  if (!lignes.length) { main.append(el('div', { class: 'emb-empty' }, 'Rien à afficher')); return; }
+  main.append(...lignes.map(l => el('div', { class: 'emb-flash' }, l)));
+}
+function renderInscrits160(t) {
+  const js = t.joueurs || [];
+  if (!js.length) { main.append(el('div', { class: 'emb-empty' }, 'Rien à afficher')); return; }
+  main.append(el('div', { class: 'emb-list' }, js.map(j => el('div', { class: 'row' },
+    el('span', {}, (j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : '') + j.pseudo),
+    el('span', {}, j.statut === 'paye' ? '✅' : '⏳')))));
+}
+
+function render() {
+  main.innerHTML = '';
+  // #bracket : X-Frame-Options DENY interdit l'iframe -> on redirige vers le bracket en mode bare
+  if (EMB.comp === 'bracket') {
+    const p = new URLSearchParams(location.search);
+    p.set('bare', '1');
+    if (EMB.params.get('bg') === 'transparent' || Q160.get('bg') === 'transparent') p.set('bg', 'transparent');
+    location.replace('/tableau.html?' + p.toString());
+    return;
+  }
+  const t = state && state.actif;
+  if (!t) { main.append(el('div', { class: 'emb-empty' }, 'Aucun tournoi actif')); return; }
+  if (EMB.comp === 'scoreboard') {
+    const id = Number(EMB.params.get('id')) || ((t.matchs || []).find(m => m.etat === 'en_cours') || t.matchs[0] || {}).id;
+    renderScoreboard160((t.matchs || []).find(x => x.id === id) || null);
+  }
+  else if (EMB.comp === 'next') renderNext160(t);
+  else if (EMB.comp === 'flash') renderFlash160(t);
+  else if (EMB.comp === 'inscrits') renderInscrits160(t);
+  else renderLive160(t); // defaut : live
+}
+async function maj() { try { state = await api(urlEtat19a(), { pin: null }); } catch {} render(); }
+maj(); setInterval(maj, 10000);
+connecterSSE((s) => { state = s; render(); });
+</script>
+</body>
+</html>

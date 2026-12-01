@@ -443,3 +443,9 @@ button.toggle-mini, input[type="checkbox"].toggle-mini { border-radius: 999px !i
 .checklist-146 li { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .checklist-146 li .ok { color: var(--green); font-weight: 800; }
 .checklist-146 li .todo { color: var(--muted); }
+
+/* 160: mode embarque (embed.html / ?bare=1) : pas de chrome ; fond transparent pour OBS (?bg=transparent) */
+body.bare header.top { display: none !important; }
+body.bare .skip-link { display: none !important; }
+body.bare main#main { padding: 8px !important; max-width: none !important; }
+html.bg-transparent, html.bg-transparent body { background: transparent !important; }

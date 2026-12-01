@@ -52,6 +52,10 @@
 <script src="/common.js"></script>
 <script src="/admin-common.js"></script>
 <script>
+// 160: mode embarque ?bare=1 (appele depuis /embed.html#bracket ou directement dans OBS) + ?bg=transparent
+const paramsEmbed160 = new URLSearchParams(location.search);
+if (paramsEmbed160.get('bare')) document.body.classList.add('bare');
+if (paramsEmbed160.get('bg') === 'transparent') document.documentElement.classList.add('bg-transparent');
 document.getElementById('nav').append(nav('tableau'));
 const main = document.getElementById('main');
 let state = null;
