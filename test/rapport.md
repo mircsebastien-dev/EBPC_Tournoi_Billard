@@ -1,8 +1,8 @@
 # Rapport de batterie de tests — EBPC Tournoi Billard
 
-- Date : 2026-12-01T18:40:39.734Z
-- Base : http://127.0.0.1:4353
-- Résultat : **337 OK / 0 ÉCHEC** (7.2s)
+- Date : 2026-12-01T19:17:50.064Z
+- Base : http://127.0.0.1:4357
+- Résultat : **340 OK / 0 ÉCHEC** (7.8s)
 
 | Statut | Test | Détail |
 |---|---|---|
@@ -424,7 +424,13 @@
 
 | ✅ | 161 (prod): API rappel-paiement — 401 sans PIN, 200 { ok, non_payes: 1 (C161 seul non payé), envoyes: 0 (aucun abonné en CI) }, audit rappel_paiement avec avant non_payes |  |
 | ✅ | 161 (prod): tirage OK (2 payés) puis rappel-paiement -> 409 (phase inscriptions terminée) |  |
-| ✅ | 161 (prod): front + serveur + push + i18n + docs — route /api/admin/tournoi/rappel-paiement (tournoiActif, statut inscription, joueur statut != paye + compte_id, audit rappel_paiement), push.notifierRappelPaiement exporté (5 langues, tag rappel-paiement-), bouton Rappel paiement + fonction rappelPaiement (confirm globalThis.t) dans admin-tournoi.html, libellé x4 dicts, SPEC 161 + 337 checks |  |
+| ✅ | 161 (prod): front + serveur + push + i18n + docs — route /api/admin/tournoi/rappel-paiement (tournoiActif, statut inscription, joueur statut != paye + compte_id, audit rappel_paiement), push.notifierRappelPaiement exporté (5 langues, tag rappel-paiement-), bouton Rappel paiement + fonction rappelPaiement (confirm globalThis.t) dans admin-tournoi.html, libellé x4 dicts, SPEC 161 + 340 checks |  |
+
+## FIX prod (bracket). appariementPremierTour remplissait les slots en versant joueurs ET blancs mélangés -> un match pouvait être blanc-vs-blanc au tour 1, et un match suivant blanc-vs-blanc au tour 2 (ou un joueur passé direct qui retombe sur un blanc). Fix : les vrais joueurs d abord (1 par match puis 2 par match, ordre serpentin), les blancs ne restent que dans les matchs incomplets -> si nbJoueurs >= nbMatchs (garanti par l ajustement auto), aucun match vide au tour 1 donc aucun blanc au tour 2. Tests vm (vraies fonctions bracket.js, rng seedé) : invariants sur tailles 8-64 x nb 2..taille + scénario 8/5 + têtes de série ; API : tirage 8 places / 5 payés -> 4 matchs WB tour 1, aucun vide, 5 joueurs placés
+
+| ✅ | FIX prod bracket (vm, vraies fonctions, rng seedé) : tailles 8/16/32/64 x nb 2..taille -> tous les joueurs placés, nb matchs vides = max(0, nbMatchs - nb), et si nb >= nbMatchs AUCUN match vide (donc aucun blanc au tour 2) ; scénario 8 places / 5 joueurs -> 0 match vide, 3 passes direct ; 2 têtes de série bien placées |  |
+| ✅ | FIX prod bracket (API) : tirage 16->auto 8 places / 5 payés -> 200, taille effective 8, 4 matchs WB tour 1, AUCUN match blanc-vs-blanc (chacun a au moins 1 joueur), 5 joueurs placés |  |
+| ✅ | FIX prod bracket : docs — SPEC fix présent, 340 checks |  |
 | ✅ | infra: app de test ebpc-tournoi-billard-test déployée automatiquement sur la branche staging après CI verte (job deploy-test, fly.test.toml, volume tournoi_data séparé, notice et saut si FLY_TEST_TOKEN absent) + prod déployée automatiquement sur push main (intégration GitHub Fly conservée) + workflow « Déployer prod » conservé en plan B (confirmation PROD, FLY_PROD_TOKEN) + GUIDE_DEPLOY.md + SPEC/ROADMAP à jour |  |
 | ✅ | roadmap: cap produit plateforme confirme dans l en-tete + nouveaux chantiers documentes : vidéo live (embed externe puis WebRTC/HLS) + chat live modéré (modération admin, anti-flood, distinct du chat par match) + disciplines paramétrables par club (vocabulaire, format de score, règles activables) + super admin plateforme (gestion clubs, KPI globaux) + KPI enrichis santé d usage + ordre conseillé axe plateforme (20 -> 37 -> 19 -> 31 -> 36) |  |
 
