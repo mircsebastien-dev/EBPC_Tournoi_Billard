@@ -46,18 +46,24 @@ function appariementPremierTour(ids, taille, graines, rng) {
       slots[m][slot] = tds[g].id;
     }
   }
-  // Mélanger joueurs ET blancs ensemble, puis verser dans les slots
+  // FIX prod : remplir d abord les VRAIS joueurs (un par match, puis un 2e par match, ordre serpentin),
+  // et ne laisser des blancs que dans les slots restants des matchs incomplets. Quand nbJoueurs >= nbMatchs
+  // (garanti par l ajustement auto de la taille), AUCUN match n a 2 blancs -> aucun blanc ne peut arriver au
+  // 2e tour : un joueur passé direct au tour 1 (match [joueur, blanc]) affronte un VRAI joueur au tour 2,
+  // plus de « blanc vs blanc » au match suivant. Cas limite nbJoueurs < nbMatchs (taille forcée trop grande) :
+  // les matchs restants sont blanc-vs-blanc (match vide auto-terminé).
   const nbJoueurs = tds.length + autres.length;
-  const blancs = taille - nbJoueurs;
-  const pool = melanger([...autres.map(j => j.id), ...Array(Math.max(0, blancs)).fill(null)], rng);
+  const ordre = ordreSerpentin(nbMatchs);
   let k = 0;
-  for (let m = 0; m < nbMatchs; m++) {
-    for (let s = 0; s < 2; s++) {
-      if (slots[m][s] == null && k < pool.length) slots[m][s] = pool[k++];
-    }
+  for (const m of ordre) { // 1er passage : un joueur par match (complète d'abord les matchs des têtes de série)
+    if (k >= autres.length) break;
+    if (slots[m][0] == null) slots[m][0] = autres[k++].id;
+    else if (slots[m][1] == null) slots[m][1] = autres[k++].id;
   }
-  // Les blancs restent mélangés au hasard dans le tirage : un match peut être joueur-vs-blanc
-  // (passe direct) ou blanc-vs-blanc (match vide auto-terminé, géré par appliquerBye).
+  for (const m of ordre) { // 2e passage : un 2e joueur dans les matchs encore à un seul joueur
+    if (k >= autres.length) break;
+    if (slots[m][0] != null && slots[m][1] == null) slots[m][1] = autres[k++].id;
+  }
   return slots;
 }
 

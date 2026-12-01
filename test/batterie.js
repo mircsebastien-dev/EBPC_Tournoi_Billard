@@ -1092,6 +1092,7 @@ async function nouveauTournoi(body) {
   r = await post('/api/admin/base/import', { payload: { sauvegarde: 'ebpc-tournoi-billard', tables: { poubelle: [{ id: 1 }] } }, confirm_pin: PIN });
   check('import base: table inconnue -> 400 (aucune écriture)', r.status === 400, r.status + ' ' + (r.data.error || ''));
 
+
   // falsification: une référence cassée NON déclarée par l'export doit être refusée (400, aucun écritage)
   const E2 = JSON.parse(JSON.stringify(E));
   E2.tables.joueur.push({ id: 900001, tournoi_id: 999999, pseudo: 'OrphelinFx', statut: 'en_attente', created_at: '2026-01-01 00:00:00' });
@@ -3471,7 +3472,55 @@ async function nouveauTournoi(body) {
     const cjs161 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const spec161 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const nbRappel161 = (cjs161.match(/Rappel paiement/g) || []).length;
-    check('161 (prod): front + serveur + push + i18n + docs — route /api/admin/tournoi/rappel-paiement (tournoiActif, statut inscription, joueur statut != paye + compte_id, audit rappel_paiement), push.notifierRappelPaiement exporté (5 langues, tag rappel-paiement-), bouton Rappel paiement + fonction rappelPaiement (confirm globalThis.t) dans admin-tournoi.html, libellé x4 dicts, SPEC 161 + 337 checks', srvJs.includes("app.post('/api/admin/tournoi/rappel-paiement'") && srvJs.includes('rappel_paiement') && srvJs.includes("statut != 'paye'") && pushJs.includes('async function notifierRappelPaiement(') && pushJs.includes('notifierRappelPaiement };') && pushJs.includes('rappel-paiement-') && pushJs.includes('Payment reminder') && pushJs.includes('Zahlungserinnerung') && atHtml.includes('onclick: rappelPaiement') && atHtml.includes('/api/admin/tournoi/rappel-paiement') && atHtml.includes('async function rappelPaiement()') && atHtml.includes('Rappel paiement') && nbRappel161 === 4 && spec161.includes('161 (prod)') && spec161.includes('337 checks'), 'nb=' + nbRappel161);
+    check('161 (prod): front + serveur + push + i18n + docs — route /api/admin/tournoi/rappel-paiement (tournoiActif, statut inscription, joueur statut != paye + compte_id, audit rappel_paiement), push.notifierRappelPaiement exporté (5 langues, tag rappel-paiement-), bouton Rappel paiement + fonction rappelPaiement (confirm globalThis.t) dans admin-tournoi.html, libellé x4 dicts, SPEC 161 + 340 checks', srvJs.includes("app.post('/api/admin/tournoi/rappel-paiement'") && srvJs.includes('rappel_paiement') && srvJs.includes("statut != 'paye'") && pushJs.includes('async function notifierRappelPaiement(') && pushJs.includes('notifierRappelPaiement };') && pushJs.includes('rappel-paiement-') && pushJs.includes('Payment reminder') && pushJs.includes('Zahlungserinnerung') && atHtml.includes('onclick: rappelPaiement') && atHtml.includes('/api/admin/tournoi/rappel-paiement') && atHtml.includes('async function rappelPaiement()') && atHtml.includes('Rappel paiement') && nbRappel161 === 4 && spec161.includes('161 (prod)') && spec161.includes('340 checks'), 'nb=' + nbRappel161);
+  }
+
+  // ---------- FIX prod. Tirage : un joueur passé direct (blanc) au tour 1 n a JAMAIS de blanc au tour 2 ----------
+  sec('FIX prod (bracket). appariementPremierTour remplissait les slots en versant joueurs ET blancs mélangés -> un match pouvait être blanc-vs-blanc au tour 1, et un match suivant blanc-vs-blanc au tour 2 (ou un joueur passé direct qui retombe sur un blanc). Fix : les vrais joueurs d abord (1 par match puis 2 par match, ordre serpentin), les blancs ne restent que dans les matchs incomplets -> si nbJoueurs >= nbMatchs (garanti par l ajustement auto), aucun match vide au tour 1 donc aucun blanc au tour 2. Tests vm (vraies fonctions bracket.js, rng seedé) : invariants sur tailles 8-64 x nb 2..taille + scénario 8/5 + têtes de série ; API : tirage 8 places / 5 payés -> 4 matchs WB tour 1, aucun vide, 5 joueurs placés');
+  {
+    const brSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'bracket.js'), 'utf8');
+    const fnApp = brSrc.match(/function appariementPremierTour\([\s\S]*?\n\}/)[0];
+    const fnSerp = brSrc.match(/function ordreSerpentin\([\s\S]*?\n\}/)[0];
+    const fnMel = brSrc.match(/function melanger\([\s\S]*?\n\}/)[0];
+    const vmB = require('vm');
+    const sbB = { console };
+    vmB.createContext(sbB);
+    vmB.runInContext(fnMel + '\n' + fnSerp + '\n' + fnApp, sbB);
+    function rngSeq(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; }
+    let okInv = true; const details = [];
+    for (const taille of [8, 16, 32, 64]) {
+      const M = taille / 2;
+      for (let nb = 2; nb <= taille; nb++) {
+        const ids = []; for (let i = 1; i <= nb; i++) ids.push({ id: i, tds: null });
+        while (ids.length < taille) ids.push({ id: null, tds: null });
+        const slots = sbB.appariementPremierTour(ids, taille, ids, rngSeq(42 + nb + taille));
+        const allNull = slots.filter(s => s[0] == null && s[1] == null).length;
+        const nbP = slots.flat().filter(x => x != null).length;
+        if (nbP !== nb) { okInv = false; details.push(`taille=${taille} nb=${nb} places=${nbP}`); }
+        const attenduVides = Math.max(0, M - nb);
+        if (allNull !== attenduVides) { okInv = false; details.push(`taille=${taille} nb=${nb} vides=${allNull} attendu=${attenduVides}`); }
+        if (nb >= M && allNull !== 0) { okInv = false; details.push(`REGLE taille=${taille} nb=${nb} vides=${allNull}`); }
+      }
+    }
+    const ids5 = [1, 2, 3, 4, 5].map(i => ({ id: i, tds: null })); while (ids5.length < 8) ids5.push({ id: null, tds: null });
+    const s5 = sbB.appariementPremierTour(ids5, 8, ids5, rngSeq(7));
+    const vides5 = s5.filter(s => s[0] == null && s[1] == null).length;
+    const byes5 = s5.filter(s => (s[0] == null) !== (s[1] == null)).length;
+    const idsT = [{ id: 1, tds: 1 }, { id: 2, tds: 2 }, { id: 3, tds: null }, { id: 4, tds: null }]; while (idsT.length < 8) idsT.push({ id: null, tds: null });
+    const sT = sbB.appariementPremierTour(idsT, 8, idsT, rngSeq(9));
+    const tdsPlaces = sT.flat().filter(x => x === 1 || x === 2).length;
+    check('FIX prod bracket (vm, vraies fonctions, rng seedé) : tailles 8/16/32/64 x nb 2..taille -> tous les joueurs placés, nb matchs vides = max(0, nbMatchs - nb), et si nb >= nbMatchs AUCUN match vide (donc aucun blanc au tour 2) ; scénario 8 places / 5 joueurs -> 0 match vide, 3 passes direct ; 2 têtes de série bien placées', okInv && vides5 === 0 && byes5 === 3 && tdsPlaces === 2, details.slice(0, 5).join(' | '));
+    await nouveauTournoi({ nom: 'TBlanc', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 2 }); // taille min 16 sur main, l ajustement auto ramène à 8 au tirage
+    for (let i = 1; i <= 5; i++) { const j = await post('/api/admin/joueur', { pseudo: 'B' + i }); await post('/api/admin/joueur/' + j.data.id + '/paiement', { statut: 'paye' }); }
+    const tirB = await post('/api/admin/tirage', {});
+    const etB = await api('/api/etat');
+    const t1 = (etB.data.actif.matchs || []).filter(m => m.bracket === 'WB' && m.tour === 1);
+    const videsT1 = t1.filter(m => !m.joueur1 && !m.joueur2).length;
+    const placesT1 = t1.flatMap(m => [m.joueur1, m.joueur2]).filter(Boolean).length;
+    const tailleEff = etB.data.actif && etB.data.actif.tournoi.taille;
+    check('FIX prod bracket (API) : tirage 16->auto 8 places / 5 payés -> 200, taille effective 8, 4 matchs WB tour 1, AUCUN match blanc-vs-blanc (chacun a au moins 1 joueur), 5 joueurs placés', tirB.status === 200 && !!etB.data.actif && tailleEff === 8 && t1.length === 4 && videsT1 === 0 && placesT1 === 5, JSON.stringify({ tir: tirB.status, tailleEff, t1: t1.length, vides: videsT1, places: placesT1 }));
+    const specB = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
+    check('FIX prod bracket : docs — SPEC fix présent, 340 checks', specB.includes('FIX prod') && specB.includes('340 checks'), '');
   }
 
   // ---------- 26. Infra CI/CD : app de test auto sur main, prod uniquement à la demande ----------
@@ -3482,11 +3531,13 @@ async function nouveauTournoi(body) {
   const rm26 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
   const spec26 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
 
+
   check('infra: app de test ebpc-tournoi-billard-test déployée automatiquement sur la branche staging après CI verte (job deploy-test, fly.test.toml, volume tournoi_data séparé, notice et saut si FLY_TEST_TOKEN absent) + prod déployée automatiquement sur push main (intégration GitHub Fly conservée) + workflow « Déployer prod » conservé en plan B (confirmation PROD, FLY_PROD_TOKEN) + GUIDE_DEPLOY.md + SPEC/ROADMAP à jour', flt26.includes("app = 'ebpc-tournoi-billard-test'") && flt26.includes("source = 'tournoi_data'") && flt26.includes("DB_PATH = '/data/tournoi.db'") && tw26.includes('deploy-test:') && tw26.includes('fly.test.toml') && tw26.includes('refs/heads/staging') && tw26.includes('branches: [main, staging]') && tw26.includes('FLY_TEST_TOKEN') && tw26.includes('needs: tests') && dp26.includes('workflow_dispatch:') && dp26.includes('!= "PROD"') && dp26.includes('FLY_PROD_TOKEN') && dp26.includes('flyctl deploy') && gd26.includes('fly tokens create deploy -a ebpc-tournoi-billard-test') && gd26.includes('fly volumes create tournoi_data') && rm26.includes('ebpc-tournoi-billard-test') && spec26.includes('733 checks'), '');
 
   // ---------- 27. Roadmap : cap produit plateforme documente (centralise, separation logique) ----------
   const rm27 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
   const spec27 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
+
 
   check('roadmap: cap produit plateforme confirme dans l en-tete + nouveaux chantiers documentes : vidéo live (embed externe puis WebRTC/HLS) + chat live modéré (modération admin, anti-flood, distinct du chat par match) + disciplines paramétrables par club (vocabulaire, format de score, règles activables) + super admin plateforme (gestion clubs, KPI globaux) + KPI enrichis santé d usage + ordre conseillé axe plateforme (20 -> 37 -> 19 -> 31 -> 36)', rm27.includes('tout centralisé, séparation logique') && rm27.includes('**Vidéo live du tournoi**') && rm27.includes('**Chat live modéré**') && rm27.includes('**Disciplines paramétrables par club**') && rm27.includes('**Super admin plateforme**') && rm27.includes("santé d'usage") && rm27.includes('cap plateforme confirmé : multi-club (20)') && spec27.includes('733 checks'), '');
 

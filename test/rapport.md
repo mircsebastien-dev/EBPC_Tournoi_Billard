@@ -1,6 +1,7 @@
 # Rapport de batterie de tests — EBPC Tournoi Billard
 
 
+
 - Date : 2026-12-01T08:39:18.002Z
 - Base : http://127.0.0.1:4348
 - Résultat : **733 OK / 0 ÉCHEC** (12.1s)
@@ -697,6 +698,7 @@
 
 | ✅ | 86: helpers du fil partages dans common.js (lignesFil/filHash/filPick/dureeFil) et plus redefinis dans index.html |  |
 | ✅ | 86: TV — markup tv-flash + CSS fond rouge #c1121f / texte blanc color: #fff, positionne en bas (bottom: 44px) a cote du QR (right: 352px), label ⚡ FLASH, piste defilante @keyframes tvflash, classe .on si lignes ; render() alimente via lignesFil(state.actif) + t() |  |
+
 
 
 ## 20c. Sous-domaines: 1er label de l hôte (>= 3 labels, pas www) = club ; X-Club/?club= prioritaires ; sous-domaine inconnu -> club par défaut ; slug explicite inconnu -> 404 (contrat historique)
