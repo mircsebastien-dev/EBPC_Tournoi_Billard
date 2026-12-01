@@ -487,4 +487,34 @@ async function envoyerTestAmi(joueurId) {
   return { envoyes: n, ami_de: j.pseudo };
 }
 
-module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub };
+// Rappel de paiement : push au compte d'un inscrit NON payé (bouton « Rappel paiement » de la table de marque)
+async function notifierRappelPaiement(compteId, tournoiNom, tournoiId, clubId) {
+  try {
+    getVapid();
+    const club = clubId != null ? clubId : -1;
+    const subs = db.prepare(`
+      SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
+      FROM push_subscription s JOIN compte c ON c.id = s.compte_id
+      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
+    `).all(compteId, club);
+    const payloads = {
+      fr: JSON.stringify({ title: '🔔 Rappel de paiement', body: `Ton inscription au tournoi « ${tournoiNom} » n'est pas encore payée`, url: '/tournoi.html', tag: 'rappel-paiement-' + tournoiId }),
+      en: JSON.stringify({ title: '🔔 Payment reminder', body: `Your entry for the tournament "${tournoiNom}" is not paid yet`, url: '/tournoi.html', tag: 'rappel-paiement-' + tournoiId }),
+      es: JSON.stringify({ title: '🔔 Recordatorio de pago', body: `Tu inscripción al torneo « ${tournoiNom} » aún no está pagada`, url: '/tournoi.html', tag: 'rappel-paiement-' + tournoiId }),
+      it: JSON.stringify({ title: '🔔 Sollecito di pagamento', body: `La tua iscrizione al torneo « ${tournoiNom} » non è ancora pagata`, url: '/tournoi.html', tag: 'rappel-paiement-' + tournoiId }),
+      de: JSON.stringify({ title: '🔔 Zahlungserinnerung', body: `Deine Anmeldung zum Turnier « ${tournoiNom} » ist noch nicht bezahlt`, url: '/tournoi.html', tag: 'rappel-paiement-' + tournoiId }),
+    };
+    let n = 0;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, payloads[s.lang] || payloads.fr);
+        n++;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); // abonnement mort
+      }
+    }
+    return n;
+  } catch (e) { console.error('[PUSH] notifierRappelPaiement:', e.message); return 0; }
+}
+
+module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement };

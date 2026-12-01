@@ -1,5 +1,6 @@
 # Rapport de batterie de tests — EBPC Tournoi Billard
 
+
 - Date : 2026-12-01T08:39:18.002Z
 - Base : http://127.0.0.1:4348
 - Résultat : **733 OK / 0 ÉCHEC** (12.1s)
@@ -18,6 +19,7 @@
 | ✅ | règle invalide -> 400 |  |
 | ✅ | taille 8 refusée (min 16) -> 400 |  |
 | ✅ | création OK |  |
+
 | ✅ | 2e tournoi actif désormais permis (19c) -> 200 |  |
 | ✅ | rappel inscriptions sans PIN -> 401 |  |
 | ✅ | rappel inscriptions en phase inscription -> 200 + envoyes=0 (aucun abonné en CI) |  |
@@ -130,6 +132,7 @@
 
 | ✅ | création tournoi RB (notif_push=false accepté) |  |
 | ✅ | tirage RB |  |
+
 | ✅ | rappel inscriptions après tirage -> 404, plus d inscriptions ouvertes (19c) |  |
 | ✅ | slots exposés dans /api/etat (suivant_slot/perdant_slot) |  |
 | ✅ | classement: byes exclus (joues=0 juste après tirage) |  |
@@ -233,6 +236,7 @@
 | ✅ | front: colonne Push (abonnements notifs) + total notifiables dans admin-comptes |  |
 | ✅ | front: bouton « Me désinscrire » (accueil + page mes matchs) |  |
 | ✅ | front: self-désinscription masquée si déjà payé |  |
+
 | ✅ | front: panneau Face-à-face (h2h) sur la fiche joueur, tableau plié à 5 + bouton Tout voir, adversaire cliquable + historique des matchs REPLIÉ aux 5 derniers (17m) puis paginé par pages de 20 en mode déplié (Tout voir (N) / Réduire, Précédent / Suivant, Page X / Y, bornes boutons désactivés) |  |
 | ✅ | front: bouton Rappel inscriptions ouvertes (admin-tournoi, phase inscription) |  |
 | ✅ | front: affiche tournoi à venir (poster) : eyebrow + jauge inscrits, sans QR ni emojis |  |
@@ -298,6 +302,7 @@
 | ✅ | events match A depuis club défaut -> 200 |  |
 | ✅ | events match A depuis clubb -> 404 (isolation) |  |
 | ✅ | saisie manche match A depuis clubb -> 404 (isolation) |  |
+
 | ✅ | homonyme du joueur A inscrit dans clubb (ClubB-T) -> 200 (+id) |  |
 | ✅ | fiche de l homonyme vue depuis clubb: 0 match joué (le club par défaut ne fuit pas) |  |
 | ✅ | matchs de l homonyme depuis clubb: aucune ligne du club par défaut |  |
@@ -554,6 +559,7 @@
 | ✅ | match.html: lien retour dynamique (?retour= > referrer > /suivi.html) + menu nav() |  |
 | ✅ | common.js: matchUrl propage ?retour= depuis les cards |  |
 | ✅ | common.js: garde-fou onglet dans drawBracketLinks (fix lignes parasites du bracket complet apres resize) |  |
+
 | ✅ | style.css: theme clair (variables + header + liens bracket) + gros score lisible des 2 themes (17j v4: degrade ancre sur var(--text), JAMAIS d override shorthand background: seul sur .scoreboard .s: il reset background-clip -> zone bleue sans chiffres en theme clair) |  |
 | ✅ | parametres: interrupteurs 0-1 alignes dans le panneau Parametres (page dediee parametres.html + vue partagee compte-vues.js, basculerTheme + .pref-row + sous-sections, sans texte d aide) |  |
 | ✅ | script anti-flash theme present sur toutes les pages sauf TV |  |
@@ -601,6 +607,7 @@
 | ✅ | fil: lignes revanche (déjà rencontrés via actif.h2h, underdog « une revanche à prendre », égalité, mène X-Y, pas de double si à la belle) |  |
 | ✅ | fil: i18n EN - les 43 règles du fil (variantes victoire/forfait/champion/belle, revanche, mène, durée) |  |
 | ✅ | fil: i18n ES/IT/DE - variantes et revanche traduites (se impone/ha la meglio/setzt sich durch, domine/tira la toalla/getta la spugna/wirft das Handtuch, revanche adoucie, durées, conduce/führt) |  |
+
 | ✅ | fil: i18n - 4 tableaux toujours alignés après les 47 règles du fil (dont 4 séries 83) + règle Reçu du refus logo 17k v5 (cDyn = 140, 127: +15 formulations) |  |
 | ✅ | fil: traces après fin : h2h aussi pour les matchs terminés/forfaits (rencontres STRICTEMENT antérieures, jamais le match lui-même ni un duel postérieur) + h2h servi sur le payload public /api/tournois/:id (fil du dernier tournoi terminé) + suffixes « · après la belle » (score manches-(manches-1)) et « · revanche prise ! » / « · revanche manquée » selon le vainqueur (h2h avant le match), traduits dans les 4 langues |  |
 
@@ -633,6 +640,7 @@
 | ✅ | i18n: en-têtes des stats traduits (Perdus, % victoires, 🏆 Titres, ⭐ Pts, 💥 Run-outs ×4) + table de marque (Guide admin, Historique public, 🔗 Liens publics ×4, bouton Historique (N) segmenté) |  |
 | ✅ | i18n: tournoi admin (Sauvegarde, 📍 Lieu, historique dédié, Inscrire, Corriger, Jamais (3 partout), Tableau final, Tour, Mode auto ACTIF/inactif ×4) + segmentations + window.prompt patché (Distance, Motif, correction table de marque) |  |
 | ✅ | i18n: boutons « 🗑 Supprimer » segmentés (historique public, historique de la table de marque, comptes admin) pour matcher la clé « Supprimer » ×4 langues + alerte du journal « 🗑 N entrées supprimées » traduite via t() |  |
+
 
 ## 81. Consolante automatique (case a la creation, N tours, tirage auto, perdants cables LB, fin propre, suppression en cascade)
 
@@ -689,6 +697,7 @@
 
 | ✅ | 86: helpers du fil partages dans common.js (lignesFil/filHash/filPick/dureeFil) et plus redefinis dans index.html |  |
 | ✅ | 86: TV — markup tv-flash + CSS fond rouge #c1121f / texte blanc color: #fff, positionne en bas (bottom: 44px) a cote du QR (right: 352px), label ⚡ FLASH, piste defilante @keyframes tvflash, classe .on si lignes ; render() alimente via lignesFil(state.actif) + t() |  |
+
 
 ## 20c. Sous-domaines: 1er label de l hôte (>= 3 labels, pas www) = club ; X-Club/?club= prioritaires ; sous-domaine inconnu -> club par défaut ; slug explicite inconnu -> 404 (contrat historique)
 
@@ -1026,6 +1035,7 @@
 - Robustesse (section 13): /api/health, 404 JSON routes inconnues, 400 JSON malformé, 413 body >256ko, id NaN -> 404, pseudo tronqué/nettoyé, injection SQL sans effet, 20 manches en parallèle sans 500 ni double comptage
 - Lot sécurité 1 (section 14): rate-limit comptes keyé sur x-forwarded-for (429 après 10 échecs sur une IP proxy, IP réelle non lockée) + session admin 8h avec bouton Verrouiller (front)
 - Lot fiabilité admin (section 15): export JSON du tournoi, import avec remap des ids + FK validées au COMMIT (401 sans/bon confirm_pin, 400 invalide, 409 si actif sans replace), diff avant rollback (resume + matchs modifiés), filtre du journal ?q=/?action=
+
 - Garde syntaxe front : scripts inline de toutes les pages public/*.html compilent (vm.Script)
 - Rôles (section 16): compte role=admin -> session suffit pour requireAdmin ET confirm_pin (destructif); sinon PIN requis (401 sans), confirm_pin requis sur destructifs; POST /api/admin/compte/:id/role (admin/user, 400 invalide)
 - Multi-club (section 17): table club + backfill club_id au boot, req.club via X-Club/?club= (404 si slug inconnu, défaut sinon), GET /api/clubs, POST /api/admin/club (200/409/400), tournoi créé dans le club courant, etat/historique/audit/match/joueur scopés par club, isolation cross-club (404: lecture, suppression, saisie) — mono-club = comportement inchangé
@@ -1040,6 +1050,7 @@
 - i18n compléments (section 25): label « Confidentialité » du menu corrigé (traduit dans les 4 langues, ex-label fautif « Confidentialitè » impossible), burger « ☰ Menu » + aria-label traduits, en-têtes du tableau des stats (Perdus, % victoires, Titres, Pts, Run-outs), boutons de la table de marque (Guide admin, Historique public, Liens publics, Historique (N) segmenté), Sauvegarde / 📍 Lieu / « géré dans sa page dédiée » du tournoi admin, champion et zone WB/LB (Tour, Tableau final) segmentés, Mode auto ACTIF/inactif traduits, window.prompt patché (Distance, Motif, correction table de marque), boutons « 🗑 Supprimer » segmentés (historique public/admin, comptes), alerte du journal « entrées supprimées » traduite
 - Infra CI/CD (section 26): flux à deux branches — staging → app de test ebpc-tournoi-billard-test auto-déployée après CI verte (job deploy-test, fly.test.toml, volume tournoi_data séparé, notice et saut si FLY_TEST_TOKEN absent) ; main → prod automatique (intégration GitHub Fly conservée), mise en prod = fusion staging vers main ; workflow « Déployer prod » en plan B (confirmation PROD, FLY_PROD_TOKEN) ; docs/GUIDE_DEPLOY.md (tokens Fly par app, restauration snapshot prod vers test)
 - Roadmap cap produit (section 27): plateforme centralisée, séparation logique par club/discipline/tournoi ; nouveaux chantiers : vidéo live (34), chat live modéré (35), disciplines paramétrables par club (36), super admin plateforme (37), KPI enrichis santé d'usage (31) ; axe conseillé : 20 -> 37 -> 19 -> 31 -> 36
+
 - Consolante automatique (section 81): case a la creation + nb de tours (1-3, uniquement en epreuve simple), tournoi consolante auto-cree au tirage (LB + finale F redimensionnee, perdants des WB 1..k cables en perdant_id inter-tournois), actif par defaut = le principal, fin propre avec champion, suppression en cascade
 - Alertes table de marque (section 82): seuils match long / table libre en minutes (defaut 60/30, 0-240, 400 sinon), scan a chaque broadcast + intervalle 60s, push envoyerAdminsClub aux admins du club (role admin/super_admin ou compte_club admin), une alerte par match et par periode libre, etat par tournoi dans settings nettoye a la terminaison, audit alerte_match_long/alerte_table_libre SANS snapshot
 - Séries en cours sur le fil (section 83): lignes live 🔥 « X en série : N victoires de suite » dérivées des matchs finis du tournoi (ordre chrono, une défaite casse la série), seuil N >= 2, 4 variantes i18n x 5 langues (cDyn = 140, 127: +15 formulations)

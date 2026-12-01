@@ -1943,6 +1943,21 @@ app.post('/api/admin/tournoi/rappel-inscriptions', requireAdmin, async (req, res
   res.json({ ok: true, envoyes });
 });
 
+// Rappel de PAIEMENT : push aux inscrits du tournoi actif NON payés (statut != 'paye') ayant un compte abonné
+app.post('/api/admin/tournoi/rappel-paiement', requireAdmin, async (req, res) => {
+  const t = tournoiActif(req.club.id);
+  if (!t) return res.status(404).json({ error: 'Aucun tournoi actif' });
+  if (t.statut !== 'inscription') return res.status(409).json({ error: 'Rappel de paiement uniquement en phase inscriptions (avant le tirage)' });
+  const nonPayes = db.prepare(`SELECT id, pseudo, compte_id FROM joueur WHERE tournoi_id = ? AND statut != 'paye' ORDER BY id`).all(t.id);
+  let envoyes = 0;
+  for (const j of nonPayes) {
+    if (!j.compte_id) continue; // pas de compte -> pas de push possible
+    try { envoyes += await push.notifierRappelPaiement(j.compte_id, t.nom, t.id, req.club.id); } catch (e) { console.error('[PUSH] rappelPaiement:', e.message); }
+  }
+  logAuditReq(req, 'rappel_paiement', `tournoi ${t.id}`, { non_payes: nonPayes.length, sans_compte: nonPayes.filter(j => !j.compte_id).length }, { envoyes });
+  res.json({ ok: true, non_payes: nonPayes.length, envoyes });
+});
+
 app.post('/api/admin/simuler', requireAdmin, (req, res) => {
   const t = tournoiCibleOuErreur19c(req, res); // 19c: simulation ciblée sur le tournoi CHOISI
   if (!t) return;
