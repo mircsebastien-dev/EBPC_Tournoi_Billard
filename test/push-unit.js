@@ -209,6 +209,17 @@ const push = require('../src/push');
   const envoiAmiDE = envois.find(e => e.endpoint === 'https://push.example/epDE');
   check('notifierMatchLance: ami "de" reçoit « Spiel eines Freundes läuft »', envoiAmiDE && envoiAmiDE.payload.title.includes('Spiel eines Freundes läuft') && envoiAmiDE.payload.url === '/match.html?id=1003', `epDE=${envoiAmiDE && envoiAmiDE.payload.title}`);
 
+  // --- rappel de paiement (prod) : push ciblé au compte d'un inscrit non payé ---
+  comportement = 'ok'; envois.length = 0;
+  const c161p = db.prepare("INSERT INTO compte (pseudo, email, pass_hash, salt, lang) VALUES ('Payeur161', 'p161@x.fr', 'h', 's', 'en')").run();
+  db.prepare("INSERT INTO push_subscription (compte_id, endpoint, keys_json) VALUES (?, 'https://push.example/ep161', '{\"p256dh\":\"k\",\"auth\":\"a\"}')").run(c161p.lastInsertRowid);
+  const n161p = await push.notifierRappelPaiement(c161p.lastInsertRowid, 'Tournoi 161', 161, null);
+  check('rappel paiement: 1 envoi, payload EN (compte.lang=en) « Payment reminder », tag rappel-paiement-161, url /tournoi.html', n161p === 1 && envois.length === 1 && envois[0].payload.title.includes('Payment reminder') && envois[0].payload.tag === 'rappel-paiement-161' && envois[0].payload.url === '/tournoi.html', JSON.stringify(envois[0] && envois[0].payload));
+  envois.length = 0;
+  db.prepare("UPDATE compte SET lang = 'fr' WHERE id = ?").run(c161p.lastInsertRowid);
+  const n161p2 = await push.notifierRappelPaiement(c161p.lastInsertRowid, 'Tournoi 161', 161, null);
+  check('rappel paiement: FR par défaut, tag identique, body mentionne le tournoi', n161p2 === 1 && envois[0].payload.title.includes('Rappel de paiement') && envois[0].payload.tag === 'rappel-paiement-161' && envois[0].payload.body.includes('Tournoi 161'), JSON.stringify(envois[0] && envois[0].payload));
+
   db.close();
   for (const ext of ['', '-wal', '-shm']) { try { fs.unlinkSync(DB_PATH + ext); } catch (e) {} }
   console.log(`\n=== ${passed} OK / ${failed} ÉCHEC ===`);

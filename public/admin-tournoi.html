@@ -167,6 +167,7 @@ function renderInscriptions(t) {
 
   main.append(el('div', { class: 'panel' },
     el('button', { class: 'secondary', style: 'width:100%', onclick: rappelInscriptions }, '🔔 Rappel inscriptions ouvertes (push aux joueurs abonnés)'),
+    el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: rappelPaiement }, '💶 Rappel paiement', ` (${t.joueurs.filter(j => j.statut !== 'paye').length})`)),
     el('div', { style: 'margin-top:12px' }, el('button', { onclick: tirage, disabled: t.joueurs.filter(j => j.statut === 'paye').length < 2 ? '' : null, style: 'width:100%' }, `Lancer le tirage (${t.joueurs.filter(j => j.statut === 'paye').length} payés)`)),
     el('div', { style: 'margin-top:12px' }, el('button', { class: 'danger', style: 'width:100%', onclick: supprimer }, 'Supprimer le tournoi'))));
 
@@ -215,6 +216,16 @@ function renderInscriptions(t) {
     try {
       const r = await adminApi('/api/admin/tournoi/rappel-inscriptions', { method: 'POST' });
       alert(`${r.envoyes} notification(s) envoyée(s) ✅`);
+    } catch (e) { alert(e.message); }
+  }
+
+  // Rappel de paiement : push ciblé aux inscrits NON payés du tournoi actif (ayant un compte abonné)
+  async function rappelPaiement() {
+    const nb = t.joueurs.filter(j => j.statut !== 'paye').length;
+    if (!confirm(globalThis.t('Rappel de paiement aux inscrits non payés ?') + ` (${nb})`)) return;
+    try {
+      const r = await adminApi('/api/admin/tournoi/rappel-paiement', { method: 'POST' });
+      alert(`${r.envoyes}/${r.non_payes} ${globalThis.t('rappel(s) de paiement envoyé(s)')} ` + ' ✅ ');
     } catch (e) { alert(e.message); }
   }
   async function sauverDistances() {
