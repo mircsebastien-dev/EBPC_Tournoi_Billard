@@ -1265,8 +1265,8 @@ async function nouveauTournoi(body) {
     check('161 (prod): front + serveur + push + i18n + docs — route /api/admin/tournoi/rappel-paiement (tournoiActif, statut inscription, joueur statut != paye + compte_id, audit rappel_paiement), push.notifierRappelPaiement exporté (5 langues, tag rappel-paiement-), bouton Rappel paiement + fonction rappelPaiement (confirm globalThis.t) dans admin-tournoi.html, libellé x4 dicts, SPEC 161 + 340 checks', srvJs.includes("app.post('/api/admin/tournoi/rappel-paiement'") && srvJs.includes('rappel_paiement') && srvJs.includes("statut != 'paye'") && pushJs.includes('async function notifierRappelPaiement(') && pushJs.includes('notifierRappelPaiement };') && pushJs.includes('rappel-paiement-') && pushJs.includes('Payment reminder') && pushJs.includes('Zahlungserinnerung') && atHtml.includes('onclick: rappelPaiement') && atHtml.includes('/api/admin/tournoi/rappel-paiement') && atHtml.includes('async function rappelPaiement()') && atHtml.includes('Rappel paiement') && nbRappel161 === 4 && spec161.includes('161 (prod)') && spec161.includes('340 checks'), 'nb=' + nbRappel161);
   }
 
-  // ---------- FIX prod. Tirage : un joueur passé direct (blanc) au tour 1 n a JAMAIS de blanc au tour 2 ----------
-  sec('FIX prod (bracket). appariementPremierTour remplissait les slots en versant joueurs ET blancs mélangés -> un match pouvait être blanc-vs-blanc au tour 1, et un match suivant blanc-vs-blanc au tour 2 (ou un joueur passé direct qui retombe sur un blanc). Fix : les vrais joueurs d abord (1 par match puis 2 par match, ordre serpentin), les blancs ne restent que dans les matchs incomplets -> si nbJoueurs >= nbMatchs (garanti par l ajustement auto), aucun match vide au tour 1 donc aucun blanc au tour 2. Tests vm (vraies fonctions bracket.js, rng seedé) : invariants sur tailles 8-64 x nb 2..taille + scénario 8/5 + têtes de série ; API : tirage 8 places / 5 payés -> 4 matchs WB tour 1, aucun vide, 5 joueurs placés');
+  // ---------- FIX prod 162+163. Tirage : matchs IMPAIRS remplis d abord avec les joueurs ----------
+  sec('FIX prod 162+163 (bracket). 162 : les vrais joueurs d abord (1 par match puis 2 par match), les blancs ne restent que dans les matchs incomplets. 163 : remplissage d ABORD des matchs IMPAIRS (1 par match impair, puis 2 par match impair, puis les matchs pairs) -> les blancs ne tombent que dans des matchs pairs ; comme les matchs WB1 2p-1 et 2p alimentent le meme match WB2#p, deux matchs adjacents n ont jamais tous deux un blanc : aucun match du tour 2 ne recoit deux blancs (meme en taille forcée), aucun joueur n enchaine deux passes directs, et personne ne se qualifie pour le tableau final après un seul match joué pendant que d autres en jouent trois (wb, lb1, lb2). Si nbJoueurs >= nbMatchs (ajustement auto), chaque paire WB1 a au moins un vrai joueur. Tests vm (vraies fonctions bracket.js, rng seedé) : invariants tailles 8-64 x nb 2..taille + scénario 8/5 + têtes de série ; API : tirage 8 places / 5 payés -> 4 matchs WB tour 1, 5 joueurs placés, chaque paire WB1 a au moins 1 joueur');
   {
     const brSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'bracket.js'), 'utf8');
     const fnApp = brSrc.match(/function appariementPremierTour\([\s\S]*?\n\}/)[0];
@@ -1284,22 +1284,38 @@ async function nouveauTournoi(body) {
         const ids = []; for (let i = 1; i <= nb; i++) ids.push({ id: i, tds: null });
         while (ids.length < taille) ids.push({ id: null, tds: null });
         const slots = sbB.appariementPremierTour(ids, taille, ids, rngSeq(42 + nb + taille));
-        const allNull = slots.filter(s => s[0] == null && s[1] == null).length;
         const nbP = slots.flat().filter(x => x != null).length;
         if (nbP !== nb) { okInv = false; details.push(`taille=${taille} nb=${nb} places=${nbP}`); }
-        const attenduVides = Math.max(0, M - nb);
-        if (allNull !== attenduVides) { okInv = false; details.push(`taille=${taille} nb=${nb} vides=${allNull} attendu=${attenduVides}`); }
-        if (nb >= M && allNull !== 0) { okInv = false; details.push(`REGLE taille=${taille} nb=${nb} vides=${allNull}`); }
+        // FIX 163 : matchs impairs (index pair) remplis d abord -> si un match pair (index impair) a
+        // un joueur, tous les matchs impairs ont au moins un joueur ; si un match pair est complet,
+        // tous les matchs impairs sont complets
+        for (let m = 1; m < M; m += 2) {
+          const pairA = slots[m][0] != null || slots[m][1] != null;
+          const pairFull = slots[m][0] != null && slots[m][1] != null;
+          if (pairA) for (let e = 0; e < M; e += 2) if (slots[e][0] == null && slots[e][1] == null) { okInv = false; details.push(`ordreA taille=${taille} nb=${nb} m=${m} e=${e}`); }
+          if (pairFull) for (let e = 0; e < M; e += 2) if (slots[e][0] == null || slots[e][1] == null) { okInv = false; details.push(`ordreB taille=${taille} nb=${nb} m=${m} e=${e}`); }
+        }
+        // si nb >= nbMatchs : chaque paire WB1 (2p, 2p+1) a au moins un vrai joueur -> aucun match
+        // du tour 2 n est blanc-vs-blanc (un joueur passé direct affronte toujours un VRAI joueur)
+        if (nb >= M) {
+          for (let p = 0; p < M / 2; p++) {
+            const pa = slots[2 * p][0] != null || slots[2 * p][1] != null;
+            const pb = slots[2 * p + 1][0] != null || slots[2 * p + 1][1] != null;
+            if (!pa && !pb) { okInv = false; details.push(`blancVsBlancT2 taille=${taille} nb=${nb} p=${p}`); }
+          }
+        }
       }
     }
     const ids5 = [1, 2, 3, 4, 5].map(i => ({ id: i, tds: null })); while (ids5.length < 8) ids5.push({ id: null, tds: null });
     const s5 = sbB.appariementPremierTour(ids5, 8, ids5, rngSeq(7));
     const vides5 = s5.filter(s => s[0] == null && s[1] == null).length;
     const byes5 = s5.filter(s => (s[0] == null) !== (s[1] == null)).length;
+    const impairsPleins5 = [0, 2].every(m => s5[m][0] != null && s5[m][1] != null); // matchs 1 et 3 complets d abord
+    const paireOK5 = [0, 2].every(m => (s5[m][0] != null || s5[m][1] != null) || (s5[m + 1][0] != null || s5[m + 1][1] != null)); // chaque paire WB1 a un joueur
     const idsT = [{ id: 1, tds: 1 }, { id: 2, tds: 2 }, { id: 3, tds: null }, { id: 4, tds: null }]; while (idsT.length < 8) idsT.push({ id: null, tds: null });
     const sT = sbB.appariementPremierTour(idsT, 8, idsT, rngSeq(9));
     const tdsPlaces = sT.flat().filter(x => x === 1 || x === 2).length;
-    check('FIX prod bracket (vm, vraies fonctions, rng seedé) : tailles 8/16/32/64 x nb 2..taille -> tous les joueurs placés, nb matchs vides = max(0, nbMatchs - nb), et si nb >= nbMatchs AUCUN match vide (donc aucun blanc au tour 2) ; scénario 8 places / 5 joueurs -> 0 match vide, 3 passes direct ; 2 têtes de série bien placées', okInv && vides5 === 0 && byes5 === 3 && tdsPlaces === 2, details.slice(0, 5).join(' | '));
+    check('FIX prod bracket 163 (vm, vraies fonctions, rng seedé) : tailles 8/16/32/64 x nb 2..taille -> tous les joueurs placés, matchs impairs remplis d abord (aucun match pair rempli tant qu un match impair est vide/incomplet), et si nb >= nbMatchs chaque paire WB1 (2p,2p+1) a au moins un joueur donc AUCUN blanc-vs-blanc au tour 2 ; scénario 8 places / 5 joueurs -> matchs 1 et 3 complets, 1 passe direct (match 2), 1 match vide (match 4), chaque paire a un joueur ; 2 têtes de série bien placées', okInv && impairsPleins5 && paireOK5 && vides5 === 1 && byes5 === 1 && tdsPlaces === 2, details.slice(0, 5).join(' | '));
     await nouveauTournoi({ nom: 'TBlanc', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 2 }); // taille min 16 sur main, l ajustement auto ramène à 8 au tirage
     for (let i = 1; i <= 5; i++) { const j = await post('/api/admin/joueur', { pseudo: 'B' + i }); await post('/api/admin/joueur/' + j.data.id + '/paiement', { statut: 'paye' }); }
     const tirB = await post('/api/admin/tirage', {});
@@ -1308,7 +1324,8 @@ async function nouveauTournoi(body) {
     const videsT1 = t1.filter(m => !m.joueur1 && !m.joueur2).length;
     const placesT1 = t1.flatMap(m => [m.joueur1, m.joueur2]).filter(Boolean).length;
     const tailleEff = etB.data.actif && etB.data.actif.tournoi.taille;
-    check('FIX prod bracket (API) : tirage 16->auto 8 places / 5 payés -> 200, taille effective 8, 4 matchs WB tour 1, AUCUN match blanc-vs-blanc (chacun a au moins 1 joueur), 5 joueurs placés', tirB.status === 200 && !!etB.data.actif && tailleEff === 8 && t1.length === 4 && videsT1 === 0 && placesT1 === 5, JSON.stringify({ tir: tirB.status, tailleEff, t1: t1.length, vides: videsT1, places: placesT1 }));
+    const paireOKT1 = t1.length === 4 && [0, 2].every(p => (t1[p].joueur1 || t1[p].joueur2) || (t1[p + 1].joueur1 || t1[p + 1].joueur2));
+    check('FIX prod bracket 163 (API) : tirage 16->auto 8 places / 5 payés -> 200, taille effective 8, 4 matchs WB tour 1, 5 joueurs placés, chaque paire WB1 (2p,2p+1) a au moins 1 joueur -> aucun blanc-vs-blanc au tour 2', tirB.status === 200 && !!etB.data.actif && tailleEff === 8 && t1.length === 4 && placesT1 === 5 && paireOKT1, JSON.stringify({ tir: tirB.status, tailleEff, t1: t1.length, vides: videsT1, places: placesT1, paireOKT1 }));
     const specB = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     check('FIX prod bracket : docs — SPEC fix présent, 340 checks', specB.includes('FIX prod') && specB.includes('340 checks'), '');
   }
