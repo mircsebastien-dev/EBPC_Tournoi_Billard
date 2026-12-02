@@ -2,6 +2,7 @@
 
 
 
+
 - Date : 2026-12-01T08:39:18.002Z
 - Base : http://127.0.0.1:4348
 - Résultat : **733 OK / 0 ÉCHEC** (12.1s)
@@ -698,6 +699,7 @@
 
 | ✅ | 86: helpers du fil partages dans common.js (lignesFil/filHash/filPick/dureeFil) et plus redefinis dans index.html |  |
 | ✅ | 86: TV — markup tv-flash + CSS fond rouge #c1121f / texte blanc color: #fff, positionne en bas (bottom: 44px) a cote du QR (right: 352px), label ⚡ FLASH, piste defilante @keyframes tvflash, classe .on si lignes ; render() alimente via lignesFil(state.actif) + t() |  |
+
 
 
 

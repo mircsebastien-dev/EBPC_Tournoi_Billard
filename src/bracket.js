@@ -46,21 +46,36 @@ function appariementPremierTour(ids, taille, graines, rng) {
       slots[m][slot] = tds[g].id;
     }
   }
-  // FIX prod : remplir d abord les VRAIS joueurs (un par match, puis un 2e par match, ordre serpentin),
-  // et ne laisser des blancs que dans les slots restants des matchs incomplets. Quand nbJoueurs >= nbMatchs
-  // (garanti par l ajustement auto de la taille), AUCUN match n a 2 blancs -> aucun blanc ne peut arriver au
-  // 2e tour : un joueur passé direct au tour 1 (match [joueur, blanc]) affronte un VRAI joueur au tour 2,
-  // plus de « blanc vs blanc » au match suivant. Cas limite nbJoueurs < nbMatchs (taille forcée trop grande) :
-  // les matchs restants sont blanc-vs-blanc (match vide auto-terminé).
+  // FIX prod 162 + 163 : remplir d abord les VRAIS joueurs, et d abord dans les matchs IMPAIRS
+  // (matchs 1, 3, 5... : d abord un joueur par match impair, puis un 2e par match impair, puis les
+  // matchs pairs). Les blancs ne tombent donc que dans des matchs pairs. Les matchs WB1 2p-1 et 2p
+  // alimentent le MEME match WB2#p : deux matchs adjacents ne peuvent jamais avoir tous deux un blanc
+  // -> aucun match du tour 2 ne recoit deux blancs (plus de « blanc vs blanc » au tour 2, meme en
+  // taille forcée), aucun joueur ne peut enchainer deux passes directs, et un joueur ne se qualifie
+  // pour le tableau final qu apres avoir affronté un vrai joueur (pas de qualification apres un seul
+  // match joué pendant que d autres en jouent trois : wb, lb1, lb2). Si nbJoueurs >= nbMatchs (garanti
+  // par l ajustement auto de la taille), chaque paire WB1 a au moins un vrai joueur. Cas limite
+  // nbJoueurs < nbMatchs (taille forcée trop grande) : les matchs pairs restants sont blanc-vs-blanc
+  // (match vide auto-terminé). Tetes de serie : ordre serpentin inchangé. Anti-rematch inchangé.
   const nbJoueurs = tds.length + autres.length;
-  const ordre = ordreSerpentin(nbMatchs);
+  const impairs = [], pairs = [];
+  for (let m = 0; m < nbMatchs; m++) (m % 2 === 0 ? impairs : pairs).push(m); // index 0 = match 1 (impair)
   let k = 0;
-  for (const m of ordre) { // 1er passage : un joueur par match (complète d'abord les matchs des têtes de série)
+  for (const m of impairs) { // 1er passage : un joueur par match IMPAIR (complète d'abord les tds)
     if (k >= autres.length) break;
     if (slots[m][0] == null) slots[m][0] = autres[k++].id;
     else if (slots[m][1] == null) slots[m][1] = autres[k++].id;
   }
-  for (const m of ordre) { // 2e passage : un 2e joueur dans les matchs encore à un seul joueur
+  for (const m of impairs) { // 2e passage : un 2e joueur dans les matchs impairs encore à un seul joueur
+    if (k >= autres.length) break;
+    if (slots[m][0] != null && slots[m][1] == null) slots[m][1] = autres[k++].id;
+  }
+  for (const m of pairs) { // 3e passage : un joueur par match pair
+    if (k >= autres.length) break;
+    if (slots[m][0] == null) slots[m][0] = autres[k++].id;
+    else if (slots[m][1] == null) slots[m][1] = autres[k++].id;
+  }
+  for (const m of pairs) { // 4e passage : un 2e joueur dans les matchs pairs encore à un seul joueur
     if (k >= autres.length) break;
     if (slots[m][0] != null && slots[m][1] == null) slots[m][1] = autres[k++].id;
   }
