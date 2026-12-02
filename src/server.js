@@ -1945,8 +1945,8 @@ app.post('/api/admin/tournoi/rappel-inscriptions', requireAdmin, async (req, res
 
 // Rappel de PAIEMENT : push aux inscrits du tournoi actif NON payés (statut != 'paye') ayant un compte abonné
 app.post('/api/admin/tournoi/rappel-paiement', requireAdmin, async (req, res) => {
-  const t = tournoiActif(req.club.id);
-  if (!t) return res.status(404).json({ error: 'Aucun tournoi actif' });
+  const t = tournoiCibleOuErreur19c(req, res); // 19c: cible tournoi_id explicite si plusieurs actifs (sinon l unique actif, 404 si aucun)
+  if (!t) return;
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Rappel de paiement uniquement en phase inscriptions (avant le tirage)' });
   const nonPayes = db.prepare(`SELECT id, pseudo, compte_id FROM joueur WHERE tournoi_id = ? AND statut != 'paye' ORDER BY id`).all(t.id);
   let envoyes = 0;

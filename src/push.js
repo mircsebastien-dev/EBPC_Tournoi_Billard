@@ -507,7 +507,7 @@ async function notifierRappelPaiement(compteId, tournoiNom, tournoiId, clubId) {
     let n = 0;
     for (const s of subs) {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, payloads[s.lang] || payloads.fr);
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, club));
         n++;
       } catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); // abonnement mort

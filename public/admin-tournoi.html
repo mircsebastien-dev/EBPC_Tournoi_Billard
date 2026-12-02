@@ -331,7 +331,7 @@ function renderInscriptions(t) {
 
   main.append(el('div', { class: 'panel' },
     el('button', { class: 'secondary', style: 'width:100%', onclick: rappelInscriptions, disabled: tn.inscriptions_cloturees ? '' : null }, '🔔 Rappel inscriptions ouvertes (push aux joueurs abonnés)'),
-    el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: rappelPaiement }, '💶 Rappel paiement', ` (${t.joueurs.filter(j => j.statut !== 'paye').length})`)),
+    el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: rappelPaiement }, '🔔 Rappel paiement', ` (${t.joueurs.filter(j => j.statut !== 'paye').length})`)),
     // 128: clôture explicite AVANT le tirage
     tn.inscriptions_cloturees
       ? el('div', { style: 'margin-top:12px' }, el('span', { class: 'badge cloture' }, '⏳ Inscriptions clôturées — en attente du tirage au sort'), el('p', { class: 'muted small', style: 'margin:6px 0 0' }, 'Liste figée : plus aucune inscription. Tu peux lancer le tirage.'), el('div', { style: 'margin-top:8px' }, el('button', { class: 'secondary', style: 'width:100%', onclick: rouvrir148 }, '🔓 Réouvrir les inscriptions'))) // 148

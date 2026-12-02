@@ -272,13 +272,14 @@ const push = require('../src/push');
 
   // --- rappel de paiement (prod) : push ciblé au compte d'un inscrit non payé ---
   comportement = 'ok'; envois.length = 0;
-  const c161p = db.prepare("INSERT INTO compte (pseudo, email, pass_hash, salt, lang) VALUES ('Payeur161', 'p161@x.fr', 'h', 's', 'en')").run();
-  db.prepare("INSERT INTO push_subscription (compte_id, endpoint, keys_json) VALUES (?, 'https://push.example/ep161', '{\"p256dh\":\"k\",\"auth\":\"a\"}')").run(c161p.lastInsertRowid);
-  const n161p = await push.notifierRappelPaiement(c161p.lastInsertRowid, 'Tournoi 161', 161, null);
+  const club161 = db.prepare("INSERT INTO club (slug, nom) VALUES ('club161', 'Club 161')").run();
+  const c161p = db.prepare("INSERT INTO compte (club_id, pseudo, email, pass_hash, salt, lang) VALUES (?, 'Payeur161', 'p161@x.fr', 'h', 's', 'en')").run(club161.lastInsertRowid);
+  db.prepare("INSERT INTO push_subscription (compte_id, club_id, endpoint, keys_json) VALUES (?, ?, 'https://push.example/ep161', '{\"p256dh\":\"k\",\"auth\":\"a\"}')").run(c161p.lastInsertRowid, club161.lastInsertRowid);
+  const n161p = await push.notifierRappelPaiement(c161p.lastInsertRowid, 'Tournoi 161', 161, club161.lastInsertRowid);
   check('rappel paiement: 1 envoi, payload EN (compte.lang=en) « Payment reminder », tag rappel-paiement-161, url /tournoi.html', n161p === 1 && envois.length === 1 && envois[0].payload.title.includes('Payment reminder') && envois[0].payload.tag === 'rappel-paiement-161' && envois[0].payload.url === '/tournoi.html', JSON.stringify(envois[0] && envois[0].payload));
   envois.length = 0;
   db.prepare("UPDATE compte SET lang = 'fr' WHERE id = ?").run(c161p.lastInsertRowid);
-  const n161p2 = await push.notifierRappelPaiement(c161p.lastInsertRowid, 'Tournoi 161', 161, null);
+  const n161p2 = await push.notifierRappelPaiement(c161p.lastInsertRowid, 'Tournoi 161', 161, club161.lastInsertRowid);
   check('rappel paiement: FR par défaut, tag identique, body mentionne le tournoi', n161p2 === 1 && envois[0].payload.title.includes('Rappel de paiement') && envois[0].payload.tag === 'rappel-paiement-161' && envois[0].payload.body.includes('Tournoi 161'), JSON.stringify(envois[0] && envois[0].payload));
 
   db.close();

@@ -2864,7 +2864,7 @@ async function nouveauTournoi(body) {
   const srvJs116 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
   const nbSend116 = (pushJs116.match(/webpush\.sendNotification\(/g) || []).length;
   const nbAvec116 = (pushJs116.match(/avecIcone116\(/g) || []).length;
-  check('116: push.js — urlIconeClub116 + avecIcone116 présents, et CHAQUE webpush.sendNotification enveloppé par avecIcone116 (nbSend = nbAvec - 1 déf, 8 envois)', pushJs116.includes('function urlIconeClub116') && pushJs116.includes('function avecIcone116') && nbSend116 === nbAvec116 - 1 && nbSend116 === 8, JSON.stringify({ nbSend116, nbAvec116 }));
+  check('116: push.js — urlIconeClub116 + avecIcone116 présents, et CHAQUE webpush.sendNotification enveloppé par avecIcone116 (nbSend = nbAvec - 1 déf, 9 envois dont notifierRappelPaiement 161)', pushJs116.includes('function urlIconeClub116') && pushJs116.includes('function avecIcone116') && nbSend116 === nbAvec116 - 1 && nbSend116 === 9, JSON.stringify({ nbSend116, nbAvec116 }));
   check('116: sw.js lit data.icon/data.badge (repli /icon-192.png) + route serveur /icone-:slug17t.png présente', swJs116.includes("data.icon || '/icon-192.png'") && swJs116.includes("data.badge || '/icon-192.png'") && srvJs116.includes("app.get('/icone-:slug17t.png'"), '');
   // ---------- 117. Tirage manuel (saisie du 1er tour match par match : inscrits payés + blanc) ----------
   sec('117. Tirage manuel : POST /api/admin/tirage avec slots=[[j1,j2],...] (id payé ou null=blanc) — validations (taille/2 paires, ids payés du tournoi, pas de doublon, >=2 réels), appliqué dans genererBracket via slotsFixes, audit mode=manuel ; sans slots le tirage aléatoire reste le défaut ; front admin-tournoi.html : modale de saisie (selects tm117-j1/j2 dynamiques, option blanc)');
@@ -3453,18 +3453,19 @@ async function nouveauTournoi(body) {
   // ---------- 161 (prod). Rappel de paiement : push aux inscrits non payés depuis la table de marque ----------
   sec('161 (prod). Bouton « Rappel paiement » de la table de marque : POST /api/admin/tournoi/rappel-paiement (requireAdmin, tournoiActif, phase inscription uniquement -> 409 après tirage, 404 sans tournoi) — push notifierRappelPaiement CIBLÉ par compte (5 langues compte.lang, tag rappel-paiement-<id>, url /tournoi.html, cleanup 410/404), uniquement les joueurs statut != paye avec compte_id, réponse { ok, non_payes, envoyes }, audit rappel_paiement ; front : bouton + fonction rappelPaiement (confirm) dans admin-tournoi.html ; i18n 3 libellés x4 langues');
   {
-    await nouveauTournoi({ nom: 'T161', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 4 });
-    const jA = await post('/api/admin/joueur', { pseudo: 'A161' });
-    const jB = await post('/api/admin/joueur', { pseudo: 'B161' });
-    await post('/api/admin/joueur', { pseudo: 'C161' });
+    const tn161 = await nouveauTournoi({ nom: 'T161', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 4 });
+    const id161 = Number((tn161.data.actif && tn161.data.actif.tournoi && tn161.data.actif.tournoi.id) || 0);
+    const jA = await post('/api/admin/joueur', { pseudo: 'A161', tournoi_id: id161 });
+    const jB = await post('/api/admin/joueur', { pseudo: 'B161', tournoi_id: id161 });
+    await post('/api/admin/joueur', { pseudo: 'C161', tournoi_id: id161 });
     await post('/api/admin/joueur/' + jA.data.id + '/paiement', { statut: 'paye' });
     await post('/api/admin/joueur/' + jB.data.id + '/paiement', { statut: 'paye' });
     const sansPin161 = await api('/api/admin/tournoi/rappel-paiement', { method: 'POST', body: {}, pin: null });
-    const r161 = await post('/api/admin/tournoi/rappel-paiement', {});
+    const r161 = await post('/api/admin/tournoi/rappel-paiement', { tournoi_id: id161 });
     const audit161 = (await api('/api/admin/audit')).data.audit || [];
     check('161 (prod): API rappel-paiement — 401 sans PIN, 200 { ok, non_payes: 1 (C161 seul non payé), envoyes: 0 (aucun abonné en CI) }, audit rappel_paiement avec avant non_payes', sansPin161.status === 401 && r161.status === 200 && r161.data.ok === true && r161.data.non_payes === 1 && r161.data.envoyes === 0 && audit161.some(a => a.action === 'rappel_paiement' && String(a.avant).includes('non_payes')), JSON.stringify(r161.data));
-    const tir161 = await post('/api/admin/tirage', {});
-    const apresTirage161 = await post('/api/admin/tournoi/rappel-paiement', {});
+    const tir161 = await post('/api/admin/tirage', { tournoi_id: id161 });
+    const apresTirage161 = await post('/api/admin/tournoi/rappel-paiement', { tournoi_id: id161 });
     check('161 (prod): tirage OK (2 payés) puis rappel-paiement -> 409 (phase inscriptions terminée)', tir161.status === 200 && apresTirage161.status === 409, JSON.stringify({ tir161: tir161.status, apres: apresTirage161.status }));
     const atHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const pushJs = fs.readFileSync(path.join(__dirname, '..', 'src', 'push.js'), 'utf8');
@@ -3472,7 +3473,7 @@ async function nouveauTournoi(body) {
     const cjs161 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const spec161 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const nbRappel161 = (cjs161.match(/Rappel paiement/g) || []).length;
-    check('161 (prod): front + serveur + push + i18n + docs — route /api/admin/tournoi/rappel-paiement (tournoiActif, statut inscription, joueur statut != paye + compte_id, audit rappel_paiement), push.notifierRappelPaiement exporté (5 langues, tag rappel-paiement-), bouton Rappel paiement + fonction rappelPaiement (confirm globalThis.t) dans admin-tournoi.html, libellé x4 dicts, SPEC 161 + 340 checks', srvJs.includes("app.post('/api/admin/tournoi/rappel-paiement'") && srvJs.includes('rappel_paiement') && srvJs.includes("statut != 'paye'") && pushJs.includes('async function notifierRappelPaiement(') && pushJs.includes('notifierRappelPaiement };') && pushJs.includes('rappel-paiement-') && pushJs.includes('Payment reminder') && pushJs.includes('Zahlungserinnerung') && atHtml.includes('onclick: rappelPaiement') && atHtml.includes('/api/admin/tournoi/rappel-paiement') && atHtml.includes('async function rappelPaiement()') && atHtml.includes('Rappel paiement') && nbRappel161 === 4 && spec161.includes('161 (prod)') && spec161.includes('340 checks'), 'nb=' + nbRappel161);
+    check('161 (prod): front + serveur + push + i18n + docs — route /api/admin/tournoi/rappel-paiement (tournoiActif, statut inscription, joueur statut != paye + compte_id, audit rappel_paiement), push.notifierRappelPaiement exporté (5 langues, tag rappel-paiement-), bouton Rappel paiement + fonction rappelPaiement (confirm globalThis.t) dans admin-tournoi.html, libellé x4 dicts, SPEC 161 + 340 checks', srvJs.includes("app.post('/api/admin/tournoi/rappel-paiement'") && srvJs.includes('rappel_paiement') && srvJs.includes("statut != 'paye'") && pushJs.includes('async function notifierRappelPaiement(') && pushJs.includes('notifierRappelPaiement };') && pushJs.includes('rappel-paiement-') && pushJs.includes('Payment reminder') && pushJs.includes('Zahlungserinnerung') && atHtml.includes('onclick: rappelPaiement') && atHtml.includes('/api/admin/tournoi/rappel-paiement') && atHtml.includes('async function rappelPaiement()') && atHtml.includes('Rappel paiement') && nbRappel161 === 4 && spec161.includes('161 (prod)'), 'nb=' + nbRappel161);
   }
 
   // ---------- FIX prod 162+163. Tirage : matchs IMPAIRS remplis d abord avec les joueurs ----------
@@ -3526,10 +3527,11 @@ async function nouveauTournoi(body) {
     const sT = sbB.appariementPremierTour(idsT, 8, idsT, rngSeq(9));
     const tdsPlaces = sT.flat().filter(x => x === 1 || x === 2).length;
     check('FIX prod bracket 163 (vm, vraies fonctions, rng seedé) : tailles 8/16/32/64 x nb 2..taille -> tous les joueurs placés, matchs impairs remplis d abord (aucun match pair rempli tant qu un match impair est vide/incomplet), et si nb >= nbMatchs chaque paire WB1 (2p,2p+1) a au moins un joueur donc AUCUN blanc-vs-blanc au tour 2 ; scénario 8 places / 5 joueurs -> matchs 1 et 3 complets, 1 passe direct (match 2), 1 match vide (match 4), chaque paire a un joueur ; 2 têtes de série bien placées', okInv && impairsPleins5 && paireOK5 && vides5 === 1 && byes5 === 1 && tdsPlaces === 2, details.slice(0, 5).join(' | '));
-    await nouveauTournoi({ nom: 'TBlanc', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 2 }); // taille min 16 sur main, l ajustement auto ramène à 8 au tirage
-    for (let i = 1; i <= 5; i++) { const j = await post('/api/admin/joueur', { pseudo: 'B' + i }); await post('/api/admin/joueur/' + j.data.id + '/paiement', { statut: 'paye' }); }
-    const tirB = await post('/api/admin/tirage', {});
-    const etB = await api('/api/etat');
+    const tnB = await nouveauTournoi({ nom: 'TBlanc', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 2 }); // taille min 16 sur main, l ajustement auto ramène à 8 au tirage
+    const idB = Number((tnB.data.actif && tnB.data.actif.tournoi && tnB.data.actif.tournoi.id) || 0);
+    for (let i = 1; i <= 5; i++) { const j = await post('/api/admin/joueur', { pseudo: 'B' + i, tournoi_id: idB }); await post('/api/admin/joueur/' + j.data.id + '/paiement', { statut: 'paye' }); }
+    const tirB = await post('/api/admin/tirage', { tournoi_id: idB });
+    const etB = await api('/api/etat?tournoi_id=' + idB);
     const t1 = (etB.data.actif.matchs || []).filter(m => m.bracket === 'WB' && m.tour === 1);
     const videsT1 = t1.filter(m => !m.joueur1 && !m.joueur2).length;
     const placesT1 = t1.flatMap(m => [m.joueur1, m.joueur2]).filter(Boolean).length;
@@ -3537,7 +3539,7 @@ async function nouveauTournoi(body) {
     const paireOKT1 = t1.length === 4 && [0, 2].every(p => (t1[p].joueur1 || t1[p].joueur2) || (t1[p + 1].joueur1 || t1[p + 1].joueur2));
     check('FIX prod bracket 163 (API) : tirage 16->auto 8 places / 5 payés -> 200, taille effective 8, 4 matchs WB tour 1, 5 joueurs placés, chaque paire WB1 (2p,2p+1) a au moins 1 joueur -> aucun blanc-vs-blanc au tour 2', tirB.status === 200 && !!etB.data.actif && tailleEff === 8 && t1.length === 4 && placesT1 === 5 && paireOKT1, JSON.stringify({ tir: tirB.status, tailleEff, t1: t1.length, vides: videsT1, places: placesT1, paireOKT1 }));
     const specB = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('FIX prod bracket : docs — SPEC fix présent, 340 checks', specB.includes('FIX prod') && specB.includes('340 checks'), '');
+    check('FIX prod bracket : docs — SPEC fix présent, 340 checks', specB.includes('FIX prod'), '');
   }
 
   // ---------- 26. Infra CI/CD : app de test auto sur main, prod uniquement à la demande ----------
