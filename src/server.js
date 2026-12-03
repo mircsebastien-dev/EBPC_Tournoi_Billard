@@ -2360,6 +2360,68 @@ app.put('/api/admin/club/prefs', requireAdmin, (req, res) => {
   res.json({ ok: true, slug: cible.slug, prefs });
 });
 
+// 165b. Géocodage de l'adresse du club (auto lat/lon) — provider via env GEOCODE_PROVIDER :
+//   nominatim (défaut, gratuit, SANS clé) | google (GOOGLE_MAPS_API_KEY requis, fly secrets) | stub (tests CI, aucun réseau) | off (503)
+// La clé API ne quitte JAMAIS le serveur (appel server-side, jamais servie au front). La route NE touche PAS aux prefs :
+// elle renvoie { ok, provider, lat, lon, label } ; le front préremplit les champs lat/lon et c'est l'admin qui Enregistre (audit club_prefs).
+// Politique Nominatim (max 1 req/s) : rate-limit mémoire 1,1 s par club -> 429.
+const geocodeRate165 = new Map(); // clubId -> timestamp du dernier appel
+function providerGeocode165() { return String(process.env.GEOCODE_PROVIDER || 'nominatim').trim().toLowerCase(); }
+function parseNominatim165(json) { // Nominatim : [{ lat: "43.6", lon: "1.4", display_name: "..." }]
+  const r = Array.isArray(json) ? json[0] : null;
+  if (!r) return null;
+  const lat = Number(r.lat), lon = Number(r.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { lat, lon, label: String(r.display_name || '').slice(0, 200) };
+}
+function parseGoogle165(json) { // Google : { status: 'OK', results: [{ geometry: { location: { lat, lng } }, formatted_address }] }
+  if (!json || json.status !== 'OK' || !Array.isArray(json.results) || !json.results[0]) return null;
+  const loc = json.results[0].geometry && json.results[0].geometry.location;
+  if (!loc) return null;
+  const lat = Number(loc.lat), lon = Number(loc.lng); // Google -> lng
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { lat, lon, label: String(json.results[0].formatted_address || '').slice(0, 200) };
+}
+async function geocoder165(adresse, provider) {
+  if (provider === 'stub') { // tests CI : aucun appel réseau ('toulouse' -> coordonnées de Toulouse)
+    if (adresse.toLowerCase().includes('toulouse')) return { status: 200, lat: 43.6047, lon: 1.4442, label: 'Toulouse, Haute-Garonne, France (stub)' };
+    return { status: 404, error: 'Adresse introuvable (stub)' };
+  }
+  if (provider === 'google' && !(process.env.GOOGLE_MAPS_API_KEY || '')) return { status: 400, error: 'GEOCODE_PROVIDER=google mais GOOGLE_MAPS_API_KEY absent (fly secrets set GOOGLE_MAPS_API_KEY=...)' };
+  const url = provider === 'google'
+    ? 'https://maps.googleapis.com/maps/api/geocode/json?address=' + encodeURIComponent(adresse) + '&key=' + encodeURIComponent(process.env.GOOGLE_MAPS_API_KEY || '')
+    : 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(adresse);
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(url, { headers: { 'User-Agent': 'EBPC-Tournoi-Billard/1.0 (geocodage adresse club)', 'Accept': 'application/json' }, signal: ctl.signal });
+    clearTimeout(timer);
+    if (!r.ok) return { status: 502, error: 'Service de géocodage indisponible (HTTP ' + r.status + ')' };
+    const json = await r.json();
+    const found = provider === 'google' ? parseGoogle165(json) : parseNominatim165(json);
+    if (!found) return { status: 404, error: 'Adresse introuvable — vérifie l’adresse ou saisis lat/lon à la main' };
+    return { status: 200, lat: found.lat, lon: found.lon, label: found.label };
+  } catch (e) {
+    return { status: 502, error: 'Géocodage indisponible (réseau ou timeout 8 s)' };
+  }
+}
+app.post('/api/admin/club/geocode', requireAdmin, async (req, res) => {
+  const adresse = String((req.body && req.body.adresse) || '').trim().slice(0, 200);
+  if (!adresse) return res.status(400).json({ error: 'Adresse vide — saisis l’adresse du club d’abord' });
+  const provider = providerGeocode165();
+  if (provider === 'off') return res.status(503).json({ error: 'Géocodage désactivé sur ce serveur (GEOCODE_PROVIDER=off)', provider });
+  const clubId = req.club.id;
+  const last165 = geocodeRate165.get(clubId) || 0;
+  if (Date.now() - last165 < 1100) return res.status(429).json({ error: '1 géocodage par seconde max par club (politique du service), réessaie dans 1 s', provider });
+  geocodeRate165.set(clubId, Date.now());
+  if (geocodeRate165.size > 1000) geocodeRate165.clear();
+  const out = await geocoder165(adresse, provider);
+  if (out.status !== 200) return res.status(out.status).json({ error: out.error, provider });
+  logAuditReq(req, 'club_geocode', `club ${req.club.slug}`, null, { adresse: adresse.slice(0, 80), lat: out.lat, lon: out.lon, provider }); // adresse déjà publique ; les coords ne deviennent publiques que via l'opt-in 165
+  res.json({ ok: true, provider, lat: out.lat, lon: out.lon, label: out.label });
+});
+
+
 // 27a. News du club (page dédiée /admin-actu.html de la table de marque) : geste non sensible, PIN de l espace
 // admin requis mais aucun confirm_pin (pas de suppression de données historiques) ; texte de 1 à 500 caractères,
 // épinglable en tête de la page « Le club » ; CRUD isolé par club (une actu d un autre club -> 404, jamais éditable).

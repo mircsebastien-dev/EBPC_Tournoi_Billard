@@ -223,6 +223,26 @@ async function enregPrefsApparence() {
   } catch (e) { alert(e.message); }
 }
 
+// 165b : géocodage auto de l'adresse du club — le serveur renvoie lat/lon (aucune clé API côté client),
+// on préremplit les champs : c'est l'admin qui corrige puis Enregistre (audit club_prefs)
+async function geocoderAdresse165() {
+  const btn = document.getElementById('btn-geocode-165');
+  const res = document.getElementById('geocode-res-165');
+  const adresse = document.getElementById('pref-adresse').value.trim();
+  if (!adresse) { alert(t('Saisis d’abord l’adresse du club.')); return; }
+  btn.disabled = true;
+  res.textContent = t('Géocodage en cours…');
+  try {
+    const rep = await adminApi('/api/admin/club/geocode', { method: 'POST', body: JSON.stringify({ adresse }) });
+    document.getElementById('pref-lat').value = String(rep.lat);
+    document.getElementById('pref-lon').value = String(rep.lon);
+    res.textContent = t('Coordonnées trouvées :') + ' ' + rep.lat + ', ' + rep.lon + (rep.label ? ' — ' + rep.label : '');
+  } catch (e) {
+    res.textContent = '';
+    alert(e.message);
+  } finally { btn.disabled = false; }
+}
+
 // 17l: rendu de la page : bandeau de retour vers la table de marque + panneau Apparence (identique à l ancien, mêmes ids)
 function render() {
   main.innerHTML = '';
@@ -251,6 +271,10 @@ function render() {
       el('div', {}, el('label', { for: 'pref-lon' }, t('Longitude')), el('input', { id: 'pref-lon', inputmode: 'decimal', placeholder: '1.4442', style: 'width:110px' })),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'pref-pos', type: 'checkbox', class: 'toggle-mini' }), t('Partager la position du club sur la plateforme (« autour de moi »)'))),
       el('p', { class: 'muted small', style: 'flex:1 1 100%;margin:0' }, t('Astuce : sur Google Maps, clic droit sur le club → les coordonnées apparaissent en haut, copie-les ici.')),
+      el('div', { style: 'flex:1 1 100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap' },
+        el('button', { id: 'btn-geocode-165', class: 'secondary', onclick: () => geocoderAdresse165() }, '🗺 ' + t('Géocoder l’adresse')),
+        el('span', { id: 'geocode-res-165', class: 'muted small' })),
+      el('p', { class: 'muted small', style: 'flex:1 1 100%;margin:0' }, t('Auto-remplit lat/lon depuis l’adresse (géocodeur serveur Nominatim/Google) — corrige avant d’enregistrer si besoin.')),
       el('div', {}, el('label', {}, t('Début de saison du classement')), el('input', { id: 'pref-saison-debut', maxlength: 5, placeholder: 'MM-JJ', value: '09-01', style: 'width:90px' }))),
     el('div', { style: 'margin-top:12px' },
       el('label', {}, t('Logo du club')),

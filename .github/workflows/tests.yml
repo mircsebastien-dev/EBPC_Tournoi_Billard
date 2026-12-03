@@ -23,7 +23,7 @@ jobs:
       - name: Batterie (API complète)
         run: |
           rm -f /tmp/t.db /tmp/t.db-wal /tmp/t.db-shm
-          DB_PATH=/tmp/t.db PORT=4100 ADMIN_PIN=0000 node src/server.js > /tmp/server-batterie.log 2>&1 &
+          DB_PATH=/tmp/t.db PORT=4100 ADMIN_PIN=0000 GEOCODE_PROVIDER=stub node src/server.js > /tmp/server-batterie.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4100/api/health >/dev/null && break; sleep 1; done
           BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js 2>&1 | tee batterie-out.txt
           exit ${PIPESTATUS[0]}
