@@ -359,6 +359,62 @@ async function initHub20a() {
       el('span', { class: 'muted small' }, ((tn.date_heure ? fmtDateHeure(tn.date_heure) : '') + (tn.lieu ? ' · ' + tn.lieu : '')) || ''));
     listeT20a.append(lig20a);
   }
+  // 165 (ROADMAP 100) : panneau « autour de moi » — géolocalisation 100 % côté client (opt-in navigateur),
+  // la position du visiteur n'est JAMAIS envoyée au serveur ni stockée (RGPD, voir confidentialite.html)
+  const pGeo165 = el('div', { class: 'panel', id: 'panel-geo-165' });
+  pGeo165.append(el('h2', {}, t('Tournois autour de moi')));
+  const resGeo165 = el('div', {});
+  let pos165 = null; // position du visiteur : variable locale uniquement
+  let clubsGeo165 = clubs17v;
+  try { clubsGeo165 = (await api('/api/plateforme')).clubs || clubs17v; } catch (e) {}
+  const selRayon165 = el('select', { id: 'rayon-165', onchange: () => afficherGeo165() },
+    ...[10, 25, 50, 100].map((km) => el('option', { value: String(km), selected: km === 50 ? true : null }, km + ' km')));
+  const afficherGeo165 = () => {
+    resGeo165.innerHTML = '';
+    if (!pos165) return;
+    const rayon165 = Number(selRayon165.value) || 50;
+    const parSlug165 = new Map(clubsGeo165.map((c) => [c.slug, c]));
+    const trouves165 = [];
+    for (const tn of tt20a) {
+      const cl = parSlug165.get(tn.club_slug);
+      if (!cl) continue;
+      const d = distanceKm165(pos165, cl);
+      if (d == null || d > rayon165) continue;
+      trouves165.push({ tn, cl, d });
+    }
+    trouves165.sort((a, b) => a.d - b.d);
+    resGeo165.append(el('p', { class: 'muted small' }, trouves165.length
+      ? t('{n} tournoi(s) trouvé(s) à moins de {km} km.').replace('{n}', String(trouves165.length)).replace('{km}', String(rayon165))
+      : t('Aucun tournoi à moins de {km} km.').replace('{km}', String(rayon165))));
+    for (const f of trouves165) {
+      const lig165 = el('a', { href: '/?club=' + encodeURIComponent(f.tn.club_slug) + '&tournoi_id=' + f.tn.id, style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 2px;text-decoration:none;color:inherit' });
+      lig165.append(el('span', { class: 'badge', style: 'font-weight:800' }, Math.round(f.d) + ' km'),
+        el('span', { class: 'badge ' + f.tn.statut }, f.tn.statut === 'en_cours' ? '🔴 en cours' : '🆓 inscriptions'),
+        el('b', {}, f.tn.nom),
+        el('span', { class: 'muted small' }, f.cl.nom + (f.cl.adresse ? ' · ' + f.cl.adresse : '')),
+        el('span', { class: 'muted small' }, ((f.tn.date_heure ? fmtDateHeure(f.tn.date_heure) : '') + (f.tn.lieu ? ' · ' + f.tn.lieu : '')) || ''));
+      resGeo165.append(lig165);
+    }
+  };
+  const btnLoc165 = el('button', { class: 'secondary', onclick: () => {
+    if (!navigator.geolocation) { resGeo165.innerHTML = ''; resGeo165.append(el('p', { class: 'muted' }, t('Géolocalisation indisponible sur ce navigateur.'))); return; }
+    btnLoc165.disabled = true;
+    navigator.geolocation.getCurrentPosition((p) => {
+      btnLoc165.disabled = false;
+      pos165 = { lat: p.coords.latitude, lon: p.coords.longitude };
+      afficherGeo165();
+    }, () => {
+      btnLoc165.disabled = false;
+      resGeo165.innerHTML = '';
+      resGeo165.append(el('p', { class: 'muted' }, t('Localisation refusée — active l’accès à la position pour ce site dans ton navigateur.')));
+    }, { timeout: 10000, maximumAge: 300000 });
+  } }, t('Me localiser'));
+  pGeo165.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center' },
+    btnLoc165,
+    el('label', { for: 'rayon-165', class: 'muted small' }, t('Rayon') + ' :'),
+    selRayon165));
+  pGeo165.append(resGeo165);
+  main.append(pGeo165);
   const pJ20a = el('div', { class: 'panel' });
   const inpJ20a = el('input', { placeholder: t('Un pseudo'), maxlength: 40, style: 'max-width:260px' });
   const allerJ20a = () => { const v = inpJ20a.value.trim(); if (v) location.href = '/joueurs.html?q=' + encodeURIComponent(v); };

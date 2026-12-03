@@ -575,6 +575,17 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Tournois autour de moi": "Tournaments near me",
+  "Me localiser": "Locate me",
+  "Rayon": "Radius",
+  "Géolocalisation indisponible sur ce navigateur.": "Geolocation is not available on this browser.",
+  "Localisation refusée — active l’accès à la position pour ce site dans ton navigateur.": "Location refused — allow position access for this site in your browser.",
+  "Aucun tournoi à moins de {km} km.": "No tournament within {km} km.",
+  "{n} tournoi(s) trouvé(s) à moins de {km} km.": "{n} tournament(s) found within {km} km.",
+  "Latitude": "Latitude",
+  "Longitude": "Longitude",
+  "Partager la position du club sur la plateforme (« autour de moi »)": "Share the club location on the platform (« near me »)",
+  "Astuce : sur Google Maps, clic droit sur le club → les coordonnées apparaissent en haut, copie-les ici.": "Tip: on Google Maps, right-click the club → the coordinates appear at the top, copy them here.",
   "🎥 Overlays embarquables (OBS)": "🎥 Embeddable overlays (OBS)",
   "Coller l’URL dans une source navigateur OBS/Wirecast — ajouter &bg=transparent pour un fond transparent.": "Paste the URL into an OBS/Wirecast browser source — add &bg=transparent for a transparent background.",
   "Copié ✅": "Copied ✅",
@@ -1372,6 +1383,17 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Tournois autour de moi": "Torneos cerca de mí",
+  "Me localiser": "Localizarme",
+  "Rayon": "Radio",
+  "Géolocalisation indisponible sur ce navigateur.": "La geolocalización no está disponible en este navegador.",
+  "Localisation refusée — active l’accès à la position pour ce site dans ton navigateur.": "Localización denegada — permite el acceso a la ubicación de este sitio en tu navegador.",
+  "Aucun tournoi à moins de {km} km.": "Ningún torneo a menos de {km} km.",
+  "{n} tournoi(s) trouvé(s) à moins de {km} km.": "{n} torneo(s) encontrado(s) a menos de {km} km.",
+  "Latitude": "Latitud",
+  "Longitude": "Longitud",
+  "Partager la position du club sur la plateforme (« autour de moi »)": "Compartir la ubicación del club en la plataforma (« cerca de mí »)",
+  "Astuce : sur Google Maps, clic droit sur le club → les coordonnées apparaissent en haut, copie-les ici.": "Consejo: en Google Maps, clic derecho en el club → las coordenadas aparecen arriba, cópialas aquí.",
   "🎥 Overlays embarquables (OBS)": "🎥 Overlays integrables (OBS)",
   "Coller l’URL dans une source navigateur OBS/Wirecast — ajouter &bg=transparent pour un fond transparent.": "Pega la URL en una fuente de navegador OBS/Wirecast — añade &bg=transparent para fondo transparente.",
   "Copié ✅": "Copiado ✅",
@@ -2169,6 +2191,17 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Tournois autour de moi": "Tornei vicino a me",
+  "Me localiser": "Localizzami",
+  "Rayon": "Raggio",
+  "Géolocalisation indisponible sur ce navigateur.": "Geolocalizzazione non disponibile su questo browser.",
+  "Localisation refusée — active l’accès à la position pour ce site dans ton navigateur.": "Posizione rifiutata — consenti l’accesso alla posizione per questo sito nel browser.",
+  "Aucun tournoi à moins de {km} km.": "Nessun torneo entro {km} km.",
+  "{n} tournoi(s) trouvé(s) à moins de {km} km.": "{n} torneo/i trovato/i entro {km} km.",
+  "Latitude": "Latitudine",
+  "Longitude": "Longitudine",
+  "Partager la position du club sur la plateforme (« autour de moi »)": "Condividi la posizione del club sulla piattaforma (« vicino a me »)",
+  "Astuce : sur Google Maps, clic droit sur le club → les coordonnées apparaissent en haut, copie-les ici.": "Suggerimento: su Google Maps, clic destro sul club → le coordinate appaiono in alto, copiale qui.",
   "🎥 Overlays embarquables (OBS)": "🎥 Overlay incorporabili (OBS)",
   "Coller l’URL dans une source navigateur OBS/Wirecast — ajouter &bg=transparent pour un fond transparent.": "Incolla l’URL in una sorgente browser OBS/Wirecast — aggiungi &bg=transparent per uno sfondo trasparente.",
   "Copié ✅": "Copiato ✅",
@@ -2966,6 +2999,17 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Tournois autour de moi": "Turniere in meiner Nähe",
+  "Me localiser": "Mich orten",
+  "Rayon": "Umkreis",
+  "Géolocalisation indisponible sur ce navigateur.": "Die Geolokalisierung ist in diesem Browser nicht verfügbar.",
+  "Localisation refusée — active l’accès à la position pour ce site dans ton navigateur.": "Standort verweigert — erlaube den Zugriff auf den Standort dieser Seite in deinem Browser.",
+  "Aucun tournoi à moins de {km} km.": "Kein Turnier innerhalb von {km} km.",
+  "{n} tournoi(s) trouvé(s) à moins de {km} km.": "{n} Turnier(e) innerhalb von {km} km gefunden.",
+  "Latitude": "Breitengrad",
+  "Longitude": "Längengrad",
+  "Partager la position du club sur la plateforme (« autour de moi »)": "Standort des Clubs auf der Plattform teilen (« in meiner Nähe »)",
+  "Astuce : sur Google Maps, clic droit sur le club → les coordonnées apparaissent en haut, copie-les ici.": "Tipp: In Google Maps mit der rechten Maustaste auf den Club klicken → die Koordinaten erscheinen oben, hierher kopieren.",
   "🎥 Overlays embarquables (OBS)": "🎥 Einbettbare Overlays (OBS)",
   "Coller l’URL dans une source navigateur OBS/Wirecast — ajouter &bg=transparent pour un fond transparent.": "URL in eine OBS/Wirecast-Browserquelle einfügen — &bg=transparent für transparenten Hintergrund.",
   "Copié ✅": "Kopiert ✅",
@@ -4229,6 +4273,16 @@ function fmtDateHeure(dh) {
   const p = n => String(n).padStart(2, '0');
   const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   return `${t(jours[d.getDay()])} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} à ${p(d.getHours())}h${p(d.getMinutes())}`;
+}
+
+// 165 (ROADMAP 100, « autour de moi »). Distance haversine en km entre deux points { lat, lon } (R = 6371 km) ;
+// renvoie null si l'un des deux points n'a pas de coordonnées (club sans position publiée -> ignoré par le hub).
+function distanceKm165(a, b) {
+  if (!a || !b || typeof a.lat !== 'number' || typeof a.lon !== 'number' || typeof b.lat !== 'number' || typeof b.lon !== 'number') return null;
+  const R = 6371, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
 /* ===== Édition admin inline d'un match (depuis le tableau quand le PIN est mémorisé) ===== */

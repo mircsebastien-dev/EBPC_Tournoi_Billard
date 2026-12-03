@@ -56,6 +56,9 @@ async function chargerPrefsApparence() {
     document.getElementById('pref-jour').value = p.defaut_jour == null ? '' : String(p.defaut_jour);
     document.getElementById('pref-heure').value = p.defaut_heure || '20:00';
     document.getElementById('pref-adresse').value = p.adresse || ''; // 17j v2: adresse par défaut du club
+    document.getElementById('pref-lat').value = p.lat == null ? '' : String(p.lat); // 165: latitude du club (« autour de moi »)
+    document.getElementById('pref-lon').value = p.lon == null ? '' : String(p.lon); // 165: longitude du club
+    document.getElementById('pref-pos').checked = !!p.partager_position; // 165: opt-in publication de la position
     document.getElementById('pref-saison-debut').value = p.saison_debut || '09-01'; // 26b: début de saison du classement
     logoChoisi17k = (p && typeof p.logo === 'string') ? p.logo : '';
     logoImporte17k = logoChoisi17k.startsWith('data:image/') ? logoChoisi17k : ''; // 17k v8: un logo sauvegardé en data URL redevient la vignette importée
@@ -202,6 +205,9 @@ async function enregPrefsApparence() {
       defaut_jour: document.getElementById('pref-jour').value === '' ? null : Number(document.getElementById('pref-jour').value),
       defaut_heure: document.getElementById('pref-heure').value || '20:00',
       adresse: document.getElementById('pref-adresse').value.trim(), // 17j v2: adresse par défaut du club (prérenseigne le lieu de création de tournoi)
+      lat: document.getElementById('pref-lat').value.trim(), // 165: latitude du club ('' efface, bornes -90..90 côté serveur)
+      lon: document.getElementById('pref-lon').value.trim(), // 165: longitude du club ('' efface, bornes -180..180)
+      partager_position: document.getElementById('pref-pos').checked, // 165: opt-in — la position n'est publiée sur la plateforme que si coché
       saison_debut: document.getElementById('pref-saison-debut').value.trim() || '09-01', // 26b: début de saison du classement (MM-JJ, défaut 09-01)
       logo: logoChoisi17k, // 17k: '' = aucun logo, prédéfini ou image importée
       logo_mode: logoMode17k, // 17k: entete / filigrane / les-deux
@@ -241,6 +247,10 @@ function render() {
         ...JOURS_PREFS.map(([v, l]) => el('option', { value: v }, t(l))))),
       el('div', {}, el('label', {}, t('Heure habituelle')), el('input', { id: 'pref-heure', type: 'time', value: '20:00' })),
       el('div', { style: 'flex:1 1 280px' }, el('label', {}, t('Adresse par défaut du club')), el('input', { id: 'pref-adresse', maxlength: 200, placeholder: 'ex : Le 147, 12 Rue des Amidonniers 31000 Toulouse', style: 'width:100%' })),
+      el('div', {}, el('label', { for: 'pref-lat' }, t('Latitude')), el('input', { id: 'pref-lat', inputmode: 'decimal', placeholder: '43.6047', style: 'width:110px' })), // 165: coordonnées du club pour « autour de moi »
+      el('div', {}, el('label', { for: 'pref-lon' }, t('Longitude')), el('input', { id: 'pref-lon', inputmode: 'decimal', placeholder: '1.4442', style: 'width:110px' })),
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'pref-pos', type: 'checkbox', class: 'toggle-mini' }), t('Partager la position du club sur la plateforme (« autour de moi »)'))),
+      el('p', { class: 'muted small', style: 'flex:1 1 100%;margin:0' }, t('Astuce : sur Google Maps, clic droit sur le club → les coordonnées apparaissent en haut, copie-les ici.')),
       el('div', {}, el('label', {}, t('Début de saison du classement')), el('input', { id: 'pref-saison-debut', maxlength: 5, placeholder: 'MM-JJ', value: '09-01', style: 'width:90px' }))),
     el('div', { style: 'margin-top:12px' },
       el('label', {}, t('Logo du club')),

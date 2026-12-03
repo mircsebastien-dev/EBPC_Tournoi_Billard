@@ -759,6 +759,9 @@ function themeDuClub(cible) {
     icone: (typeof p.icone === 'string' && iconeClubValide17o(p.icone)) ? p.icone : '', // 17o: PNG 192 px de l app installée sur l écran du téléphone ('' = repli)
     description: (typeof p.description === 'string') ? p.description.trim().slice(0, 500) : '', // 17n: présentation de la page Le club
     contact: (typeof p.contact === 'string') ? p.contact.trim().slice(0, 200) : '', // 17n: contact affiché sur la page Le club
+    lat: (typeof p.lat === 'number' && Number.isFinite(p.lat) && p.lat >= -90 && p.lat <= 90) ? p.lat : null, // 165: latitude du club (saisie manuelle, ex Google Maps) — publiée seulement si partager_position
+    lon: (typeof p.lon === 'number' && Number.isFinite(p.lon) && p.lon >= -180 && p.lon <= 180) ? p.lon : null, // 165: longitude du club
+    partager_position: (p.partager_position === 1 || p.partager_position === true) ? 1 : 0, // 165: opt-in publication lat/lon sur la plateforme (0 par défaut)
   };
 }
 
@@ -814,14 +817,20 @@ app.post('/api/usage', (req, res) => {
 
 // liste publique des clubs actifs (slug pour ?club= / X-Club)
 app.get('/api/clubs', (req, res) => {
-  res.json({ clubs: db.prepare('SELECT id, slug, nom, demo FROM club WHERE actif = 1 ORDER BY id').all().map(c => ({ ...c, demo: !!c.demo })) }); // 84: flag démo exposé au hub
+  res.json({ clubs: db.prepare('SELECT * FROM club WHERE actif = 1 ORDER BY id').all().map(c => { // 84 + 165: liste publique du hub ; 165 expose adresse + lat/lon UNIQUEMENT si le club a coché partager_position (on ne renvoie que id/slug/nom/demo/adresse/lat/lon, jamais de champ sensible)
+    const th = themeDuClub(c);
+    return { id: c.id, slug: c.slug, nom: c.nom, demo: !!c.demo, adresse: th.adresse, ...(th.partager_position ? { lat: th.lat, lon: th.lon } : {}) };
+  }) });
 });
 
 // 20a. Hub plateforme : la page d accueil globale n appartient à AUCUN club ; elle présente les clubs actifs
 // et TOUS les tournois en cours / inscriptions ouvertes, toutes clubs confondus (données déjà publiques par
 // club ; aucune authentification, le hub ne fait que lister, jamais de compte ni d email).
 app.get('/api/plateforme', (req, res) => {
-  const clubs20a = db.prepare('SELECT slug, nom FROM club WHERE actif = 1 ORDER BY id').all();
+  const clubs20a = db.prepare('SELECT * FROM club WHERE actif = 1 ORDER BY id').all().map(c => { // 165: adresse + lat/lon (opt-in partager_position) pour le hub « autour de moi »
+    const th = themeDuClub(c);
+    return { slug: c.slug, nom: c.nom, adresse: th.adresse, ...(th.partager_position ? { lat: th.lat, lon: th.lon } : {}) };
+  });
   const t20a = db.prepare(`SELECT t.id, t.nom, t.statut, t.taille, t.date_heure, t.lieu, c.slug AS club_slug, c.nom AS club_nom,
     (SELECT COUNT(*) FROM joueur j WHERE j.tournoi_id = t.id) AS inscrits
     FROM tournoi t JOIN club c ON c.id = COALESCE(t.club_id, (SELECT MIN(id) FROM club))
@@ -2335,6 +2344,17 @@ app.put('/api/admin/club/prefs', requireAdmin, (req, res) => {
   }
   if ('description' in req.body) prefs.description = String(req.body.description || '').trim().slice(0, 500); // 17n: présentation de la page Le club (0-500, '' l efface)
   if ('contact' in req.body) prefs.contact = String(req.body.contact || '').trim().slice(0, 200); // 17n: contact de la page Le club
+  if ('lat' in req.body) { // 165: latitude du club ('' ou null efface) ; -90..90 sinon 400 (virgule acceptée)
+    const sLat165 = String(req.body.lat == null ? '' : req.body.lat).trim();
+    prefs.lat = sLat165 === '' ? null : Number(sLat165.replace(',', '.'));
+    if (prefs.lat !== null && (!Number.isFinite(prefs.lat) || prefs.lat < -90 || prefs.lat > 90)) return res.status(400).json({ error: 'Latitude invalide (entre -90 et 90, ex 43.6047)' });
+  }
+  if ('lon' in req.body) { // 165: longitude du club ('' ou null efface) ; -180..180 sinon 400
+    const sLon165 = String(req.body.lon == null ? '' : req.body.lon).trim();
+    prefs.lon = sLon165 === '' ? null : Number(sLon165.replace(',', '.'));
+    if (prefs.lon !== null && (!Number.isFinite(prefs.lon) || prefs.lon < -180 || prefs.lon > 180)) return res.status(400).json({ error: 'Longitude invalide (entre -180 et 180, ex 1.4442)' });
+  }
+  if ('partager_position' in req.body) prefs.partager_position = req.body.partager_position ? 1 : 0; // 165: opt-in — lat/lon ne sont publiées sur /api/clubs et /api/plateforme que si coché
   db.prepare('UPDATE club SET theme_json = ? WHERE id = ?').run(JSON.stringify(prefs), cible.id);
   logAuditReq(req, 'club_prefs', `club ${cible.slug}`, null, { changements: Object.keys(req.body).filter(k => k !== 'slug') }); // couleurs et défauts, jamais de secret
   res.json({ ok: true, slug: cible.slug, prefs });
