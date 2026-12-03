@@ -1,8 +1,8 @@
 # Rapport de batterie de tests — EBPC Tournoi Billard
 
-- Date : 2026-12-02T13:24:04.263Z
-- Base : http://127.0.0.1:4134
-- Résultat : **739 OK / 0 ÉCHEC** (12.3s)
+- Date : 2026-12-03T13:57:50.173Z
+- Base : http://127.0.0.1:4136
+- Résultat : **741 OK / 0 ÉCHEC** (12.3s)
 
 | Statut | Test | Détail |
 |---|---|---|
@@ -1015,6 +1015,11 @@
 | ✅ | infra: app de test ebpc-tournoi-billard-test déployée automatiquement sur la branche staging après CI verte (job deploy-test, fly.test.toml, volume tournoi_data séparé, notice et saut si FLY_TEST_TOKEN absent) + prod déployée automatiquement sur push main (intégration GitHub Fly conservée) + workflow « Déployer prod » conservé en plan B (confirmation PROD, FLY_PROD_TOKEN) + GUIDE_DEPLOY.md + SPEC/ROADMAP à jour |  |
 | ✅ | roadmap: cap produit plateforme confirme dans l en-tete + nouveaux chantiers documentes : vidéo live (embed externe puis WebRTC/HLS) + chat live modéré (modération admin, anti-flood, distinct du chat par match) + disciplines paramétrables par club (vocabulaire, format de score, règles activables) + super admin plateforme (gestion clubs, KPI globaux) + KPI enrichis santé d usage + ordre conseillé axe plateforme (20 -> 37 -> 19 -> 31 -> 36) |  |
 | ✅ | garde syntaxe: tous les blocs <script> inline de public/*.html compilent (vm.Script) — une page dont le script ne parse plus est morte |  |
+
+## 164. FIX : (A) rafraichirPrets boucle jusqu au point fixe — un match devenu complet PENDANT la cascade de byes passait pret et se lançait aussitot (avant: restait prevu, 409 incomplet) ; (B) rollback + rollback/diff ciblent le tournoi DU SNAPSHOT (avant: tournoiActif = plus grand id, avec 2 tournois actifs la restauration partait sur le mauvais tournoi)
+
+| ✅ | 164A: DKO 2 joueurs / taille 32 — apres WB1-1, la cascade de byes va jusqu au bout en UN rafraichissement : la finale F est prete avec 2 joueurs et se lance (avant: prevu, 409 incomplet) |  |
+| ✅ | 164B: 2 tournois actifs (B2 id > B1, B1 lance) — rollback de B1 vers sa creation -> 200, B1 repasse inscription sans match en cours, B2 intact, rollback/diff 200 (avant: 409 ou mauvais tournoi restaure) |  |
 
 ## Couverture
 

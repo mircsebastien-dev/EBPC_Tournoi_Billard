@@ -2837,9 +2837,13 @@ app.post('/api/admin/tournoi/rollback', requireAdmin, requireConfirmPin, (req, r
   const auditId = Number(req.body.audit_id);
   const snap = db.prepare('SELECT * FROM audit_snapshot WHERE audit_id = ?').get(auditId);
   if (!snap) return res.status(404).json({ error: 'Aucun snapshot pour cet événement' });
-  const actif = tournoiActif(req.club.id);
-  if (!actif || actif.id !== snap.tournoi_id) {
-    return res.status(409).json({ error: 'Seul le tournoi actif peut être restauré (ce snapshot concerne un autre tournoi)' });
+  // FIX 164 (19c): on restaure le tournoi DU SNAPSHOT (et plus "le" tournoi actif = plus grand id) :
+  // avec plusieurs tournois actifs, tournoiActif pouvait viser un autre tournoi -> restauration "ok"
+  // mais appliquée au mauvais tournoi, le tournoi lancé restait en cours inchangé.
+  const tSnap = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(snap.tournoi_id);
+  if (!tSnap || clubIdOf(tSnap) !== req.club.id) return res.status(404).json({ error: 'Snapshot inconnu dans ce club' });
+  if (!['inscription', 'en_cours'].includes(tSnap.statut)) {
+    return res.status(409).json({ error: 'Ce tournoi est terminé : restauration impossible' });
   }
   const data = JSON.parse(snap.payload);
   const tid = snap.tournoi_id;
@@ -3100,10 +3104,11 @@ app.get('/api/admin/tournoi/rollback/diff', requireAdmin, (req, res) => {
   const auditId = Number(req.query.audit_id);
   const snap = db.prepare('SELECT * FROM audit_snapshot WHERE audit_id = ?').get(auditId);
   if (!snap) return res.status(404).json({ error: 'Aucun snapshot pour cet événement' });
-  const actif = tournoiActif(req.club.id);
-  if (!actif || actif.id !== snap.tournoi_id) return res.status(409).json({ error: 'Seul le tournoi actif peut être comparé (ce snapshot concerne un autre tournoi)' });
+  const tSnap = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(snap.tournoi_id);
+  if (!tSnap || clubIdOf(tSnap) !== req.club.id) return res.status(404).json({ error: 'Snapshot inconnu dans ce club' });
+  if (!['inscription', 'en_cours'].includes(tSnap.statut)) return res.status(409).json({ error: 'Ce tournoi est terminé : comparaison impossible' });
   const data = JSON.parse(snap.payload);
-  const cur = db.prepare('SELECT * FROM match WHERE tournoi_id = ?').all(actif.id);
+  const cur = db.prepare('SELECT * FROM match WHERE tournoi_id = ?').all(tSnap.id);
   const snapM = new Map(data.matchs.map(m => [m.id, m]));
   const curM = new Map(cur.map(m => [m.id, m]));
   const cmp = ['etat', 'score1', 'score2', 'joueur1_id', 'joueur2_id', 'gagnant_id', 'table_id', 'manches'];
@@ -3120,14 +3125,14 @@ app.get('/api/admin/tournoi/rollback/diff', requireAdmin, (req, res) => {
   }
   const ajoutes = cur.filter(m => !snapM.has(m.id)).map(m => ({ id: m.id, code: `${String(m.bracket).toLowerCase()}${m.tour}-${String(m.position).padStart(3, '0')}` }));
   const supprimes = data.matchs.filter(m => !curM.has(m.id)).map(m => ({ id: m.id, code: `${String(m.bracket).toLowerCase()}${m.tour}-${String(m.position).padStart(3, '0')}` }));
-  const jAv = data.joueurs.length, jAp = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(actif.id).c;
+  const jAv = data.joueurs.length, jAp = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(tSnap.id).c;
   res.json({
     audit_id: auditId, taken_at: snap.taken_at,
     resume: {
       matchs_modifies: modifies.length, matchs_ajoutes: ajoutes.length, matchs_supprimes: supprimes.length,
       joueurs_avant: jAv, joueurs_apres: jAp,
-      statut_avant: data.tournoi.statut, statut_apres: actif.statut,
-      champion_avant: data.tournoi.champion_id, champion_apres: actif.champion_id,
+      statut_avant: data.tournoi.statut, statut_apres: tSnap.statut,
+      champion_avant: data.tournoi.champion_id, champion_apres: tSnap.champion_id,
     },
     modifies: modifies.slice(0, 100), ajoutes, supprimes,
   });

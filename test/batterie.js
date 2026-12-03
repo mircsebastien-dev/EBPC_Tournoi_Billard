@@ -3576,6 +3576,49 @@ async function nouveauTournoi(body) {
   check('garde syntaxe: tous les blocs <script> inline de public/*.html compilent (vm.Script) — une page dont le script ne parse plus est morte', koInline.length === 0, koInline.join(' | '));
 
   let md = `# Rapport de batterie de tests — EBPC Tournoi Billard\n\n`;
+
+  // ---------- 164. FIX : cascade de byes jusqu au point fixe + rollback cible multi-tournois ----------
+  sec('164. FIX : (A) rafraichirPrets boucle jusqu au point fixe — un match devenu complet PENDANT la cascade de byes passait pret et se lançait aussitot (avant: restait prevu, 409 incomplet) ; (B) rollback + rollback/diff ciblent le tournoi DU SNAPSHOT (avant: tournoiActif = plus grand id, avec 2 tournois actifs la restauration partait sur le mauvais tournoi)');
+  {
+    // (A) double KO 2 tours, taille forcee 32, 2 joueurs dans WB1-001 (tirage manuel)
+    const tnA = await post('/api/admin/tournoi', { nom: 'T164a', regle: 'blackball', taille: 32, format: 'double', dko_tours: 2, nb_tables: 4, ajustement_auto: false });
+    const idA = tnA.data.actif.tournoi.id;
+    const jA1 = await post('/api/admin/joueur', { pseudo: 'Y1', tournoi_id: idA });
+    const jA2 = await post('/api/admin/joueur', { pseudo: 'Y2', tournoi_id: idA });
+    await post('/api/admin/joueur/' + jA1.data.id + '/paiement', { statut: 'paye' });
+    await post('/api/admin/joueur/' + jA2.data.id + '/paiement', { statut: 'paye' });
+    const slots164 = Array.from({ length: 16 }, (_, i) => i === 0 ? [jA1.data.id, jA2.data.id] : [null, null]);
+    await post('/api/admin/tirage', { tournoi_id: idA, slots: slots164 });
+    let et164 = await api('/api/etat?tournoi_id=' + idA);
+    const m164 = et164.data.actif.matchs.find(m => m.bracket === 'WB' && m.tour === 1 && m.position === 1);
+    await post('/api/admin/match/' + m164.id + '/lancer', { table: 1 });
+    await post('/api/match/' + m164.id + '/bande', { joueur_id: jA1.data.id });
+    for (let i = 0; i < 3; i++) await post('/api/match/' + m164.id + '/manche', { joueur_id: jA1.data.id });
+    et164 = await api('/api/etat?tournoi_id=' + idA);
+    const fin164 = et164.data.actif.matchs.filter(m => m.bracket === 'F').sort((a, b) => b.tour - a.tour)[0];
+    check('164A: DKO 2 joueurs / taille 32 — apres WB1-1, la cascade de byes va jusqu au bout en UN rafraichissement : la finale F est prete avec 2 joueurs et se lance (avant: prevu, 409 incomplet)', fin164 && fin164.etat === 'pret' && !!fin164.joueur1 && !!fin164.joueur2 && (await post('/api/admin/match/' + fin164.id + '/lancer', { table: 2 })).status === 200, fin164 && `${fin164.etat} ${fin164.joueur1 && fin164.joueur1.pseudo}v${fin164.joueur2 && fin164.joueur2.pseudo}`);
+    // (B) 2 tournois actifs, rollback du lance vers sa creation
+    const tnB1 = await post('/api/admin/tournoi', { nom: 'T164b1', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 2 });
+    const idB1 = tnB1.data.actif.tournoi.id;
+    const tnB2 = await post('/api/admin/tournoi', { nom: 'T164b2', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 2 });
+    const idB2 = tnB2.data.actif.tournoi.id; // id plus grand = "actif" pour tournoiActif
+    for (const p of ['b1', 'b2', 'b3', 'b4']) {
+      const j = await post('/api/admin/joueur', { pseudo: p, tournoi_id: idB1 });
+      await post('/api/admin/joueur/' + j.data.id + '/paiement', { statut: 'paye' });
+    }
+    await post('/api/admin/tirage', { tournoi_id: idB1 });
+    let etB = await api('/api/etat?tournoi_id=' + idB1);
+    const mB = etB.data.actif.matchs.find(x => x.etat === 'pret');
+    await post('/api/admin/match/' + mB.id + '/lancer', { table: 1 });
+    const au164 = await api('/api/admin/audit');
+    const evCrea = (au164.data.audit || []).filter(e => e.has_snapshot && e.action === 'creation_tournoi' && String(e.cible || '').includes('tournoi ' + idB1)).pop();
+    const rb164 = await post('/api/admin/tournoi/rollback', { audit_id: evCrea.id, confirm_pin: PIN });
+    etB = await api('/api/etat?tournoi_id=' + idB1);
+    const etB2 = await api('/api/etat?tournoi_id=' + idB2);
+    const dif164 = await api('/api/admin/tournoi/rollback/diff?audit_id=' + evCrea.id);
+    check('164B: 2 tournois actifs (B2 id > B1, B1 lance) — rollback de B1 vers sa creation -> 200, B1 repasse inscription sans match en cours, B2 intact, rollback/diff 200 (avant: 409 ou mauvais tournoi restaure)', rb164.status === 200 && etB.data.actif.tournoi.statut === 'inscription' && etB.data.actif.matchs.every(m => m.etat !== 'en_cours') && !!(etB2.data.actif && etB2.data.actif.tournoi.statut === 'inscription') && dif164.status === 200, JSON.stringify({ rb: rb164.status, stB1: etB.data.actif.tournoi.statut, stB2: etB2.data.actif && etB2.data.actif.tournoi.statut, diff: dif164.status }));
+  }
+
   md += `- Date : ${new Date().toISOString()}\n- Base : ${BASE}\n- Résultat : **${passed} OK / ${failed} ÉCHEC** (${duree}s)\n\n`;
   md += `| Statut | Test | Détail |\n|---|---|---|\n`;
   for (const x of results) {

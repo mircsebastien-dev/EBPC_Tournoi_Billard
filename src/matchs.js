@@ -491,14 +491,26 @@ function rafraichirPrets() {
   // « en attente » (mode auto ET manuel) tant que ce tournoi n etait pas terminé
   const actifs = db.prepare(`SELECT id FROM tournoi WHERE statut IN ('inscription', 'en_cours')`).all();
   for (const actif of actifs) {
-    const complets = db.prepare(`
-      SELECT id FROM match
-      WHERE tournoi_id = ? AND etat = 'prevu' AND joueur1_id IS NOT NULL AND joueur2_id IS NOT NULL
-    `).all(actif.id);
-    for (const r of complets) {
-      db.prepare(`UPDATE match SET etat = 'pret', updated_at = datetime('now') WHERE id = ?`).run(r.id);
+    // FIX 164 : boucle jusqu'au point fixe. Un seul passage ne suffisait pas : un match qui ne devient
+    // complet (ou bye) que PENDANT la cascade de byes restait 'prevu' -> jamais 'pret' -> jamais
+    // lançable (409 "Match incomplet") tant qu'aucune autre action ne déclenchait un rafraichissement.
+    for (let passe = 0; passe < 50; passe++) {
+      let change = false;
+      const complets = db.prepare(`
+        SELECT id FROM match
+        WHERE tournoi_id = ? AND etat = 'prevu' AND joueur1_id IS NOT NULL AND joueur2_id IS NOT NULL
+      `).all(actif.id);
+      for (const r of complets) {
+        db.prepare(`UPDATE match SET etat = 'pret', updated_at = datetime('now') WHERE id = ?`).run(r.id);
+        change = true;
+      }
+      for (const r of db.prepare(`SELECT id FROM match WHERE tournoi_id = ? AND etat = 'prevu' ORDER BY id`).all(actif.id)) {
+        const avant = matchById(r.id).etat;
+        appliquerBye(r.id);
+        if (matchById(r.id).etat !== avant) change = true;
+      }
+      if (!change) break;
     }
-    for (const r of db.prepare(`SELECT id FROM match WHERE tournoi_id = ? AND etat = 'prevu'`).all(actif.id)) appliquerBye(r.id);
   }
 }
 
