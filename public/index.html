@@ -362,7 +362,7 @@ async function initHub20a() {
   // 165 (ROADMAP 100) : panneau « autour de moi » — géolocalisation 100 % côté client (opt-in navigateur),
   // la position du visiteur n'est JAMAIS envoyée au serveur ni stockée (RGPD, voir confidentialite.html)
   const pGeo165 = el('div', { class: 'panel', id: 'panel-geo-165' });
-  pGeo165.append(el('h2', {}, t('Tournois autour de moi')));
+  pGeo165.append(el('h2', {}, t('Clubs autour de moi')));
   const resGeo165 = el('div', {});
   let pos165 = null; // position du visiteur : variable locale uniquement
   let clubsGeo165 = clubs17v;
@@ -373,29 +373,40 @@ async function initHub20a() {
     resGeo165.innerHTML = '';
     if (!pos165) return;
     const avecPos165 = clubsGeo165.filter((c) => typeof c.lat === 'number' && typeof c.lon === 'number').length;
-    if (!avecPos165) { resGeo165.append(el('p', { class: 'muted' }, t('Aucun club n’a partagé sa position pour le moment — un club la renseigne dans Admin → Apparence (adresse + « partager ma position »).'))); return; } // 166: opt-in 165 non coché partout -> message explicite au lieu d'une liste vide trompeuse
+    if (!avecPos165) { resGeo165.append(el('p', { class: 'muted' }, t('Aucun club n’a partagé sa position pour le moment — un club la renseigne dans Admin → Apparence (adresse + « partager ma position »).'))); return; } // 166
     const rayon165 = Number(selRayon165.value) || 50;
-    const parSlug165 = new Map(clubsGeo165.map((c) => [c.slug, c]));
-    const trouves165 = [];
-    for (const tn of tt20a) {
-      const cl = parSlug165.get(tn.club_slug);
-      if (!cl) continue;
+    const tParClub165 = new Map(); // 167: tournois groupés par club
+    for (const tn of tt20a) { if (!tParClub165.has(tn.club_slug)) tParClub165.set(tn.club_slug, []); tParClub165.get(tn.club_slug).push(tn); }
+    const clubsProches165 = [];
+    for (const cl of clubsGeo165) {
       const d = distanceKm165(pos165, cl);
       if (d == null || d > rayon165) continue;
-      trouves165.push({ tn, cl, d });
+      clubsProches165.push({ cl, d });
     }
-    trouves165.sort((a, b) => a.d - b.d);
-    resGeo165.append(el('p', { class: 'muted small' }, trouves165.length
-      ? t('{n} tournoi(s) trouvé(s) à moins de {km} km.').replace('{n}', String(trouves165.length)).replace('{km}', String(rayon165))
-      : t('Aucun tournoi à moins de {km} km.').replace('{km}', String(rayon165))));
-    for (const f of trouves165) {
-      const lig165 = el('a', { href: '/?club=' + encodeURIComponent(f.tn.club_slug) + '&tournoi_id=' + f.tn.id, style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 2px;text-decoration:none;color:inherit' });
-      lig165.append(el('span', { class: 'badge', style: 'font-weight:800' }, Math.round(f.d) + ' km'),
-        el('span', { class: 'badge ' + f.tn.statut }, f.tn.statut === 'en_cours' ? '🔴 en cours' : '🆓 inscriptions'),
-        el('b', {}, f.tn.nom),
-        el('span', { class: 'muted small' }, f.cl.nom + (f.cl.adresse ? ' · ' + f.cl.adresse : '')),
-        el('span', { class: 'muted small' }, ((f.tn.date_heure ? fmtDateHeure(f.tn.date_heure) : '') + (f.tn.lieu ? ' · ' + f.tn.lieu : '')) || ''));
-      resGeo165.append(lig165);
+    clubsProches165.sort((a, b) => a.d - b.d);
+    resGeo165.append(el('p', { class: 'muted small' }, clubsProches165.length
+      ? t('{n} club(s) trouvé(s) à moins de {km} km.').replace('{n}', String(clubsProches165.length)).replace('{km}', String(rayon165))
+      : t('Aucun club à moins de {km} km.').replace('{km}', String(rayon165))));
+    for (const f of clubsProches165) { // 167: une carte PAR CLUB, triée par distance
+      const tns = (tParClub165.get(f.cl.slug) || []).slice().sort((a, b) => (a.statut === 'en_cours' ? 0 : 1) - (b.statut === 'en_cours' ? 0 : 1)); // en cours d'abord
+      const carte165 = el('div', { style: 'border-top:1px solid var(--line);padding:10px 2px' });
+      const ligne165 = el('a', { href: '/?club=' + encodeURIComponent(f.cl.slug) + (tns[0] ? '&tournoi_id=' + tns[0].id : ''), style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;text-decoration:none;color:inherit' });
+      ligne165.append(el('span', { class: 'badge', style: 'font-weight:800' }, Math.round(f.d) + ' km'),
+        el('b', {}, f.cl.nom),
+        el('span', { class: 'muted small' }, f.cl.adresse || ''));
+      carte165.append(ligne165);
+      if (!tns.length) {
+        carte165.append(el('p', { class: 'muted small', style: 'margin:4px 0 0' }, t('Aucun tournoi en cours ou planifié')));
+      } else {
+        for (const tn of tns) {
+          const ligT165 = el('a', { href: '/?club=' + encodeURIComponent(f.cl.slug) + '&tournoi_id=' + tn.id, style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 0 12px;text-decoration:none;color:inherit' });
+          ligT165.append(el('span', { class: 'badge ' + tn.statut }, tn.statut === 'en_cours' ? '🔴 en cours' : '🆓 inscriptions'),
+            el('span', {}, tn.nom),
+            el('span', { class: 'muted small' }, tn.inscrits + '/' + tn.taille + ' inscrits' + (tn.lieu ? ' · ' + tn.lieu : '') + (tn.date_heure ? ' · ' + fmtDateHeure(tn.date_heure) : '')));
+          carte165.append(ligT165);
+        }
+      }
+      resGeo165.append(carte165);
     }
   };
   const btnLoc165 = el('button', { class: 'secondary', onclick: () => {
