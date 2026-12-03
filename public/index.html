@@ -312,6 +312,34 @@ async function renderAmisPanel() {
 // Neutre (pageSansClub20a dans common.js) : clubs actifs, tournois en cours / inscriptions ouvertes de
 // TOUS les clubs (route publique /api/plateforme) et recherche de joueur (/joueurs.html). Le club mémorisé
 // reste à UN clic : mêmes cartes que les suggestions 17v (icône 17t, clic = ouvrirClub17v).
+// 168. Calendrier hub : libellé de jour (Aujourd’hui / Demain / « jeudi 12/03/2026 » ; « Date à définir » si pas de date)
+function fmtJour168(dh) {
+  if (!dh) return t('Date à définir');
+  const d = new Date(dh.replace(' ', 'T')); // heure telle que saisie, AUCUN décalage horaire
+  const p = (n) => String(n).padStart(2, '0');
+  const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const aj = new Date(); aj.setHours(0, 0, 0, 0);
+  const dd = new Date(d); dd.setHours(0, 0, 0, 0);
+  const diffJ = Math.round((dd - aj) / 86400000);
+  if (diffJ === 0) return t('Aujourd’hui') + ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1);
+  if (diffJ === 1) return t('Demain') + ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1);
+  return `${t(jours[d.getDay()])} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+// 168. Regroupe les tournois par jour (tri jours asc, puis heures asc dans le jour ; sans date -> groupe « Date à définir » en bas)
+function grouperParJour168(tt) {
+  const parJour = new Map();
+  for (const tn of (tt || [])) {
+    const cle = (tn.date_heure || '').slice(0, 10) || 'zzz';
+    if (!parJour.has(cle)) parJour.set(cle, []);
+    parJour.get(cle).push(tn);
+  }
+  const joursTri = [...parJour.keys()].sort((a, b) => (a === 'zzz' ? 1 : 0) - (b === 'zzz' ? 1 : 0) || (a === 'zzz' || b === 'zzz' ? 0 : a.localeCompare(b)));
+  return joursTri.map((cle) => {
+    const tns = parJour.get(cle).slice().sort((a, b) => String(a.date_heure || '').localeCompare(String(b.date_heure || '')));
+    return { cle, label: cle === 'zzz' ? t('Date à définir') : fmtJour168(tns[0].date_heure), tns };
+  });
+}
+
 async function initHub20a() {
   main.innerHTML = '';
   let clubs17v = [];
@@ -348,17 +376,36 @@ async function initHub20a() {
   pT20a.append(listeT20a);
   main.append(pT20a);
   let tt20a = [];
-  try { tt20a = (await api('/api/plateforme')).tournois || []; } catch (e) {}
+  let actusPf168 = []; // 168: actus des clubs actifs de la plateforme
+  try { const pf20a = await api('/api/plateforme'); tt20a = pf20a.tournois || []; actusPf168 = pf20a.actus || []; } catch (e) {}
   if (!tt20a.length) listeT20a.append(el('p', { class: 'muted' }, t('Aucun tournoi en cours ou à venir.')));
-  for (const tn of tt20a) {
-    const lig20a = el('a', { href: '/?club=' + encodeURIComponent(tn.club_slug), style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 2px;text-decoration:none;color:inherit' });
-    lig20a.append(el('span', { class: 'badge ' + tn.statut }, tn.statut === 'en_cours' ? '🔴 en cours' : '📝 inscriptions'),
-      el('b', {}, tn.nom),
-      el('span', { class: 'muted small' }, tn.club_nom),
-      el('span', { class: 'muted small' }, `${tn.inscrits}/${tn.taille} inscrits`),
-      el('span', { class: 'muted small' }, ((tn.date_heure ? fmtDateHeure(tn.date_heure) : '') + (tn.lieu ? ' · ' + tn.lieu : '')) || ''));
-    listeT20a.append(lig20a);
+  for (const g of grouperParJour168(tt20a)) { // 168: calendrier groupé par jour (jours asc, heures asc dans le jour)
+    listeT20a.append(el('h3', { style: 'margin:12px 0 2px' }, g.label));
+    for (const tn of g.tns) {
+      const heure168 = tn.date_heure ? (fmtDateHeure(tn.date_heure).split(' à ')[1] || fmtDateHeure(tn.date_heure)) : '';
+      const lig20a = el('a', { href: '/?club=' + encodeURIComponent(tn.club_slug) + '&tournoi_id=' + tn.id, style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 2px;text-decoration:none;color:inherit' });
+      lig20a.append(el('span', { class: 'badge ' + tn.statut }, tn.statut === 'en_cours' ? '🔴 en cours' : '🆓 inscriptions'),
+        el('b', {}, tn.nom),
+        el('span', { class: 'muted small' }, tn.club_nom),
+        el('span', { class: 'muted small' }, `${tn.inscrits}/${tn.taille} inscrits`),
+        el('span', { class: 'muted small' }, ((heure168 ? heure168 + ' · ' : '') + (tn.lieu || '')) || ''));
+      listeT20a.append(lig20a);
+    }
   }
+  if (actusPf168.length) { // 168: panneau « Actus des clubs » de la plateforme (épinglées d'abord)
+    const pActus168 = el('div', { class: 'panel', id: 'panel-actus-168' });
+    pActus168.append(el('h2', {}, t('Actus des clubs')));
+    for (const a of actusPf168) {
+      pActus168.append(el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px' },
+        el('div', { class: 'row', style: 'gap:8px;align-items:center' },
+          a.epingle ? el('span', { title: t('Épinglée') }, '📌') : null,
+          el('a', { href: '/?club=' + encodeURIComponent(a.club_slug), style: 'font-weight:700;text-decoration:none;color:inherit' }, a.club_nom)),
+        el('div', {}, a.texte),
+        el('div', { class: 'muted small' }, fmtDateHeureSql(a.created_at))));
+    }
+    main.append(pActus168);
+  }
+
   // 165 (ROADMAP 100) : panneau « autour de moi » — géolocalisation 100 % côté client (opt-in navigateur),
   // la position du visiteur n'est JAMAIS envoyée au serveur ni stockée (RGPD, voir confidentialite.html)
   const pGeo165 = el('div', { class: 'panel', id: 'panel-geo-165' });

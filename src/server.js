@@ -836,7 +836,10 @@ app.get('/api/plateforme', (req, res) => {
     FROM tournoi t JOIN club c ON c.id = COALESCE(t.club_id, (SELECT MIN(id) FROM club))
     WHERE t.statut IN ('inscription', 'en_cours') AND c.actif = 1
     ORDER BY CASE t.statut WHEN 'en_cours' THEN 0 ELSE 1 END, t.id DESC`).all();
-  res.json({ clubs: clubs20a, tournois: t20a });
+  const actus20a = db.prepare(`SELECT a.id, a.texte, a.epingle, a.created_at, c.slug AS club_slug, c.nom AS club_nom
+    FROM actu a JOIN club c ON c.id = a.club_id
+    WHERE c.actif = 1 ORDER BY a.epingle DESC, a.id DESC LIMIT 12`).all(); // 168: actus des clubs actifs (épinglées d'abord) pour le hub
+  res.json({ clubs: clubs20a, tournois: t20a, actus: actus20a });
 });
 
 // 20a. Recherche PUBLIQUE de joueurs sur toute la plateforme (page joueur globale) : un pseudo -> les clubs
