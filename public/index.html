@@ -372,6 +372,8 @@ async function initHub20a() {
   const afficherGeo165 = () => {
     resGeo165.innerHTML = '';
     if (!pos165) return;
+    const avecPos165 = clubsGeo165.filter((c) => typeof c.lat === 'number' && typeof c.lon === 'number').length;
+    if (!avecPos165) { resGeo165.append(el('p', { class: 'muted' }, t('Aucun club n’a partagé sa position pour le moment — un club la renseigne dans Admin → Apparence (adresse + « partager ma position »).'))); return; } // 166: opt-in 165 non coché partout -> message explicite au lieu d'une liste vide trompeuse
     const rayon165 = Number(selRayon165.value) || 50;
     const parSlug165 = new Map(clubsGeo165.map((c) => [c.slug, c]));
     const trouves165 = [];
