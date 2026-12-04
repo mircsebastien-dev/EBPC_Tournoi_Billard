@@ -99,13 +99,31 @@ function render() {
       el('h2', {}, `🎯 ${actifs128.length} tournois en cours`),
       el('p', { class: 'muted small' }, 'Choisis un tournoi pour voir le détail (inscriptions, matchs en direct) :'),
       el('div', { class: 'liste-tournois-128', style: 'display:flex;flex-direction:column;gap:8px;margin-top:10px' },
-        actifs128.map(a => {
-          const st128 = statutTournoi128(a);
-          return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:var(--text)' },
-            el('b', {}, a.nom),
-            a.categorie ? el('span', { class: 'badge' }, a.categorie) : null, // 176 (ROADMAP 138): badge catégorie
-            a.evenement ? el('span', { class: 'muted small' }, a.evenement) : null,
-            el('span', { class: 'badge ' + st128.cls }, st128.label)); // el() traduit les enfants string (t est masqué ici par la variable locale t = state.actif)
+        ...grouperEvenements177(actifs128).map(g => {
+          if (g.cats.length === 1) { // tournoi autonome : lien simple (comme avant)
+            const a = g.cats[0]; const st128 = statutTournoi128(a);
+            return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:var(--text)' },
+              el('b', {}, a.nom),
+              a.categorie ? el('span', { class: 'badge' }, a.categorie) : null,
+              el('span', { class: 'badge ' + st128.cls }, st128.label));
+          }
+          // 177: un ÉVÉNEMENT = plusieurs catégories -> panneau avec bouton "S'inscrire" par catégorie (1 clic)
+          return el('div', { class: 'panel-evenement-177', style: 'border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px' },
+            el('div', { class: 'row', style: 'justify-content:space-between;align-items:center' },
+              el('b', {}, '🎪 ' + g.evenement),
+              el('span', { class: 'muted small' }, `${g.cats.length} ` + globalThis.t('Catégories').toLowerCase())),
+            el('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px' },
+              g.cats.map(a => {
+                const st128 = statutTournoi128(a);
+                return el('div', { class: 'row', style: 'justify-content:space-between;gap:10px;align-items:center' },
+                  el('a', { href: '/?tournoi_id=' + a.id, style: 'text-decoration:none;color:inherit;display:flex;gap:8px;align-items:center;flex:1;min-width:0' },
+                    el('span', { class: 'badge' }, a.categorie || 'Open'),
+                    el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, a.nom),
+                    el('span', { class: 'badge ' + st128.cls }, st128.label)),
+                  a.statut === 'inscription'
+                    ? el('button', { class: 'secondary', style: 'padding:4px 10px;font-size:13px;flex:0 0 auto', 'data-insc-177': a.id, onclick: (e) => inscrireRapide177(a, e.currentTarget) }, globalThis.t("S'inscrire"))
+                    : null);
+              })));
         }))));
     const pFil128 = panneauFil(t);
     if (pFil128) main.append(pFil128);
@@ -114,6 +132,12 @@ function render() {
   // 128: en vue détail avec plusieurs actifs, un lien permet de revenir à la liste
   if (actifs128.length > 1) main.append(el('div', { style: 'text-align:center;margin-bottom:8px' },
     el('a', { href: '/', class: 'small', onclick: (e) => { e.preventDefault(); try { localStorage.removeItem(TOURNOI_SEL_KEY_19a()); } catch {} location.href = '/'; } }, `← Tous les tournois (${actifs128.length})`)));
+  // 177: le tournoi affiché appartient à un événement -> accès rapide aux autres catégories
+  const memeEvent177 = tn.evenement ? actifs128.filter(a => a.evenement === tn.evenement && a.id !== tn.id) : [];
+  if (memeEvent177.length) main.append(el('div', { class: 'panel' },
+    el('p', { class: 'muted small', style: 'margin:0 0 6px' }, '🎪 ' + tn.evenement + ' — ' + globalThis.t('Autres catégories de cet événement :')),
+    el('div', { class: 'row', style: 'flex-wrap:wrap' },
+      memeEvent177.map(a => el('a', { href: '/?tournoi_id=' + a.id, class: 'chip', style: 'text-decoration:none;color:var(--text)' }, `[${a.categorie || 'Open'}] ${a.nom}`)))));
 
   // ---- Affiche du tournoi à venir (poster auto-généré, phase inscription) ----
   if (tn.statut === 'inscription') {
@@ -207,6 +231,28 @@ async function inscrire() {
   if (!pseudo) return;
   try { await apiTournoi19c('/api/joueur', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ pseudo })) }); } // 19c v2: retry sans cible si choix perime (reset demo), 19c: rejoint le tournoi choisi au s
   catch (e) { alert(e.message); }
+}
+
+function grouperEvenements177(actifs) { // 177: regroupe par label d'événement ; un tournoi SANS événement forme son propre groupe (1 lien, comme avant 177)
+  const map = new Map(); let solo177 = 0;
+  for (const a of actifs) {
+    const k = a.evenement || ('__solo177_' + (solo177++));
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(a);
+  }
+  return [...map.entries()].map(([evenement, cats]) => ({ evenement: evenement.indexOf('__solo177_') === 0 ? '' : evenement, cats }));
+}
+async function inscrireRapide177(a, btn) { // 177: inscription en 1 clic à UNE catégorie de l'événement (compte -> /api/tournoi/inscrire, anonyme -> pseudo puis /api/joueur)
+  try {
+    if (state.compte) {
+      await api('/api/tournoi/inscrire', { method: 'POST', body: JSON.stringify({ tournoi_id: a.id }) });
+    } else {
+      const pseudo = prompt(t('Ton pseudo') + ' — ' + (a.categorie || a.nom));
+      if (!pseudo || !pseudo.trim()) return;
+      await api('/api/joueur', { method: 'POST', body: JSON.stringify({ pseudo: pseudo.trim(), tournoi_id: a.id }) });
+    }
+    if (btn) { btn.textContent = '✅ ' + t('Inscrit ✓'); btn.disabled = true; }
+  } catch (e) { alert(e.message); }
 }
 
 async function inscrireCompte() {

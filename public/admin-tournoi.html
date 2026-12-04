@@ -44,6 +44,7 @@ function render() {
   const t = adminTournoiActif();
   // 128: ?creer=1 (bouton « Nouveau tournoi » de la home table de marque) -> modale de création directe
   if (!window.__creer128 && new URLSearchParams(location.search).get('creer') === '1') { window.__creer128 = true; if (t) ouvrirCreation19c(t); else renderCreer(t); return; }
+  if (!window.__evenement177 && new URLSearchParams(location.search).get('evenement') === '1') { window.__evenement177 = true; ouvrirCreationEvenement177(); } // 177
   if (!t) renderCreer(t);
   else {
     // 19c: plusieurs tournois actifs possibles, la création reste accessible pendant un tournoi actif
@@ -98,6 +99,47 @@ function nomDefautTournoi89() {
 // Les outils de simulation (joueurs fictifs + simuler tout le tournoi) ne s'affichent que si le
 // club courant est en mode démo (club.demo, 84) : rien de fictif en prod.
 function demoClub90() { return !!(adminState && adminState.club && adminState.club.demo); }
+// 177 (ROADMAP 138 v2): création d'un ÉVÉNEMENT multi-catégories en un coup — une catégorie cochée = un tournoi
+// créé dans l'événement (même date/lieu/règle), envoyé à POST /api/admin/evenement (transaction serveur).
+const CATS_EV_177 = ['U23', 'Vétéran', 'Féminin', 'Débutant', 'Senior', 'Open', 'Double', 'Équipes'];
+function ouvrirCreationEvenement177() {
+  const overlay = el('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999' });
+  const fermer = () => overlay.remove();
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) fermer(); });
+  const catsBox = el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' },
+    ...CATS_EV_177.map(c => el('label', { style: 'display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer' },
+      el('input', { type: 'checkbox', class: 'ev-cat-177', value: c, checked: c === 'Open' ? '' : null }), el('span', {}, c))));
+  overlay.append(el('div', { class: 'panel', style: 'max-width:560px;width:94%;max-height:92vh;overflow:auto' },
+    el('div', { class: 'hero-title' }, '🎪 ' + t('Nouvel événement')),
+    el('p', { class: 'muted small' }, t('Une catégorie cochée = un tournoi créé dans cet événement (même date, même lieu).')),
+    el('div', { class: 'row' },
+      el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'ev-nom' }, t('Événement')), el('input', { id: 'ev-nom', maxlength: 80, placeholder: 'ex : Grand Prix de printemps' })),
+      el('div', { class: 'champ-date' }, el('label', { for: 'ev-dateheure' }, '📅 Date et heure'), el('input', { id: 'ev-dateheure', type: 'datetime-local' }))),
+    el('div', { class: 'row' },
+      el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'ev-lieu' }, '📍 Lieu'), el('input', { id: 'ev-lieu', maxlength: 200 }))),
+    el('div', { class: 'row' },
+      el('div', {}, el('label', { for: 'ev-regle' }, 'Règle'), el('select', { id: 'ev-regle' }, el('option', { value: 'blackball' }, 'Blackball'), el('option', { value: 'ultimate' }, 'Ultimate'))),
+      el('div', {}, el('label', { for: 'ev-taille' }, 'Taille max'), el('select', { id: 'ev-taille' }, [16, 32, 64, 128].map(n => el('option', { value: n, ...(n === 32 ? { selected: '' } : {}) }, `${n} joueurs`)))),
+      el('div', {}, el('label', { for: 'ev-format' }, 'Format'), el('select', { id: 'ev-format' }, el('option', { value: 'simple' }, 'Élimination directe'), el('option', { value: 'double', selected: '' }, 'Double KO + tableau final'))),
+      el('div', {}, el('label', { for: 'ev-nbtables' }, 'Tables'), el('input', { id: 'ev-nbtables', type: 'number', value: 8, min: 1, max: 64 }))),
+    el('div', { style: 'margin-top:10px' }, el('div', { class: 'pref-sub' }, t('Catégories')), catsBox),
+    el('div', { style: 'margin-top:16px;display:flex;gap:8px' },
+      el('button', { style: 'flex:1', onclick: async () => {
+        const categories = [...overlay.querySelectorAll('.ev-cat-177:checked')].map(x => x.value);
+        try {
+          await adminApi('/api/admin/evenement', { method: 'POST', body: JSON.stringify({
+            nom: val('ev-nom'), categories,
+            regle: val('ev-regle'), taille: Number(val('ev-taille')), format: val('ev-format'), dko_tours: 2,
+            nb_tables: Number(val('ev-nbtables')), ajustement_auto: true,
+            date_heure: val('ev-dateheure'), lieu: val('ev-lieu'), notif_push: true,
+          }) });
+          location.reload();
+        } catch (e) { alert(e.message); }
+      } }, '🎪 ' + t('Créer l’événement')),
+      el('button', { class: 'secondary', onclick: fermer }, 'Annuler'))));
+  document.body.append(overlay);
+}
+
 function renderCreer() {
   if (adminState.historique && adminState.historique.length > 0) {
     main.append(el('div', { class: 'panel' },
@@ -111,7 +153,7 @@ function renderCreer() {
       el('div', { class: 'champ-date' }, el('label', { for: 'dateheure' }, '📅 Date et heure'), el('input', { id: 'dateheure', type: 'datetime-local', value: (function(){ const d = new Date(); d.setHours(20,0,0,0); let add = (2 - d.getDay() + 7) % 7; if (add === 0 && d <= new Date()) add = 7; d.setDate(d.getDate() + add); const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; })() })),
       el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'lieu' }, '📍 Lieu'), el('input', { id: 'lieu', value: 'Le 147, 12 Rue des Amidonniers 31000 Toulouse', maxlength: 200 })),
       el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'evenement' }, '🎪 Événement (multi-catégories, optionnel)'), el('input', { id: 'evenement', maxlength: 80, placeholder: 'ex : Grand Prix de printemps' })),
-      el('div', { style: 'flex:1 1 160px' }, el('label', { for: 'categorie' }, '🏷 Catégorie'), el('input', { id: 'categorie', maxlength: 40, list: 'cats-138', placeholder: 'ex : U23' }), el('datalist', { id: 'cats-138' }, ...['U23', 'Vétéran', 'Féminin', 'Débutant', 'Senior', 'Open'].map(c => el('option', { value: c })))),
+      el('div', { style: 'flex:1 1 160px' }, el('label', { for: 'categorie' }, '🏷 Catégorie'), el('input', { id: 'categorie', maxlength: 40, list: 'cats-138', placeholder: 'ex : U23' }), el('datalist', { id: 'cats-138' }, ...['U23', 'Vétéran', 'Féminin', 'Débutant', 'Senior', 'Open', 'Double', 'Équipes'].map(c => el('option', { value: c })))),
       el('div', {}, el('label', { for: 'regle' }, 'Règle'), el('select', { id: 'regle' }, el('option', { value: 'blackball' }, 'Blackball'), el('option', { value: 'ultimate' }, 'Ultimate'))),
       el('div', {}, el('label', { for: 'taille' }, 'Taille max'), el('select', { id: 'taille' }, [16, 32, 64, 128].map(n => el('option', { value: n, ...(n === 32 ? { selected: '' } : {}) }, `${n} joueurs`))))),
     el('div', { class: 'row' },
@@ -129,7 +171,9 @@ function renderCreer() {
       el('div', {}, el('label', { for: 'seuil' }, 'Distance spéciale à partir de'), el('select', { id: 'seuil' },
         el('option', { value: 'jamais' }, 'Jamais (3 partout)'), el('option', { value: 'quarts' }, 'Quarts'), el('option', { value: 'demis' }, 'Demis'), el('option', { value: 'finale' }, 'Finale seule'))),
       el('div', { style: 'flex:0 0 130px' }, el('label', { for: 'distspe' }, 'Distance spéciale'), el('select', { id: 'distspe' }, [2, 3, 5, 7].map(n => el('option', { value: n }, `${n} manches`))))),
-    el('div', { style: 'margin-top:16px' }, el('button', { onclick: creer, style: 'width:100%' }, 'Créer le tournoi'))))
+    el('div', { style: 'margin-top:16px;display:flex;gap:8px' },
+      el('button', { onclick: creer, style: 'flex:1' }, 'Créer le tournoi'),
+      el('button', { class: 'secondary', onclick: () => ouvrirCreationEvenement177() }, '🎪 ' + t('Nouvel événement'))))) // 177: création d'événement multi-catégories
   ;(function() {
     const d = new Date(); d.setHours(20, 0, 0, 0);
     let add = (2 - d.getDay() + 7) % 7; if (add === 0 && d <= new Date()) add = 7;
@@ -194,7 +238,7 @@ function ouvrirCreation19c(t) { // modale (même pattern que 17y/24a) : la saisi
       el('div', { class: 'champ-date' }, el('label', { for: 'dateheure' }, '📅 Date et heure'), el('input', { id: 'dateheure', type: 'datetime-local' })),
       el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'lieu' }, '📍 Lieu'), el('input', { id: 'lieu', value: 'Le 147, 12 Rue des Amidonniers 31000 Toulouse', maxlength: 200 }))),
       el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'evenement' }, '🎪 Événement (multi-catégories, optionnel)'), el('input', { id: 'evenement', maxlength: 80, placeholder: 'ex : Grand Prix de printemps' })),
-      el('div', { style: 'flex:1 1 160px' }, el('label', { for: 'categorie' }, '🏷 Catégorie'), el('input', { id: 'categorie', maxlength: 40, list: 'cats-138', placeholder: 'ex : U23' }), el('datalist', { id: 'cats-138' }, ...['U23', 'Vétéran', 'Féminin', 'Débutant', 'Senior', 'Open'].map(c => el('option', { value: c })))),
+      el('div', { style: 'flex:1 1 160px' }, el('label', { for: 'categorie' }, '🏷 Catégorie'), el('input', { id: 'categorie', maxlength: 40, list: 'cats-138', placeholder: 'ex : U23' }), el('datalist', { id: 'cats-138' }, ...['U23', 'Vétéran', 'Féminin', 'Débutant', 'Senior', 'Open', 'Double', 'Équipes'].map(c => el('option', { value: c })))),
     el('div', { class: 'row' },
       el('div', {}, el('label', { for: 'regle' }, 'Règle'), el('select', { id: 'regle' }, el('option', { value: 'blackball' }, 'Blackball'), el('option', { value: 'ultimate' }, 'Ultimate'))),
       el('div', {}, el('label', { for: 'taille' }, 'Taille max'), el('select', { id: 'taille' }, [16, 32, 64, 128].map(n => el('option', { value: n, ...(n === 32 ? { selected: '' } : {}) }, `${n} joueurs`))))),

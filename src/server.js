@@ -1293,6 +1293,100 @@ app.post('/api/admin/auto', requireAdmin, (req, res) => {
   res.json({ ok: true, auto: on });
 });
 
+function httpError(status, message) { const e = new Error(message); e.status = status; return e; }
+
+function insererTournoi176(club, body) { // 176/177: cœur de création d'un tournoi (POST /api/admin/tournoi = 1 tournoi ; POST /api/admin/evenement = 1 tournoi PAR catégorie)
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie } = body;
+  // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
+  const ev176 = (typeof evenement === 'string' ? evenement.trim().slice(0, 80) : '');
+  const cat176 = (typeof categorie === 'string' ? categorie.trim().slice(0, 40) : '');
+  if (cat176 && !ev176) throw httpError(400, 'Une catégorie appartient à un événement : renseigne aussi le nom de l’événement (176)' );
+  // 19c: PLUS DE VERROU « un tournoi est encore actif »: la création pendant un tournoi actif du
+  // même club est permise (le blackball et l ultimate le même soir, chacun son tirage et ses tables)
+  if (!['blackball', 'ultimate'].includes(regle)) throw httpError(400, 'Règle invalide' );
+  if (![16, 32, 64, 128].includes(Number(taille))) throw httpError(400, 'Taille invalide (max)');
+  if (!['simple', 'double'].includes(format)) throw httpError(400, 'Format invalide' );
+  const k = format === 'double' ? Math.min(3, Math.max(1, Number(dko_tours) || 1)) : 0;
+  const seuil = ['jamais', 'quarts', 'demis', 'finale'].includes(seuil_distance) ? seuil_distance : 'jamais';
+  const distSpe = [3, 5, 7].includes(Number(distance_speciale)) ? Number(distance_speciale) : 3;
+  const dateH = (typeof date_heure === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(date_heure)) ? date_heure.replace('T', ' ').slice(0, 16) : bracket.prochainMardi20h();
+  // 19d: zone de tables du tournoi (« 1-4 » ou « 1,3,5-8 », vide = toutes), stockée normalisée en numéros à virgule
+  // 81. Tournoi consolante automatique (case à la création) : uniquement en épreuve simple
+  // (le double KO a déjà son loser bracket), 1 à 3 tours du principal alimentent la consolante
+  const consOn81 = body.consolante === true || body.consolante === 'true' || body.consolante === 1;
+  let consTours81 = 0;
+  if (consOn81) {
+    if (format !== 'simple') throw httpError(400, 'Consolante disponible uniquement en épreuve simple (le double KO a déjà son loser bracket)' );
+    consTours81 = Number(body.consolante_tours);
+    if (![1, 2, 3].includes(consTours81)) throw httpError(400, 'consolante_tours invalide (1, 2 ou 3 tours)' );
+    if (consTours81 > bracket.log2int(Number(taille)) - 1) throw httpError(400, `Trop de tours de consolante pour une taille de ${taille} (max ${bracket.log2int(Number(taille)) - 1})` );
+  }
+  const nbTables19d = Math.max(1, Number(nb_tables) || 8);
+  if (nbTables19d > MAX_TABLES) throw httpError(400, `Trop de tables : ${MAX_TABLES} max par tournoi (reçu ${nbTables19d})` ); // 118
+  let zoneSave19d = null;
+  if (body.zone_tables != null && typeof body.zone_tables !== 'string') {
+    throw httpError(400, 'Zone de tables invalide (attendu : ex 1-4 ou 1,3)' );
+  }
+  if (typeof body.zone_tables === 'string' && body.zone_tables.trim()) {
+    const numsZone19d = M.parserZone19d(body.zone_tables);
+    if (numsZone19d === 'INVALIDE') throw httpError(400, 'Zone de tables invalide (attendu : ex 1-4 ou 1,3)' );
+    if (!numsZone19d || numsZone19d.some(nz19d => nz19d > nbTables19d)) {
+      throw httpError(400, `Zone hors des ${nbTables19d} tables de ce tournoi (ex : 1-${nbTables19d})` );
+    }
+    zoneSave19d = numsZone19d.join(',');
+  }
+  const q37 = quotasClub(club); // 37. quota de tournois actifs du club (0 = illimité)
+  if (q37.tournois_actifs > 0) {
+    const nActifs37 = db.prepare("SELECT COUNT(*) c FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours')").get(club.id).c;
+    if (nActifs37 >= q37.tournois_actifs) throw httpError(409, `Quota de tournois actifs atteint pour ce club (${q37.tournois_actifs} max)`);
+  }
+  const th17j = themeDuClub(club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
+  const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
+  const info = db.prepare(`
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(club.id, nom || ('Tournoi ' + club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176);
+  const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
+  for (let i = 1; i <= t.nb_tables; i++) {
+    db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
+  }
+  const rounds = bracket.listeRounds(t.taille, t.format, t.dko_tours);
+  const def = bracket.manchesDefaut(rounds, t.seuil_distance, t.distance_speciale);
+  const ins = db.prepare('INSERT INTO distance_round (tournoi_id, round, manches) VALUES (?, ?, ?)');
+  for (const r of rounds) ins.run(t.id, r.key, def[r.key]);
+  return { t, dateH };
+}
+
+// 177 (ROADMAP 138 v2): création d'un ÉVÉNEMENT multi-catégories en UN coup — chaque catégorie cochée
+// crée un tournoi (même label `evenement`, nom « <événement> · <catégorie> »), le tout en transaction.
+app.post('/api/admin/evenement', requireAdmin, (req, res) => {
+  const evNom = (typeof req.body.nom === 'string' ? req.body.nom.trim().slice(0, 80) : '');
+  if (!evNom) return res.status(400).json({ error: 'Nom de l’événement requis' });
+  const catsBrutes = Array.isArray(req.body.categories) ? req.body.categories : [];
+  const cats177 = [...new Set(catsBrutes.map(c => String(c == null ? '' : c).trim().slice(0, 40)).filter(Boolean))];
+  if (!cats177.length) return res.status(400).json({ error: 'Coche au moins une catégorie' });
+  if (cats177.length > 12) return res.status(400).json({ error: '12 catégories max par événement' });
+  let crees177;
+  try {
+    const tx177 = db.transaction((liste) => liste.map((cat) => insererTournoi176(req.club, { ...req.body, nom: evNom + ' · ' + cat, evenement: evNom, categorie: cat }).t));
+    crees177 = tx177(cats177);
+  } catch (e) { if (e && e.status) return res.status(e.status).json({ error: e.message }); throw e; }
+  logAuditReq(req, 'evenement_cree', `événement « ${evNom} » — ${crees177.length} catégorie(s) : ${cats177.join(', ')}`, null, { categories: cats177 });
+  if (req.body.notif_push !== false) {
+    try {
+      const tag177 = 'evenement-' + crees177[0].id;
+      push.envoyerTous({ title: '🎪 Nouvel événement — inscriptions ouvertes', body: `« ${evNom} » · ${cats177.join(', ')}`, url: '/', tag: tag177 }, req.club.id, {
+        en: { title: '🎪 New event — registration open', body: `“${evNom}” · ${cats177.join(', ')}`, url: '/', tag: tag177 },
+        es: { title: '🎪 Nuevo evento — inscripciones abiertas', body: `« ${evNom} » · ${cats177.join(', ')}`, url: '/', tag: tag177 },
+        it: { title: '🎪 Nuovo evento — iscrizioni aperte', body: `« ${evNom} » · ${cats177.join(', ')}`, url: '/', tag: tag177 },
+        de: { title: '🎪 Neue Veranstaltung — Anmeldung offen', body: `„${evNom}“ · ${cats177.join(', ')}`, url: '/', tag: tag177 },
+      }).catch(() => {});
+    } catch {}
+  }
+  majEtBroadcast();
+  res.json({ ok: true, ids: crees177.map(t => t.id), ...etatGlobal(req) });
+});
+
 app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie } = req.body;
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
