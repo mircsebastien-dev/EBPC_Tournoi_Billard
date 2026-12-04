@@ -106,12 +106,18 @@ function ouvrirCreationEvenement177() {
   const overlay = el('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999' });
   const fermer = () => overlay.remove();
   overlay.addEventListener('click', (e) => { if (e.target === overlay) fermer(); });
-  const catsBox = el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' },
-    ...CATS_EV_177.map(c => el('label', { style: 'display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer' },
-      el('input', { type: 'checkbox', class: 'ev-cat-177', value: c, checked: c === 'Open' ? '' : null }), el('span', {}, c))));
+  const catsBox = el('div', { style: 'display:flex;flex-direction:column;gap:6px' },
+    ...CATS_EV_177.map(c => el('label', { style: 'display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;flex-wrap:wrap' },
+      el('input', { type: 'checkbox', class: 'ev-cat-177', value: c, checked: c === 'Open' ? '' : null }),
+      el('span', { style: 'min-width:64px;font-weight:600' }, c),
+      el('span', { class: 'muted small' }, 'Taille max'),
+      el('select', { class: 'ev-cat-taille-178' }, [16, 32, 64, 128].map(n => el('option', { value: n, ...(n === 32 ? { selected: '' } : {}) }, String(n)))),
+      el('span', { class: 'muted small' }, 'Tables'),
+      el('input', { class: 'ev-cat-tables-178', type: 'number', value: 8, min: 1, max: 64, style: 'width:64px' })))); // 178: taille + tables PAR catégorie
   overlay.append(el('div', { class: 'panel', style: 'max-width:560px;width:94%;max-height:92vh;overflow:auto' },
     el('div', { class: 'hero-title' }, '🎪 ' + t('Nouvel événement')),
     el('p', { class: 'muted small' }, t('Une catégorie cochée = un tournoi créé dans cet événement (même date, même lieu).')),
+    el('p', { class: 'muted small' }, t('Taille et tables réglables par catégorie :')), // 178
     el('div', { class: 'row' },
       el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'ev-nom' }, t('Événement')), el('input', { id: 'ev-nom', maxlength: 80, placeholder: 'ex : Grand Prix de printemps' })),
       el('div', { class: 'champ-date' }, el('label', { for: 'ev-dateheure' }, '📅 Date et heure'), el('input', { id: 'ev-dateheure', type: 'datetime-local' }))),
@@ -125,7 +131,10 @@ function ouvrirCreationEvenement177() {
     el('div', { style: 'margin-top:10px' }, el('div', { class: 'pref-sub' }, t('Catégories')), catsBox),
     el('div', { style: 'margin-top:16px;display:flex;gap:8px' },
       el('button', { style: 'flex:1', onclick: async () => {
-        const categories = [...overlay.querySelectorAll('.ev-cat-177:checked')].map(x => x.value);
+        const categories = [...overlay.querySelectorAll('.ev-cat-177:checked')].map((x) => { // 178: objet {nom, taille, nb_tables} par catégorie cochée
+          const row = x.closest('label');
+          return { nom: x.value, taille: Number(row.querySelector('.ev-cat-taille-178').value), nb_tables: Number(row.querySelector('.ev-cat-tables-178').value) };
+        });
         try {
           await adminApi('/api/admin/evenement', { method: 'POST', body: JSON.stringify({
             nom: val('ev-nom'), categories,

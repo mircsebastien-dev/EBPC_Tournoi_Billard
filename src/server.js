@@ -1363,23 +1363,36 @@ app.post('/api/admin/evenement', requireAdmin, (req, res) => {
   const evNom = (typeof req.body.nom === 'string' ? req.body.nom.trim().slice(0, 80) : '');
   if (!evNom) return res.status(400).json({ error: 'Nom de l’événement requis' });
   const catsBrutes = Array.isArray(req.body.categories) ? req.body.categories : [];
-  const cats177 = [...new Set(catsBrutes.map(c => String(c == null ? '' : c).trim().slice(0, 40)).filter(Boolean))];
+  // 178: une catégorie = string (taille/tables = défauts du body) OU objet { nom, taille, nb_tables } réglables individuellement
+  const cats177 = [...new Map(catsBrutes
+    .map((c) => {
+      const o = (c && typeof c === 'object' && !Array.isArray(c)) ? c : { nom: c };
+      const nom = String(o.nom == null ? '' : o.nom).trim().slice(0, 40);
+      return [nom, { nom, taille: o.taille, nb_tables: o.nb_tables }];
+    })
+    .filter((pair) => pair[0])
+  ).values()];
   if (!cats177.length) return res.status(400).json({ error: 'Coche au moins une catégorie' });
   if (cats177.length > 12) return res.status(400).json({ error: '12 catégories max par événement' });
   let crees177;
   try {
-    const tx177 = db.transaction((liste) => liste.map((cat) => insererTournoi176(req.club, { ...req.body, nom: evNom + ' · ' + cat, evenement: evNom, categorie: cat }).t));
+    const tx177 = db.transaction((liste) => liste.map((cat) => insererTournoi176(req.club, {
+      ...req.body,
+      nom: evNom + ' · ' + cat.nom, evenement: evNom, categorie: cat.nom,
+      ...(cat.taille !== undefined && cat.taille !== null && cat.taille !== '' ? { taille: cat.taille } : {}),
+      ...(cat.nb_tables !== undefined && cat.nb_tables !== null && cat.nb_tables !== '' ? { nb_tables: cat.nb_tables } : {}),
+    }).t));
     crees177 = tx177(cats177);
   } catch (e) { if (e && e.status) return res.status(e.status).json({ error: e.message }); throw e; }
-  logAuditReq(req, 'evenement_cree', `événement « ${evNom} » — ${crees177.length} catégorie(s) : ${cats177.join(', ')}`, null, { categories: cats177 });
+  logAuditReq(req, 'evenement_cree', `événement « ${evNom} » — ${crees177.length} catégorie(s) : ${cats177.map((c) => c.nom).join(', ')}`, null, { categories: cats177.map((c) => c.nom) });
   if (req.body.notif_push !== false) {
     try {
       const tag177 = 'evenement-' + crees177[0].id;
-      push.envoyerTous({ title: '🎪 Nouvel événement — inscriptions ouvertes', body: `« ${evNom} » · ${cats177.join(', ')}`, url: '/', tag: tag177 }, req.club.id, {
-        en: { title: '🎪 New event — registration open', body: `“${evNom}” · ${cats177.join(', ')}`, url: '/', tag: tag177 },
-        es: { title: '🎪 Nuevo evento — inscripciones abiertas', body: `« ${evNom} » · ${cats177.join(', ')}`, url: '/', tag: tag177 },
-        it: { title: '🎪 Nuovo evento — iscrizioni aperte', body: `« ${evNom} » · ${cats177.join(', ')}`, url: '/', tag: tag177 },
-        de: { title: '🎪 Neue Veranstaltung — Anmeldung offen', body: `„${evNom}“ · ${cats177.join(', ')}`, url: '/', tag: tag177 },
+      push.envoyerTous({ title: '🎪 Nouvel événement — inscriptions ouvertes', body: `« ${evNom} » · ${cats177.map((c) => c.nom).join(', ')}`, url: '/', tag: tag177 }, req.club.id, {
+        en: { title: '🎪 New event — registration open', body: `“${evNom}” · ${cats177.map((c) => c.nom).join(', ')}`, url: '/', tag: tag177 },
+        es: { title: '🎪 Nuevo evento — inscripciones abiertas', body: `« ${evNom} » · ${cats177.map((c) => c.nom).join(', ')}`, url: '/', tag: tag177 },
+        it: { title: '🎪 Nuovo evento — iscrizioni aperte', body: `« ${evNom} » · ${cats177.map((c) => c.nom).join(', ')}`, url: '/', tag: tag177 },
+        de: { title: '🎪 Neue Veranstaltung — Anmeldung offen', body: `„${evNom}“ · ${cats177.map((c) => c.nom).join(', ')}`, url: '/', tag: tag177 },
       }).catch(() => {});
     } catch {}
   }
