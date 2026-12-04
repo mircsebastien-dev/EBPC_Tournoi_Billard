@@ -150,6 +150,12 @@ CREATE TABLE IF NOT EXISTS push_mute (
   PRIMARY KEY (compte_id, club_id)
 );
 
+-- 175 (ROADMAP 29+154). Idempotence des écritures rejouées hors ligne : X-HL-Id déjà vu -> 409 {deja:true} sans réappliquer
+CREATE TABLE IF NOT EXISTS hl_op (
+  id TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS table_billard (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tournoi_id INTEGER NOT NULL REFERENCES tournoi(id),

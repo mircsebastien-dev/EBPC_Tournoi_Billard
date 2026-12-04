@@ -1,6 +1,56 @@
 // Service worker PWA : reçoit les push et affiche la notification, clic -> ouvre le match
-self.addEventListener('install', (e) => { self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+// 175 (ROADMAP 29): cache hors ligne. App shell en precache ; API GET en network-first avec repli sur le cache
+// (puis 503 JSON {offline:true} si rien en cache) ; assets en cache-first avec revalidation. Le flux SSE
+// /api/events et /sw.js lui-même ne sont JAMAIS interceptés. Les mutations (POST/PUT/DELETE) ne passent pas
+// par le SW : elles sont mises en file côté client (common.js apiHorsLigne, X-HL-Id) et rejouées en ligne.
+const SW_CACHE_175 = 'tpc-app-v175';
+const SW_CACHE_API_175 = 'tpc-api-v175';
+const SHELL_175 = ['/', '/index.html', '/match.html', '/tableau.html', '/tv.html', '/suivi.html', '/tournoi.html', '/joueur.html', '/joueurs.html', '/stats.html', '/classement.html', '/historique.html', '/leclub.html', '/aide.html', '/confidentialite.html', '/compte.html', '/parametres.html', '/connexion.html', '/inscription.html', '/oubli.html', '/reinit.html', '/amis.html', '/mes-matchs.html', '/clubs.html', '/embed.html', '/admin.html', '/admin-tournoi.html', '/admin-historique.html', '/admin-journal.html', '/admin-comptes.html', '/admin-data.html', '/admin-apparence.html', '/admin-actu.html', '/admin-aide.html', '/console.html', '/super-clubs.html', '/super-comptes.html', '/super-base.html', '/super-kpi.html', '/super-journal.html', '/common.js', '/admin-common.js', '/compte-vues.js', '/push-client.js', '/style.css', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(SW_CACHE_175).then((c) => Promise.all(SHELL_175.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== SW_CACHE_175 && k !== SW_CACHE_API_175).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return; // 175: les mutations vont au réseau (file d'attente client, 154)
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/api/events' || url.pathname === '/sw.js') return; // SSE et le SW lui-même : jamais de cache
+  if (url.pathname.startsWith('/api/')) {
+    e.respondWith((async () => {
+      const cache = await caches.open(SW_CACHE_API_175);
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) { try { await cache.put(req, res.clone()); } catch {} }
+        return res;
+      } catch (err) {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        return new Response(JSON.stringify({ error: 'Hors ligne', offline: true }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+      }
+    })());
+    return;
+  }
+  e.respondWith((async () => {
+    const cache = await caches.open(SW_CACHE_175);
+    const hit = await cache.match(req);
+    if (hit) { fetch(req).then((res) => { if (res && res.ok) cache.put(req, res.clone()).catch(() => {}); }).catch(() => {}); return hit; }
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) { try { await cache.put(req, res.clone()); } catch {} }
+      return res;
+    } catch (err) {
+      if (req.mode === 'navigate') { const shell = await cache.match('/index.html'); if (shell) return shell; }
+      return Response.error();
+    }
+  })());
+});
 
 self.addEventListener('push', (e) => {
   let data = {};

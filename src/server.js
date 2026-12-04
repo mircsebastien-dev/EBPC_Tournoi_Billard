@@ -33,6 +33,25 @@ app.use('/api/admin/club/prefs', express.json({ limit: '2mb' })); // 17n: banni�
 app.use(express.json({ limit: '256kb' })); // body > 256ko -> 413 (géré par le middleware d'erreur)
 app.use(express.urlencoded({ extended: true, limit: '256kb' }));
 
+// 175 (ROADMAP 29+154): idempotence des mutations rejouées depuis la file hors ligne du client (header X-HL-Id) —
+// un id déjà enregistré -> 409 {deja:true} SANS réappliquer ; enregistré au finish si statut < 400 (purge > 7 j).
+app.use((req, res, next) => {
+  const hlId = req.headers['x-hl-id'];
+  if (hlId && ['POST', 'PUT', 'DELETE'].includes(req.method)) {
+    const id = String(hlId).slice(0, 100);
+    if (db.prepare('SELECT 1 FROM hl_op WHERE id = ?').get(id)) return res.status(409).json({ ok: true, deja: true, error: 'Opération déjà appliquée (rejeu hors ligne)' });
+    res.on('finish', () => {
+      if (res.statusCode < 400) {
+        try {
+          db.prepare('INSERT OR IGNORE INTO hl_op (id) VALUES (?)').run(id);
+          db.prepare("DELETE FROM hl_op WHERE created_at < datetime('now', '-7 days')").run();
+        } catch {}
+      }
+    });
+  }
+  next();
+});
+
 // i18n API : X-Lang: en/es/it/de -> traduit les champs error/message des reponses JSON (defaut fr, repli francais)
 app.use((req, res, next) => {
   const l = String(req.headers['x-lang'] || '');

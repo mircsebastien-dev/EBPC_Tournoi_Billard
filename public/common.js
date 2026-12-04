@@ -575,6 +575,9 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Hors ligne": "Offline",
+  "{n} action(s) en attente de synchro": "{n} action(s) waiting to sync",
+  "Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.": "Offline: no cached data on this device yet — reconnect once online.",
   "🛡️ Console super-admin": "🛡️ Super-admin console",
   "🔔 Recevoir les notifications de tous mes clubs": "🔔 Get notifications from all my clubs",
   "Notifications par club": "Notifications per club",
@@ -1404,6 +1407,9 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Hors ligne": "Sin conexión",
+  "{n} action(s) en attente de synchro": "{n} acción(es) pendientes de sincronizar",
+  "Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.": "Sin conexión: aún no hay datos en caché en este dispositivo — reconéctate cuando tengas red.",
   "🛡️ Console super-admin": "🛡️ Consola de superadministrador",
   "🔔 Recevoir les notifications de tous mes clubs": "🔔 Recibir notificaciones de todos mis clubes",
   "Notifications par club": "Notificaciones por club",
@@ -2233,6 +2239,9 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Hors ligne": "Offline",
+  "{n} action(s) en attente de synchro": "{n} azione/i in attesa di sincronizzazione",
+  "Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.": "Offline: nessun dato in cache su questo dispositivo — riconnettiti quando sei online.",
   "🛡️ Console super-admin": "🛡️ Console super admin",
   "🔔 Recevoir les notifications de tous mes clubs": "🔔 Ricevi le notifiche di tutti i miei club",
   "Notifications par club": "Notifiche per club",
@@ -3062,6 +3071,9 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Hors ligne": "Offline",
+  "{n} action(s) en attente de synchro": "{n} Aktion(en) warten auf Synchronisation",
+  "Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.": "Offline: noch keine Daten im Cache auf diesem Gerät — kurz online verbinden.",
   "🛡️ Console super-admin": "🛡️ Super-Admin-Konsole",
   "🔔 Recevoir les notifications de tous mes clubs": "🔔 Benachrichtigungen von all meinen Clubs erhalten",
   "Notifications par club": "Benachrichtigungen pro Club",
@@ -3801,6 +3813,18 @@ function aviserClubInconnu17r(slug) {
   } catch {}
 }
 
+// 175 (ROADMAP 29): le service worker est enregistré sur TOUTES les pages (avant : seulement via push-client.js
+// sur /parametres.html) — sans SW, aucun cache hors ligne. push-client.js garde pushActiver/pushDesactiver.
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    if (!document.querySelector('link[rel="manifest"]')) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = '/manifest.webmanifest'; document.head.appendChild(l); }
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) { const a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = '/apple-touch-icon.png'; document.head.appendChild(a); }
+    const m = document.createElement('meta'); m.name = 'theme-color'; m.content = '#d6336c'; document.head.appendChild(m);
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  } catch {}
+})();
+
 async function api(path, opts = {}) {
   const appel17h = () => fetch(API + path, {
     headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...clubHeaders(), ...(opts.headers || {}) },
@@ -3826,6 +3850,66 @@ async function api(path, opts = {}) {
   if (data && typeof data.compte !== 'undefined') compteCourant = data.compte;
   return data;
 }
+
+// ==== 175 hors ligne (ROADMAP 29 + 154) — début ====
+// File d'attente des mutations faites sans réseau (salle sans wifi) : stockées en localStorage, rejouées dans
+// l'ordre au retour en ligne (événement 'online' + chargement). Chaque op a un X-HL-Id : le serveur (table
+// hl_op) renvoie 409 {deja:true} si l'id est déjà vu -> le rejoue est idempotent (pas de double score).
+const HL_CLE_175 = 'ebpc_horsligne_175';
+function hlLire175() { try { const f = JSON.parse(localStorage.getItem(HL_CLE_175) || '[]'); return Array.isArray(f) ? f : []; } catch { return []; } }
+function hlEcrire175(f) { try { localStorage.setItem(HL_CLE_175, JSON.stringify(f)); } catch {} }
+function majBadgeHorsLigne175() {
+  if (!document.body) return;
+  let b = document.getElementById('badge-horsligne-175');
+  const n = hlLire175().length;
+  const hs = navigator.onLine === false;
+  if (!hs && !n) { if (b) b.remove(); return; }
+  if (!b) {
+    b = el('div', { id: 'badge-horsligne-175', role: 'status', style: 'position:fixed;bottom:10px;left:10px;z-index:9999;background:#b45309;color:#fff;padding:6px 12px;border-radius:8px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.4)' });
+    document.body.appendChild(b);
+  }
+  b.textContent = (hs ? '📡 ' : '🔄 ') + t('Hors ligne') + (n ? ' — ' + t('{n} action(s) en attente de synchro').replace('{n}', String(n)) : '');
+}
+async function apiHorsLigne(path, opts = {}) { // wrapper de api() pour les MUTATIONS (POST/PUT/DELETE) : hors ligne -> file d'attente
+  const method = String(opts.method || 'GET').toUpperCase();
+  if (method === 'GET') return api(path, opts);
+  const op = {
+    id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'hl-' + Date.now() + '-' + Math.random().toString(36).slice(2),
+    method, path,
+    body: typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body || {}),
+    ts: Date.now(),
+  };
+  const opts2 = { ...opts, headers: { ...(opts.headers || {}), 'X-HL-Id': op.id } };
+  if (navigator.onLine === false) { hlEcrire175([...hlLire175(), op]); majBadgeHorsLigne175(); return { ok: true, offline: true, enAttente: hlLire175().length }; }
+  try { return await api(path, opts2); }
+  catch (e) {
+    if (e instanceof TypeError) { hlEcrire175([...hlLire175(), op]); majBadgeHorsLigne175(); return { ok: true, offline: true, enAttente: hlLire175().length }; } // fetch a échoué : pas de réseau
+    throw e;
+  }
+}
+async function rejouerHorsLigne175() { // rejoue la file dans l'ordre ; 409 = déjà appliqué -> on lâche ; 429/5xx -> conservé ; réseau coupé -> on stoppe
+  const file = hlLire175();
+  if (!file.length || navigator.onLine === false) { majBadgeHorsLigne175(); return 0; }
+  const restants = [];
+  for (const op of file) {
+    try {
+      const res = await fetch(API + op.path, { method: op.method, headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, 'X-HL-Id': op.id, ...clubHeaders() }, body: op.body });
+      if (res.ok || res.status === 409) continue;
+      if (res.status === 429 || res.status >= 500) { restants.push(op); continue; }
+      await res.json().catch(() => {}); continue; // 400/401/403 : rejet définitif, on abandonne l'op
+    } catch (e) { restants.push(op); break; }
+  }
+  hlEcrire175(restants);
+  majBadgeHorsLigne175();
+  const n = file.length - restants.length;
+  if (n > 0) window.dispatchEvent(new CustomEvent('hl-synchro-175', { detail: { n } }));
+  return n;
+}
+window.addEventListener('online', () => { rejouerHorsLigne175(); });
+window.addEventListener('offline', () => majBadgeHorsLigne175());
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { majBadgeHorsLigne175(); rejouerHorsLigne175(); });
+else { majBadgeHorsLigne175(); rejouerHorsLigne175(); }
+// ==== 175 hors ligne — fin ====
 
 function el(tag, attrs = {}, ...children) {
   const e = document.createElement(tag);

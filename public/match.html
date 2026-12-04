@@ -84,8 +84,8 @@ function render() {
           el('h3', {}, '🎲 Tirage à la bande'),
           el('p', { class: 'muted small' }, 'Chaque joueur fait rouler une bille sur le tapis : le plus proche de la bande remporte le tirage et casse en premier (⚪).'),
           el('div', { class: 'row', style: 'justify-content:center' },
-            el('button', { onclick: () => api(`/api/match/${m.id}/bande`, { method: 'POST', body: JSON.stringify({ joueur_id: m.joueur1.id }) }).then(() => location.reload()).catch(e => alert(e.message)) }, `${m.joueur1.pseudo} casse`),
-            el('button', { class: 'secondary', onclick: () => api(`/api/match/${m.id}/bande`, { method: 'POST', body: JSON.stringify({ joueur_id: m.joueur2.id }) }).then(() => location.reload()).catch(e => alert(e.message)) }, `${m.joueur2.pseudo} casse`)))
+            el('button', { onclick: () => apiHorsLigne(`/api/match/${m.id}/bande`, { method: 'POST', body: JSON.stringify({ joueur_id: m.joueur1.id }) }).then((r) => { if (!r || !r.offline) location.reload(); }).catch(e => alert(e.message)) }, `${m.joueur1.pseudo} casse`),
+            el('button', { class: 'secondary', onclick: () => apiHorsLigne(`/api/match/${m.id}/bande`, { method: 'POST', body: JSON.stringify({ joueur_id: m.joueur2.id }) }).then((r) => { if (!r || !r.offline) location.reload(); }).catch(e => alert(e.message)) }, `${m.joueur2.pseudo} casse`)))
       : null,
     peutJouer && moi && adv && m.casseur ? el('div', { class: 'score-actions' },
       // aligné avec le scoreboard : joueur1 à gauche, joueur2 à droite
@@ -145,8 +145,8 @@ function confirmerFin(targetId, pseudo, nvScore, autreScore, isRunout, kind) {
 
 async function envoyer(targetId, plus, isRunout, kind) {
   try {
-    if (plus) await api(`/api/match/${matchId}/${isRunout ? 'runout' : 'manche'}`, { method: 'POST', body: JSON.stringify(isRunout ? { joueur_id: targetId, kind } : { joueur_id: targetId }) });
-    else await api(`/api/match/${matchId}/retirer`, { method: 'POST', body: JSON.stringify({ joueur_id: targetId }) });
+    if (plus) await apiHorsLigne(`/api/match/${matchId}/${isRunout ? 'runout' : 'manche'}`, { method: 'POST', body: JSON.stringify(isRunout ? { joueur_id: targetId, kind } : { joueur_id: targetId }) }); // 175: hors ligne -> file d'attente
+    else await apiHorsLigne(`/api/match/${matchId}/retirer`, { method: 'POST', body: JSON.stringify({ joueur_id: targetId }) });
   } catch (e) { alert(e.message); }
 }
 
@@ -165,9 +165,19 @@ function envoyerAvecConfirm(targetId, plus, isRunout, kind, pseudo) {
 }
 
 async function init() {
-  state = await api(urlEtat19a()); // 19a: suit le tournoi choisi (sélecteur du bandeau)
+  try { state = await api(urlEtat19a()); } // 19a: suit le tournoi choisi (sélecteur du bandeau)
+  catch (e) {
+    // 175: hors ligne et rien en cache -> message explicite au lieu d'une page blanche (le SW sert le cache sinon)
+    if (String((e && e.message) || '').includes('Hors ligne')) {
+      main.innerHTML = '';
+      main.append(el('div', { class: 'panel' }, el('h2', {}, '📡 ' + t('Hors ligne')), el('p', { class: 'muted' }, t('Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.'))));
+      return;
+    }
+    throw e;
+  }
   render();
   connecterSSE((s) => { state = s; render(); });
+  window.addEventListener('hl-synchro-175', () => location.reload()); // 175: la file hors ligne a été vidée -> on recharge l'état serveur
 }
 init();
 </script>
