@@ -4,8 +4,8 @@ self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); })
 
 self.addEventListener('push', (e) => {
   let data = {};
-  try { data = e.data ? e.data.json() : {}; } catch { data = { title: 'Pink City Billard', body: e.data ? e.data.text() : '' }; }
-  const title = data.title || 'Pink City Billard';
+  try { data = e.data ? e.data.json() : {}; } catch { data = { title: 'The Pool Corner', body: e.data ? e.data.text() : '' }; }
+  const title = data.title || 'The Pool Corner';
   const options = {
     body: data.body || '',
     icon: data.icon || '/icon-192.png', // 116: icône du club envoyée par le serveur dans le payload, repli icône générique

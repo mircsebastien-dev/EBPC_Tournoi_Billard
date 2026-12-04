@@ -2397,7 +2397,7 @@ async function geocoder165(adresse, provider) {
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 8000);
-    const r = await fetch(url, { headers: { 'User-Agent': 'EBPC-Tournoi-Billard/1.0 (geocodage adresse club)', 'Accept': 'application/json' }, signal: ctl.signal });
+    const r = await fetch(url, { headers: { 'User-Agent': 'ThePoolCorner/1.0 (geocodage adresse club)', 'Accept': 'application/json' }, signal: ctl.signal });
     clearTimeout(timer);
     if (!r.ok) return { status: 502, error: 'Service de géocodage indisponible (HTTP ' + r.status + ')' };
     const json = await r.json();

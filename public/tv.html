@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TV — Pink City Billard</title>
+<title>TV — The Pool Corner</title>
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
@@ -93,7 +93,7 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 </head>
 <body class="tv">
 <header class="top">
-  <h1>🎱 <span id="titre">Pink City Billard</span></h1>
+  <h1>🎱 <span id="titre">The Pool Corner</span></h1>
   <span id="statut" class="badge">—</span>
   <div id="nav"></div>
 </header>
@@ -116,7 +116,7 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
   document.getElementById('qr-url').textContent = siteUrl.replace(/^https?:\/\//, '');
 </script>
 <div id="celebration"><div class="felicitations">🎉 Félicitations ! 🎉</div><div class="winner" id="cel-winner"></div><div class="score-line" id="cel-score"></div></div>
-<div id="rotate-overlay"><div class="big">🔄</div><div class="big" style="font-size:clamp(24px,5vw,44px);font-weight:800">Tourne l'écran en paysage</div><div class="small">La TV Pink City est pensée pour le mode paysage</div></div>
+<div id="rotate-overlay"><div class="big">🔄</div><div class="big" style="font-size:clamp(24px,5vw,44px);font-weight:800">Tourne l'écran en paysage</div><div class="small">La TV The Pool Corner est pensée pour le mode paysage</div></div>
 <script src="/common.js"></script>
 <script>
 document.getElementById('nav').append(nav('tv'));
@@ -203,7 +203,7 @@ function render() {
   dotsEl.innerHTML = '';
   const t = state && state.actif;
   const tEl102 = document.getElementById('titre'); // 102: garde null — si le h1 est retouche (badge club), render() ne doit JAMAIS planter (sinon plus rien, plus de QR)
-  if (tEl102) tEl102.textContent = t ? t.tournoi.nom : 'Pink City Billard';
+  if (tEl102) tEl102.textContent = t ? t.tournoi.nom : 'The Pool Corner';
   const st = document.getElementById('statut');
   st.textContent = !t ? 'En attente' : t.tournoi.statut === 'en_cours' ? '🔴 EN DIRECT' : t.tournoi.statut === 'termine' ? '🏁 TERMINÉ' : 'Inscriptions';
   st.className = `badge ${t ? t.tournoi.statut : ''}`;
@@ -246,10 +246,10 @@ function render() {
           el('div', {}, el('div', { class: 'p' }, m.joueur2 ? m.joueur2.pseudo : '—'), el('div', { class: 's' }, String(m.score2)))),
         m.table != null ? el('div', { class: 'tv-table' }, `🎱 Table n° ${m.table}`) : null);
     } else if (s.type === 'champion') {
-      div.append(el('div', { class: 'tv-champion' }, `🏆 ${s.t.champion.pseudo}`), el('div', { class: 'tv-big', style: 'color:var(--muted)' }, 'Champion de la Pink City'));
+      div.append(el('div', { class: 'tv-champion' }, `🏆 ${s.t.champion.pseudo}`), el('div', { class: 'tv-big', style: 'color:var(--muted)' }, 'Champion de The Pool Corner'));
     } else if (s.type === 'attente') {
       const inscription = !s.t || !s.t.tournoi || s.t.tournoi.statut === 'inscription'; // aucun tournoi lancé = grand QR aussi
-      div.append(el('div', { class: 'tv-big' }, '🎱 ' + (inscription ? (s.t.tournoi.nom || 'Pink City Billard') : 'Le tournoi va bientôt commencer')));
+      div.append(el('div', { class: 'tv-big' }, '🎱 ' + (inscription ? (s.t.tournoi.nom || 'The Pool Corner') : 'Le tournoi va bientôt commencer')));
       if (inscription) {
         // tournoi créé mais pas lancé: grand QR centré pour s'inscrire
         div.append(el('div', { class: 'tv-qr-big' },

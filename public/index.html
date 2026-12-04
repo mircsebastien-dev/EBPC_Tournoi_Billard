@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eight Ball Pink City — Tournoi</title>
+<title>The Pool Corner — Tournois</title>
 <link rel="stylesheet" href="/style.css">
 <script>try{if(localStorage.getItem('ebpc_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
 <header class="top">
-  <h1>🎱 Pink City Billard</h1>
+  <h1>🎱 The Pool Corner</h1>
   <div id="nav"></div>
 </header>
 <main id="main"></main>
@@ -347,7 +347,7 @@ async function initHub20a() {
   const clubMemo20a = (() => { try { return localStorage.getItem(CLUB_KEY); } catch (e) { return null; } })();
   const clubRetenu20a = clubs17v.find((c) => c.slug === clubMemo20a) || null;
   main.append(el('div', { class: 'panel', style: 'text-align:center;padding:32px 20px' },
-    el('div', { class: 'hero-title' }, '🎱 ' + t('Bienvenue sur la plateforme')),
+    el('div', { class: 'hero-title' }, '🎱 ' + 'The Pool Corner'),
     el('p', { class: 'muted' }, t('Choisis ton club, ouvre un tournoi en cours, retrouve un joueur.'))));
   if (clubRetenu20a) {
     main.append(el('div', { class: 'panel', style: 'text-align:center' },

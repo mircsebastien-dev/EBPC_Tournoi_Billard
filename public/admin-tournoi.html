@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gérer le tournoi — Pink City Billard</title>
+<title>Gérer le tournoi — The Pool Corner</title>
 <link rel="stylesheet" href="/style.css">
 <script>try{if(localStorage.getItem('ebpc_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -88,11 +88,11 @@ function renderIo(t) {
 }
 
 /* ---------- Création ---------- */
-// 89. Nom par défaut d un nouveau tournoi : « Tournoi <nom du club> » (ex : « Tournoi EBPC — Pink City Billard »).
+// 89. Nom par défaut d un nouveau tournoi : « Tournoi <nom du club> » (ex : « Tournoi EBPC — The Pool Corner »).
 // Le réglage defaut_nom du club (17j) reste prioritaire quand il est renseigné.
 function nomDefautTournoi89() {
   const c = adminState && adminState.club;
-  return (c && c.nom) ? ('Tournoi ' + c.nom) : 'Pink City Open';
+  return (c && c.nom) ? ('Tournoi ' + c.nom) : 'The Pool Corner Open';
 }
 // 90 v2. Top-level (portee globale du script) : appele depuis renderInscriptions ET renderTournoi.
 // Les outils de simulation (joueurs fictifs + simuler tout le tournoi) ne s'affichent que si le
