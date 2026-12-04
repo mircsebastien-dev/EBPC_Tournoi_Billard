@@ -575,6 +575,8 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "🎪 Événement (multi-catégories, optionnel)": "🎪 Event (multi-category, optional)",
+  "🏷 Catégorie": "🏷 Category",
   "Hors ligne": "Offline",
   "{n} action(s) en attente de synchro": "{n} action(s) waiting to sync",
   "Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.": "Offline: no cached data on this device yet — reconnect once online.",
@@ -1407,6 +1409,8 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "🎪 Événement (multi-catégories, optionnel)": "🎪 Evento (multicategoría, opcional)",
+  "🏷 Catégorie": "🏷 Categoría",
   "Hors ligne": "Sin conexión",
   "{n} action(s) en attente de synchro": "{n} acción(es) pendientes de sincronizar",
   "Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.": "Sin conexión: aún no hay datos en caché en este dispositivo — reconéctate cuando tengas red.",
@@ -2239,6 +2243,8 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "🎪 Événement (multi-catégories, optionnel)": "🎪 Evento (multicategoria, opzionale)",
+  "🏷 Catégorie": "🏷 Categoria",
   "Hors ligne": "Offline",
   "{n} action(s) en attente de synchro": "{n} azione/i in attesa di sincronizzazione",
   "Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.": "Offline: nessun dato in cache su questo dispositivo — riconnettiti quando sei online.",
@@ -3071,6 +3077,8 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "🎪 Événement (multi-catégories, optionnel)": "🎪 Veranstaltung (Mehrkategorien, optional)",
+  "🏷 Catégorie": "🏷 Kategorie",
   "Hors ligne": "Offline",
   "{n} action(s) en attente de synchro": "{n} Aktion(en) warten auf Synchronisation",
   "Hors ligne : aucune donnée en cache sur cet appareil, reconnecte-toi une fois en ligne.": "Offline: noch keine Daten im Cache auf diesem Gerät — kurz online verbinden.",
@@ -4061,7 +4069,7 @@ function nav(active) {
   menuDeroulant(btnTournoi19a, (drop) => {
     const choisi19a = tournoiChoisi19a();
     for (const tn of tournoisNav19a) { // 28b: statut traduit à côté du nom ; variable locale renommée pour liberer la fonction de traduction t()
-      drop.append(el('a', { href: '#', role: 'menuitem', class: tn.id === choisi19a ? 'active' : null, onclick: (e) => { e.preventDefault(); if (tn.id !== choisi19a) { try { localStorage.setItem(TOURNOI_SEL_KEY_19a(), String(tn.id)); } catch {} location.reload(); } } }, `${tn.nom} · ${t(statutTournoi128(tn).label)}`)); // 128: statut complet (dont clôturé)
+      drop.append(el('a', { href: '#', role: 'menuitem', class: tn.id === choisi19a ? 'active' : null, onclick: (e) => { e.preventDefault(); if (tn.id !== choisi19a) { try { localStorage.setItem(TOURNOI_SEL_KEY_19a(), String(tn.id)); } catch {} location.reload(); } } }, `${tn.categorie ? '[' + tn.categorie + '] ' : ''}${tn.nom} · ${t(statutTournoi128(tn).label)}`)); // 176 (badge catégorie) + 128 // 128: statut complet (dont clôturé)
     }
   });
   api('/api/tournois').then((r19a) => {
@@ -4071,7 +4079,7 @@ function nav(active) {
     if (tournoiChoisi19a() != null && !tournoisNav19a.some((t) => t.id === tournoiChoisi19a())) { try { localStorage.removeItem(TOURNOI_SEL_KEY_19a()); } catch {} }
     if (tournoisNav19a.length < 2 || location.pathname.startsWith('/console.html') || sansClub92) return; // 92: pas de selecteur de tournoi du club sur le hub
     const courant19a = tournoisNav19a.find((t) => t.id === tournoiChoisi19a()) || tournoisNav19a[0];
-    btnTournoi19a.textContent = (courant19a.nom || '') + ' ▾';
+    btnTournoi19a.textContent = (courant19a.categorie ? '[' + courant19a.categorie + '] ' : '') + (courant19a.nom || '') + ' ▾'; // 176
     btnTournoi19a.style.display = '';
   }).catch(() => {});
   // burger compte : entrees dynamiques selon l etat de connexion et le role (admin ou joueur),

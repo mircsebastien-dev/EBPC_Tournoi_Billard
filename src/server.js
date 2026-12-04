@@ -438,7 +438,7 @@ function tournoiCibleOuErreur19c(req, res, phaseInscription19c) { // renvoie le 
   }
   if (actifs.length === 1) return actifs[0]; // comportement d origine: un seul actif -> lui, sans cible
   if (actifs.length === 0) { res.status(404).json({ error: phaseInscription19c ? 'Aucun tournoi ouvert aux inscriptions (le précédent doit être terminé et le prochain créé)' : 'Aucun tournoi actif' }); return null; }
-  res.status(409).json({ error: phaseInscription19c ? 'Plusieurs tournois sont ouverts aux inscriptions : précise lequel (tournoi_id)' : 'Plusieurs tournois actifs : précise lequel (tournoi_id)', actifs: actifs.map((a) => ({ id: a.id, nom: a.nom })) });
+  res.status(409).json({ error: phaseInscription19c ? 'Plusieurs tournois sont ouverts aux inscriptions : précise lequel (tournoi_id)' : 'Plusieurs tournois actifs : précise lequel (tournoi_id)', actifs: actifs.map((a) => ({ id: a.id, nom: a.nom, categorie: a.categorie || '', evenement: a.evenement || '' })) }); // 176
   return null;
 }
 // 19c: résolution du tournoi d inscription pour les pages de comptes (src/comptes.js) : { t, plusieurs, inconnu }
@@ -800,7 +800,7 @@ function etatGlobal(req) {
     actif,
     historique: vueTournoiListe(clubId).filter(t => t.statut === 'termine'),
     club: req && req.club ? { id: req.club.id, slug: req.club.slug, nom: req.club.nom, accent: themeDuClub(req.club).accent, demo: !!req.club.demo } : null, // 84: mode démo exposé au front
-    actifs: clubId == null ? [] : db.prepare("SELECT id, nom, statut, inscriptions_cloturees FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours') ORDER BY id DESC").all(clubId), // 19a + 128: tournois ouverts du club (sélecteur du bandeau, liste accueil)
+    actifs: clubId == null ? [] : db.prepare("SELECT id, nom, statut, inscriptions_cloturees, categorie, evenement FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours') ORDER BY id DESC").all(clubId), // 19a + 128: tournois ouverts du club (sélecteur du bandeau, liste accueil)
     auto: getSetting('auto_on') === '1',
     alertes: alertes82Seui(), // 82. alertes table de marque (push admins club)
     table_pref: getSetting('table_pref') || '',
@@ -850,7 +850,8 @@ app.get('/api/plateforme', (req, res) => {
     const th = themeDuClub(c);
     return { slug: c.slug, nom: c.nom, adresse: th.adresse, ...(th.partager_position ? { lat: th.lat, lon: th.lon } : {}) };
   });
-  const t20a = db.prepare(`SELECT t.id, t.nom, t.statut, t.taille, t.date_heure, t.lieu, c.slug AS club_slug, c.nom AS club_nom,
+  // 176: t.categorie + t.evenement exposés pour le calendrier du hub
+  const t20a = db.prepare(`SELECT t.id, t.nom, t.statut, t.taille, t.date_heure, t.lieu, t.categorie, t.evenement, c.slug AS club_slug, c.nom AS club_nom,
     (SELECT COUNT(*) FROM joueur j WHERE j.tournoi_id = t.id) AS inscrits
     FROM tournoi t JOIN club c ON c.id = COALESCE(t.club_id, (SELECT MIN(id) FROM club))
     WHERE t.statut IN ('inscription', 'en_cours') AND c.actif = 1
@@ -1293,7 +1294,11 @@ app.post('/api/admin/auto', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
-  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu } = req.body;
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie } = req.body;
+  // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
+  const ev176 = (typeof evenement === 'string' ? evenement.trim().slice(0, 80) : '');
+  const cat176 = (typeof categorie === 'string' ? categorie.trim().slice(0, 40) : '');
+  if (cat176 && !ev176) return res.status(400).json({ error: 'Une catégorie appartient à un événement : renseigne aussi le nom de l’événement (176)' });
   // 19c: PLUS DE VERROU « un tournoi est encore actif »: la création pendant un tournoi actif du
   // même club est permise (le blackball et l ultimate le même soir, chacun son tirage et ses tables)
   if (!['blackball', 'ultimate'].includes(regle)) return res.status(400).json({ error: 'Règle invalide' });
@@ -1336,9 +1341,9 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   const th17j = themeDuClub(req.club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
   const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
   const info = db.prepare(`
-    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
-  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81);
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176);
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
   for (let i = 1; i <= t.nb_tables; i++) {
     db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
@@ -1485,8 +1490,12 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
     }
     zoneEdit19d = numsZone19d.join(',');
   }
-  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ? WHERE id = ?')
-    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, t.id);
+  // 176 (ROADMAP 138): événement + catégorie modifiables en phase inscription uniquement (comme le nom)
+  const evEdit176 = req.body.evenement === undefined ? t.evenement : (typeof req.body.evenement === 'string' ? req.body.evenement.trim().slice(0, 80) : '');
+  const catEdit176 = req.body.categorie === undefined ? t.categorie : (typeof req.body.categorie === 'string' ? req.body.categorie.trim().slice(0, 40) : '');
+  if (catEdit176 && !evEdit176) return res.status(400).json({ error: 'Une catégorie appartient à un événement : renseigne aussi le nom de l’événement (176)' });
+  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ? WHERE id = ?')
+    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, t.id);
   const t2 = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(t.id);
   const existantes2 = db.prepare('SELECT numero FROM table_billard WHERE tournoi_id = ?').all(t.id).map(r => r.numero);
   // ne recréer des tables que si on a AUGMENTÉ (en phase inscriptions ou ajout en cours) — jamais après une réduction

@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS tournoi (
   consolante_tours INTEGER NOT NULL DEFAULT 0 CHECK (consolante_tours BETWEEN 0 AND 3), -- 81. nb de tours du tournoi principal dont les perdants alimentent la consolante (0 = off)
   consolante_id INTEGER, -- 81. tournoi consolante auto-créée au tirage (PAS de FK: lien inter-tournois, vidé si cible absente à l'import)
   est_consolante INTEGER NOT NULL DEFAULT 0, -- 81. 1 = CE tournoi est la consolante d'un principal (exclu du tournoi actif par défaut)
+  evenement TEXT NOT NULL DEFAULT '', -- 176 (ROADMAP 138): label de l'événement multi-catégories (vide = tournoi autonome)
+  categorie TEXT NOT NULL DEFAULT '', -- 176: catégorie dans l'événement (U23, Vétéran, Féminin, Débutant… ; vide = sans catégorie)
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -444,6 +446,10 @@ if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'consol
   db.exec('ALTER TABLE tournoi ADD COLUMN consolante_id INTEGER');
 if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'est_consolante'))
   db.exec('ALTER TABLE tournoi ADD COLUMN est_consolante INTEGER NOT NULL DEFAULT 0');
+if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'evenement'))
+  db.exec("ALTER TABLE tournoi ADD COLUMN evenement TEXT NOT NULL DEFAULT ''"); // 176 (ROADMAP 138)
+if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'categorie'))
+  db.exec("ALTER TABLE tournoi ADD COLUMN categorie TEXT NOT NULL DEFAULT ''"); // 176 (ROADMAP 138)
 // 84. Mode démo du club : bac à sable dont les données sont jetables (reset réservé admin/super-admin)
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'demo'))
   db.exec('ALTER TABLE club ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');

@@ -103,6 +103,8 @@ function render() {
           const st128 = statutTournoi128(a);
           return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:var(--text)' },
             el('b', {}, a.nom),
+            a.categorie ? el('span', { class: 'badge' }, a.categorie) : null, // 176 (ROADMAP 138): badge catégorie
+            a.evenement ? el('span', { class: 'muted small' }, a.evenement) : null,
             el('span', { class: 'badge ' + st128.cls }, st128.label)); // el() traduit les enfants string (t est masqué ici par la variable locale t = state.actif)
         }))));
     const pFil128 = panneauFil(t);
@@ -439,6 +441,8 @@ async function initHub20a() {
       const lig20a = el('a', { href: '/?club=' + encodeURIComponent(tn.club_slug) + '&tournoi_id=' + tn.id, style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 2px;text-decoration:none;color:inherit' });
       lig20a.append(el('span', { class: 'badge ' + tn.statut }, tn.statut === 'en_cours' ? '🔴 en cours' : '🆓 inscriptions'),
         el('b', {}, tn.nom),
+        tn.categorie ? el('span', { class: 'badge' }, tn.categorie) : null, // 176 (ROADMAP 138)
+        tn.evenement ? el('span', { class: 'muted small' }, tn.evenement) : null,
         el('span', { class: 'muted small' }, tn.club_nom),
         el('span', { class: 'muted small' }, `${tn.inscrits}/${tn.taille} inscrits`),
         el('span', { class: 'muted small' }, ((heure168 ? heure168 + ' · ' : '') + (tn.lieu || '')) || ''));

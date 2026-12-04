@@ -110,6 +110,8 @@ function renderCreer() {
       el('div', {}, el('label', { for: 'nom' }, 'Nom'), el('input', { id: 'nom', value: nomDefautTournoi89() })),
       el('div', { class: 'champ-date' }, el('label', { for: 'dateheure' }, '📅 Date et heure'), el('input', { id: 'dateheure', type: 'datetime-local', value: (function(){ const d = new Date(); d.setHours(20,0,0,0); let add = (2 - d.getDay() + 7) % 7; if (add === 0 && d <= new Date()) add = 7; d.setDate(d.getDate() + add); const p = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; })() })),
       el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'lieu' }, '📍 Lieu'), el('input', { id: 'lieu', value: 'Le 147, 12 Rue des Amidonniers 31000 Toulouse', maxlength: 200 })),
+      el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'evenement' }, '🎪 Événement (multi-catégories, optionnel)'), el('input', { id: 'evenement', maxlength: 80, placeholder: 'ex : Grand Prix de printemps' })),
+      el('div', { style: 'flex:1 1 160px' }, el('label', { for: 'categorie' }, '🏷 Catégorie'), el('input', { id: 'categorie', maxlength: 40, list: 'cats-138', placeholder: 'ex : U23' }), el('datalist', { id: 'cats-138' }, ...['U23', 'Vétéran', 'Féminin', 'Débutant', 'Senior', 'Open'].map(c => el('option', { value: c })))),
       el('div', {}, el('label', { for: 'regle' }, 'Règle'), el('select', { id: 'regle' }, el('option', { value: 'blackball' }, 'Blackball'), el('option', { value: 'ultimate' }, 'Ultimate'))),
       el('div', {}, el('label', { for: 'taille' }, 'Taille max'), el('select', { id: 'taille' }, [16, 32, 64, 128].map(n => el('option', { value: n, ...(n === 32 ? { selected: '' } : {}) }, `${n} joueurs`))))),
     el('div', { class: 'row' },
@@ -156,6 +158,7 @@ function renderCreer() {
         tetes_de_serie: document.getElementById('tds').checked, nb_tables: Number(val('nbtables')),
         ajustement_auto: document.getElementById('auto').checked, seuil_distance: val('seuil'), distance_speciale: Number(val('distspe')),
         date_heure: val('dateheure'), lieu: val('lieu'), zone_tables: val('zone'), notif_push: document.getElementById('notifpush').checked,
+        evenement: val('evenement'), categorie: val('categorie'), // 176 (ROADMAP 138)
         consolante: document.getElementById('consolante').checked, consolante_tours: Number(val('consolante-tours')),
       })});
     } catch (e) { alert(e.message); }
@@ -190,6 +193,8 @@ function ouvrirCreation19c(t) { // modale (même pattern que 17y/24a) : la saisi
       el('div', {}, el('label', { for: 'nom' }, 'Nom'), el('input', { id: 'nom', value: nomDefautTournoi89() })),
       el('div', { class: 'champ-date' }, el('label', { for: 'dateheure' }, '📅 Date et heure'), el('input', { id: 'dateheure', type: 'datetime-local' })),
       el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'lieu' }, '📍 Lieu'), el('input', { id: 'lieu', value: 'Le 147, 12 Rue des Amidonniers 31000 Toulouse', maxlength: 200 }))),
+      el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'evenement' }, '🎪 Événement (multi-catégories, optionnel)'), el('input', { id: 'evenement', maxlength: 80, placeholder: 'ex : Grand Prix de printemps' })),
+      el('div', { style: 'flex:1 1 160px' }, el('label', { for: 'categorie' }, '🏷 Catégorie'), el('input', { id: 'categorie', maxlength: 40, list: 'cats-138', placeholder: 'ex : U23' }), el('datalist', { id: 'cats-138' }, ...['U23', 'Vétéran', 'Féminin', 'Débutant', 'Senior', 'Open'].map(c => el('option', { value: c })))),
     el('div', { class: 'row' },
       el('div', {}, el('label', { for: 'regle' }, 'Règle'), el('select', { id: 'regle' }, el('option', { value: 'blackball' }, 'Blackball'), el('option', { value: 'ultimate' }, 'Ultimate'))),
       el('div', {}, el('label', { for: 'taille' }, 'Taille max'), el('select', { id: 'taille' }, [16, 32, 64, 128].map(n => el('option', { value: n, ...(n === 32 ? { selected: '' } : {}) }, `${n} joueurs`))))),
@@ -243,6 +248,7 @@ async function creerParallele19c() {
       tetes_de_serie: document.getElementById('tds').checked, nb_tables: Number(val('nbtables')),
       ajustement_auto: document.getElementById('auto').checked, seuil_distance: val('seuil'), distance_speciale: Number(val('distspe')),
       date_heure: val('dateheure'), lieu: val('lieu'), zone_tables: val('zone'), notif_push: document.getElementById('notifpush').checked,
+        evenement: val('evenement'), categorie: val('categorie'), // 176 (ROADMAP 138)
       consolante: document.getElementById('consolante').checked, consolante_tours: Number(val('consolante-tours')),
     })});
     const nouveau = rep && rep.actif && rep.actif.tournoi ? Number(rep.actif.tournoi.id) : null;
@@ -303,6 +309,8 @@ function renderInscriptions(t) {
     el('div', { class: 'row', style: 'margin-top:10px' },
       el('div', { class: 'champ-date' }, el('label', { for: 'edit-dateheure' }, '📅 Date et heure'), el('input', { id: 'edit-dateheure', type: 'datetime-local', value: toLocalInput(tn.date_heure) })),
       el('div', { style: 'flex:1 1 220px' }, el('label', { for: 'edit-lieu' }, '📍 Lieu'), el('input', { id: 'edit-lieu', value: tn.lieu || '', maxlength: 200, placeholder: 'Le 147, 12 Rue des Amidonniers 31000 Toulouse' })),
+      el('div', { style: 'flex:1 1 200px' }, el('label', { for: 'edit-evenement' }, '🎪 Événement (multi-catégories, optionnel)'), el('input', { id: 'edit-evenement', value: tn.evenement || '', maxlength: 80, placeholder: 'ex : Grand Prix de printemps' })),
+      el('div', { style: 'flex:1 1 140px' }, el('label', { for: 'edit-categorie' }, '🏷 Catégorie'), el('input', { id: 'edit-categorie', value: tn.categorie || '', maxlength: 40, list: 'cats-138', placeholder: 'ex : U23' })),
       el('div', { style: 'flex:0 0 190px' }, el('label', { for: 'edit-zone' }, '🎯 Zone de tables'), el('input', { id: 'edit-zone', value: tn.zone_tables || '', maxlength: 60, placeholder: 'ex : 1-4 ou 5-8 (vide = toutes)' })),
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: majInfos }, 'Enregistrer date/lieu'))),
     el('div', { class: 'row' },
@@ -350,7 +358,7 @@ function renderInscriptions(t) {
     try {
       await adminApi('/api/admin/tournoi', { method: 'PUT', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, 
         nom: tn.nom, tetes_de_serie: tn.tetes_de_serie, nb_tables: tn.nb_tables, ajustement_auto: tn.ajustement_auto,
-        date_heure: val('edit-dateheure'), lieu: val('edit-lieu'), zone_tables: val('edit-zone'),
+        date_heure: val('edit-dateheure'), lieu: val('edit-lieu'), zone_tables: val('edit-zone'), evenement: val('edit-evenement'), categorie: val('edit-categorie'), // 176
       })) });
     } catch (e) { alert(e.message); }
   }
