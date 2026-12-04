@@ -324,13 +324,26 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
       LIMIT 1`).get(req.compte.id, (req.club && req.club.id) || clubParDefaut().id);
     const pref = db.prepare('SELECT notif_amis_inscription, notif_amis_match FROM compte WHERE id = ?').get(req.compte.id);
     const roleClub = req.club ? db.prepare('SELECT role FROM compte_club WHERE compte_id = ? AND club_id = ?').get(req.compte.id, req.club.id) : null;
+    // 173 (ROADMAP 170): mes clubs (rôle club / joueur inscrit / favori 172) + état push (clubs muets, abonnement "tous mes clubs")
+    const clubsMoi173 = db.prepare(`
+      SELECT DISTINCT c.id, c.slug, c.nom FROM club c
+      WHERE c.actif = 1 AND (
+        EXISTS (SELECT 1 FROM compte_club cc WHERE cc.compte_id = ? AND cc.club_id = c.id)
+        OR EXISTS (SELECT 1 FROM joueur j JOIN tournoi t ON t.id = j.tournoi_id WHERE j.compte_id = ? AND t.club_id = c.id)
+        OR EXISTS (SELECT 1 FROM favori f WHERE f.compte_id = ? AND f.club_id = c.id)
+      ) ORDER BY c.nom COLLATE NOCASE`).all(req.compte.id, req.compte.id, req.compte.id);
+    const pushMutes173 = db.prepare('SELECT club_id FROM push_mute WHERE compte_id = ?').all(req.compte.id).map(r => r.club_id);
+    const subsPush173 = db.prepare('SELECT DISTINCT club_id FROM push_subscription WHERE compte_id = ?').all(req.compte.id);
     res.json({
       compte: Object.assign(comptePublic(req.compte), { role_club: roleClub ? roleClub.role : null }), // rôle du compte sur le club courant (multi-club)
       joueur_id: j ? j.id : null,
       prefs: {
         notif_amis_inscription: pref ? !!pref.notif_amis_inscription : true,
         notif_amis_match: pref ? !!pref.notif_amis_match : true,
+        push_mutes: pushMutes173, // 173: clubs en opt-out push (filtrés à l'envoi, RGPD)
       },
+      clubs: clubsMoi173, // 173: mes clubs (toggles par club dans parametres)
+      push_tous_clubs: subsPush173.length > 0 && subsPush173.every(s => s.club_id === null), // 173: abonnement "tous mes clubs"
     });
   });
 
@@ -348,12 +361,25 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
       if (!['fr', 'en', 'es', 'it', 'de'].includes(req.body.lang)) return res.status(400).json({ error: 'Langue invalide' });
       maj.lang = req.body.lang;
     }
-    if (!Object.keys(maj).length) return res.status(400).json({ error: 'Aucune préférence reconnue' });
+    // 173 (ROADMAP 170): opt-out push PAR CLUB — { push_mute_club: <club_id>, mute: true|false } (pref perso, pas loggée dans l'audit)
+    let clubMute173 = null;
+    if (req.body.push_mute_club !== undefined) {
+      const cid = Number(req.body.push_mute_club) || 0;
+      if (!db.prepare('SELECT id FROM club WHERE id = ? AND actif = 1').get(cid)) return res.status(404).json({ error: 'Club inconnu ou inactif' });
+      if (req.body.mute === true || req.body.mute === 1) db.prepare('INSERT OR IGNORE INTO push_mute (compte_id, club_id) VALUES (?, ?)').run(req.compte.id, cid);
+      else db.prepare('DELETE FROM push_mute WHERE compte_id = ? AND club_id = ?').run(req.compte.id, cid);
+      clubMute173 = cid;
+    }
+    if (!Object.keys(maj).length && clubMute173 === null) return res.status(400).json({ error: 'Aucune préférence reconnue' });
     // préférences (langue des push + notifs amis) : modifiées par l'utilisateur lui-même, PAS loggées dans l'audit
     // (le journal d'audit trace les actions tournoi/admin ; le pseudo admin y figure via la colonne auteur)
-    const set = Object.keys(maj).map(c => `${c} = ?`).join(', ');
-    db.prepare(`UPDATE compte SET ${set} WHERE id = ?`).run(...Object.values(maj), req.compte.id);
-    res.json({ ok: true, prefs: Object.fromEntries(Object.entries(maj).map(([c, v]) => [c, !!v])) });
+    if (Object.keys(maj).length) { // 173: un body {push_mute_club} seul ne touche pas la table compte (sinon SET vide -> erreur SQL)
+      const set = Object.keys(maj).map(c => `${c} = ?`).join(', ');
+      db.prepare(`UPDATE compte SET ${set} WHERE id = ?`).run(...Object.values(maj), req.compte.id);
+    }
+    const repPrefs173 = { ok: true, prefs: Object.fromEntries(Object.entries(maj).map(([c, v]) => [c, !!v])) };
+    if (clubMute173 !== null) repPrefs173.push_mutes = db.prepare('SELECT club_id FROM push_mute WHERE compte_id = ?').all(req.compte.id).map(r => r.club_id); // 173
+    res.json(repPrefs173);
   });
 
   // 172 (ROADMAP 169). Favoris clubs du compte — PRIVÉS (jamais dans /api/plateforme, /api/clubs, /api/etat) ; plafond 20 ; anonyme = localStorage côté front

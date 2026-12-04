@@ -142,6 +142,14 @@ CREATE TABLE IF NOT EXISTS favori (
   PRIMARY KEY (compte_id, club_id)
 );
 
+-- 173 (ROADMAP 170). Opt-out push PAR CLUB (RGPD) : push_mute(compte_id, club_id) = ce compte ne veut plus recevoir les push de CE club
+CREATE TABLE IF NOT EXISTS push_mute (
+  compte_id INTEGER NOT NULL REFERENCES compte(id),
+  club_id INTEGER NOT NULL REFERENCES club(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (compte_id, club_id)
+);
+
 CREATE TABLE IF NOT EXISTS table_billard (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tournoi_id INTEGER NOT NULL REFERENCES tournoi(id),

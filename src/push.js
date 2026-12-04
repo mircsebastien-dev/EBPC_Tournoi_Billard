@@ -3,6 +3,10 @@ const webpush = require('web-push');
 const crypto = require('crypto');
 const { db, getSetting, setSetting } = require('./db');
 
+// 173 (ROADMAP 170). Opt-out push PAR CLUB : clause à ajouter aux requêtes d'abonnés ciblées sur un club —
+// un compte en push_mute(compte, club) ne reçoit plus les notifications de CE club (param supplémentaire = club visé).
+const MUTE_CLUB_173 = 'AND NOT EXISTS (SELECT 1 FROM push_mute pm WHERE pm.compte_id = s.compte_id AND pm.club_id = ?)';
+
 let vapidKeys = null;
 function getVapid() {
   if (vapidKeys) return vapidKeys;
@@ -94,12 +98,15 @@ function unsubscribe(compteId, endpoint) {
 async function notifierMatchLance(m, pseudo1, pseudo2, tableNumero, codeMatch) {
   try {
     getVapid();
+    // 173: club du match calculé AVANT les requêtes d'abonnés (filtre d'opt-out push_mute par club)
+    const clubIdMatch116 = clubIdDeJoueur17s(m.joueur1_id != null ? m.joueur1_id : m.joueur2_id); // 116: même club pour l'icône de la notif
     const subs = db.prepare(`
       SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang FROM push_subscription s
       JOIN joueur j ON j.compte_id = s.compte_id
       JOIN compte c ON c.id = s.compte_id
       WHERE j.id IN (?, ?) AND s.compte_id IS NOT NULL
-    `).all(m.joueur1_id, m.joueur2_id);
+        ${MUTE_CLUB_173}
+    `).all(m.joueur1_id, m.joueur2_id, clubIdMatch116);
     // + les comptes qui ont un des 2 joueurs en ami (par compte, ou par pseudo suivi sans compte)
     // (préférence "notification match d'un ami", désactivable depuis /compte.html)
     // NOT EXISTS (et pas NOT IN): un joueur anonyme a compte_id NULL, qui empoisonnerait le NOT IN
@@ -111,6 +118,7 @@ async function notifierMatchLance(m, pseudo1, pseudo2, tableNumero, codeMatch) {
       WHERE j.id IN (?, ?) AND s.compte_id IS NOT NULL
         AND COALESCE(rc.notif_amis_match, 1) = 1
         AND NOT EXISTS (SELECT 1 FROM joueur pj WHERE pj.id IN (?, ?) AND pj.compte_id = s.compte_id)
+        ${MUTE_CLUB_173}
       GROUP BY s.endpoint
       UNION
       SELECT s.endpoint, s.keys_json, COALESCE(rc.lang, 'fr') AS lang FROM push_subscription s
@@ -120,11 +128,12 @@ async function notifierMatchLance(m, pseudo1, pseudo2, tableNumero, codeMatch) {
       WHERE j.id IN (?, ?) AND s.compte_id IS NOT NULL
         AND COALESCE(rc.notif_amis_match, 1) = 1
         AND NOT EXISTS (SELECT 1 FROM joueur pj WHERE pj.id IN (?, ?) AND pj.compte_id = s.compte_id)
+        ${MUTE_CLUB_173}
       GROUP BY s.endpoint
-    `).all(m.joueur1_id, m.joueur2_id, m.joueur1_id, m.joueur2_id, m.joueur1_id, m.joueur2_id, m.joueur1_id, m.joueur2_id);
+    `).all(m.joueur1_id, m.joueur2_id, m.joueur1_id, m.joueur2_id, clubIdMatch116, m.joueur1_id, m.joueur2_id, m.joueur1_id, m.joueur2_id, clubIdMatch116);
     // payloads par langue du destinataire (compte.lang, defaut fr) : "Table" est identique fr/en
     // 17s: le club du tournoi (joueur -> tournoi -> club) dans l URL de la card
-    const clubIdMatch116 = clubIdDeJoueur17s(m.joueur1_id != null ? m.joueur1_id : m.joueur2_id); // 116: même club pour l icône de la notif
+    // 173: clubIdMatch116 est calculé plus haut, avant les requêtes (filtre push_mute)
     const urlMatch17s = urlClub17s(`/match.html?id=${m.id}`, clubIdMatch116);
     const payloadMatch = {
       fr: JSON.stringify({
@@ -223,18 +232,21 @@ async function notifierProchainMatch17p(matchId) {
     const codeMatch = `${m.bracket ? m.bracket.toLowerCase() : ''}${m.tour}-${String(m.position).padStart(3, '0')}`;
     const tb = m.table_id != null ? db.prepare('SELECT numero FROM table_billard WHERE id = ?').get(m.table_id) : null;
     const tableNum = tb ? tb.numero : null;
+    // 173: club du match calculé AVANT la requête d'abonnés (filtre d'opt-out push_mute par club)
+    const clubIdProch116 = clubIdDeJoueur17s(m.joueur1_id != null ? m.joueur1_id : m.joueur2_id); // 116: même club pour l'icône de la notif
     const subs = db.prepare(`
       SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang, j.id AS joueur_id
       FROM push_subscription s
       JOIN joueur j ON j.compte_id = s.compte_id
       JOIN compte c ON c.id = s.compte_id
       WHERE j.id IN (?, ?) AND s.compte_id IS NOT NULL
-    `).all(m.joueur1_id, m.joueur2_id);
+        ${MUTE_CLUB_173}
+    `).all(m.joueur1_id, m.joueur2_id, clubIdProch116);
     const adversaireDe17p = {};
     adversaireDe17p[m.joueur1_id] = j2.pseudo;
     adversaireDe17p[m.joueur2_id] = j1.pseudo;
     // payloads par langue du destinataire (compte.lang, defaut fr), adversaire propre à chaque joueur
-    const clubIdProch116 = clubIdDeJoueur17s(m.joueur1_id != null ? m.joueur1_id : m.joueur2_id); // 116: même club pour l icône de la notif
+    // 173: clubIdProch116 est calculé plus haut, avant la requête d'abonnés (filtre push_mute)
     const urlProchain17s = urlClub17s('/match.html?id=' + m.id, clubIdProch116); // 17s: le club du tournoi dans l URL
     const titres17p = {
       fr: '🕐 Ton prochain match arrive',
@@ -285,7 +297,8 @@ async function notifierInscriptionAmi(compteId, pseudoAmi, tournoiNom, clubId) {
           AND COALESCE(c.notif_amis_inscription, 1) = 1
           AND s.compte_id IS NOT NULL
           AND (s.club_id IS NULL OR s.club_id = ?)
-      `).all(compteId, club)) subsMap.set(s.endpoint, s);
+          ${MUTE_CLUB_173}
+      `).all(compteId, club, club)) subsMap.set(s.endpoint, s);
     }
     for (const s of db.prepare(`
       SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
@@ -296,7 +309,8 @@ async function notifierInscriptionAmi(compteId, pseudoAmi, tournoiNom, clubId) {
         AND COALESCE(c.notif_amis_inscription, 1) = 1
         AND s.compte_id IS NOT NULL
         AND (s.club_id IS NULL OR s.club_id = ?)
-    `).all(pseudoAmi, club)) subsMap.set(s.endpoint, s);
+        ${MUTE_CLUB_173}
+    `).all(pseudoAmi, club, club)) subsMap.set(s.endpoint, s);
     const subs = [...subsMap.values()];
     const urlTournoi17s = urlClub17s('/tournoi.html', clubId != null ? clubId : null); // 17s: le club visé dans l URL
     // payloads bilingues selon la langue du compte destinataire (compte.lang, defaut fr)
@@ -353,7 +367,7 @@ async function envoyerTous(payloadObj, clubId, autres) {
   try {
     getVapid();
     const subs = clubId != null
-      ? db.prepare('SELECT s.endpoint, s.keys_json, COALESCE(c.lang, ?) AS lang FROM push_subscription s LEFT JOIN compte c ON c.id = s.compte_id WHERE s.compte_id IS NOT NULL AND s.club_id = ?').all('fr', clubId)
+      ? db.prepare(`SELECT s.endpoint, s.keys_json, COALESCE(c.lang, ?) AS lang FROM push_subscription s LEFT JOIN compte c ON c.id = s.compte_id WHERE s.compte_id IS NOT NULL AND s.club_id = ? ${MUTE_CLUB_173}`).all('fr', clubId, clubId)
       : db.prepare('SELECT s.endpoint, s.keys_json, COALESCE(c.lang, ?) AS lang FROM push_subscription s LEFT JOIN compte c ON c.id = s.compte_id WHERE s.compte_id IS NOT NULL').all('fr');
     const payload = payloadClub17s(payloadObj, clubId); // 17s: le club visé dans l URL du payload
     // versions traduites par langue du destinataire (compte.lang) ; autres = { en: {...}, es: {...}, ... }
@@ -391,7 +405,8 @@ async function envoyerAdminsClub(payloadObj, clubId, autres) {
           WHERE s.compte_id IS NOT NULL AND s.club_id = ?
             AND (c.role IN ('admin', 'super_admin')
                  OR EXISTS (SELECT 1 FROM compte_club cc WHERE cc.compte_id = c.id AND cc.club_id = s.club_id AND cc.role = 'admin'))
-        `).all(clubId)
+            ${MUTE_CLUB_173}
+        `).all(clubId, clubId)
       : db.prepare(`
           SELECT DISTINCT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
           FROM push_subscription s
@@ -425,7 +440,12 @@ function registerPushRoutes(app, { vueMatch }) {
   app.get('/api/push/vapid-public', (req, res) => res.json({ publicKey: publicKey() }));
   app.post('/api/push/subscribe', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
-    try { subscribe(req.compte.id, req.body.subscription, req.club ? req.club.id : null); } catch (e) { return res.status(400).json({ error: e.message }); }
+    try {
+      // 173 (ROADMAP 170): club_id === null explicite = abonnement "TOUS mes clubs" (club_id NULL en base) ;
+      // sinon le club courant (rebind de l'endpoint sur ce club, comme avant)
+      const clubId173 = req.body && req.body.club_id === null ? null : (req.club ? req.club.id : null);
+      subscribe(req.compte.id, req.body.subscription, clubId173);
+    } catch (e) { return res.status(400).json({ error: e.message }); }
     res.json({ ok: true });
   });
   app.post('/api/push/unsubscribe', (req, res) => {
@@ -496,7 +516,8 @@ async function notifierRappelPaiement(compteId, tournoiNom, tournoiId, clubId) {
       SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
       FROM push_subscription s JOIN compte c ON c.id = s.compte_id
       WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
-    `).all(compteId, club);
+      ${MUTE_CLUB_173}
+    `).all(compteId, club, club);
     const payloads = {
       fr: JSON.stringify({ title: '🔔 Rappel de paiement', body: `Ton inscription au tournoi « ${tournoiNom} » n'est pas encore payée`, url: '/tournoi.html', tag: 'rappel-paiement-' + tournoiId }),
       en: JSON.stringify({ title: '🔔 Payment reminder', body: `Your entry for the tournament "${tournoiNom}" is not paid yet`, url: '/tournoi.html', tag: 'rappel-paiement-' + tournoiId }),

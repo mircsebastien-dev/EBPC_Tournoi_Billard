@@ -4,7 +4,7 @@
 // Dependances : common.js (el, api, LANG, themeActuel, basculerTheme, matchCard) ; push-client.js pour vueParametres.
 
 async function vueParametres(main) {
-  const { compte, prefs } = await api('/api/compte/moi');
+  const { compte, prefs, clubs, push_tous_clubs } = await api('/api/compte/moi'); // 173: + clubs + push_tous_clubs
   // panneau parametres : theme clair/sombre (preferences locales, disponibles meme sans compte) ;
   // interrupteur 0-1 aligne (grille .pref-row) : 0 = sombre (defaut) / 1 = clair ; la langue se choisit dans le bandeau (liste deroulante FR/EN)
   const majSwTheme = () => { const on = themeActuel() === 'light'; swTheme.className = 'toggle-mini' + (on ? ' on' : ''); swTheme.setAttribute('aria-pressed', on ? 'true' : 'false'); };
@@ -34,6 +34,26 @@ async function vueParametres(main) {
     estIOS() && !estPWA() ? el('p', { class: 'muted small' }, '📱 Sur iPhone : ajoute d\'abord le site à l\'écran d\'accueil (Safari → Partager → « Sur l\'écran d\'accueil »), puis active les notifications.') : null,
     el('div', {}, btnNotif),
     el('div', { style: 'margin-top:10px' }, btnTest),
+    // 173 (ROADMAP 170): push PAR CLUB — abonnement "tous mes clubs" + un toggle par club (opt-out push_mute, RGPD)
+    el('label', { class: 'row', style: 'justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0;cursor:pointer' },
+      el('span', {}, '🔔 Recevoir les notifications de tous mes clubs'),
+      el('input', { id: 'push-tous-clubs-173', type: 'checkbox', class: 'toggle-mini', checked: !!push_tous_clubs, onchange: async (e) => {
+        const on = e.target.checked;
+        try { await pushActiver({ tousClubs: on }); } // 173: resouscrit avec club_id null (tous) ou le club courant
+        catch (err) { e.target.checked = !on; alert(err.message); }
+      } })),
+    (clubs && clubs.length) ? el('div', { style: 'border-top:1px solid var(--line);padding-top:4px' },
+      el('div', { class: 'pref-sub' }, '🔔 Notifications par club'),
+      ...clubs.map((c) => {
+        const muet173 = ((prefs && prefs.push_mutes) || []).includes(c.id);
+        return el('label', { class: 'row', style: 'justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer' },
+          el('span', {}, c.nom, muet173 ? el('span', { class: 'muted small' }, ' (' + t('Muet') + ')') : null),
+          el('input', { type: 'checkbox', class: 'toggle-mini', 'data-mute-club-173': String(c.id), checked: !muet173, onchange: async (e) => {
+            const actif = e.target.checked;
+            try { await api('/api/compte/preferences', { method: 'POST', body: JSON.stringify({ push_mute_club: c.id, mute: !actif }) }); } // 173
+            catch (err) { e.target.checked = !actif; alert(err.message); }
+          } }));
+      })) : null,
     el('label', { class: 'row', style: 'justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0;cursor:pointer' },
       el('span', {}, '🔔 Notifier quand un ami s\'inscrit à un tournoi'),
       el('input', { id: 'pref-ami-inscription', type: 'checkbox', class: 'toggle-mini', checked: !prefs || prefs.notif_amis_inscription !== false, onchange: async (e) => {

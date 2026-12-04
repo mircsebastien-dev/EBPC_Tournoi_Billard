@@ -282,6 +282,23 @@ const push = require('../src/push');
   const n161p2 = await push.notifierRappelPaiement(c161p.lastInsertRowid, 'Tournoi 161', 161, club161.lastInsertRowid);
   check('rappel paiement: FR par défaut, tag identique, body mentionne le tournoi', n161p2 === 1 && envois[0].payload.title.includes('Rappel de paiement') && envois[0].payload.tag === 'rappel-paiement-161' && envois[0].payload.body.includes('Tournoi 161'), JSON.stringify(envois[0] && envois[0].payload));
 
+  // --- 173 (ROADMAP 170): opt-out push PAR CLUB (push_mute) ---
+  console.log('\n--- 173 push_mute (opt-out par club) ---');
+  db.prepare('UPDATE tournoi SET club_id = (SELECT MIN(id) FROM club) WHERE id = ?').run(tr.lastInsertRowid); // club explicite pour le filtre 173
+  const club173 = db.prepare('SELECT club_id FROM tournoi WHERE id = ?').get(tr.lastInsertRowid).club_id;
+  db.prepare('INSERT OR IGNORE INTO push_mute (compte_id, club_id) VALUES (?, ?)').run(cA.lastInsertRowid, club173);
+  envois.length = 0;
+  await push.notifierMatchLance(mTest, 'JoueurA', 'JoueurB', 2, 'wb1-001');
+  check('173: joueur en push_mute sur le club du match -> EXCLU de notifierMatchLance (epJA absent, epJB/epM1 reçus)', envois.every(e => e.endpoint !== 'https://push.example/epJA') && envois.some(e => e.endpoint === 'https://push.example/epJB'), envois.map(e => e.endpoint).join(','));
+  db.prepare("INSERT INTO push_subscription (compte_id, club_id, endpoint, keys_json) VALUES (?, ?, 'https://push.example/epClub173', '{\"p256dh\":\"k\",\"auth\":\"a\"}')").run(cA.lastInsertRowid, club173);
+  envois.length = 0;
+  await push.envoyerTous({ title: 'x', body: 'y', url: '/', tag: 't173' }, club173);
+  check('173: envoyerTous(club) -> compte muet sur CE club exclu (epClub173 absent)', !envois.some(e => e.endpoint === 'https://push.example/epClub173'), envois.map(e => e.endpoint).join(','));
+  db.prepare('DELETE FROM push_mute WHERE compte_id = ? AND club_id = ?').run(cA.lastInsertRowid, club173);
+  envois.length = 0;
+  await push.envoyerTous({ title: 'x', body: 'y', url: '/', tag: 't173b' }, club173);
+  check('173: mute supprimé -> epClub173 reçoit à nouveau', envois.some(e => e.endpoint === 'https://push.example/epClub173'), envois.map(e => e.endpoint).join(','));
+
   db.close();
   for (const ext of ['', '-wal', '-shm']) { try { fs.unlinkSync(DB_PATH + ext); } catch (e) {} }
   console.log(`\n=== ${passed} OK / ${failed} ÉCHEC ===`);

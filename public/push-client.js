@@ -12,7 +12,7 @@ async function pushInit() {
   try { await navigator.serviceWorker.register('/sw.js'); } catch (e) { console.warn('SW:', e.message); }
 }
 
-async function pushActiver() {
+async function pushActiver(opts) { // 173: opts.tousClubs = true -> abonnement "tous mes clubs" (club_id null côté serveur)
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('Push non supporté sur ce navigateur');
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') throw new Error('Permission refusée');
@@ -22,7 +22,9 @@ async function pushActiver() {
   if (old) { try { await old.unsubscribe(); } catch (e) {} }
   const { publicKey } = await (await fetch('/api/push/vapid-public')).json();
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
-  await api('/api/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription: sub.toJSON() }) });
+  const body173 = { subscription: sub.toJSON() };
+  if (opts && opts.tousClubs) body173.club_id = null; // 173 (ROADMAP 170): club_id NULL = "tous mes clubs"
+  await api('/api/push/subscribe', { method: 'POST', body: JSON.stringify(body173) });
   return sub;
 }
 
