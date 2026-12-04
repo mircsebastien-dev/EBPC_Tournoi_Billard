@@ -68,6 +68,8 @@ async function chargerPrefsApparence() {
     fondTv17n = typeof p.tv_fond === 'string' ? p.tv_fond : ''; // 17n: photo de fond de la TV
     document.getElementById('pref-desc-club').value = typeof p.description === 'string' ? p.description : ''; // 17n: présentation (page Le club)
     document.getElementById('pref-contact-club').value = typeof p.contact === 'string' ? p.contact : ''; // 17n: contact (page Le club)
+    const fEl172 = document.getElementById('followers-172');
+    if (fEl172) fEl172.textContent = t('{n} joueur(s) a/ont ce club en favori').replace('{n}', String(rep.followers || 0)); // 172: compteur agrégé de favoris (donnée privée des joueurs)
     rafraichirVisuels17n(); // 17n: aperçus bannière + fond TV synchronisés
   } catch (e) {}
 }
@@ -270,6 +272,7 @@ function render() {
       el('div', {}, el('label', { for: 'pref-lat' }, t('Latitude')), el('input', { id: 'pref-lat', inputmode: 'decimal', placeholder: '43.6047', style: 'width:110px' })), // 165: coordonnées du club pour « autour de moi »
       el('div', {}, el('label', { for: 'pref-lon' }, t('Longitude')), el('input', { id: 'pref-lon', inputmode: 'decimal', placeholder: '1.4442', style: 'width:110px' })),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'pref-pos', type: 'checkbox', class: 'toggle-mini' }), t('Partager la position du club sur la plateforme (« autour de moi »)'))),
+      el('p', { class: 'muted small', style: 'flex:1 1 100%;margin:0' }, '⭐ ', el('span', { id: 'followers-172' }, '')), // 172: « N joueur(s) a/ont ce club en favori »
       el('p', { class: 'muted small', style: 'flex:1 1 100%;margin:0' }, t('Astuce : sur Google Maps, clic droit sur le club → les coordonnées apparaissent en haut, copie-les ici.')),
       el('div', { style: 'flex:1 1 100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap' },
         el('button', { id: 'btn-geocode-165', class: 'secondary', onclick: () => geocoderAdresse165() }, '🗺 ' + t('Géocoder l’adresse')),

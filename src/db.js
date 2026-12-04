@@ -134,6 +134,14 @@ CREATE TABLE IF NOT EXISTS push_subscription (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- 172 (ROADMAP 169). Favoris clubs d'un compte plateforme — donnée PRIVÉE (jamais servie publiquement ; seul un compteur agrégé est exposé au club)
+CREATE TABLE IF NOT EXISTS favori (
+  compte_id INTEGER NOT NULL REFERENCES compte(id),
+  club_id INTEGER NOT NULL REFERENCES club(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (compte_id, club_id)
+);
+
 CREATE TABLE IF NOT EXISTS table_billard (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tournoi_id INTEGER NOT NULL REFERENCES tournoi(id),

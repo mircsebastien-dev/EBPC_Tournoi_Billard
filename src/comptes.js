@@ -356,6 +356,29 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     res.json({ ok: true, prefs: Object.fromEntries(Object.entries(maj).map(([c, v]) => [c, !!v])) });
   });
 
+  // 172 (ROADMAP 169). Favoris clubs du compte — PRIVÉS (jamais dans /api/plateforme, /api/clubs, /api/etat) ; plafond 20 ; anonyme = localStorage côté front
+  const listeFavoris172 = (compteId) => db.prepare('SELECT f.club_id, c.slug, c.nom FROM favori f JOIN club c ON c.id = f.club_id WHERE f.compte_id = ? AND c.actif = 1 ORDER BY f.created_at DESC, f.club_id DESC LIMIT 20').all(compteId);
+  app.get('/api/compte/favoris', (req, res) => {
+    if (!req.compte) return res.json({ favoris: [] });
+    res.json({ favoris: listeFavoris172(req.compte.id) });
+  });
+  app.post('/api/compte/favoris', (req, res) => {
+    if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
+    const clubId = Number(req.body && req.body.club_id) || 0;
+    if (!db.prepare('SELECT id FROM club WHERE id = ? AND actif = 1').get(clubId)) return res.status(404).json({ error: 'Club inconnu ou inactif' });
+    if (db.prepare('SELECT COUNT(*) AS n FROM favori WHERE compte_id = ?').get(req.compte.id).n >= 20) return res.status(409).json({ error: 'Maximum 20 favoris atteints' });
+    if (db.prepare('SELECT 1 FROM favori WHERE compte_id = ? AND club_id = ?').get(req.compte.id, clubId)) return res.status(409).json({ error: 'Club déjà en favori' });
+    db.prepare('INSERT INTO favori (compte_id, club_id) VALUES (?, ?)').run(req.compte.id, clubId);
+    res.json({ ok: true, favoris: listeFavoris172(req.compte.id) });
+  });
+  app.delete('/api/compte/favoris/:club_id', (req, res) => {
+    if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
+    const clubId = Number(req.params.club_id) || 0;
+    const r = db.prepare('DELETE FROM favori WHERE compte_id = ? AND club_id = ?').run(req.compte.id, clubId);
+    if (!r.changes) return res.status(404).json({ error: 'Club pas en favori' });
+    res.json({ ok: true, favoris: listeFavoris172(req.compte.id) });
+  });
+
   // mes matchs (via les joueurs liés à mon compte)
   app.get('/api/compte/moi/matchs', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });

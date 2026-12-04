@@ -2271,7 +2271,7 @@ app.get('/api/admin/club/prefs', requireAdmin, (req, res) => {
     if (!cible) return res.status(404).json({ error: `Club inconnu « ${slugCible} »` });
     if (cible.id !== req.club.id && !superAdminSoumis(req)) return res.status(403).json({ error: 'Voir la personnalisation d un autre club nécessite le code global ou un compte admin' });
   }
-  res.json({ ok: true, slug: cible.slug, prefs: themeDuClub(cible) });
+  res.json({ ok: true, slug: cible.slug, prefs: themeDuClub(cible), followers: db.prepare('SELECT COUNT(*) AS n FROM favori WHERE club_id = ?').get(cible.id).n }); // 172: seul le compteur agrégé de favoris est exposé au club (donnée privée des joueurs)
 });
 
 app.put('/api/admin/club/prefs', requireAdmin, (req, res) => {

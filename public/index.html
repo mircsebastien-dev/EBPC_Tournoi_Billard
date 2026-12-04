@@ -344,6 +344,54 @@ async function initHub20a() {
   main.innerHTML = '';
   let clubs17v = [];
   try { clubs17v = (await api('/api/clubs')).clubs || []; } catch (e) {}
+  // 172 (ROADMAP 169) : favoris clubs — compte : serveur /api/compte/favoris (donnée privée), anonyme : localStorage ebpc_favoris (slugs)
+  let compte172 = null;
+  try { const m172 = await api('/api/compte/moi'); compte172 = m172 && m172.compte ? m172.compte : null; } catch (e) {}
+  const favSlug172 = new Set();
+  if (compte172) {
+    try { const f172 = await api('/api/compte/favoris'); for (const x of (f172.favoris || [])) favSlug172.add(x.slug); } catch (e) {}
+  } else {
+    try { for (const s of JSON.parse(localStorage.getItem('ebpc_favoris') || '[]')) if (typeof s === 'string') favSlug172.add(s); } catch (e) {}
+  }
+  const favBox172 = el('div', { id: 'favoris-172' });
+  const filtre172 = el('input', { id: 'filtre-mes-clubs-172', type: 'checkbox', class: 'toggle-mini', onchange: () => renderCalendrier172() });
+  const renderFavoris172 = () => {
+    favBox172.innerHTML = '';
+    const favs172 = clubs17v.filter(c => favSlug172.has(c.slug));
+    if (!favs172.length) {
+      if (!compte172) favBox172.append(el('p', { class: 'muted small' }, t('Connecte-toi pour retrouver tes favoris partout, ou épingle un club avec ☆.')));
+      return;
+    }
+    favBox172.append(el('h3', { style: 'margin:8px 0 4px' }, '⭐ ' + t('Mes favoris')));
+    const rangeeFav172 = el('div', { style: 'display:flex;flex-wrap:wrap;gap:12px' });
+    for (const c of favs172) {
+      const tns172 = tt20a.filter(tn => tn.club_slug === c.slug);
+      const enCours172 = tns172.some(tn => tn.statut === 'en_cours');
+      const card172 = el('a', { href: '/?club=' + encodeURIComponent(c.slug) + (tns172[0] ? '&tournoi_id=' + tns172[0].id : ''), class: 'panel', style: 'flex:1 1 180px;min-width:160px;display:flex;align-items:center;gap:8px;padding:10px 12px;text-decoration:none;color:inherit' });
+      card172.append(el('span', {}, '⭐'), el('b', {}, c.nom),
+        tns172.length ? el('span', { class: 'badge ' + (enCours172 ? 'en_cours' : 'inscription') }, enCours172 ? '🔴 en cours' : '🆓 inscriptions') : el('span', { class: 'muted small' }, t('Aucun tournoi en cours ou planifié')));
+      rangeeFav172.append(card172);
+    }
+    favBox172.append(rangeeFav172);
+  };
+  const toggleFavori172 = async (slug, clubId) => {
+    try {
+      if (compte172) {
+        const existe = favSlug172.has(slug);
+        await api('/api/compte/favoris' + (existe ? '/' + clubId : ''), { method: existe ? 'DELETE' : 'POST', body: JSON.stringify(existe ? {} : { club_id: clubId }) });
+        const f172 = await api('/api/compte/favoris');
+        favSlug172.clear(); for (const x of (f172.favoris || [])) favSlug172.add(x.slug);
+      } else {
+        if (favSlug172.has(slug)) favSlug172.delete(slug); else favSlug172.add(slug);
+        try { localStorage.setItem('ebpc_favoris', JSON.stringify([...favSlug172])); } catch (e) {}
+      }
+    } catch (e) { alert(e.message); return; }
+    document.querySelectorAll('[data-fav172]').forEach(b => { b.textContent = favSlug172.has(b.dataset.fav172) ? '⭐' : '☆'; });
+    renderFavoris172();
+    if (pos165) afficherGeo165();
+    renderCalendrier172();
+  };
+
   const clubMemo20a = (() => { try { return localStorage.getItem(CLUB_KEY); } catch (e) { return null; } })();
   const clubRetenu20a = clubs17v.find((c) => c.slug === clubMemo20a) || null;
   main.append(el('div', { class: 'panel', style: 'text-align:center;padding:32px 20px' },
@@ -355,6 +403,7 @@ async function initHub20a() {
   }
   const boite20a = el('div', { id: 'clubs-17v', class: 'panel' });
   boite20a.append(el('h2', {}, t('Choisis ton club')));
+  boite20a.append(favBox172); // 172: section « Mes favoris » au-dessus des cartes clubs
   const rangee17v = el('div', { style: 'display:flex;flex-wrap:wrap;gap:12px' });
   boite20a.append(rangee17v);
   for (const c of clubs17v) {
@@ -365,21 +414,25 @@ async function initHub20a() {
     icone17v.style.cssText = 'width:42px;height:42px;border-radius:var(--radius);object-fit:cover;flex:0 0 auto';
     icone17v.onerror = function () { icone17v.remove(); };
     const nom17v = el('div', { style: 'font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, c.nom + (c.demo ? ' 🧪' : ''));
-    carte17v.append(icone17v, nom17v);
+    const star172 = el('button', { class: 'secondary', 'data-fav172': c.slug, title: t('Favori'), style: 'padding:2px 8px;font-size:16px;flex:0 0 auto', onclick: (e) => { e.preventDefault(); e.stopPropagation(); toggleFavori172(c.slug, c.id); } }, favSlug172.has(c.slug) ? '⭐' : '☆');
+    carte17v.append(icone17v, nom17v, star172);
     carte17v.addEventListener('click', function (e) { e.preventDefault(); ouvrirClub17v(c.slug); });
     rangee17v.append(carte17v);
   }
   main.append(boite20a);
   const pT20a = el('div', { class: 'panel' });
-  pT20a.append(el('h2', {}, t('Les tournois en cours et à venir')));
+  pT20a.append(el('h2', {}, t('Les tournois en cours et à venir')), el('label', { class: 'muted small', style: 'display:flex;gap:8px;align-items:center;font-weight:400' }, filtre172, t('Mes clubs uniquement'))); // 172: filtre favoris sur le calendrier
   const listeT20a = el('div', {});
   pT20a.append(listeT20a);
   main.append(pT20a);
   let tt20a = [];
   let actusPf168 = []; // 168: actus des clubs actifs de la plateforme
   try { const pf20a = await api('/api/plateforme'); tt20a = pf20a.tournois || []; actusPf168 = pf20a.actus || []; } catch (e) {}
-  if (!tt20a.length) listeT20a.append(el('p', { class: 'muted' }, t('Aucun tournoi en cours ou à venir.')));
-  for (const g of grouperParJour168(tt20a)) { // 168: calendrier groupé par jour (jours asc, heures asc dans le jour)
+  const renderCalendrier172 = () => {
+    listeT20a.innerHTML = '';
+    if (!tt20a.length) listeT20a.append(el('p', { class: 'muted' }, t('Aucun tournoi en cours ou à venir.')));
+    const ttFiltre172 = filtre172.checked ? tt20a.filter(tn => favSlug172.has(tn.club_slug)) : tt20a; // 172: filtre « Mes clubs uniquement »
+    for (const g of grouperParJour168(ttFiltre172)) { // 168: calendrier groupé par jour (jours asc, heures asc dans le jour)
     listeT20a.append(el('h3', { style: 'margin:12px 0 2px' }, g.label));
     for (const tn of g.tns) {
       const heure168 = tn.date_heure ? (fmtDateHeure(tn.date_heure).split(' à ')[1] || fmtDateHeure(tn.date_heure)) : '';
@@ -391,7 +444,10 @@ async function initHub20a() {
         el('span', { class: 'muted small' }, ((heure168 ? heure168 + ' · ' : '') + (tn.lieu || '')) || ''));
       listeT20a.append(lig20a);
     }
-  }
+    }
+  };
+  renderFavoris172();
+  renderCalendrier172();
   if (actusPf168.length) { // 168: panneau « Actus des clubs » de la plateforme (épinglées d'abord)
     const pActus168 = el('div', { class: 'panel', id: 'panel-actus-168' });
     pActus168.append(el('h2', {}, t('Actus des clubs')));
@@ -430,7 +486,7 @@ async function initHub20a() {
       if (d == null || d > rayon165) continue;
       clubsProches165.push({ cl, d });
     }
-    clubsProches165.sort((a, b) => a.d - b.d);
+    clubsProches165.sort((a, b) => ((favSlug172.has(b.cl.slug) ? 1 : 0) - (favSlug172.has(a.cl.slug) ? 1 : 0)) || (a.d - b.d)); // 172: favoris d'abord, puis distance
     resGeo165.append(el('p', { class: 'muted small' }, clubsProches165.length
       ? t('{n} club(s) trouvé(s) à moins de {km} km.').replace('{n}', String(clubsProches165.length)).replace('{km}', String(rayon165))
       : t('Aucun club à moins de {km} km.').replace('{km}', String(rayon165))));
