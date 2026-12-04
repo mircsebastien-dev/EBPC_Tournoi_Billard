@@ -575,6 +575,7 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "🛡️ Console super-admin": "🛡️ Super-admin console",
   "🔔 Recevoir les notifications de tous mes clubs": "🔔 Get notifications from all my clubs",
   "Notifications par club": "Notifications per club",
   "Muet": "Muted",
@@ -1403,6 +1404,7 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "🛡️ Console super-admin": "🛡️ Consola de superadministrador",
   "🔔 Recevoir les notifications de tous mes clubs": "🔔 Recibir notificaciones de todos mis clubes",
   "Notifications par club": "Notificaciones por club",
   "Muet": "Silenciado",
@@ -2231,6 +2233,7 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "🛡️ Console super-admin": "🛡️ Console super admin",
   "🔔 Recevoir les notifications de tous mes clubs": "🔔 Ricevi le notifiche di tutti i miei club",
   "Notifications par club": "Notifiche per club",
   "Muet": "Silenzioso",
@@ -3059,6 +3062,7 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "🛡️ Console super-admin": "🛡️ Super-Admin-Konsole",
   "🔔 Recevoir les notifications de tous mes clubs": "🔔 Benachrichtigungen von all meinen Clubs erhalten",
   "Notifications par club": "Benachrichtigungen pro Club",
   "Muet": "Stumm",
@@ -3947,6 +3951,8 @@ function nav(active) {
     // selon le compte connecté (compteNav chargé en async par /api/compte/moi, déclaration plus bas dans nav() :
     // le callback ne tourne qu au clic, donc compteNav est initialisé) ; jamais sur le hub (sansClub92)
     if (!sansClub92 && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin')) drop.append(el('a', { href: '/admin.html', class: active === 'admin' ? 'active' : null, role: 'menuitem' }, 'Table de marque'));
+    // 174: lien « 🛡️ Console super-admin » dans le burger de la PLATEFORME (hub inclus, pas de garde sansClub92) dès qu'un compte super_admin est connecté
+    if (compteNav && compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', class: active === 'console' ? 'active' : null, role: 'menuitem' }, '🛡️ Console super-admin'));
   });
   const wrap = el('div', { class: 'nav-menu' }, btn);
   // selecteur de langue a l extremite droite du bandeau (pousse par margin-left auto en CSS),
@@ -3997,6 +4003,7 @@ function nav(active) {
       return;
     }
     drop.append(el('a', { href: '/parametres.html', role: 'menuitem' }, 'Paramètres'));
+    if (compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', role: 'menuitem' }, '🛡️ Console super-admin')); // 174: aussi depuis le hub (page plateforme)
     drop.append(el('a', { href: '/amis.html', role: 'menuitem' }, 'Amis'));
     if (!sansClub92) { // 92: sur le hub, pas d entrees liees au club (Mes matchs / fiche joueur / table de marque sont scopées club)
       drop.append(el('a', { href: '/mes-matchs.html', role: 'menuitem' }, 'Mes matchs'));

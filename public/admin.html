@@ -19,7 +19,6 @@
 <script>
 document.getElementById('nav').append(nav('admin'));
 const main = document.getElementById('main');
-let superAdminMenu = false; // menu Console réservé au super-admin (code global ou compte super-admin/admin global)
 // 17l: le panneau Apparence du club a déménagé dans sa page dédiée /admin-apparence.html (l accueil admin reste épuré)
 
 function render() {
@@ -58,7 +57,6 @@ function render() {
       el('a', { href: '/admin-historique.html' }, el('button', { class: 'secondary' }, ['Historique', ` (${adminState.historique.length})`])),
       el('a', { href: '/admin-journal.html' }, el('button', { class: 'secondary' }, 'Journal d\'audit')),
       el('a', { href: '/admin-comptes.html' }, el('button', { class: 'secondary' }, 'Comptes joueurs')),
-      ...(superAdminMenu ? [el('a', { href: '/console.html' }, el('button', { class: 'secondary' }, '🛡️ Console'))] : []),
       el('a', { href: '/admin-aide.html' }, el('button', { class: 'secondary' }, 'Guide admin')),
       el('a', { href: '/admin-data.html' }, el('button', { class: 'secondary' }, 'Données')),
       el('a', { href: '/admin-apparence.html' }, el('button', { class: 'secondary' }, t('🎨 Apparence du club'))),
@@ -78,8 +76,6 @@ function render() {
 
 async function init() {
   const ok = await adminInit(render);
-  // super-admin ? (le serveur seul sait si le code saisi est le code global ou celui d'un club)
-  if (ok) { try { superAdminMenu = (await adminApi('/api/admin/super')).super_admin === true; } catch (e) { superAdminMenu = false; } }
   render();
 }
 init();
