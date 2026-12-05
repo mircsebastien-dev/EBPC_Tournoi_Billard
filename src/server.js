@@ -848,7 +848,7 @@ app.get('/api/clubs', (req, res) => {
 app.get('/api/plateforme', (req, res) => {
   const clubs20a = db.prepare('SELECT * FROM club WHERE actif = 1 ORDER BY id').all().map(c => { // 165: adresse + lat/lon (opt-in partager_position) pour le hub « autour de moi »
     const th = themeDuClub(c);
-    return { slug: c.slug, nom: c.nom, adresse: th.adresse, ...(th.partager_position ? { lat: th.lat, lon: th.lon } : {}) };
+    return { id: c.id, slug: c.slug, nom: c.nom, adresse: th.adresse, ...(th.partager_position ? { lat: th.lat, lon: th.lon } : {}) }; // 180: id (déjà public via /api/clubs) pour épingler un favori depuis « Rechercher un club »
   });
   // 176: t.categorie + t.evenement exposés pour le calendrier du hub
   const t20a = db.prepare(`SELECT t.id, t.nom, t.statut, t.taille, t.date_heure, t.lieu, t.categorie, t.evenement, c.slug AS club_slug, c.nom AS club_nom,
