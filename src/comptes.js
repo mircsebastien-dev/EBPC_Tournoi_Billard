@@ -351,7 +351,9 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const page181 = Math.max(1, parseInt(req.query.page, 10) || 1);
     const parPage181 = Math.min(50, Math.max(1, parseInt(req.query.parPage, 10) || 10));
-    const mesIds181 = db.prepare('SELECT id FROM joueur WHERE compte_id = ?').all(req.compte.id).map(r => r.id);
+    // 183: mes joueurs = compte_id OU même pseudo (historique anonyme non rattaché), sur TOUTE la plateforme
+    const sousSelJoueur181 = `(SELECT id FROM joueur WHERE compte_id = ? OR LOWER(pseudo) = (SELECT LOWER(pseudo) FROM compte WHERE id = ?))`;
+    const mesIds181 = db.prepare(`SELECT id FROM joueur WHERE compte_id = ? OR LOWER(pseudo) = (SELECT LOWER(pseudo) FROM compte WHERE id = ?)`).all(req.compte.id, req.compte.id).map(r => r.id);
     if (!mesIds181.length) return res.json({ matchs: [], page: page181, parPage: parPage181, total: 0, pages: 0 });
     const base181 = `FROM match m
       JOIN tournoi t ON t.id = m.tournoi_id
@@ -359,13 +361,14 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
       LEFT JOIN joueur j1 ON j1.id = m.joueur1_id
       LEFT JOIN joueur j2 ON j2.id = m.joueur2_id
       WHERE m.etat IN ('termine', 'forfait') AND m.joueur1_id IS NOT NULL AND m.joueur2_id IS NOT NULL
-        AND (m.joueur1_id IN (SELECT id FROM joueur WHERE compte_id = ?)
-          OR m.joueur2_id IN (SELECT id FROM joueur WHERE compte_id = ?))`;
-    const total181 = db.prepare(`SELECT COUNT(*) c ${base181}`).get(req.compte.id, req.compte.id).c;
+        AND (m.joueur1_id IN ${sousSelJoueur181}
+          OR m.joueur2_id IN ${sousSelJoueur181})`;
+    const params181 = [req.compte.id, req.compte.id, req.compte.id, req.compte.id];
+    const total181 = db.prepare(`SELECT COUNT(*) c ${base181}`).get(...params181).c;
     const rows181 = db.prepare(`SELECT m.id, m.tournoi_id, m.bracket, m.tour, m.score1, m.score2, m.gagnant_id, m.etat, m.joueur1_id, m.joueur2_id,
         j1.pseudo AS pseudo1, j2.pseudo AS pseudo2, t.nom AS tournoi_nom, t.date_heure, t.categorie,
         c.id AS club_id, c.slug AS club_slug, c.nom AS club_nom
-      ${base181} ORDER BY m.id DESC LIMIT ? OFFSET ?`).all(req.compte.id, req.compte.id, parPage181, (page181 - 1) * parPage181);
+      ${base181} ORDER BY m.id DESC LIMIT ? OFFSET ?`).all(...params181, parPage181, (page181 - 1) * parPage181);
     const setMoi181 = new Set(mesIds181);
     const matchs = rows181.map(m => {
       const moiEst1 = setMoi181.has(m.joueur1_id);
