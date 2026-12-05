@@ -458,7 +458,7 @@ async function initHub20a() {
     if (!compte172) { listeM181.append(el('p', { class: 'muted small' }, t('Connecte-toi pour voir tes matchs ici.'))); return; }
     pageM181 = Math.max(1, Number(page) || 1);
     let d181;
-    try { d181 = (await api('/api/compte/moi/matchs/historique?page=' + pageM181)).data; }
+    try { d181 = await api('/api/compte/moi/matchs/historique?page=' + pageM181); } // 184: api() front renvoie le corps directement (pas {data})
     catch (e) { listeM181.append(el('p', { class: 'muted small' }, e.message)); return; }
     pagesM181 = d181.pages || 0;
     if (!d181.matchs.length) listeM181.append(el('p', { class: 'muted small' }, t('Aucun match terminé pour le moment.')));
