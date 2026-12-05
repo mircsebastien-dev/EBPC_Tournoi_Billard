@@ -471,8 +471,6 @@ async function initHub20a() {
     }
     }
   };
-  renderFavoris172();
-  renderClubs179();
   // 181: « Mes matchs » en haut du hub — matchs terminés du compte sur toute la plateforme, 10/page, pagination sans quitter l'accueil
   const pM181 = el('div', { class: 'panel', id: 'panel-matchs-181' });
   pM181.append(el('h2', {}, t('Mes matchs')));
@@ -645,6 +643,8 @@ async function initHub20a() {
   pGeo165.append(resGeo165);
   main.append(pGeo165);
   renderCalendrier172();
+  renderFavoris172();
+  renderClubs179();
   if (actusPf168.length) { // 168: panneau « Actus des clubs » de la plateforme (épinglées d'abord)
     const pActus168 = el('div', { class: 'panel', id: 'panel-actus-168' });
     pActus168.append(el('h2', {}, t('Actus des clubs')));
