@@ -346,6 +346,44 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
       push_tous_clubs: subsPush173.length > 0 && subsPush173.every(s => s.club_id === null), // 173: abonnement "tous mes clubs"
     });
   });
+  // 181: « Mes matchs » du hub — matchs terminés/forfaits du compte sur TOUTE la plateforme, paginés (10/page par défaut)
+  app.get('/api/compte/moi/matchs', (req, res) => {
+    if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
+    const page181 = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const parPage181 = Math.min(50, Math.max(1, parseInt(req.query.parPage, 10) || 10));
+    const mesIds181 = db.prepare('SELECT id FROM joueur WHERE compte_id = ?').all(req.compte.id).map(r => r.id);
+    if (!mesIds181.length) return res.json({ matchs: [], page: page181, parPage: parPage181, total: 0, pages: 0 });
+    const base181 = `FROM match m
+      JOIN tournoi t ON t.id = m.tournoi_id
+      JOIN club c ON c.id = COALESCE(t.club_id, (SELECT MIN(id) FROM club))
+      LEFT JOIN joueur j1 ON j1.id = m.joueur1_id
+      LEFT JOIN joueur j2 ON j2.id = m.joueur2_id
+      WHERE m.etat IN ('termine', 'forfait') AND m.joueur1_id IS NOT NULL AND m.joueur2_id IS NOT NULL
+        AND (m.joueur1_id IN (SELECT id FROM joueur WHERE compte_id = ?)
+          OR m.joueur2_id IN (SELECT id FROM joueur WHERE compte_id = ?))`;
+    const total181 = db.prepare(`SELECT COUNT(*) c ${base181}`).get(req.compte.id, req.compte.id).c;
+    const rows181 = db.prepare(`SELECT m.id, m.tournoi_id, m.bracket, m.tour, m.score1, m.score2, m.gagnant_id, m.etat, m.joueur1_id, m.joueur2_id,
+        j1.pseudo AS pseudo1, j2.pseudo AS pseudo2, t.nom AS tournoi_nom, t.date_heure, t.categorie,
+        c.id AS club_id, c.slug AS club_slug, c.nom AS club_nom
+      ${base181} ORDER BY m.id DESC LIMIT ? OFFSET ?`).all(req.compte.id, req.compte.id, parPage181, (page181 - 1) * parPage181);
+    const setMoi181 = new Set(mesIds181);
+    const matchs = rows181.map(m => {
+      const moiEst1 = setMoi181.has(m.joueur1_id);
+      const monId = moiEst1 ? m.joueur1_id : m.joueur2_id;
+      const adv = moiEst1 ? { id: m.joueur2_id, pseudo: m.pseudo2 } : { id: m.joueur1_id, pseudo: m.pseudo1 };
+      const monScore = moiEst1 ? m.score1 : m.score2;
+      const advScore = moiEst1 ? m.score2 : m.score1;
+      return {
+        id: m.id, tournoi_id: m.tournoi_id, tournoi_nom: m.tournoi_nom, categorie: m.categorie || null,
+        club_id: m.club_id, club_slug: m.club_slug, club_nom: m.club_nom,
+        bracket: m.bracket, tour: m.tour, date_heure: m.date_heure, etat: m.etat,
+        adversaire: adv.id ? { id: adv.id, pseudo: adv.pseudo } : null,
+        score: monScore + ' - ' + advScore, mon_score: monScore, adv_score: advScore,
+        resultat: m.gagnant_id === monId ? 'gagne' : 'perdu',
+      };
+    });
+    res.json({ matchs, page: page181, parPage: parPage181, total: total181, pages: Math.ceil(total181 / parPage181) });
+  });
 
   // préférences du compte (notifs amis — désactivables depuis /parametres.html ; langue fr/en/es/it/de des notifications push)
   app.post('/api/compte/preferences', (req, res) => {

@@ -444,6 +444,43 @@ async function initHub20a() {
   main.append(el('div', { class: 'panel', style: 'text-align:center;padding:32px 20px' }, // 179: plus de panneau « Reprendre »
     el('div', { class: 'hero-title' }, '🎱 ' + 'The Pool Corner'),
     el('p', { class: 'muted' }, t('Choisis ton club, ouvre un tournoi en cours, retrouve un joueur.'))));
+  // 181: « Mes matchs » en haut du hub — matchs terminés du compte sur toute la plateforme, 10/page, pagination sans quitter l'accueil
+  const pM181 = el('div', { class: 'panel', id: 'panel-matchs-181' });
+  pM181.append(el('h2', {}, t('Mes matchs')));
+  const listeM181 = el('div', { id: 'liste-matchs-181' });
+  const pagM181 = el('div', { class: 'row', style: 'gap:8px;align-items:center;justify-content:center;margin-top:8px' });
+  pM181.append(listeM181, pagM181);
+  main.append(pM181);
+  let pageM181 = 1, pagesM181 = 1;
+  const chargerMatchs181 = async (page) => {
+    listeM181.innerHTML = '';
+    pagM181.innerHTML = '';
+    if (!compte172) { listeM181.append(el('p', { class: 'muted small' }, t('Connecte-toi pour voir tes matchs ici.'))); return; }
+    pageM181 = Math.max(1, Number(page) || 1);
+    let d181;
+    try { d181 = (await api('/api/compte/moi/matchs?page=' + pageM181)).data; }
+    catch (e) { listeM181.append(el('p', { class: 'muted small' }, e.message)); return; }
+    pagesM181 = d181.pages || 0;
+    if (!d181.matchs.length) listeM181.append(el('p', { class: 'muted small' }, t('Aucun match terminé pour le moment.')));
+    for (const m of d181.matchs) {
+      const lig181 = el('a', { href: '/?club=' + encodeURIComponent(m.club_slug) + '&tournoi_id=' + m.tournoi_id, style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 2px;text-decoration:none;color:inherit' });
+      lig181.append(
+        el('span', { class: 'badge ' + (m.resultat === 'gagne' ? 'en_cours' : 'termine') }, m.resultat === 'gagne' ? t('Gagné') : t('Perdu')),
+        el('b', {}, m.score),
+        el('span', {}, t('vs') + ' ' + (m.adversaire ? m.adversaire.pseudo : '—')),
+        el('span', { class: 'muted small' }, m.tournoi_nom + (m.categorie ? ' · ' + m.categorie : '')),
+        el('span', { class: 'muted small' }, m.club_nom),
+        el('span', { class: 'muted small' }, m.date_heure ? fmtDateHeure(m.date_heure) : ''));
+      listeM181.append(lig181);
+    }
+    if (pagesM181 > 1) {
+      pagM181.append(
+        el('button', { class: 'secondary', disabled: pageM181 <= 1 ? '' : null, onclick: () => chargerMatchs181(pageM181 - 1) }, '← ' + t('Matchs plus récents')),
+        el('span', { class: 'muted small' }, t('Page {p} / {n}').replace('{p}', String(pageM181)).replace('{n}', String(pagesM181))),
+        el('button', { class: 'secondary', disabled: pageM181 >= pagesM181 ? '' : null, onclick: () => chargerMatchs181(pageM181 + 1) }, t('Matchs plus anciens') + ' →'));
+    }
+  };
+  chargerMatchs181(1);
   const boite20a = el('div', { id: 'clubs-17v', class: 'panel' });
   boite20a.append(el('h2', {}, t('Choisis ton club')));
   const rangee17v = el('div', { style: 'display:flex;flex-wrap:wrap;gap:12px' });
