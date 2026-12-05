@@ -1,0 +1,26 @@
+== Tournoi 16 joueurs, format=double k=2 ==
+  OK  création
+  OK  tirage
+  OK  tournoi terminé avec champion (P3)
+  OK  tous les matchs joués (27/27)
+   -> 27 matchs, champion = P3
+== Tournoi 16 joueurs, format=simple ==
+  OK  création
+  OK  tirage
+  OK  tournoi terminé avec champion (P2)
+  OK  tous les matchs joués (15/15)
+   -> 15 matchs, champion = P2
+== Tournoi 32 joueurs, format=double k=1 ==
+  OK  création
+  OK  tirage
+  OK  tournoi terminé avec champion (P26)
+  OK  tous les matchs joués (55/55)
+   -> 55 matchs, champion = P26
+== Tournoi 32 joueurs, format=double k=3 ==
+  OK  création
+  OK  tirage
+  OK  tournoi terminé avec champion (P26)
+  OK  tous les matchs joués (59/59)
+   -> 59 matchs, champion = P26
+
+SIMULATION COMPLÈTE OK
