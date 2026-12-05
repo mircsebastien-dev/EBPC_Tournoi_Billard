@@ -354,7 +354,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     // 183: mes joueurs = compte_id OU même pseudo (historique anonyme non rattaché), sur TOUTE la plateforme
     const sousSelJoueur181 = `(SELECT id FROM joueur WHERE compte_id = ? OR LOWER(pseudo) = (SELECT LOWER(pseudo) FROM compte WHERE id = ?))`;
     const mesIds181 = db.prepare(`SELECT id FROM joueur WHERE compte_id = ? OR LOWER(pseudo) = (SELECT LOWER(pseudo) FROM compte WHERE id = ?)`).all(req.compte.id, req.compte.id).map(r => r.id);
-    if (!mesIds181.length) return res.json({ matchs: [], page: page181, parPage: parPage181, total: 0, pages: 0 });
+    if (!mesIds181.length) return res.json({ matchs: [], page: page181, parPage: parPage181, total: 0, pages: 0, stats: { joues: 0, gagnes: 0, perdus: 0, winrate: 0 } }); // 185: stats vides
     const base181 = `FROM match m
       JOIN tournoi t ON t.id = m.tournoi_id
       JOIN club c ON c.id = COALESCE(t.club_id, (SELECT MIN(id) FROM club))
@@ -370,6 +370,12 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
         c.id AS club_id, c.slug AS club_slug, c.nom AS club_nom
       ${base181} ORDER BY m.id DESC LIMIT ? OFFSET ?`).all(...params181, parPage181, (page181 - 1) * parPage181);
     const setMoi181 = new Set(mesIds181);
+    // 185: récap stats sur TOUS les matchs du compte (pas seulement la page courante)
+    const tousStats181 = db.prepare(`SELECT m.joueur1_id, m.joueur2_id, m.gagnant_id ${base181}`).all(...params181);
+    let gagnes181 = 0;
+    for (const r of tousStats181) { const monIdS181 = setMoi181.has(r.joueur1_id) ? r.joueur1_id : r.joueur2_id; if (r.gagnant_id === monIdS181) gagnes181++; }
+    const joues181 = tousStats181.length;
+    const stats181 = { joues: joues181, gagnes: gagnes181, perdus: joues181 - gagnes181, winrate: joues181 ? Math.round(100 * gagnes181 / joues181) : 0 };
     const matchs = rows181.map(m => {
       const moiEst1 = setMoi181.has(m.joueur1_id);
       const monId = moiEst1 ? m.joueur1_id : m.joueur2_id;
@@ -385,7 +391,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
         resultat: m.gagnant_id === monId ? 'gagne' : 'perdu',
       };
     });
-    res.json({ matchs, page: page181, parPage: parPage181, total: total181, pages: Math.ceil(total181 / parPage181) });
+    res.json({ matchs, page: page181, parPage: parPage181, total: total181, pages: Math.ceil(total181 / parPage181), stats: stats181 }); // 185
   });
 
   // préférences du compte (notifs amis — désactivables depuis /parametres.html ; langue fr/en/es/it/de des notifications push)
