@@ -347,7 +347,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     });
   });
   // 181: « Mes matchs » du hub — matchs terminés/forfaits du compte sur TOUTE la plateforme, paginés (10/page par défaut)
-  app.get('/api/compte/moi/matchs', (req, res) => {
+  app.get('/api/compte/moi/matchs/historique', (req, res) => { // 182: /historique pour ne PAS masquer la route mes-matchs.html (vueMatch)
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const page181 = Math.max(1, parseInt(req.query.page, 10) || 1);
     const parPage181 = Math.min(50, Math.max(1, parseInt(req.query.parPage, 10) || 10));
