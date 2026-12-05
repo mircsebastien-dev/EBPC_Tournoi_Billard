@@ -862,6 +862,27 @@ app.get('/api/plateforme', (req, res) => {
   res.json({ clubs: clubs20a, tournois: t20a, actus: actus20a });
 });
 
+// 179: géocodage PUBLIC d'une ville saisie sur le hub (« Rechercher un club ») — mêmes providers que 165b
+// (GEOCODE_PROVIDER, aucune clé exposée), rate-limit 10 recherches / 10 min / IP ; la position géocodée
+// n'est renvoyée qu'au client qui la demande (jamais stockée côté serveur).
+const geocodeRate179 = new Map(); // ip -> [timestamps]
+app.get('/api/plateforme/geocode', async (req, res) => {
+  const q179 = String(req.query.q || '').trim().slice(0, 120);
+  if (!q179) return res.status(400).json({ error: 'Paramètre q requis (ville ou code postal)' });
+  const provider = providerGeocode165();
+  if (provider === 'off') return res.status(503).json({ error: 'Géocodage désactivé sur ce serveur (GEOCODE_PROVIDER=off)', provider });
+  const ip179 = req.ip || 'inconnu';
+  const now179 = Date.now();
+  const arr179 = (geocodeRate179.get(ip179) || []).filter((t) => now179 - t < 600000);
+  if (arr179.length >= 10) return res.status(429).json({ error: 'Trop de recherches — réessaie dans une minute.', provider });
+  arr179.push(now179);
+  geocodeRate179.set(ip179, arr179);
+  if (geocodeRate179.size > 5000) geocodeRate179.clear();
+  const out = await geocoder165(q179, provider);
+  if (out.status !== 200) return res.status(out.status).json({ error: out.error, provider });
+  res.json({ ok: true, provider, lat: out.lat, lon: out.lon, label: out.label });
+});
+
 // 20a. Recherche PUBLIQUE de joueurs sur toute la plateforme (page joueur globale) : un pseudo -> les clubs
 // où il a joué et un lien direct vers sa fiche dans le contexte du club. Moins de 2 caractères -> vide (pas
 // d annuaire complet), pas de donnée privée (pseudo public déjà sur les pages des clubs).
