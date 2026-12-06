@@ -1316,11 +1316,16 @@ app.post('/api/admin/auto', requireAdmin, (req, res) => {
 
 function httpError(status, message) { const e = new Error(message); e.status = status; return e; }
 
+function normTxt187(v, max) { // 187: normalise un champ texte libre — jamais de chaîne littérale "null"/"undefined" stockée (affichée telle quelle sinon, ex « nullnull » à côté du nom sur le hub)
+  if (typeof v !== 'string') return '';
+  const s = v.trim().slice(0, max);
+  return (s === 'null' || s === 'undefined') ? '' : s;
+}
 function insererTournoi176(club, body) { // 176/177: cœur de création d'un tournoi (POST /api/admin/tournoi = 1 tournoi ; POST /api/admin/evenement = 1 tournoi PAR catégorie)
   const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie } = body;
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
-  const ev176 = (typeof evenement === 'string' ? evenement.trim().slice(0, 80) : '');
-  const cat176 = (typeof categorie === 'string' ? categorie.trim().slice(0, 40) : '');
+  const ev176 = normTxt187(evenement, 80); // 187
+  const cat176 = normTxt187(categorie, 40);
   if (cat176 && !ev176) throw httpError(400, 'Une catégorie appartient à un événement : renseigne aussi le nom de l’événement (176)' );
   // 19c: PLUS DE VERROU « un tournoi est encore actif »: la création pendant un tournoi actif du
   // même club est permise (le blackball et l ultimate le même soir, chacun son tirage et ses tables)
@@ -1381,14 +1386,14 @@ function insererTournoi176(club, body) { // 176/177: cœur de création d'un tou
 // 177 (ROADMAP 138 v2): création d'un ÉVÉNEMENT multi-catégories en UN coup — chaque catégorie cochée
 // crée un tournoi (même label `evenement`, nom « <événement> · <catégorie> »), le tout en transaction.
 app.post('/api/admin/evenement', requireAdmin, (req, res) => {
-  const evNom = (typeof req.body.nom === 'string' ? req.body.nom.trim().slice(0, 80) : '');
+  const evNom = normTxt187(req.body.nom, 80); // 187
   if (!evNom) return res.status(400).json({ error: 'Nom de l’événement requis' });
   const catsBrutes = Array.isArray(req.body.categories) ? req.body.categories : [];
   // 178: une catégorie = string (taille/tables = défauts du body) OU objet { nom, taille, nb_tables } réglables individuellement
   const cats177 = [...new Map(catsBrutes
     .map((c) => {
       const o = (c && typeof c === 'object' && !Array.isArray(c)) ? c : { nom: c };
-      const nom = String(o.nom == null ? '' : o.nom).trim().slice(0, 40);
+      const nom = normTxt187(o.nom == null ? '' : String(o.nom), 40); // 187
       return [nom, { nom, taille: o.taille, nb_tables: o.nb_tables }];
     })
     .filter((pair) => pair[0])
@@ -1424,8 +1429,8 @@ app.post('/api/admin/evenement', requireAdmin, (req, res) => {
 app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie } = req.body;
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
-  const ev176 = (typeof evenement === 'string' ? evenement.trim().slice(0, 80) : '');
-  const cat176 = (typeof categorie === 'string' ? categorie.trim().slice(0, 40) : '');
+  const ev176 = normTxt187(evenement, 80); // 187
+  const cat176 = normTxt187(categorie, 40);
   if (cat176 && !ev176) return res.status(400).json({ error: 'Une catégorie appartient à un événement : renseigne aussi le nom de l’événement (176)' });
   // 19c: PLUS DE VERROU « un tournoi est encore actif »: la création pendant un tournoi actif du
   // même club est permise (le blackball et l ultimate le même soir, chacun son tirage et ses tables)
@@ -1619,8 +1624,8 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
     zoneEdit19d = numsZone19d.join(',');
   }
   // 176 (ROADMAP 138): événement + catégorie modifiables en phase inscription uniquement (comme le nom)
-  const evEdit176 = req.body.evenement === undefined ? t.evenement : (typeof req.body.evenement === 'string' ? req.body.evenement.trim().slice(0, 80) : '');
-  const catEdit176 = req.body.categorie === undefined ? t.categorie : (typeof req.body.categorie === 'string' ? req.body.categorie.trim().slice(0, 40) : '');
+  const evEdit176 = req.body.evenement === undefined ? t.evenement : normTxt187(req.body.evenement, 80); // 187
+  const catEdit176 = req.body.categorie === undefined ? t.categorie : normTxt187(req.body.categorie, 40); // 187
   if (catEdit176 && !evEdit176) return res.status(400).json({ error: 'Une catégorie appartient à un événement : renseigne aussi le nom de l’événement (176)' });
   db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ? WHERE id = ?')
     .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, t.id);
@@ -3266,6 +3271,8 @@ app.post('/api/admin/tournoi/import', requireAdmin, requireConfirmPin, (req, res
   });
   if (casses.length) return err400(`Export invalide: ${casses.length} référence(s) cassée(s) (ex: ${casses[0][0]} #${casses[0][1]})`);
   t.club_id = req.club.id; // un import atterrit toujours dans le club courant
+  t.categorie = normTxt187(t.categorie, 40); // 187: jamais de chaîne littérale "null"/"undefined" en base
+  t.evenement = normTxt187(t.evenement, 80);
   const tx = db.transaction(() => {
     db.pragma('defer_foreign_keys = ON');
     if (actif) {

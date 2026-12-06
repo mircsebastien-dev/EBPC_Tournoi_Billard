@@ -450,6 +450,9 @@ if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'evenem
   db.exec("ALTER TABLE tournoi ADD COLUMN evenement TEXT NOT NULL DEFAULT ''"); // 176 (ROADMAP 138)
 if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'categorie'))
   db.exec("ALTER TABLE tournoi ADD COLUMN categorie TEXT NOT NULL DEFAULT ''"); // 176 (ROADMAP 138)
+// 187: nettoyage au boot — jamais de chaîne littérale "null"/"undefined" (sinon « nullnull » affiché à côté du nom du tournoi sur le hub)
+db.exec("UPDATE tournoi SET categorie = '' WHERE categorie IN ('null','undefined')");
+db.exec("UPDATE tournoi SET evenement = '' WHERE evenement IN ('null','undefined')");
 // 84. Mode démo du club : bac à sable dont les données sont jetables (reset réservé admin/super-admin)
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'demo'))
   db.exec('ALTER TABLE club ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');
