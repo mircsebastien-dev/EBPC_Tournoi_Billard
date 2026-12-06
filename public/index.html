@@ -104,20 +104,20 @@ function render() {
             const a = g.cats[0]; const st128 = statutTournoi128(a);
             return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:var(--text)' },
               el('b', {}, a.nom),
-              a.categorie ? el('span', { class: 'badge' }, a.categorie) : null,
+              txt187(a.categorie) ? el('span', { class: 'badge' }, txt187(a.categorie)) : null, // 188
               el('span', { class: 'badge ' + st128.cls }, st128.label));
           }
           // 177: un ÉVÉNEMENT = plusieurs catégories -> panneau avec bouton "S'inscrire" par catégorie (1 clic)
           return el('div', { class: 'panel-evenement-177', style: 'border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px' },
             el('div', { class: 'row', style: 'justify-content:space-between;align-items:center' },
-              el('b', {}, '🎪 ' + g.evenement),
+              el('b', {}, '🎪 ' + txt187(g.evenement)), // 188
               el('span', { class: 'muted small' }, `${g.cats.length} ` + globalThis.t('Catégories').toLowerCase())),
             el('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px' },
               g.cats.map(a => {
                 const st128 = statutTournoi128(a);
                 return el('div', { class: 'row', style: 'justify-content:space-between;gap:10px;align-items:center' },
                   el('a', { href: '/?tournoi_id=' + a.id, style: 'text-decoration:none;color:inherit;display:flex;gap:8px;align-items:center;flex:1;min-width:0' },
-                    el('span', { class: 'badge' }, a.categorie || 'Open'),
+                    el('span', { class: 'badge' }, txt187(a.categorie) || 'Open'), // 188
                     el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, a.nom),
                     el('span', { class: 'badge ' + st128.cls }, st128.label)),
                   a.statut === 'inscription'
@@ -133,11 +133,11 @@ function render() {
   if (actifs128.length > 1) main.append(el('div', { style: 'text-align:center;margin-bottom:8px' },
     el('a', { href: '/', class: 'small', onclick: (e) => { e.preventDefault(); try { localStorage.removeItem(TOURNOI_SEL_KEY_19a()); } catch {} location.href = '/'; } }, `← Tous les tournois (${actifs128.length})`)));
   // 177: le tournoi affiché appartient à un événement -> accès rapide aux autres catégories
-  const memeEvent177 = tn.evenement ? actifs128.filter(a => a.evenement === tn.evenement && a.id !== tn.id) : [];
+  const memeEvent177 = txt187(tn.evenement) ? actifs128.filter(a => txt187(a.evenement) === txt187(tn.evenement) && a.id !== tn.id) : []; // 188
   if (memeEvent177.length) main.append(el('div', { class: 'panel' },
-    el('p', { class: 'muted small', style: 'margin:0 0 6px' }, '🎪 ' + tn.evenement + ' — ' + globalThis.t('Autres catégories de cet événement :')),
+    el('p', { class: 'muted small', style: 'margin:0 0 6px' }, '🎪 ' + txt187(tn.evenement) + ' — ' + globalThis.t('Autres catégories de cet événement :')),
     el('div', { class: 'row', style: 'flex-wrap:wrap' },
-      memeEvent177.map(a => el('a', { href: '/?tournoi_id=' + a.id, class: 'chip', style: 'text-decoration:none;color:var(--text)' }, `[${a.categorie || 'Open'}] ${a.nom}`)))));
+      memeEvent177.map(a => el('a', { href: '/?tournoi_id=' + a.id, class: 'chip', style: 'text-decoration:none;color:var(--text)' }, `[${txt187(a.categorie) || 'Open'}] ${a.nom}`)))));
 
   // ---- Affiche du tournoi à venir (poster auto-généré, phase inscription) ----
   if (tn.statut === 'inscription') {
@@ -236,7 +236,7 @@ async function inscrire() {
 function grouperEvenements177(actifs) { // 177: regroupe par label d'événement ; un tournoi SANS événement forme son propre groupe (1 lien, comme avant 177)
   const map = new Map(); let solo177 = 0;
   for (const a of actifs) {
-    const k = a.evenement || ('__solo177_' + (solo177++));
+    const k = txt187(a.evenement) || ('__solo177_' + (solo177++)); // 188
     if (!map.has(k)) map.set(k, []);
     map.get(k).push(a);
   }
@@ -247,7 +247,7 @@ async function inscrireRapide177(a, btn) { // 177: inscription en 1 clic à UNE 
     if (state.compte) {
       await api('/api/tournoi/inscrire', { method: 'POST', body: JSON.stringify({ tournoi_id: a.id }) });
     } else {
-      const pseudo = prompt(t('Ton pseudo') + ' — ' + (a.categorie || a.nom));
+      const pseudo = prompt(t('Ton pseudo') + ' — ' + (txt187(a.categorie) || a.nom)); // 188
       if (!pseudo || !pseudo.trim()) return;
       await api('/api/joueur', { method: 'POST', body: JSON.stringify({ pseudo: pseudo.trim(), tournoi_id: a.id }) });
     }
@@ -462,8 +462,8 @@ async function initHub20a() {
       const lig20a = el('a', { href: '/?club=' + encodeURIComponent(tn.club_slug) + '&tournoi_id=' + tn.id, style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 2px;text-decoration:none;color:inherit' });
       lig20a.append(el('span', { class: 'badge ' + tn.statut }, tn.statut === 'en_cours' ? '🔴 en cours' : '🆓 inscriptions'),
         el('b', {}, tn.nom),
-        tn.categorie ? el('span', { class: 'badge' }, tn.categorie) : null, // 176 (ROADMAP 138)
-        tn.evenement ? el('span', { class: 'muted small' }, tn.evenement) : null,
+        txt187(tn.categorie) ? el('span', { class: 'badge' }, txt187(tn.categorie)) : null, // 176 (ROADMAP 138) + 188
+        txt187(tn.evenement) ? el('span', { class: 'muted small' }, txt187(tn.evenement)) : null,
         el('span', { class: 'muted small' }, tn.club_nom),
         el('span', { class: 'muted small' }, `${tn.inscrits}/${tn.taille} inscrits`),
         el('span', { class: 'muted small' }, ((heure168 ? heure168 + ' · ' : '') + (tn.lieu || '')) || ''));
@@ -506,7 +506,7 @@ async function initHub20a() {
         el('span', { class: 'badge ' + (m.resultat === 'gagne' ? 'en_cours' : 'termine') }, m.resultat === 'gagne' ? t('Gagné') : t('Perdu')),
         el('b', {}, m.score),
         el('span', {}, t('vs') + ' ' + (m.adversaire ? m.adversaire.pseudo : '—')),
-        el('span', { class: 'muted small' }, m.tournoi_nom + (m.categorie ? ' · ' + m.categorie : '')),
+        el('span', { class: 'muted small' }, m.tournoi_nom + (txt187(m.categorie) ? ' · ' + txt187(m.categorie) : '')), // 188
         el('span', { class: 'muted small' }, m.club_nom),
         el('span', { class: 'muted small' }, m.date_heure ? fmtDateHeure(m.date_heure) : ''));
       listeM181.append(lig181);

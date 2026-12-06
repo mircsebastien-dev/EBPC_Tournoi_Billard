@@ -3058,6 +3058,7 @@ app.post('/api/admin/base/import-club', requireAdmin, requireConfirmPin, (req, r
       const ORDRE_SUPPR = ['match_event', 'match', 'table_billard', 'distance_round', 'joueur', 'audit_snapshot', 'audit_log', 'tournoi'];
       for (const nom of ORDRE_SUPPR) db.prepare(SUPPR[nom]).run(req.club.id);
       for (const [nom, row] of lignes) {
+        if (nom === 'tournoi') { row.categorie = normTxt187(row.categorie, 40); row.evenement = normTxt187(row.evenement, 80); } // 188: idem à l import club
         const cles = Object.keys(row);
         if (!cles.length) continue;
         db.prepare(`INSERT INTO ${nom} (${cles.map(c => `"${c}"`).join(', ')}) VALUES (${cles.map(() => '?').join(', ')})`).run(...cles.map(c => row[c]));

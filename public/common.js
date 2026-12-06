@@ -3838,6 +3838,9 @@ function t(s) {
   for (const [re, rep] of (I18N_DYN_ALL[LANG] || I18N_DYN)) if (re.test(s)) return s.replace(re, rep);
   return s;
 }
+function txt187(v) { // 188: jamais de chaîne littérale "null"/"undefined" affichée (donnée sale ou cache SW périmé -> « nullnull » à côté du nom)
+  return (typeof v === 'string' && v !== 'null' && v !== 'undefined') ? v : '';
+}
 // traduit le HTML statique au chargement : phrases completes, fragments texte, attributs
 function traduireDomStatique(root) {
   if (LANG === 'fr' || !root) return;
@@ -4157,7 +4160,7 @@ function nav(active) {
   menuDeroulant(btnTournoi19a, (drop) => {
     const choisi19a = tournoiChoisi19a();
     for (const tn of tournoisNav19a) { // 28b: statut traduit à côté du nom ; variable locale renommée pour liberer la fonction de traduction t()
-      drop.append(el('a', { href: '#', role: 'menuitem', class: tn.id === choisi19a ? 'active' : null, onclick: (e) => { e.preventDefault(); if (tn.id !== choisi19a) { try { localStorage.setItem(TOURNOI_SEL_KEY_19a(), String(tn.id)); } catch {} location.reload(); } } }, `${tn.categorie ? '[' + tn.categorie + '] ' : ''}${tn.nom} · ${t(statutTournoi128(tn).label)}`)); // 176 (badge catégorie) + 128 // 128: statut complet (dont clôturé)
+      drop.append(el('a', { href: '#', role: 'menuitem', class: tn.id === choisi19a ? 'active' : null, onclick: (e) => { e.preventDefault(); if (tn.id !== choisi19a) { try { localStorage.setItem(TOURNOI_SEL_KEY_19a(), String(tn.id)); } catch {} location.reload(); } } }, `${txt187(tn.categorie) ? '[' + txt187(tn.categorie) + '] ' : ''}${tn.nom} · ${t(statutTournoi128(tn).label)}`)); // 176 (badge catégorie) + 128 // 128: statut complet (dont clôturé)
     }
   });
   api('/api/tournois').then((r19a) => {
@@ -4167,7 +4170,7 @@ function nav(active) {
     if (tournoiChoisi19a() != null && !tournoisNav19a.some((t) => t.id === tournoiChoisi19a())) { try { localStorage.removeItem(TOURNOI_SEL_KEY_19a()); } catch {} }
     if (tournoisNav19a.length < 2 || location.pathname.startsWith('/console.html') || sansClub92) return; // 92: pas de selecteur de tournoi du club sur le hub
     const courant19a = tournoisNav19a.find((t) => t.id === tournoiChoisi19a()) || tournoisNav19a[0];
-    btnTournoi19a.textContent = (courant19a.categorie ? '[' + courant19a.categorie + '] ' : '') + (courant19a.nom || '') + ' ▾'; // 176
+    btnTournoi19a.textContent = (txt187(courant19a.categorie) ? '[' + txt187(courant19a.categorie) + '] ' : '') + (courant19a.nom || '') + ' ▾'; // 176
     btnTournoi19a.style.display = '';
   }).catch(() => {});
   // burger compte : entrees dynamiques selon l etat de connexion et le role (admin ou joueur),
