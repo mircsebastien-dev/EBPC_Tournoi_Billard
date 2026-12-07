@@ -2525,18 +2525,27 @@ app.put('/api/admin/club/prefs', requireAdmin, (req, res) => {
 });
 
 // 165b. Géocodage de l'adresse du club (auto lat/lon) — provider via env GEOCODE_PROVIDER :
-//   nominatim (défaut, gratuit, SANS clé) | google (GOOGLE_MAPS_API_KEY requis, fly secrets) | stub (tests CI, aucun réseau) | off (503)
+//   gouv (DÉFAUT depuis 189 : API Adresse data.gouv.fr, gratuite, SANS clé, codes postaux FR exacts — 31000 ne resolve plus vers Oran) |
+//   nominatim (gratuit, countrycodes=fr depuis 189) | google (GOOGLE_MAPS_API_KEY requis, fly secrets) | stub (tests CI, aucun réseau) | off (503)
 // La clé API ne quitte JAMAIS le serveur (appel server-side, jamais servie au front). La route NE touche PAS aux prefs :
 // elle renvoie { ok, provider, lat, lon, label } ; le front préremplit les champs lat/lon et c'est l'admin qui Enregistre (audit club_prefs).
 // Politique Nominatim (max 1 req/s) : rate-limit mémoire 1,1 s par club -> 429.
 const geocodeRate165 = new Map(); // clubId -> timestamp du dernier appel
-function providerGeocode165() { return String(process.env.GEOCODE_PROVIDER || 'nominatim').trim().toLowerCase(); }
+function providerGeocode165() { return String(process.env.GEOCODE_PROVIDER || 'gouv').trim().toLowerCase(); } // 189: défaut = API Adresse (gouv), CP français exacts
 function parseNominatim165(json) { // Nominatim : [{ lat: "43.6", lon: "1.4", display_name: "..." }]
   const r = Array.isArray(json) ? json[0] : null;
   if (!r) return null;
   const lat = Number(r.lat), lon = Number(r.lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   return { lat, lon, label: String(r.display_name || '').slice(0, 200) };
+}
+function parseGouv189(json) { // 189: API Adresse (data.gouv.fr) — GeoJSON { features: [{ geometry: { coordinates: [lon, lat] }, properties: { label, postcode, city } }] }
+  const f = Array.isArray(json && json.features) ? json.features[0] : null;
+  if (!f || !f.geometry || !Array.isArray(f.geometry.coordinates)) return null;
+  const lon = Number(f.geometry.coordinates[0]), lat = Number(f.geometry.coordinates[1]); // GeoJSON = [lon, lat]
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const p = f.properties || {};
+  return { lat, lon, label: String(p.label || ((p.postcode || '') + ' ' + (p.city || '')).trim()).slice(0, 200) };
 }
 function parseGoogle165(json) { // Google : { status: 'OK', results: [{ geometry: { location: { lat, lng } }, formatted_address }] }
   if (!json || json.status !== 'OK' || !Array.isArray(json.results) || !json.results[0]) return null;
@@ -2554,7 +2563,9 @@ async function geocoder165(adresse, provider) {
   if (provider === 'google' && !(process.env.GOOGLE_MAPS_API_KEY || '')) return { status: 400, error: 'GEOCODE_PROVIDER=google mais GOOGLE_MAPS_API_KEY absent (fly secrets set GOOGLE_MAPS_API_KEY=...)' };
   const url = provider === 'google'
     ? 'https://maps.googleapis.com/maps/api/geocode/json?address=' + encodeURIComponent(adresse) + '&key=' + encodeURIComponent(process.env.GOOGLE_MAPS_API_KEY || '')
-    : 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(adresse);
+    : provider === 'gouv'
+      ? 'https://api-adresse.data.gouv.fr/search/?limit=5&q=' + encodeURIComponent(adresse) // 189: API Adresse officielle, CP FR exacts
+      : 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=fr&q=' + encodeURIComponent(adresse); // 189: France uniquement
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 8000);
@@ -2562,7 +2573,7 @@ async function geocoder165(adresse, provider) {
     clearTimeout(timer);
     if (!r.ok) return { status: 502, error: 'Service de géocodage indisponible (HTTP ' + r.status + ')' };
     const json = await r.json();
-    const found = provider === 'google' ? parseGoogle165(json) : parseNominatim165(json);
+    const found = provider === 'google' ? parseGoogle165(json) : provider === 'gouv' ? parseGouv189(json) : parseNominatim165(json); // 189
     if (!found) return { status: 404, error: 'Adresse introuvable — vérifie l’adresse ou saisis lat/lon à la main' };
     return { status: 200, lat: found.lat, lon: found.lon, label: found.label };
   } catch (e) {
@@ -2585,6 +2596,91 @@ app.post('/api/admin/club/geocode', requireAdmin, async (req, res) => {
   res.json({ ok: true, provider, lat: out.lat, lon: out.lon, label: out.label });
 });
 
+
+// ---------- 190. « Disponible pour jouer » : annonces one-shot par club (créneau UTC naive + message), visibles jusqu'à la fin du créneau ----------
+const dispoRate190 = new Map(); // ip -> [timestamps], anti-spam (5 annonces / 10 min / IP)
+function normDate190(v) { // 'YYYY-MM-DD HH:MM' ou 'YYYY-MM-DDTHH:MM' (UTC naive envoyé par le front via toISOString) -> 'YYYY-MM-DD HH:MM' ou null
+  if (typeof v !== 'string') return null;
+  const m = v.trim().replace('T', ' ').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+  if (!m) return null;
+  const d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00Z');
+  if (Number.isNaN(d.getTime())) return null;
+  const p = n => String(n).padStart(2, '0');
+  const roundtrip = p(d.getUTCFullYear()) + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+  if (roundtrip !== m[1] + '-' + m[2] + '-' + m[3] + ' ' + m[4] + ':' + m[5]) return null; // ex 25:00
+  return roundtrip;
+}
+const PSEUDO_190 = /^[A-Za-z0-9_-]{2,24}$/;
+app.get('/api/dispos', (req, res) => {
+  const clubId190 = req.club ? req.club.id : clubParDefaut().id;
+  db.prepare("DELETE FROM disponibilite WHERE expire_at <= datetime('now')").run(); // 190: purge lazy à la lecture
+  const rows = db.prepare(`SELECT id, pseudo, message, debut, fin, created_at, statut, pris_par, pris_at FROM disponibilite
+    WHERE club_id = ? AND expire_at > datetime('now') ORDER BY debut ASC, id ASC`).all(clubId190);
+  res.json({ dispos: rows });
+});
+app.post('/api/dispo', (req, res) => {
+  const ip = ipClient(req);
+  const maintenant = Date.now();
+  const file = (dispoRate190.get(ip) || []).filter(ts => maintenant - ts < 10 * 60 * 1000);
+  if (file.length >= 5) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' });
+  file.push(maintenant);
+  dispoRate190.set(ip, file);
+  if (dispoRate190.size > 5000) dispoRate190.clear();
+  const clubId190 = req.club ? req.club.id : clubParDefaut().id;
+  let compteId = null, pseudo;
+  if (req.compte) { compteId = req.compte.id; pseudo = req.compte.pseudo; }
+  else {
+    pseudo = String(req.body.pseudo || '').trim();
+    if (!PSEUDO_190.test(pseudo)) return res.status(400).json({ error: 'Pseudo invalide (2-24 caractères : lettres, chiffres, _ -)' });
+  }
+  const message = String(req.body.message || '').trim().slice(0, 200);
+  const debut = normDate190(req.body.debut);
+  const fin = normDate190(req.body.fin);
+  if (!debut || !fin) return res.status(400).json({ error: 'Créneau invalide (début et fin requis, format AAAA-MM-JJ HH:MM)' });
+  const nowSql = db.prepare("SELECT datetime('now') n").get().n;
+  const dMs = new Date(debut.replace(' ', 'T') + 'Z').getTime();
+  const fMs = new Date(fin.replace(' ', 'T') + 'Z').getTime();
+  if (fin <= nowSql) return res.status(400).json({ error: 'La fin du créneau est déjà passée' });
+  if (fMs <= dMs) return res.status(400).json({ error: 'La fin doit être après le début' });
+  if (fMs > maintenant + 48 * 3600 * 1000) return res.status(400).json({ error: 'Créneau trop lointain (48 h max : annonce à court terme uniquement)' });
+  const r = db.prepare('INSERT INTO disponibilite (club_id, compte_id, pseudo, message, debut, fin, expire_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(clubId190, compteId, pseudo, message, debut, fin, fin); // expire_at = fin : jamais de périodicité
+  logAuditReq(req, 'dispo_cree', 'dispo ' + r.lastInsertRowid, null, { pseudo, debut, fin, message: message.slice(0, 80) });
+  res.status(201).json({ ok: true, dispo: { id: Number(r.lastInsertRowid), pseudo, message, debut, fin, statut: 'ouverte' } });
+});
+app.post('/api/dispo/:id/accept', (req, res) => {
+  const clubId190 = req.club ? req.club.id : clubParDefaut().id;
+  const d = db.prepare('SELECT * FROM disponibilite WHERE id = ? AND club_id = ?').get(req.params.id, clubId190);
+  if (!d) return res.status(404).json({ error: 'Annonce introuvable' });
+  const nowSql = db.prepare("SELECT datetime('now') n").get().n;
+  if (d.expire_at <= nowSql) return res.status(410).json({ error: 'Annonce expirée' });
+  if (d.statut !== 'ouverte') return res.status(409).json({ error: 'Déjà prise par ' + d.pris_par });
+  const prisPar = req.compte ? req.compte.pseudo : String(req.body.pseudo || '').trim();
+  if (!PSEUDO_190.test(prisPar)) return res.status(400).json({ error: 'Pseudo invalide (2-24 caractères : lettres, chiffres, _ -)' });
+  const r = db.prepare(`UPDATE disponibilite SET statut = 'prise', pris_par = ?, pris_at = datetime('now') WHERE id = ? AND statut = 'ouverte'`).run(prisPar, d.id);
+  if (r.changes === 0) return res.status(409).json({ error: 'Déjà prise' });
+  logAuditReq(req, 'dispo_prise', 'dispo ' + d.id, null, { par: prisPar, auteur: d.pseudo });
+  if (d.compte_id) push.notifierDispoPrise(d.compte_id, prisPar, clubId190, d.pseudo, d.debut, d.fin).catch(() => {});
+  res.json({ ok: true, dispo: { id: d.id, statut: 'prise', pris_par: prisPar } });
+});
+app.delete('/api/dispo/:id', (req, res) => {
+  const clubId190 = req.club ? req.club.id : clubParDefaut().id;
+  const d = db.prepare('SELECT * FROM disponibilite WHERE id = ? AND club_id = ?').get(req.params.id, clubId190);
+  if (!d) return res.status(404).json({ error: 'Annonce introuvable' });
+  const pseudoBody = String((req.body && req.body.pseudo) || '').trim().toLowerCase();
+  const estAuteur = req.compte ? (d.compte_id === req.compte.id) : (d.compte_id == null && d.pseudo.toLowerCase() === pseudoBody);
+  if (!estAuteur) return res.status(403).json({ error: 'Seul l auteur peut supprimer son annonce' });
+  db.prepare('DELETE FROM disponibilite WHERE id = ?').run(d.id);
+  logAuditReq(req, 'dispo_suppr', 'dispo ' + d.id, null, { pseudo: d.pseudo });
+  res.json({ ok: true });
+});
+app.delete('/api/admin/dispo/:id', requireAdmin, requireConfirmPin, (req, res) => {
+  const d = db.prepare('SELECT * FROM disponibilite WHERE id = ? AND club_id = ?').get(req.params.id, req.club.id);
+  if (!d) return res.status(404).json({ error: 'Annonce introuvable' });
+  db.prepare('DELETE FROM disponibilite WHERE id = ?').run(d.id);
+  logAuditReq(req, 'dispo_suppr_admin', 'dispo ' + d.id, null, { pseudo: d.pseudo });
+  res.json({ ok: true });
+});
 
 // 27a. News du club (page dédiée /admin-actu.html de la table de marque) : geste non sensible, PIN de l espace
 // admin requis mais aucun confirm_pin (pas de suppression de données historiques) ; texte de 1 à 500 caractères,

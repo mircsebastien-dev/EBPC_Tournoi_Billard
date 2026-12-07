@@ -453,6 +453,25 @@ if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'catego
 // 187: nettoyage au boot — jamais de chaîne littérale "null"/"undefined" (sinon « nullnull » affiché à côté du nom du tournoi sur le hub)
 db.exec("UPDATE tournoi SET categorie = '' WHERE categorie IN ('null','undefined')");
 db.exec("UPDATE tournoi SET evenement = '' WHERE evenement IN ('null','undefined')");
+
+// 190. « Disponible pour jouer » : annonce one-shot d'un joueur dans un club (créneau début/fin en UTC naive + message),
+// visible UNIQUEMENT jusqu'à la fin du créneau (expire_at = fin) — jamais de périodicité ; purge au boot et au GET.
+db.exec(`CREATE TABLE IF NOT EXISTS disponibilite (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL,
+  compte_id INTEGER,
+  pseudo TEXT NOT NULL,
+  message TEXT NOT NULL DEFAULT '',
+  debut TEXT NOT NULL,
+  fin TEXT NOT NULL,
+  expire_at TEXT NOT NULL,
+  statut TEXT NOT NULL DEFAULT 'ouverte',
+  pris_par TEXT,
+  pris_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_disponibilite_190 ON disponibilite (club_id, statut, expire_at)');
+db.exec("DELETE FROM disponibilite WHERE expire_at <= datetime('now')"); // 190: purge des annonces expirées au boot
 // 84. Mode démo du club : bac à sable dont les données sont jetables (reset réservé admin/super-admin)
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'demo'))
   db.exec('ALTER TABLE club ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');

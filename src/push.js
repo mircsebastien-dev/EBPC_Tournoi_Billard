@@ -538,4 +538,35 @@ async function notifierRappelPaiement(compteId, tournoiNom, tournoiId, clubId) {
   } catch (e) { console.error('[PUSH] notifierRappelPaiement:', e.message); return 0; }
 }
 
-module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement };
+// 190: push à l'auteur d'une annonce « disponible pour jouer » quand quelqu'un accepte
+async function notifierDispoPrise(compteId, prisPar, clubId, pseudoAuteur, debut, fin) {
+  try {
+    getVapid();
+    const club = clubId != null ? clubId : -1;
+    const subs = db.prepare(`
+      SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
+      FROM push_subscription s JOIN compte c ON c.id = s.compte_id
+      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
+      ${MUTE_CLUB_173}
+    `).all(compteId, club, club);
+    const url190 = urlClub17s('/', club);
+    const payloads = {
+      fr: JSON.stringify({ title: '🎯 Quelqu’un accepte de jouer avec toi', body: `${prisPar} a accepté ton annonce de ${pseudoAuteur} (${debut} → ${fin})`, url: url190, tag: 'dispo-prise-' + compteId }),
+      en: JSON.stringify({ title: '🎯 Someone accepted to play with you', body: `${prisPar} accepted your announcement from ${pseudoAuteur} (${debut} → ${fin})`, url: url190, tag: 'dispo-prise-' + compteId }),
+      es: JSON.stringify({ title: '🎯 Alguien acepta jugar contigo', body: `${prisPar} aceptó tu anuncio de ${pseudoAuteur} (${debut} → ${fin})`, url: url190, tag: 'dispo-prise-' + compteId }),
+      it: JSON.stringify({ title: '🎯 Qualcuno accetta di giocare con te', body: `${prisPar} ha accettato il tuo annuncio di ${pseudoAuteur} (${debut} → ${fin})`, url: url190, tag: 'dispo-prise-' + compteId }),
+      de: JSON.stringify({ title: '🎯 Jemand nimmt dein Spielangebot an', body: `${prisPar} hat deine Anzeige von ${pseudoAuteur} angenommen (${debut} → ${fin})`, url: url190, tag: 'dispo-prise-' + compteId }),
+    };
+    let n = 0;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, club));
+        n++;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint);
+      }
+    }
+    return n;
+  } catch (e) { console.error('[PUSH] notifierDispoPrise:', e.message); return 0; }
+}
+module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise };

@@ -661,11 +661,78 @@ async function initHub20a() {
 
   // 185: panneau « Joueur de la plateforme » supprimé du hub (recherche joueur toujours dispo sur /joueurs.html)
 }
+// ---------- 190. « Disponible pour jouer » : annonces one-shot du club (créneau + message), visibles jusqu'à la fin du créneau ----------
+function fmtUtc190(dh) { const d = new Date(String(dh).replace(' ', 'T') + 'Z'); const p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + 'h' + p(d.getMinutes()); }
+async function chargerDispos190() {
+  const liste = document.getElementById('liste-dispos-190');
+  if (!liste) return;
+  liste.innerHTML = '';
+  let d190;
+  try { d190 = await api('/api/dispos'); } catch (e) { liste.append(el('p', { class: 'muted small' }, e.message)); return; }
+  const dispos190 = d190.dispos || [];
+  if (!dispos190.length) { liste.append(el('p', { class: 'muted small' }, t('Aucune disponibilité ouverte pour le moment.'))); return; }
+  for (const x of dispos190) {
+    const row190 = el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' });
+    row190.append(
+      el('span', { class: 'badge en_cours' }, '🎯'),
+      el('b', {}, x.pseudo),
+      el('span', { class: 'muted small' }, fmtUtc190(x.debut) + ' → ' + fmtUtc190(x.fin)),
+      x.message ? el('span', {}, '« ' + x.message + ' »') : null,
+      x.statut === 'ouverte'
+        ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-accept-190': x.id, onclick: (e) => accepterDispo190(x.id, e.currentTarget) }, t('Accepter de jouer'))
+        : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')));
+    liste.append(row190);
+  }
+}
+async function moiPseudo190() { try { const m = await api('/api/compte/moi'); return m && m.compte ? m.compte.pseudo : null; } catch (e) { return null; } }
+const dispoUtc190 = (v) => v ? new Date(v).toISOString().slice(0, 16).replace('T', ' ') : null; // datetime-local (heure locale navigateur) -> UTC naive
+async function publierDispo190() {
+  let pseudo = await moiPseudo190();
+  if (!pseudo) pseudo = prompt(t('Ton pseudo') + ' ?');
+  if (!pseudo) return;
+  const debut = dispoUtc190(document.getElementById('dispo-debut-190').value);
+  const fin = dispoUtc190(document.getElementById('dispo-fin-190').value);
+  try {
+    await api('/api/dispo', { method: 'POST', body: JSON.stringify({ pseudo, debut, fin, message: document.getElementById('dispo-msg-190').value }) });
+    chargerDispos190();
+  } catch (e) { alert(e.message); }
+}
+async function accepterDispo190(id) {
+  let pseudo = await moiPseudo190();
+  if (!pseudo) pseudo = prompt(t('Ton pseudo') + ' ?');
+  if (!pseudo) return;
+  try {
+    await api('/api/dispo/' + id + '/accept', { method: 'POST', body: JSON.stringify({ pseudo }) });
+    chargerDispos190();
+  } catch (e) { alert(e.message); }
+}
+function panneauDispos190() {
+  const old190 = document.getElementById('panel-dispos-190');
+  if (old190) old190.remove();
+  const p190 = el('div', { class: 'panel', id: 'panel-dispos-190' });
+  p190.append(el('h2', {}, '🎯 ' + t('Disponibilités pour jouer')));
+  const now190 = new Date();
+  const p2_190 = (n) => String(n).padStart(2, '0');
+  const today190 = now190.getFullYear() + '-' + p2_190(now190.getMonth() + 1) + '-' + p2_190(now190.getDate());
+  const inpDebut190 = el('input', { id: 'dispo-debut-190', type: 'datetime-local', value: today190 + 'T18:00', style: 'max-width:180px' });
+  const inpFin190 = el('input', { id: 'dispo-fin-190', type: 'datetime-local', value: today190 + 'T23:00', style: 'max-width:180px' });
+  const inpMsg190 = el('input', { id: 'dispo-msg-190', maxlength: 200, placeholder: t('Je suis disponible à la salle de 18h à 23h pour taper les billes'), style: 'flex:1;min-width:200px' });
+  p190.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center' },
+    el('label', { class: 'muted small' }, t('De')), inpDebut190,
+    el('label', { class: 'muted small' }, t('à')), inpFin190,
+    inpMsg190,
+    el('button', { onclick: publierDispo190 }, t('Publier'))));
+  p190.append(el('div', { id: 'liste-dispos-190', style: 'margin-top:8px' }));
+  main.append(p190);
+  chargerDispos190();
+}
+
 async function init() {
   state = await api(urlEtat19a()); // 19a: suit le tournoi choisi (sélecteur du bandeau)
   render();
   renderAmisPanel();
-connecterSSE((s) => { renderAmisPanel(); state = s; render(); });
+  panneauDispos190(); // 190: disponibilités « jouer maintenant » du club
+connecterSSE((s) => { renderAmisPanel(); state = s; render(); panneauDispos190(); }); // 190
 }
 if (CLUB_EXPLICITE_20A) init(); else initHub20a();
 </script>
