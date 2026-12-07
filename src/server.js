@@ -862,6 +862,16 @@ app.get('/api/plateforme', (req, res) => {
   res.json({ clubs: clubs20a, tournois: t20a, actus: actus20a });
 });
 
+// 191: disponibilités « jouer maintenant » de TOUTE la plateforme (panneau hub + page joueurs) — annonces non expirées des clubs actifs
+app.get('/api/plateforme/dispos', (req, res) => {
+  db.prepare("DELETE FROM disponibilite WHERE expire_at <= datetime('now')").run(); // 191: purge lazy globale
+  const rows = db.prepare(`SELECT d.id, d.pseudo, d.message, d.debut, d.fin, d.created_at, d.statut, d.pris_par, c.slug AS club_slug, c.nom AS club_nom
+    FROM disponibilite d JOIN club c ON c.id = d.club_id
+    WHERE c.actif = 1 AND d.expire_at > datetime('now')
+    ORDER BY d.debut ASC, d.id ASC LIMIT 50`).all();
+  res.json({ dispos: rows });
+});
+
 // 179: géocodage PUBLIC d'une ville saisie sur le hub (« Rechercher un club ») — mêmes providers que 165b
 // (GEOCODE_PROVIDER, aucune clé exposée), rate-limit 10 recherches / 10 min / IP ; la position géocodée
 // n'est renvoyée qu'au client qui la demande (jamais stockée côté serveur).

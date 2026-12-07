@@ -642,6 +642,13 @@ async function initHub20a() {
     selRayon165));
   pGeo165.append(resGeo165);
   main.append(pGeo165);
+  // 191: panneau plateforme « Qui est dispo pour jouer ? » — annonces non expirées de tous les clubs actifs
+  const pDispo191 = el('div', { class: 'panel', id: 'panel-dispos-191' });
+  pDispo191.append(el('h2', {}, '🎯 ' + t('Qui est dispo pour jouer ?')),
+    el('div', { class: 'row', style: 'gap:8px' }, el('button', { class: 'secondary', onclick: () => chargerDispos191() }, t('Rafraîchir'))));
+  pDispo191.append(el('div', { id: 'liste-dispos-191', style: 'margin-top:8px' }));
+  main.append(pDispo191);
+  chargerDispos191();
   renderCalendrier172();
   renderFavoris172();
   renderClubs179();
@@ -725,6 +732,39 @@ function panneauDispos190() {
   p190.append(el('div', { id: 'liste-dispos-190', style: 'margin-top:8px' }));
   main.append(p190);
   chargerDispos190();
+}
+
+// ---------- 191. Disponibilités visibles sur la PLATEFORME (hub) : toutes les annonces non expirées, acceptables avec X-Club explicite ----------
+async function chargerDispos191() {
+  const liste = document.getElementById('liste-dispos-191');
+  if (!liste) return;
+  liste.innerHTML = '';
+  let d191;
+  try { d191 = await api('/api/plateforme/dispos'); } catch (e) { liste.append(el('p', { class: 'muted small' }, e.message)); return; }
+  const dispos191 = d191.dispos || [];
+  if (!dispos191.length) { liste.append(el('p', { class: 'muted small' }, t('Aucun joueur disponible pour le moment.'))); return; }
+  for (const x of dispos191) {
+    const row191 = el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' });
+    row191.append(
+      el('span', { class: 'badge en_cours' }, '🎯'),
+      el('b', {}, x.pseudo),
+      el('a', { href: '/?club=' + encodeURIComponent(x.club_slug), style: 'font-weight:700;text-decoration:none;color:inherit' }, x.club_nom),
+      el('span', { class: 'muted small' }, fmtUtc190(x.debut) + ' → ' + fmtUtc190(x.fin)),
+      x.message ? el('span', {}, '« ' + x.message + ' »') : null,
+      x.statut === 'ouverte'
+        ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-accept-191': x.id, 'data-club-191': x.club_slug, onclick: () => accepterDispo191(x.id, x.club_slug) }, t('Accepter de jouer'))
+        : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')));
+    liste.append(row191);
+  }
+}
+async function accepterDispo191(id, clubSlug) {
+  let pseudo = await moiPseudo190();
+  if (!pseudo) pseudo = prompt(t('Ton pseudo') + ' ?');
+  if (!pseudo) return;
+  try {
+    await api('/api/dispo/' + id + '/accept', { method: 'POST', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo }) });
+    chargerDispos191();
+  } catch (e) { alert(e.message); }
 }
 
 async function init() {
