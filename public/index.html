@@ -619,7 +619,37 @@ async function initHub20a() {
       }
       resGeo165.append(carte165);
     }
+    const zoneDispoGeo192 = el('div', { id: 'dispos-geo-192', style: 'margin-top:6px' });
+    resGeo165.append(zoneDispoGeo192);
+    chargerDisposGeo192();
   };
+
+  async function chargerDisposGeo192() { // 192: dispos géolocalisées — clubs avec partage_position dans le rayon (rappelé à chaque rendu geo : ville, localiser, rayon, filtre)
+    const zone = document.getElementById('dispos-geo-192');
+    if (!zone || !pos165) return;
+    zone.innerHTML = '';
+    let d192;
+    try {
+      d192 = await api('/api/plateforme/dispos?lat=' + pos165.lat + '&lon=' + pos165.lon + '&rayon=' + (Number(selRayon165.value) || 50));
+    } catch (e) { return; }
+    const dispos192 = d192.dispos || [];
+    zone.append(el('h3', { style: 'margin:14px 0 4px' }, '🎯 ' + t('Dispos près de chez toi')));
+    if (!dispos192.length) { zone.append(el('p', { class: 'muted small' }, t('Aucune dispo dans ce rayon pour le moment.'))); return; }
+    for (const x of dispos192) {
+      const row192 = el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' });
+      row192.append(
+        el('span', { class: 'badge en_cours' }, '🎯'),
+        el('b', {}, x.pseudo),
+        x.distance_km != null ? el('span', { class: 'badge', style: 'font-weight:800' }, Math.round(x.distance_km) + ' km') : null,
+        el('a', { href: '/?club=' + encodeURIComponent(x.club_slug), style: 'font-weight:700;text-decoration:none;color:inherit' }, x.club_nom),
+        el('span', { class: 'muted small' }, fmtUtc190(x.debut) + ' → ' + fmtUtc190(x.fin)),
+        x.message ? el('span', {}, '« ' + x.message + ' »') : null,
+        x.statut === 'ouverte'
+          ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-accept-192': x.id, 'data-club-192': x.club_slug, onclick: () => accepterDispo191(x.id, x.club_slug) }, t('Accepter de jouer'))
+          : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')));
+      zone.append(row192);
+    }
+  }
   const btnLoc165 = el('button', { class: 'secondary', onclick: () => {
     if (!navigator.geolocation) { resGeo165.innerHTML = ''; resGeo165.append(el('p', { class: 'muted' }, t('Géolocalisation indisponible sur ce navigateur.'))); return; }
     btnLoc165.disabled = true;

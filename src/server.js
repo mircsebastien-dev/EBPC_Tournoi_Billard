@@ -863,12 +863,37 @@ app.get('/api/plateforme', (req, res) => {
 });
 
 // 191: disponibilités « jouer maintenant » de TOUTE la plateforme (panneau hub + page joueurs) — annonces non expirées des clubs actifs
+// 192: mode géo optionnel ?lat=&lon=&rayon= (km, clamp 1-200, défaut 50) — seules les dispos des clubs avec partage_position opt-in (165)
+function distanceKmServeur192(a, b) { // 192: haversine serveur (miroir de distanceKm165 côté client), R = 6371 km
+  if (!a || !b || typeof a.lat !== 'number' || typeof a.lon !== 'number' || typeof b.lat !== 'number' || typeof b.lon !== 'number') return null;
+  const R = 6371, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
 app.get('/api/plateforme/dispos', (req, res) => {
   db.prepare("DELETE FROM disponibilite WHERE expire_at <= datetime('now')").run(); // 191: purge lazy globale
-  const rows = db.prepare(`SELECT d.id, d.pseudo, d.message, d.debut, d.fin, d.created_at, d.statut, d.pris_par, c.slug AS club_slug, c.nom AS club_nom
+  const q192 = req.query || {};
+  const latQ192 = Number(q192.lat), lonQ192 = Number(q192.lon);
+  const avecPos192 = Number.isFinite(latQ192) && Number.isFinite(lonQ192) && Math.abs(latQ192) <= 90 && Math.abs(lonQ192) <= 180;
+  const rayon192 = Math.min(200, Math.max(1, Number(q192.rayon) || 50)); // clamp 1-200 km, défaut 50
+  let rows = db.prepare(`SELECT d.id, d.club_id, d.pseudo, d.message, d.debut, d.fin, d.created_at, d.statut, d.pris_par, c.slug AS club_slug, c.nom AS club_nom
     FROM disponibilite d JOIN club c ON c.id = d.club_id
     WHERE c.actif = 1 AND d.expire_at > datetime('now')
     ORDER BY d.debut ASC, d.id ASC LIMIT 50`).all();
+  if (avecPos192) { // 192: filtre rayon + distance_km, tri distance puis début ; club sans partage_position exclu (jamais de fuite de position)
+    const pos192 = { lat: latQ192, lon: lonQ192 };
+    const themes192 = new Map();
+    rows = rows.map(r => {
+      if (!themes192.has(r.club_id)) themes192.set(r.club_id, db.prepare('SELECT theme_json FROM club WHERE id = ?').get(r.club_id));
+      const th = themeDuClub(themes192.get(r.club_id));
+      const d = (th.partager_position && typeof th.lat === 'number' && typeof th.lon === 'number') ? distanceKmServeur192(pos192, { lat: th.lat, lon: th.lon }) : null;
+      return d == null ? null : { ...r, distance_km: Math.round(d * 10) / 10, _d: d };
+    }).filter(Boolean).filter(r => r._d <= rayon192)
+      .sort((a, b) => (a._d - b._d) || (a.debut < b.debut ? -1 : 1))
+      .map(r => { const { _d, ...pub } = r; return pub; });
+  }
+  rows = rows.map(({ club_id, ...pub }) => pub); // jamais de club_id interne dans la réponse publique
   res.json({ dispos: rows });
 });
 
