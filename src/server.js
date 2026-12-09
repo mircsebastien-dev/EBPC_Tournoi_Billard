@@ -877,7 +877,7 @@ app.get('/api/plateforme/dispos', (req, res) => {
   const latQ192 = Number(q192.lat), lonQ192 = Number(q192.lon);
   const avecPos192 = Number.isFinite(latQ192) && Number.isFinite(lonQ192) && Math.abs(latQ192) <= 90 && Math.abs(lonQ192) <= 180;
   const rayon192 = Math.min(200, Math.max(1, Number(q192.rayon) || 50)); // clamp 1-200 km, défaut 50
-  let rows = db.prepare(`SELECT d.id, d.club_id, d.pseudo, d.message, d.debut, d.fin, d.created_at, d.statut, d.pris_par, c.slug AS club_slug, c.nom AS club_nom
+  let rows = db.prepare(`SELECT d.id, d.club_id, d.compte_id, d.pseudo, d.message, d.debut, d.fin, d.created_at, d.statut, d.pris_par, c.slug AS club_slug, c.nom AS club_nom
     FROM disponibilite d JOIN club c ON c.id = d.club_id
     WHERE c.actif = 1 AND d.expire_at > datetime('now')
     ORDER BY d.debut ASC, d.id ASC LIMIT 50`).all();
@@ -893,7 +893,7 @@ app.get('/api/plateforme/dispos', (req, res) => {
       .sort((a, b) => (a._d - b._d) || (a.debut < b.debut ? -1 : 1))
       .map(r => { const { _d, ...pub } = r; return pub; });
   }
-  rows = rows.map(({ club_id, ...pub }) => pub); // jamais de club_id interne dans la réponse publique
+  rows = rows.map(({ club_id, compte_id, ...pub }) => ({ ...pub, mine: !!(req.compte && compte_id === req.compte.id) })); // 193: jamais de club_id/compte_id, flag mine uniquement
   res.json({ dispos: rows });
 });
 
@@ -2649,9 +2649,9 @@ const PSEUDO_190 = /^[A-Za-z0-9_-]{2,24}$/;
 app.get('/api/dispos', (req, res) => {
   const clubId190 = req.club ? req.club.id : clubParDefaut().id;
   db.prepare("DELETE FROM disponibilite WHERE expire_at <= datetime('now')").run(); // 190: purge lazy à la lecture
-  const rows = db.prepare(`SELECT id, pseudo, message, debut, fin, created_at, statut, pris_par, pris_at FROM disponibilite
+  const rows = db.prepare(`SELECT id, compte_id, pseudo, message, debut, fin, created_at, statut, pris_par, pris_at FROM disponibilite
     WHERE club_id = ? AND expire_at > datetime('now') ORDER BY debut ASC, id ASC`).all(clubId190);
-  res.json({ dispos: rows });
+  res.json({ dispos: rows.map(({ compte_id, ...r }) => ({ ...r, mine: !!(req.compte && compte_id === req.compte.id) })) }); // 193: mine (jamais compte_id exposé)
 });
 app.post('/api/dispo', (req, res) => {
   const ip = ipClient(req);
@@ -2678,6 +2678,12 @@ app.post('/api/dispo', (req, res) => {
   if (fin <= nowSql) return res.status(400).json({ error: 'La fin du créneau est déjà passée' });
   if (fMs <= dMs) return res.status(400).json({ error: 'La fin doit être après le début' });
   if (fMs > maintenant + 48 * 3600 * 1000) return res.status(400).json({ error: 'Créneau trop lointain (48 h max : annonce à court terme uniquement)' });
+  // 193: un joueur ne peut pas être « dispo » sur deux clubs en même temps — chevauchement de créneau -> 409 (même compte OU même pseudo, tous clubs)
+  const chevauchement193 = db.prepare(`SELECT d.id, d.debut, d.fin, c.slug AS club_slug, c.nom AS club_nom FROM disponibilite d JOIN club c ON c.id = d.club_id
+    WHERE d.expire_at > datetime('now') AND d.debut < ? AND d.fin > ?
+    AND ((? IS NOT NULL AND d.compte_id = ?) OR (? IS NULL AND LOWER(d.pseudo) = LOWER(?)))`)
+    .get(fin, debut, compteId, compteId, compteId, pseudo);
+  if (chevauchement193) return res.status(409).json({ error: 'Tu as déjà une annonce sur ce créneau (' + chevauchement193.club_nom + ', ' + chevauchement193.debut + ' → ' + chevauchement193.fin + ') — supprime-la d abord', dispo: chevauchement193 });
   const r = db.prepare('INSERT INTO disponibilite (club_id, compte_id, pseudo, message, debut, fin, expire_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .run(clubId190, compteId, pseudo, message, debut, fin, fin); // expire_at = fin : jamais de périodicité
   logAuditReq(req, 'dispo_cree', 'dispo ' + r.lastInsertRowid, null, { pseudo, debut, fin, message: message.slice(0, 80) });

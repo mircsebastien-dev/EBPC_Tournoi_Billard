@@ -59,7 +59,8 @@ async function init20a() {
         x.message ? el('span', {}, '« ' + x.message + ' »') : null,
         x.statut === 'ouverte'
           ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-accept-191j': x.id, onclick: () => accepterDispo191j(x.id, x.club_slug) }, t('Accepter de jouer'))
-          : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')));
+          : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')),
+        estMoiDispo193(x) ? el('button', { class: 'secondary', title: t('Supprimer mon annonce'), style: 'padding:2px 8px;font-size:13px', 'data-del-193j': x.id, onclick: () => supprimerDispo193j(x.id, x.club_slug) }, '🗑') : null);
       listeDispo191j.append(row191);
     }
   }
@@ -73,6 +74,14 @@ async function init20a() {
     if (!pseudo) return;
     try {
       await api('/api/dispo/' + id + '/accept', { method: 'POST', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo }) });
+      chargerDispos191j();
+    } catch (e) { alert(e.message); }
+  }
+  async function supprimerDispo193j(id, clubSlug) {
+    if (!confirm(t('Supprimer cette annonce ?'))) return;
+    try {
+      await api('/api/dispo/' + id, { method: 'DELETE', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo: localStorage.getItem('ebpc_dispo_pseudo') || '' }) });
+      try { localStorage.setItem('ebpc_mes_dispos', JSON.stringify((JSON.parse(localStorage.getItem('ebpc_mes_dispos') || '[]')).filter(e => e.id !== id))); } catch (e2) {}
       chargerDispos191j();
     } catch (e) { alert(e.message); }
   }

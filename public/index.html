@@ -646,7 +646,8 @@ async function initHub20a() {
         x.message ? el('span', {}, '« ' + x.message + ' »') : null,
         x.statut === 'ouverte'
           ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-accept-192': x.id, 'data-club-192': x.club_slug, onclick: () => accepterDispo191(x.id, x.club_slug) }, t('Accepter de jouer'))
-          : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')));
+          : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')),
+      estMoiDispo193(x) ? el('button', { class: 'secondary', title: t('Supprimer mon annonce'), style: 'padding:2px 8px;font-size:13px', 'data-del-193': x.id, onclick: () => supprimerDispo193(x.id, x.club_slug) }, '🗑') : null);
       zone.append(row192);
     }
   }
@@ -717,7 +718,8 @@ async function chargerDispos190() {
       x.message ? el('span', {}, '« ' + x.message + ' »') : null,
       x.statut === 'ouverte'
         ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-accept-190': x.id, onclick: (e) => accepterDispo190(x.id, e.currentTarget) }, t('Accepter de jouer'))
-        : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')));
+        : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')),
+      estMoiDispo193(x) ? el('button', { class: 'secondary', title: t('Supprimer mon annonce'), style: 'padding:2px 8px;font-size:13px', 'data-del-193': x.id, onclick: () => supprimerDispo193(x.id, x.club_slug) }, '🗑') : null);
     liste.append(row190);
   }
 }
@@ -730,7 +732,13 @@ async function publierDispo190() {
   const debut = dispoUtc190(document.getElementById('dispo-debut-190').value);
   const fin = dispoUtc190(document.getElementById('dispo-fin-190').value);
   try {
-    await api('/api/dispo', { method: 'POST', body: JSON.stringify({ pseudo, debut, fin, message: document.getElementById('dispo-msg-190').value }) });
+    const rep193 = await api('/api/dispo', { method: 'POST', body: JSON.stringify({ pseudo, debut, fin, message: document.getElementById('dispo-msg-190').value }) });
+    try { // 193: on mémorise l annonce publiée depuis ce navigateur (bouton supprimer même en anonyme)
+      const mes = JSON.parse(localStorage.getItem('ebpc_mes_dispos') || '[]');
+      mes.push({ id: rep193.dispo.id, pseudo });
+      localStorage.setItem('ebpc_mes_dispos', JSON.stringify(mes));
+      localStorage.setItem('ebpc_dispo_pseudo', pseudo);
+    } catch (e2) {}
     chargerDispos190();
   } catch (e) { alert(e.message); }
 }
@@ -783,7 +791,8 @@ async function chargerDispos191() {
       x.message ? el('span', {}, '« ' + x.message + ' »') : null,
       x.statut === 'ouverte'
         ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-accept-191': x.id, 'data-club-191': x.club_slug, onclick: () => accepterDispo191(x.id, x.club_slug) }, t('Accepter de jouer'))
-        : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')));
+        : el('span', { class: 'badge termine' }, t('Prise par {p}').replace('{p}', x.pris_par || '')),
+      estMoiDispo193(x) ? el('button', { class: 'secondary', title: t('Supprimer mon annonce'), style: 'padding:2px 8px;font-size:13px', 'data-del-193': x.id, onclick: () => supprimerDispo193(x.id, x.club_slug) }, '🗑') : null);
     liste.append(row191);
   }
 }
@@ -795,6 +804,20 @@ async function accepterDispo191(id, clubSlug) {
     await api('/api/dispo/' + id + '/accept', { method: 'POST', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo }) });
     chargerDispos191();
   } catch (e) { alert(e.message); }
+}
+
+async function supprimerDispo193(id, clubSlug) { // 193: supprimer SON annonce (compte ou pseudo mémorisé) depuis n'importe quelle liste
+  if (!confirm(t('Supprimer cette annonce ?'))) return;
+  try {
+    await api('/api/dispo/' + id, { method: 'DELETE', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo: localStorage.getItem('ebpc_dispo_pseudo') || '' }) });
+    try { localStorage.setItem('ebpc_mes_dispos', JSON.stringify((JSON.parse(localStorage.getItem('ebpc_mes_dispos') || '[]')).filter(e => e.id !== id))); } catch (e2) {}
+    rafraichirDispos193();
+  } catch (e) { alert(e.message); }
+}
+function rafraichirDispos193() {
+  if (document.getElementById('liste-dispos-190')) chargerDispos190();
+  if (document.getElementById('liste-dispos-191')) chargerDispos191();
+  if (document.getElementById('dispos-geo-192')) chargerDisposGeo192();
 }
 
 async function init() {

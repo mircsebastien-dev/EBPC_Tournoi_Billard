@@ -575,6 +575,9 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Supprimer mon annonce": "Delete my announcement",
+  "Supprimer cette annonce ?": "Delete this announcement?",
+  "Annonce supprimée.": "Announcement deleted.",
   "Dispos près de chez toi": "Availability near you",
   "Aucune dispo dans ce rayon pour le moment.": "No availability in this radius right now.",
   "Qui est dispo pour jouer ?": "Who is available to play?",
@@ -1445,6 +1448,9 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Supprimer mon annonce": "Eliminar mi anuncio",
+  "Supprimer cette annonce ?": "¿Eliminar este anuncio?",
+  "Annonce supprimée.": "Anuncio eliminado.",
   "Dispos près de chez toi": "Disponibilidad cerca de ti",
   "Aucune dispo dans ce rayon pour le moment.": "Sin disponibilidad en este radio ahora.",
   "Qui est dispo pour jouer ?": "¿Quién está disponible para jugar?",
@@ -2315,6 +2321,9 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Supprimer mon annonce": "Elimina il mio annuncio",
+  "Supprimer cette annonce ?": "Eliminare questo annuncio?",
+  "Annonce supprimée.": "Annuncio eliminato.",
   "Dispos près de chez toi": "Disponibilità vicino a te",
   "Aucune dispo dans ce rayon pour le moment.": "Nessuna disponibilità in questo raggio ora.",
   "Qui est dispo pour jouer ?": "Chi è disponibile per giocare?",
@@ -3185,6 +3194,9 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Supprimer mon annonce": "Meine Anzeige löschen",
+  "Supprimer cette annonce ?": "Diese Anzeige löschen?",
+  "Annonce supprimée.": "Anzeige gelöscht.",
   "Dispos près de chez toi": "Verfügbarkeit in deiner Nähe",
   "Aucune dispo dans ce rayon pour le moment.": "Gerade keine Verfügbarkeit in diesem Umkreis.",
   "Qui est dispo pour jouer ?": "Wer hat gerade Lust zu spielen?",
@@ -3897,6 +3909,8 @@ function t(s) {
 function txt187(v) { // 188: jamais de chaîne littérale "null"/"undefined" affichée (donnée sale ou cache SW périmé -> « nullnull » à côté du nom)
   return (typeof v === 'string' && v !== 'null' && v !== 'undefined') ? v : '';
 }
+function mesIdsDispo193() { try { return new Set((JSON.parse(localStorage.getItem('ebpc_mes_dispos') || '[]')).map(e => e.id)); } catch (e) { return new Set(); } } // 193: annonces publiées depuis CE navigateur
+function estMoiDispo193(x) { return !!(x && (x.mine === true || mesIdsDispo193().has(x.id))); } // 193: annonce à moi (compte connecté ou publiée ici)
 // traduit le HTML statique au chargement : phrases completes, fragments texte, attributs
 function traduireDomStatique(root) {
   if (LANG === 'fr' || !root) return;
