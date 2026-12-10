@@ -125,8 +125,7 @@ function render() {
                     : null);
               })));
         }))));
-    const pFil128 = panneauFil(t);
-    if (pFil128) main.append(pFil128);
+    ajouterFil197(main, t); // 197: tant qu aucun tournoi n est lancé, on conserve le fil du dernier terminé
     return;
   }
   // 128: en vue détail avec plusieurs actifs, un lien permet de revenir à la liste
@@ -218,8 +217,7 @@ function render() {
   }
 
   // ---- Fil du tournoi (3 dernières lignes, « Voir tout » pour étendre) ----
-  const pFil = panneauFil(t);
-  if (pFil) main.append(pFil);
+  ajouterFil197(main, t); // 197: fil de l actif seulement s il est en_cours, sinon fil du dernier terminé (archive 196)
 
   // lien vers le tableau complet (rose, comme les autres liens de contenu)
   main.append(el('div', { style: 'text-align:center;margin-top:6px' },
@@ -302,9 +300,11 @@ function panneauFil(tv) {
   const rendre196 = (l, niveau) => { // 196: rend une ligne + ses réponses en thread (reply_to = cle du parent), indentées sous la ligne
     const txt = el('span', { class: 'fil-txt' });
     txt.textContent = (l.reply_to && l.auteur ? '↩ ' + l.auteur + ' : ' : '') + l.parties.map(x => t(x)).join(' ');
-    box.append(el('div', { class: 'fil-ligne' + (l.live ? ' fil-live' : '') + (niveau ? ' fil-rep-196' : ''), 'data-cle-196': l.cle || '', style: niveau ? 'margin-left:' + (12 + niveau * 16) + 'px;border-left:2px solid var(--pink-soft);padding-left:8px' : undefined },
+    const ligne197 = el('div', { class: 'fil-ligne' + (l.live ? ' fil-live' : '') + (niveau ? ' fil-rep-196' : ''), 'data-cle-196': l.cle || '', style: niveau ? 'margin-left:' + (12 + niveau * 16) + 'px;border-left:2px solid var(--pink-soft);padding-left:8px' : undefined },
       txt,
-      el('span', { class: 'fil-temps muted small' }, l.live ? t('en direct') : filAgo(l.quand))));
+      el('span', { class: 'fil-temps muted small' }, l.live ? t('en direct') : filAgo(l.quand)));
+    if (l.cle && String(l.cle).charAt(0) === 'f' && estMoiMsg197(l)) ligne197.append(el('button', { class: 'secondary', style: 'padding:0 6px;font-size:12px', 'data-del-197': l.id, title: t('Supprimer mon message'), onclick: () => supprimerMsg197(tv, l.id) }, '🗑'));
+    box.append(ligne197);
     if (peutRepondre195) { // 195: réponse inline — détection auto des joueurs du tournoi cités dans la ligne (mot entier)
       const texteLigne = l.parties.join(' ');
       const cites195 = tv.joueurs.filter(j => new RegExp('(^|[^A-Za-z0-9_-])' + String(j.pseudo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Za-z0-9_-]|$)').test(texteLigne)).slice(0, 2); // max 2 joueurs (les deux du match)
@@ -842,7 +842,14 @@ async function envoyerEncouragement194(tv, cible, texte, emoji, replyTo) { // 19
   if (!auteur) auteur = prompt(t('Ton pseudo') + ' ?');
   if (!auteur) return;
   try {
-    await api('/api/fil/encourager?tournoi_id=' + tv.tournoi.id, { method: 'POST', body: JSON.stringify({ auteur, cible_pseudo: cible, texte, emoji, reply_to: replyTo || '' }) });
+    const r197 = await api('/api/fil/encourager?tournoi_id=' + tv.tournoi.id, { method: 'POST', body: JSON.stringify({ auteur, cible_pseudo: cible, texte, emoji, reply_to: replyTo || '' }) });
+    try { // 197: on mémorise son propre message pour pouvoir le supprimer (bouton 🗑)
+      if (r197 && r197.msg && r197.msg.id != null) {
+        const ids197 = mesIdsMsg197();
+        if (!ids197.includes(r197.msg.id)) { ids197.push(r197.msg.id); localStorage.setItem('ebpc_mes_msgs', JSON.stringify(ids197.slice(-50))); }
+        localStorage.setItem('ebpc_msg_pseudo', auteur);
+      }
+    } catch {}
     render();
   } catch (e) { alert(e.message); }
 }
@@ -866,6 +873,24 @@ function basculerChoix194(btn, tv, pseudo, cleLigne) { // 195/196: « ⋯ » -> 
       prev),
     chips);
   maj();
+}
+
+function mesIdsMsg197() { try { return JSON.parse(localStorage.getItem('ebpc_mes_msgs') || '[]'); } catch { return []; } } // 197: ids des encouragements publiés depuis ce navigateur
+function estMoiMsg197(l) { // 197: flag mine (compte) OU id mémorisé + même pseudo
+  return !!(l && (l.mine || (mesIdsMsg197().includes(l.id) && (localStorage.getItem('ebpc_msg_pseudo') || '') === (l.auteur || ''))));
+}
+async function supprimerMsg197(tv, id) { // 197: l auteur supprime SON encouragement (DELETE /api/fil/msg/:id, pseudo pour les anonymes)
+  if (!confirm(t('Supprimer ce message ?'))) return;
+  try {
+    await api('/api/fil/msg/' + id, { method: 'DELETE', body: JSON.stringify({ pseudo: localStorage.getItem('ebpc_msg_pseudo') || '' }) });
+    try { localStorage.setItem('ebpc_mes_msgs', JSON.stringify(mesIdsMsg197().filter(x => x !== id))); } catch {}
+    render();
+  } catch (e) { alert(e.message); }
+}
+function ajouterFil197(mainEl, t) { // 197: fil de l actif UNIQUEMENT s il est lancé (en_cours) ; sinon (inscription ou aucun actif) on conserve le fil du dernier tournoi terminé, archivé avec l historique (196)
+  if (t && t.tournoi && t.tournoi.statut === 'en_cours') { const p = panneauFil(t); if (p) mainEl.append(p); return; }
+  mainEl.append(el('div', { id: 'fil-panneau' }));
+  chargerFilDernier();
 }
 
 async function init() {

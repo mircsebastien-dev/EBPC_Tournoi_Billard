@@ -575,6 +575,8 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Supprimer mon message": "Delete my message",
+  "Supprimer ce message ?": "Delete this message?",
   "Allez {pseudo} !": "Go {pseudo}!",
   "Bravo {pseudo} !": "Bravo {pseudo}!",
   "Bien joué {pseudo} !": "Well played {pseudo}!",
@@ -1458,6 +1460,8 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Supprimer mon message": "Eliminar mi mensaje",
+  "Supprimer ce message ?": "¿Eliminar este mensaje?",
   "Allez {pseudo} !": "¡Vamos {pseudo}!",
   "Bravo {pseudo} !": "¡Bravo {pseudo}!",
   "Bien joué {pseudo} !": "¡Bien jugado {pseudo}!",
@@ -2341,6 +2345,8 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Supprimer mon message": "Elimina il mio messaggio",
+  "Supprimer ce message ?": "Eliminare questo messaggio?",
   "Allez {pseudo} !": "Forza {pseudo}!",
   "Bravo {pseudo} !": "Bravo {pseudo}!",
   "Bien joué {pseudo} !": "Bel gioco {pseudo}!",
@@ -3224,6 +3230,8 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Supprimer mon message": "Meine Nachricht löschen",
+  "Supprimer ce message ?": "Diese Nachricht löschen?",
   "Allez {pseudo} !": "Los {pseudo}!",
   "Bravo {pseudo} !": "Bravo {pseudo}!",
   "Bien joué {pseudo} !": "Gut gespielt {pseudo}!",
@@ -4924,7 +4932,7 @@ function lignesFil(tv) {
     }
   }
   res.sort((a, b) => String(b.quand || '').localeCompare(String(a.quand || '')));
-  const U194 = (Array.isArray(tv.fil_msgs) ? tv.fil_msgs : []).map(f => ({ live: true, quand: f.created_at, parties: [f.texte], cle: 'f' + f.id, reply_to: f.reply_to || '', auteur: f.auteur_pseudo || '' })); // 194/196: encouragements ; 196: cle + reply_to + auteur -> rendus en réponses sous leur ligne (thread)
+  const U194 = (Array.isArray(tv.fil_msgs) ? tv.fil_msgs : []).map(f => ({ live: false, quand: f.created_at, parties: [f.texte], cle: 'f' + f.id, reply_to: f.reply_to || '', auteur: f.auteur_pseudo || '' })); // 194/196/197: encouragements (197: live:false -> police normale, horodatage relatif, plus de fil-live gras) ; 196: cle + reply_to + auteur -> réponses en thread
   return U194.concat(L, res);
 }
 

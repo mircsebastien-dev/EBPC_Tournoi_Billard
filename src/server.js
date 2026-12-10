@@ -591,7 +591,7 @@ function calculerStats(tournoiId) {
   };
 }
 
-function vueTournoiComplet(t) {
+function vueTournoiComplet(t, compteMoi197) { // 197: flag mine sur fil_msgs (compte courant), sans jamais exposer compte_id
   if (!t) return null;
   const joueurs = db.prepare('SELECT id, pseudo, tete_de_serie, statut, compte_id FROM joueur WHERE tournoi_id = ? ORDER BY pseudo').all(t.id);
   let matchs = db.prepare(`SELECT * FROM match WHERE tournoi_id = ? ORDER BY CASE bracket WHEN 'WB' THEN 1 WHEN 'LB' THEN 2 ELSE 3 END, tour, position`).all(t.id);
@@ -644,7 +644,7 @@ function vueTournoiComplet(t) {
     tables,
     champion,
     stats: calculerStats(t.id),
-    fil_msgs: db.prepare('SELECT id, auteur_pseudo, cible_pseudo, texte, created_at, reply_to FROM fil_msg WHERE tournoi_id = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(t.id), // 194/196: encouragements dans le fil (+ reply_to pour le thread), etat actif + /api/tournois/:id
+    fil_msgs: db.prepare('SELECT id, auteur_pseudo, compte_id, cible_pseudo, texte, created_at, reply_to FROM fil_msg WHERE tournoi_id = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(t.id).map(f197 => { const mine197 = !!(compteMoi197 && f197.compte_id === compteMoi197); return { id: f197.id, auteur_pseudo: f197.auteur_pseudo, cible_pseudo: f197.cible_pseudo, texte: f197.texte, created_at: f197.created_at, reply_to: f197.reply_to, mine: mine197 }; }), // 194/196/197: encouragements dans le fil (+ reply_to thread 196, flag mine 197 sans compte_id), etat actif + /api/tournois/:id
   };
 }
 
@@ -794,7 +794,7 @@ function etatGlobal(req) {
   if (req && req.query && req.query.tournoi_id != null && clubId != null) {
     cible19a = db.prepare("SELECT * FROM tournoi WHERE id = ? AND club_id = ? AND statut IN ('inscription', 'en_cours')").get(Number(req.query.tournoi_id), clubId);
   }
-  const actif = vueTournoiComplet(cible19a || tournoiActif(clubId));
+  const actif = vueTournoiComplet(cible19a || tournoiActif(clubId), req.compte ? req.compte.id : null); // 197: mine sur fil_msgs
   // fil du tournoi (accueil) : confrontations passées des matchs pas terminés (lignes « revanche »)
   if (actif && Array.isArray(actif.matchs)) actif.h2h = h2hPourMatchs(clubId, actif.matchs);
   return {
@@ -1082,7 +1082,7 @@ app.get('/api/tournois', (req, res) => res.json({ tournois: vueTournoiListe(req.
 app.get('/api/tournois/:id', (req, res) => {
   const t = tournoiDuClub(req, req.params.id);
   if (!t) return res.status(404).json({ error: 'Tournoi introuvable' });
-  const v = vueTournoiComplet(t);
+  const v = vueTournoiComplet(t, req.compte ? req.compte.id : null); // 197: mine sur fil_msgs
   v.h2h = h2hPourMatchs(req.club.id, v.matchs);   // fil sans tournoi actif : traces « belle / revanche » aussi sur les matchs terminés
   res.json({ tournoi: v });
 });
@@ -2764,6 +2764,26 @@ app.post('/api/fil/encourager', (req, res) => {
   if (inscrit194.compte_id) push.notifierEncourage194(inscrit194.compte_id, auteur, texte, clubId194).catch(() => {}); // push au joueur encouragé
   majEtBroadcast(); // 194: le fil est dans le payload etat -> SSE pousse aux TV / accueil / embed
   res.status(201).json({ ok: true, msg: row });
+});
+app.delete('/api/fil/msg/:id', (req, res) => { // 197: l auteur supprime SON encouragement (compte OU pseudo anonyme)
+  const clubId197 = req.club ? req.club.id : clubParDefaut().id;
+  const m = db.prepare('SELECT * FROM fil_msg WHERE id = ? AND club_id = ?').get(req.params.id, clubId197);
+  if (!m) return res.status(404).json({ error: 'Message introuvable' });
+  const pseudoBody = String((req.body && req.body.pseudo) || '').trim().toLowerCase();
+  const estAuteur = req.compte ? (m.compte_id === req.compte.id) : (m.compte_id == null && m.auteur_pseudo.toLowerCase() === pseudoBody);
+  if (!estAuteur) return res.status(403).json({ error: 'Seul l auteur peut supprimer son message' });
+  db.prepare('DELETE FROM fil_msg WHERE id = ?').run(m.id);
+  logAuditReq(req, 'fil_supprime', 'fil_msg ' + m.id, null, { auteur: m.auteur_pseudo });
+  majEtBroadcast(); // 197: le fil est dans le payload etat -> SSE pousse la suppression
+  res.json({ ok: true });
+});
+app.delete('/api/admin/fil/msg/:id', requireAdmin, requireConfirmPin, (req, res) => { // 197: modération admin du club
+  const m = db.prepare('SELECT * FROM fil_msg WHERE id = ? AND club_id = ?').get(req.params.id, req.club.id);
+  if (!m) return res.status(404).json({ error: 'Message introuvable' });
+  db.prepare('DELETE FROM fil_msg WHERE id = ?').run(m.id);
+  logAuditReq(req, 'fil_supprime_admin', 'fil_msg ' + m.id, null, { auteur: m.auteur_pseudo });
+  majEtBroadcast();
+  res.json({ ok: true });
 });
 
 
