@@ -473,7 +473,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS disponibilite (
 db.exec('CREATE INDEX IF NOT EXISTS idx_disponibilite_190 ON disponibilite (club_id, statut, expire_at)');
 db.exec("DELETE FROM disponibilite WHERE expire_at <= datetime('now')"); // 190: purge des annonces expirées au boot
 
-// 194. Encouragements des spectateurs dans le fil du tournoi (« Allez Seb ! 👏 ») — éphémère : purge à 7 jours
+// 194/196. Encouragements des spectateurs dans le fil du tournoi (« Allez Seb ! 👏 ») — archivés AVEC le tournoi (196 : plus de purge à 7 jours, purge des orphelins uniquement)
 db.exec(`CREATE TABLE IF NOT EXISTS fil_msg (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   club_id INTEGER NOT NULL,
@@ -482,10 +482,13 @@ db.exec(`CREATE TABLE IF NOT EXISTS fil_msg (
   compte_id INTEGER,
   cible_pseudo TEXT NOT NULL,
   texte TEXT NOT NULL,
+  reply_to TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`);
 db.exec('CREATE INDEX IF NOT EXISTS idx_fil_msg_194 ON fil_msg (tournoi_id, created_at)');
-db.exec("DELETE FROM fil_msg WHERE created_at < datetime('now', '-7 days')"); // 194: le fil ne garde que 7 jours
+if (!db.prepare("PRAGMA table_info(fil_msg)").all().some(c => c.name === 'reply_to'))
+  db.exec('ALTER TABLE fil_msg ADD COLUMN reply_to TEXT'); // 196: réponse à une ligne du fil (clé client, pas de FK)
+db.exec('DELETE FROM fil_msg WHERE tournoi_id NOT IN (SELECT id FROM tournoi)'); // 196: le fil est archivé avec son tournoi — purge des orphelins uniquement (plus de purge à 7 jours)
 // 84. Mode démo du club : bac à sable dont les données sont jetables (reset réservé admin/super-admin)
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'demo'))
   db.exec('ALTER TABLE club ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');

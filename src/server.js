@@ -644,7 +644,7 @@ function vueTournoiComplet(t) {
     tables,
     champion,
     stats: calculerStats(t.id),
-    fil_msgs: db.prepare('SELECT id, auteur_pseudo, cible_pseudo, texte, created_at FROM fil_msg WHERE tournoi_id = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(t.id), // 194: encouragements dans le fil (etat actif + /api/tournois/:id)
+    fil_msgs: db.prepare('SELECT id, auteur_pseudo, cible_pseudo, texte, created_at, reply_to FROM fil_msg WHERE tournoi_id = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(t.id), // 194/196: encouragements dans le fil (+ reply_to pour le thread), etat actif + /api/tournois/:id
   };
 }
 
@@ -1578,6 +1578,7 @@ function supprimerTournoiComplet(id) {
   db.prepare('DELETE FROM table_billard WHERE tournoi_id = ?').run(id);
   db.prepare('DELETE FROM distance_round WHERE tournoi_id = ?').run(id);
   db.prepare('DELETE FROM audit_snapshot WHERE tournoi_id = ?').run(id);
+  db.prepare('DELETE FROM fil_msg WHERE tournoi_id = ?').run(id); // 196: le fil est archivé avec le tournoi, supprimé avec lui
   delSetting(`alerte82_t${id}`); // 82. état des alertes du tournoi
   db.prepare('DELETE FROM tournoi WHERE id = ?').run(id);
   return t;
@@ -2754,9 +2755,11 @@ app.post('/api/fil/encourager', (req, res) => {
   const emoji = String(req.body.emoji || '').trim();
   if (emoji && !EMOJIS_FIL_194.includes(emoji)) return res.status(400).json({ error: 'Emoji non autorisé' });
   if (emoji) texte += ' ' + emoji;
-  const r = db.prepare('INSERT INTO fil_msg (club_id, tournoi_id, auteur_pseudo, compte_id, cible_pseudo, texte) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(clubId194, t194.id, auteur, compteId194, cible, texte);
-  const row = db.prepare('SELECT id, auteur_pseudo, cible_pseudo, texte, created_at FROM fil_msg WHERE id = ?').get(Number(r.lastInsertRowid));
+  const replyTo196 = String(req.body.reply_to || '').trim(); // 196: réponse à une ligne du fil (clé client champion/m<id>/f<id>/s83-*, jamais une FK)
+  if (replyTo196 && !/^[A-Za-z0-9_-]{1,40}$/.test(replyTo196)) return res.status(400).json({ error: 'reply_to invalide' });
+  const r = db.prepare('INSERT INTO fil_msg (club_id, tournoi_id, auteur_pseudo, compte_id, cible_pseudo, texte, reply_to) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(clubId194, t194.id, auteur, compteId194, cible, texte, replyTo196 || null);
+  const row = db.prepare('SELECT id, auteur_pseudo, cible_pseudo, texte, created_at, reply_to FROM fil_msg WHERE id = ?').get(Number(r.lastInsertRowid));
   logAuditReq(req, 'fil_encourage', 'fil_msg ' + r.lastInsertRowid, null, { auteur, cible, texte: texte.slice(0, 80) });
   if (inscrit194.compte_id) push.notifierEncourage194(inscrit194.compte_id, auteur, texte, clubId194).catch(() => {}); // push au joueur encouragé
   majEtBroadcast(); // 194: le fil est dans le payload etat -> SSE pousse aux TV / accueil / embed

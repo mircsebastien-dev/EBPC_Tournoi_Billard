@@ -4771,7 +4771,7 @@ function lignesFil(tv) {
   if (!tv) return [];
   const L = [];
   // champion en tête de fil : le titre du feuilleton, pas une ligne de plus dans la masse
-  if (tv.champion && tv.champion.pseudo) L.push({ live: false, quand: null, parties: [filPick(String((tv.tournoi || {}).id), [
+  if (tv.champion && tv.champion.pseudo) L.push({ live: false, quand: null, cle: 'champion', parties: [filPick(String((tv.tournoi || {}).id), [
     `🏆 ${tv.champion.pseudo} remporte le tournoi !`,
     `🏆 ${tv.champion.pseudo} soulève le trophée !`,
     `🏆 ${tv.champion.pseudo} décroche le titre !`,
@@ -4787,7 +4787,7 @@ function lignesFil(tv) {
   for (const m of (tv.matchs || [])) {
     if (m.etat === 'en_cours' && m.joueur1 && m.joueur2 && m.score1 === m.manches - 1 && m.score2 === m.manches - 1) {
       belles.add(String(m.id));
-      L.push({ live: true, quand: null, parties: [m.table != null
+      L.push({ live: true, quand: null, cle: 'm' + m.id, parties: [m.table != null
         ? filPick(String(m.id) + 'b', [
             `Suspense : ${m.joueur1.pseudo} et ${m.joueur2.pseudo} sont à la belle à la table ${m.table}`,
             `La belle ! ${m.joueur1.pseudo} et ${m.joueur2.pseudo} à la table ${m.table}`,
@@ -4843,7 +4843,7 @@ function lignesFil(tv) {
       parties.push(`${adv.pseudo} mène ${Math.max(h.v1, h.v2)}-${Math.min(h.v1, h.v2)}`);
     }
     if (m.table != null) parties.push(`· table ${m.table}`);
-    L.push({ live: true, quand: null, parties });
+    L.push({ live: true, quand: null, cle: 'm' + m.id, parties });
   }
   // 83. séries en cours : victoires consécutives dans CE tournoi (matchs finis, ordre chrono)
   const serie83 = new Map();  // joueurId -> { pseudo, n }
@@ -4863,7 +4863,7 @@ function lignesFil(tv) {
   }
   const enSerie83 = [...serie83.values()].filter(x => x.n >= 2).sort((a, b) => b.n - a.n || a.pseudo.localeCompare(b.pseudo));
   for (const x of enSerie83) {
-    L.push({ live: true, quand: null, parties: [filPick('s83-' + x.pseudo, [
+    L.push({ live: true, quand: null, cle: 's83-' + x.pseudo, parties: [filPick('s83-' + x.pseudo, [
       `🔥 ${x.pseudo} en série : ${x.n} victoires de suite`,
       `🔥 ${x.pseudo} lance une série de ${x.n} victoires`,
       `🔥 ${x.pseudo} enchaîne ${x.n} victoires d'affilée`,
@@ -4920,11 +4920,11 @@ function lignesFil(tv) {
         if (du) parties.push(du);
       }
       if (elim(m)) parties.push(`· tournoi terminé pour ${p.pseudo}`);
-      res.push({ live: false, quand: m.ended_at || null, parties });
+      res.push({ live: false, quand: m.ended_at || null, cle: 'm' + m.id, parties });
     }
   }
   res.sort((a, b) => String(b.quand || '').localeCompare(String(a.quand || '')));
-  const U194 = (Array.isArray(tv.fil_msgs) ? tv.fil_msgs : []).slice(0, 5).map(f => ({ live: true, quand: f.created_at, parties: [f.texte] })); // 194: encouragements en tête de fil, plus récents d abord
+  const U194 = (Array.isArray(tv.fil_msgs) ? tv.fil_msgs : []).map(f => ({ live: true, quand: f.created_at, parties: [f.texte], cle: 'f' + f.id, reply_to: f.reply_to || '', auteur: f.auteur_pseudo || '' })); // 194/196: encouragements ; 196: cle + reply_to + auteur -> rendus en réponses sous leur ligne (thread)
   return U194.concat(L, res);
 }
 

@@ -299,26 +299,28 @@ function panneauFil(tv) {
   box.append(el('h2', {}, 'Fil du tournoi'));
   const vis = filOuvert ? lignes : lignes.slice(0, 3);
   const peutRepondre195 = tv.tournoi && tv.tournoi.statut !== 'termine' && Array.isArray(tv.joueurs) && tv.joueurs.length > 0;
-  for (const l of vis) {
+  const rendre196 = (l, niveau) => { // 196: rend une ligne + ses réponses en thread (reply_to = cle du parent), indentées sous la ligne
     const txt = el('span', { class: 'fil-txt' });
-    txt.textContent = l.parties.map(x => t(x)).join(' ');
-    box.append(el('div', { class: 'fil-ligne' + (l.live ? ' fil-live' : '') },
+    txt.textContent = (l.reply_to && l.auteur ? '↩ ' + l.auteur + ' : ' : '') + l.parties.map(x => t(x)).join(' ');
+    box.append(el('div', { class: 'fil-ligne' + (l.live ? ' fil-live' : '') + (niveau ? ' fil-rep-196' : ''), 'data-cle-196': l.cle || '', style: niveau ? 'margin-left:' + (12 + niveau * 16) + 'px;border-left:2px solid var(--pink-soft);padding-left:8px' : undefined },
       txt,
       el('span', { class: 'fil-temps muted small' }, l.live ? t('en direct') : filAgo(l.quand))));
     if (peutRepondre195) { // 195: réponse inline — détection auto des joueurs du tournoi cités dans la ligne (mot entier)
       const texteLigne = l.parties.join(' ');
       const cites195 = tv.joueurs.filter(j => new RegExp('(^|[^A-Za-z0-9_-])' + String(j.pseudo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Za-z0-9_-]|$)').test(texteLigne)).slice(0, 2); // max 2 joueurs (les deux du match)
       if (cites195.length) {
-        const rowRep195 = el('div', { class: 'row', style: 'gap:6px;margin:2px 0 8px 14px;flex-wrap:wrap;align-items:center' });
+        const rowRep195 = el('div', { class: 'row', style: 'gap:6px;margin:2px 0 8px ' + (niveau ? 12 + niveau * 16 : 14) + 'px;flex-wrap:wrap;align-items:center', 'data-rep-196': l.cle || '' });
         for (const j of cites195) {
           rowRep195.append(
-            el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-enc-194': j.pseudo, title: t('Encourager un joueur'), onclick: () => envoyerEncouragement194(tv, j.pseudo, 'Bravo {pseudo} !', '👏') }, '👏 ' + j.pseudo),
-            el('button', { class: 'secondary', style: 'padding:2px 6px;font-size:13px', 'data-choix-194': j.pseudo, title: t('Emoji (optionnel)'), onclick: (e) => basculerChoix194(e.currentTarget, tv, j.pseudo) }, '⋯'));
+            el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-enc-194': j.pseudo, title: t('Encourager un joueur'), onclick: () => envoyerEncouragement194(tv, j.pseudo, 'Bravo {pseudo} !', '👏', l.cle) }, '👏 ' + j.pseudo),
+            el('button', { class: 'secondary', style: 'padding:2px 6px;font-size:13px', 'data-choix-194': j.pseudo, title: t('Emoji (optionnel)'), onclick: (e) => basculerChoix194(e.currentTarget, tv, j.pseudo, l.cle) }, '⋯'));
         }
         box.append(rowRep195);
       }
     }
-  }
+    for (const r of lignes) if (r.reply_to && r.reply_to === l.cle) rendre196(r, niveau + 1); // 196: réponses imbriquées sous leur parent
+  };
+  for (const l of vis) if (!l.reply_to) rendre196(l, 0); // 196: seules les lignes sans reply_to sont des racines du fil
   if (lignes.length > 3) {
     box.append(el('button', { class: 'secondary small fil-toggle', style: 'width:100%;margin-top:8px', onclick: () => { filOuvert = !filOuvert; render(); } }, filOuvert ? 'Replier' : 'Voir tout'));
   }
@@ -834,17 +836,17 @@ function rafraichirDispos193() {
   if (document.getElementById('dispos-geo-192')) chargerDisposGeo192();
 }
 
-async function envoyerEncouragement194(tv, cible, texte, emoji) { // 195: réponse inline dans le fil -> POST, puis re-rendu (SSE pousse aussi)
+async function envoyerEncouragement194(tv, cible, texte, emoji, replyTo) { // 195/196: replyTo = cle de la ligne du fil à laquelle on répond (thread)
   let auteur = null;
   try { const m = await api('/api/compte/moi'); auteur = m && m.compte ? m.compte.pseudo : null; } catch (e) {}
   if (!auteur) auteur = prompt(t('Ton pseudo') + ' ?');
   if (!auteur) return;
   try {
-    await api('/api/fil/encourager?tournoi_id=' + tv.tournoi.id, { method: 'POST', body: JSON.stringify({ auteur, cible_pseudo: cible, texte, emoji }) });
+    await api('/api/fil/encourager?tournoi_id=' + tv.tournoi.id, { method: 'POST', body: JSON.stringify({ auteur, cible_pseudo: cible, texte, emoji, reply_to: replyTo || '' }) });
     render();
   } catch (e) { alert(e.message); }
 }
-function basculerChoix194(btn, tv, pseudo) { // 195: « ⋯ » -> petit choix inline (mot + emoji + aperçu) à la place des boutons de la ligne
+function basculerChoix194(btn, tv, pseudo, cleLigne) { // 195/196: « ⋯ » -> petit choix inline (mot + emoji + aperçu) ; cleLigne = ligne répondue
   const row = btn && btn.parentNode;
   if (!row) return;
   row.innerHTML = '';
@@ -860,7 +862,7 @@ function basculerChoix194(btn, tv, pseudo) { // 195: « ⋯ » -> petit choix in
   row.append(
     el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;align-items:center;width:100%' },
       inp, emo,
-      el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-enc-envoyer-194': pseudo, onclick: () => envoyerEncouragement194(tv, pseudo, inp.value, emo.value) }, t('Encourager !')),
+      el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-enc-envoyer-194': pseudo, onclick: () => envoyerEncouragement194(tv, pseudo, inp.value, emo.value, cleLigne) }, t('Encourager !')),
       prev),
     chips);
   maj();
