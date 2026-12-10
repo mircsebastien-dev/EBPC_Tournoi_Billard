@@ -4932,7 +4932,7 @@ function lignesFil(tv) {
     }
   }
   res.sort((a, b) => String(b.quand || '').localeCompare(String(a.quand || '')));
-  const U194 = (Array.isArray(tv.fil_msgs) ? tv.fil_msgs : []).map(f => ({ live: false, quand: f.created_at, parties: [f.texte], cle: 'f' + f.id, reply_to: f.reply_to || '', auteur: f.auteur_pseudo || '' })); // 194/196/197: encouragements (197: live:false -> police normale, horodatage relatif, plus de fil-live gras) ; 196: cle + reply_to + auteur -> réponses en thread
+  const U194 = (Array.isArray(tv.fil_msgs) ? tv.fil_msgs : []).map(f => ({ live: false, quand: f.created_at, parties: [f.texte], id: f.id, cle: 'f' + f.id, reply_to: f.reply_to || '', auteur: f.auteur_pseudo || '' })); // 194/196/197/198: encouragements (197: live:false -> police normale) ; 196: cle + reply_to + auteur -> thread ; 198: id porté sur la ligne -> corbeille data-del-197 fonctionnelle
   return U194.concat(L, res);
 }
 

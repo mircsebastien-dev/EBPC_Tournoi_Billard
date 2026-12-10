@@ -876,8 +876,8 @@ function basculerChoix194(btn, tv, pseudo, cleLigne) { // 195/196: « ⋯ » -> 
 }
 
 function mesIdsMsg197() { try { return JSON.parse(localStorage.getItem('ebpc_mes_msgs') || '[]'); } catch { return []; } } // 197: ids des encouragements publiés depuis ce navigateur
-function estMoiMsg197(l) { // 197: flag mine (compte) OU id mémorisé + même pseudo
-  return !!(l && (l.mine || (mesIdsMsg197().includes(l.id) && (localStorage.getItem('ebpc_msg_pseudo') || '') === (l.auteur || ''))));
+function estMoiMsg197(l) { // 197/198: flag mine (compte) OU même pseudo mémorisé (198: aussi les messages publiés avant 197 ; le serveur vérifie l auteur -> 403 si ce n est pas lui)
+  return !!(l && l.auteur && (l.mine || (localStorage.getItem('ebpc_msg_pseudo') || '') === l.auteur));
 }
 async function supprimerMsg197(tv, id) { // 197: l auteur supprime SON encouragement (DELETE /api/fil/msg/:id, pseudo pour les anonymes)
   if (!confirm(t('Supprimer ce message ?'))) return;
