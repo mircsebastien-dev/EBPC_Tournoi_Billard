@@ -294,55 +294,33 @@ function filAgo(quand) {
 
 function panneauFil(tv) {
   const lignes = lignesFil(tv);
-  if (!lignes.length && !(tv && tv.joueurs && tv.joueurs.length)) return null; // 194: compositeur même sans ligne auto (phase inscription)
+  if (!lignes.length) return null; // 195: plus de carte compositeur -> réponses inline sous chaque ligne
   const box = el('div', { class: 'panel fil' });
   box.append(el('h2', {}, 'Fil du tournoi'));
   const vis = filOuvert ? lignes : lignes.slice(0, 3);
+  const peutRepondre195 = tv.tournoi && tv.tournoi.statut !== 'termine' && Array.isArray(tv.joueurs) && tv.joueurs.length > 0;
   for (const l of vis) {
     const txt = el('span', { class: 'fil-txt' });
     txt.textContent = l.parties.map(x => t(x)).join(' ');
     box.append(el('div', { class: 'fil-ligne' + (l.live ? ' fil-live' : '') },
       txt,
       el('span', { class: 'fil-temps muted small' }, l.live ? t('en direct') : filAgo(l.quand))));
+    if (peutRepondre195) { // 195: réponse inline — détection auto des joueurs du tournoi cités dans la ligne (mot entier)
+      const texteLigne = l.parties.join(' ');
+      const cites195 = tv.joueurs.filter(j => new RegExp('(^|[^A-Za-z0-9_-])' + String(j.pseudo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Za-z0-9_-]|$)').test(texteLigne)).slice(0, 2); // max 2 joueurs (les deux du match)
+      if (cites195.length) {
+        const rowRep195 = el('div', { class: 'row', style: 'gap:6px;margin:2px 0 8px 14px;flex-wrap:wrap;align-items:center' });
+        for (const j of cites195) {
+          rowRep195.append(
+            el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-enc-194': j.pseudo, title: t('Encourager un joueur'), onclick: () => envoyerEncouragement194(tv, j.pseudo, 'Bravo {pseudo} !', '👏') }, '👏 ' + j.pseudo),
+            el('button', { class: 'secondary', style: 'padding:2px 6px;font-size:13px', 'data-choix-194': j.pseudo, title: t('Emoji (optionnel)'), onclick: (e) => basculerChoix194(e.currentTarget, tv, j.pseudo) }, '⋯'));
+        }
+        box.append(rowRep195);
+      }
+    }
   }
   if (lignes.length > 3) {
     box.append(el('button', { class: 'secondary small fil-toggle', style: 'width:100%;margin-top:8px', onclick: () => { filOuvert = !filOuvert; render(); } }, filOuvert ? 'Replier' : 'Voir tout'));
-  }
-  if (tv.joueurs && tv.joueurs.length && tv.tournoi && tv.tournoi.statut !== 'termine') { // 194: compositeur « encourager un joueur » (fil public + push au joueur)
-    const selJ194 = el('select', { id: 'fil-joueur-194' }, tv.joueurs.map(j => el('option', { value: j.pseudo }, j.pseudo)));
-    const inpTxt194 = el('input', { id: 'fil-texte-194', maxlength: 60, value: t('Allez {pseudo} !'), style: 'flex:1 1 180px;min-width:150px' });
-    const selEmo194 = el('select', { id: 'fil-emoji-194' },
-      el('option', { value: '' }, t('Emoji (optionnel)')),
-      ...['👏', '🔥', '💪', '🎉', '🏆', '😄', '❤️'].map(e => el('option', { value: e }, e)));
-    const prev194 = el('span', { class: 'muted small', id: 'fil-prev-194' });
-    const majPrev194 = () => { prev194.textContent = inpTxt194.value.replaceAll('{pseudo}', selJ194.value || '…') + (selEmo194.value ? ' ' + selEmo194.value : ''); };
-    inpTxt194.oninput = () => majPrev194();
-    selJ194.onchange = () => majPrev194();
-    selEmo194.onchange = () => majPrev194();
-    const mots194 = ['Allez {pseudo} !', 'Bravo {pseudo} !', 'Bien joué {pseudo} !', 'Super {pseudo} !', 'Chapeau {pseudo} !', 'Félicitations {pseudo} !', 'Bien ouej {pseudo} !'];
-    box.append(el('div', { style: 'border-top:1px solid var(--line);margin-top:8px;padding-top:8px' },
-      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;align-items:center' },
-        el('b', { class: 'small' }, '👏 ' + t('Encourager un joueur') + ' :'),
-        el('label', { class: 'muted small' }, t('Joueur') + ' :'),
-        selJ194,
-        inpTxt194,
-        selEmo194,
-        el('button', { class: 'secondary', style: 'padding:4px 10px;font-size:13px', onclick: async () => {
-          let auteur194 = null;
-          try { const m194 = await api('/api/compte/moi'); auteur194 = m194 && m194.compte ? m194.compte.pseudo : null; } catch (e) {}
-          if (!auteur194) auteur194 = prompt(t('Ton pseudo') + ' ?');
-          if (!auteur194) return;
-          try {
-            await api('/api/fil/encourager?tournoi_id=' + tv.tournoi.id, { method: 'POST', body: JSON.stringify({ auteur: auteur194, cible_pseudo: selJ194.value, texte: inpTxt194.value, emoji: selEmo194.value }) });
-            inpTxt194.value = t('Allez {pseudo} !');
-            majPrev194();
-            render();
-          } catch (e) { alert(e.message); }
-        } }, t('Encourager !'))),
-      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:6px' },
-        ...mots194.map(m => el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', onclick: () => { inpTxt194.value = t(m); majPrev194(); } }, t(m)))),
-      prev194));
-    majPrev194();
   }
   return box;
 }
@@ -854,6 +832,38 @@ function rafraichirDispos193() {
   if (document.getElementById('liste-dispos-190')) chargerDispos190();
   if (document.getElementById('liste-dispos-191')) chargerDispos191();
   if (document.getElementById('dispos-geo-192')) chargerDisposGeo192();
+}
+
+async function envoyerEncouragement194(tv, cible, texte, emoji) { // 195: réponse inline dans le fil -> POST, puis re-rendu (SSE pousse aussi)
+  let auteur = null;
+  try { const m = await api('/api/compte/moi'); auteur = m && m.compte ? m.compte.pseudo : null; } catch (e) {}
+  if (!auteur) auteur = prompt(t('Ton pseudo') + ' ?');
+  if (!auteur) return;
+  try {
+    await api('/api/fil/encourager?tournoi_id=' + tv.tournoi.id, { method: 'POST', body: JSON.stringify({ auteur, cible_pseudo: cible, texte, emoji }) });
+    render();
+  } catch (e) { alert(e.message); }
+}
+function basculerChoix194(btn, tv, pseudo) { // 195: « ⋯ » -> petit choix inline (mot + emoji + aperçu) à la place des boutons de la ligne
+  const row = btn && btn.parentNode;
+  if (!row) return;
+  row.innerHTML = '';
+  const inp = el('input', { maxlength: 60, value: t('Bravo {pseudo} !'), style: 'flex:1 1 160px;min-width:140px' });
+  const emo = el('select', {}, el('option', { value: '👏' }, '👏'), ...['🔥', '💪', '🎉', '🏆', '😄', '❤️'].map(e => el('option', { value: e }, e)));
+  const prev = el('span', { class: 'muted small' });
+  const maj = () => { prev.textContent = inp.value.replaceAll('{pseudo}', pseudo) + ' ' + emo.value; };
+  inp.oninput = maj;
+  emo.onchange = maj;
+  const mots = ['Allez {pseudo} !', 'Bravo {pseudo} !', 'Bien joué {pseudo} !', 'Super {pseudo} !', 'Chapeau {pseudo} !', 'Félicitations {pseudo} !', 'Bien ouej {pseudo} !'];
+  const chips = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;width:100%;margin-top:4px' },
+    ...mots.map(m => el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:12px', onclick: () => { inp.value = t(m); maj(); } }, t(m))));
+  row.append(
+    el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;align-items:center;width:100%' },
+      inp, emo,
+      el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-enc-envoyer-194': pseudo, onclick: () => envoyerEncouragement194(tv, pseudo, inp.value, emo.value) }, t('Encourager !')),
+      prev),
+    chips);
+  maj();
 }
 
 async function init() {
