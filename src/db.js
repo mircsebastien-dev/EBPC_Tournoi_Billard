@@ -472,6 +472,20 @@ db.exec(`CREATE TABLE IF NOT EXISTS disponibilite (
 )`);
 db.exec('CREATE INDEX IF NOT EXISTS idx_disponibilite_190 ON disponibilite (club_id, statut, expire_at)');
 db.exec("DELETE FROM disponibilite WHERE expire_at <= datetime('now')"); // 190: purge des annonces expirées au boot
+
+// 194. Encouragements des spectateurs dans le fil du tournoi (« Allez Seb ! 👏 ») — éphémère : purge à 7 jours
+db.exec(`CREATE TABLE IF NOT EXISTS fil_msg (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL,
+  tournoi_id INTEGER NOT NULL,
+  auteur_pseudo TEXT NOT NULL,
+  compte_id INTEGER,
+  cible_pseudo TEXT NOT NULL,
+  texte TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_fil_msg_194 ON fil_msg (tournoi_id, created_at)');
+db.exec("DELETE FROM fil_msg WHERE created_at < datetime('now', '-7 days')"); // 194: le fil ne garde que 7 jours
 // 84. Mode démo du club : bac à sable dont les données sont jetables (reset réservé admin/super-admin)
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'demo'))
   db.exec('ALTER TABLE club ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');

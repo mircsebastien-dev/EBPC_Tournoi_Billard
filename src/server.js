@@ -644,6 +644,7 @@ function vueTournoiComplet(t) {
     tables,
     champion,
     stats: calculerStats(t.id),
+    fil_msgs: db.prepare('SELECT id, auteur_pseudo, cible_pseudo, texte, created_at FROM fil_msg WHERE tournoi_id = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(t.id), // 194: encouragements dans le fil (etat actif + /api/tournois/:id)
   };
 }
 
@@ -2722,6 +2723,47 @@ app.delete('/api/admin/dispo/:id', requireAdmin, requireConfirmPin, (req, res) =
   logAuditReq(req, 'dispo_suppr_admin', 'dispo ' + d.id, null, { pseudo: d.pseudo });
   res.json({ ok: true });
 });
+
+// ---------- 194. Encouragements dans le fil du tournoi (« Allez Seb ! 👏 ») ----------
+const filRate194 = new Map(); // ip -> [timestamps], 10 messages / 10 min / IP
+const EMOJIS_FIL_194 = ['👏', '🔥', '💪', '🎉', '🏆', '😄', '❤️'];
+app.post('/api/fil/encourager', (req, res) => {
+  const ip = ipClient(req);
+  const maintenant = Date.now();
+  const file = (filRate194.get(ip) || []).filter(ts => maintenant - ts < 10 * 60 * 1000);
+  if (file.length >= 10) return res.status(429).json({ error: 'Trop de messages, réessaie dans 10 min' });
+  file.push(maintenant);
+  filRate194.set(ip, file);
+  if (filRate194.size > 5000) filRate194.clear();
+  const clubId194 = req.club ? req.club.id : clubParDefaut().id;
+  const t194 = (req.query.tournoi_id ? db.prepare("SELECT * FROM tournoi WHERE id = ? AND club_id = ? AND statut IN ('inscription','en_cours')").get(Number(req.query.tournoi_id), clubId194) : null) || tournoiActif(clubId194);
+  if (!t194) return res.status(409).json({ error: 'Aucun tournoi actif dans ce club' });
+  let auteur, compteId194 = null;
+  if (req.compte) { compteId194 = req.compte.id; auteur = req.compte.pseudo; }
+  else {
+    auteur = String(req.body.auteur || '').trim();
+    if (!/^[A-Za-z0-9_-]{2,24}$/.test(auteur)) return res.status(400).json({ error: 'Pseudo invalide (2-24 caractères : lettres, chiffres, _ -)' });
+  }
+  const cible = String(req.body.cible_pseudo || '').trim();
+  const inscrit194 = db.prepare('SELECT id, compte_id FROM joueur WHERE tournoi_id = ? AND LOWER(pseudo) = LOWER(?)').get(t194.id, cible);
+  if (!inscrit194) return res.status(400).json({ error: 'Ce joueur n est pas inscrit à ce tournoi' });
+  let texte = String(req.body.texte || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (!texte) return res.status(400).json({ error: 'Message vide' });
+  if (!texte.includes('{pseudo}')) texte += (texte.endsWith('!') ? ' {pseudo}' : ' {pseudo} !'); // personnalisation auto avec le nom du joueur
+  texte = texte.replaceAll('{pseudo}', cible).slice(0, 80);
+  const emoji = String(req.body.emoji || '').trim();
+  if (emoji && !EMOJIS_FIL_194.includes(emoji)) return res.status(400).json({ error: 'Emoji non autorisé' });
+  if (emoji) texte += ' ' + emoji;
+  const r = db.prepare('INSERT INTO fil_msg (club_id, tournoi_id, auteur_pseudo, compte_id, cible_pseudo, texte) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(clubId194, t194.id, auteur, compteId194, cible, texte);
+  const row = db.prepare('SELECT id, auteur_pseudo, cible_pseudo, texte, created_at FROM fil_msg WHERE id = ?').get(Number(r.lastInsertRowid));
+  logAuditReq(req, 'fil_encourage', 'fil_msg ' + r.lastInsertRowid, null, { auteur, cible, texte: texte.slice(0, 80) });
+  if (inscrit194.compte_id) push.notifierEncourage194(inscrit194.compte_id, auteur, texte, clubId194).catch(() => {}); // push au joueur encouragé
+  majEtBroadcast(); // 194: le fil est dans le payload etat -> SSE pousse aux TV / accueil / embed
+  res.status(201).json({ ok: true, msg: row });
+});
+
+
 
 // 27a. News du club (page dédiée /admin-actu.html de la table de marque) : geste non sensible, PIN de l espace
 // admin requis mais aucun confirm_pin (pas de suppression de données historiques) ; texte de 1 à 500 caractères,

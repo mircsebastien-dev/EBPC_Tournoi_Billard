@@ -569,4 +569,35 @@ async function notifierDispoPrise(compteId, prisPar, clubId, pseudoAuteur, debut
     return n;
   } catch (e) { console.error('[PUSH] notifierDispoPrise:', e.message); return 0; }
 }
-module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise };
+// 194: push au joueur encouragé dans le fil du tournoi (« Allez Seb ! 👏 »)
+async function notifierEncourage194(compteId, auteur, texte, clubId) {
+  try {
+    getVapid();
+    const club = clubId != null ? clubId : -1;
+    const subs = db.prepare(`
+      SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
+      FROM push_subscription s JOIN compte c ON c.id = s.compte_id
+      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
+      ${MUTE_CLUB_173}
+    `).all(compteId, club, club);
+    const url194 = urlClub17s('/', club);
+    const payloads = {
+      fr: JSON.stringify({ title: '👏 On t’encourage !', body: `${auteur} : « ${texte} »`, url: url194, tag: 'fil-encourage-' + compteId }),
+      en: JSON.stringify({ title: '👏 Cheering for you!', body: `${auteur}: "${texte}"`, url: url194, tag: 'fil-encourage-' + compteId }),
+      es: JSON.stringify({ title: '👏 ¡Te animan!', body: `${auteur}: « ${texte} »`, url: url194, tag: 'fil-encourage-' + compteId }),
+      it: JSON.stringify({ title: '👏 Ti fanno il tifo!', body: `${auteur}: « ${texte} »`, url: url194, tag: 'fil-encourage-' + compteId }),
+      de: JSON.stringify({ title: '👏 Man feuert dich an!', body: `${auteur}: „${texte}“`, url: url194, tag: 'fil-encourage-' + compteId }),
+    };
+    let n = 0;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, club));
+        n++;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint);
+      }
+    }
+    return n;
+  } catch (e) { console.error('[PUSH] notifierEncourage194:', e.message); return 0; }
+}
+module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194 };

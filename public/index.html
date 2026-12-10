@@ -294,7 +294,7 @@ function filAgo(quand) {
 
 function panneauFil(tv) {
   const lignes = lignesFil(tv);
-  if (!lignes.length) return null;
+  if (!lignes.length && !(tv && tv.joueurs && tv.joueurs.length)) return null; // 194: compositeur même sans ligne auto (phase inscription)
   const box = el('div', { class: 'panel fil' });
   box.append(el('h2', {}, 'Fil du tournoi'));
   const vis = filOuvert ? lignes : lignes.slice(0, 3);
@@ -307,6 +307,42 @@ function panneauFil(tv) {
   }
   if (lignes.length > 3) {
     box.append(el('button', { class: 'secondary small fil-toggle', style: 'width:100%;margin-top:8px', onclick: () => { filOuvert = !filOuvert; render(); } }, filOuvert ? 'Replier' : 'Voir tout'));
+  }
+  if (tv.joueurs && tv.joueurs.length && tv.tournoi && tv.tournoi.statut !== 'termine') { // 194: compositeur « encourager un joueur » (fil public + push au joueur)
+    const selJ194 = el('select', { id: 'fil-joueur-194' }, tv.joueurs.map(j => el('option', { value: j.pseudo }, j.pseudo)));
+    const inpTxt194 = el('input', { id: 'fil-texte-194', maxlength: 60, value: t('Allez {pseudo} !'), style: 'flex:1 1 180px;min-width:150px' });
+    const selEmo194 = el('select', { id: 'fil-emoji-194' },
+      el('option', { value: '' }, t('Emoji (optionnel)')),
+      ...['👏', '🔥', '💪', '🎉', '🏆', '😄', '❤️'].map(e => el('option', { value: e }, e)));
+    const prev194 = el('span', { class: 'muted small', id: 'fil-prev-194' });
+    const majPrev194 = () => { prev194.textContent = inpTxt194.value.replaceAll('{pseudo}', selJ194.value || '…') + (selEmo194.value ? ' ' + selEmo194.value : ''); };
+    inpTxt194.oninput = () => majPrev194();
+    selJ194.onchange = () => majPrev194();
+    selEmo194.onchange = () => majPrev194();
+    const mots194 = ['Allez {pseudo} !', 'Bravo {pseudo} !', 'Bien joué {pseudo} !', 'Super {pseudo} !', 'Chapeau {pseudo} !', 'Félicitations {pseudo} !', 'Bien ouej {pseudo} !'];
+    box.append(el('div', { style: 'border-top:1px solid var(--line);margin-top:8px;padding-top:8px' },
+      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;align-items:center' },
+        el('b', { class: 'small' }, '👏 ' + t('Encourager un joueur') + ' :'),
+        el('label', { class: 'muted small' }, t('Joueur') + ' :'),
+        selJ194,
+        inpTxt194,
+        selEmo194,
+        el('button', { class: 'secondary', style: 'padding:4px 10px;font-size:13px', onclick: async () => {
+          let auteur194 = null;
+          try { const m194 = await api('/api/compte/moi'); auteur194 = m194 && m194.compte ? m194.compte.pseudo : null; } catch (e) {}
+          if (!auteur194) auteur194 = prompt(t('Ton pseudo') + ' ?');
+          if (!auteur194) return;
+          try {
+            await api('/api/fil/encourager?tournoi_id=' + tv.tournoi.id, { method: 'POST', body: JSON.stringify({ auteur: auteur194, cible_pseudo: selJ194.value, texte: inpTxt194.value, emoji: selEmo194.value }) });
+            inpTxt194.value = t('Allez {pseudo} !');
+            majPrev194();
+            render();
+          } catch (e) { alert(e.message); }
+        } }, t('Encourager !'))),
+      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:6px' },
+        ...mots194.map(m => el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', onclick: () => { inpTxt194.value = t(m); majPrev194(); } }, t(m)))),
+      prev194));
+    majPrev194();
   }
   return box;
 }
