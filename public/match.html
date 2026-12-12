@@ -35,6 +35,8 @@ const params = new URLSearchParams(location.search);
   document.getElementById('nav').append(nav(''));
 })();
 const matchId = Number(params.get('id'));
+const REF199 = params.get('ref') || ''; // 199: lien arbitre du match (token secret dans l'URL)
+let refOk199 = false;
 const joueurId = Number(params.get('joueur')) || Number(localStorage.getItem('ebpc_joueur_id') || 0);
 let state = null;
 const main = document.getElementById('main');
@@ -104,6 +106,7 @@ function render() {
     m.etat === 'pret' ? el('p', { class: 'muted', style: 'text-align:center' }, 'La table de marque va lancer le match…') : null,
     !moi && m.etat !== 'termine' ? el('p', { class: 'muted small', style: 'text-align:center' }, 'Consultation seule — tu ne joues pas ce match.') : null);
   main.append(carte);
+  if (REF199) main.append(panneauArbitre199(m)); // 199: panneau arbitre si ?ref= présent
 }
 
 function pseudoDe(targetId) {
@@ -164,6 +167,28 @@ function envoyerAvecConfirm(targetId, plus, isRunout, kind, pseudo) {
   return envoyer(targetId, true, isRunout, kind);
 }
 
+function panneauArbitre199(m) { // 199: panneau arbitre sur la card match quand ?ref= est présent
+  const box = el('div', { class: 'panel', id: 'panel-arbitre-199' });
+  box.append(el('h2', {}, '🔗 ' + t('Mode arbitre')));
+  if (!refOk199) { box.append(el('p', { class: 'muted' }, t('Lien arbitre invalide pour ce match.'))); return box; }
+  const appel199 = (p, body) => api(p + '?ref=' + encodeURIComponent(REF199), { method: 'POST', body: JSON.stringify(body || {}) }).then(() => location.reload()).catch(e => alert(e.message));
+  const tables199 = (state && state.actif && Array.isArray(state.actif.tables)) ? state.actif.tables : [];
+  const selT199 = el('select', { style: 'max-width:140px' }, ...tables199.map(tb => el('option', { value: tb.id }, '🎱 ' + tb.numero)));
+  const row199 = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center' });
+  if (m.etat === 'pret') row199.append(el('button', { onclick: () => appel199(`/api/admin/match/${m.id}/lancer`, { table_id: selT199.value ? Number(selT199.value) : null }) }, '▶ ' + t('Lancer le match')));
+  if (m.etat === 'pret' || m.etat === 'en_cours') row199.append(selT199, el('button', { class: 'secondary', onclick: () => appel199(`/api/admin/match/${m.id}/table`, { table_id: selT199.value ? Number(selT199.value) : null }) }, '🎱 ' + t('Changer de table')));
+  if (m.etat === 'en_cours') {
+    if (m.score1 === 0 && m.score2 === 0) row199.append(el('button', { class: 'secondary', onclick: () => appel199(`/api/admin/match/${m.id}/suspendre`, {}) }, '⏸ ' + t('Suspendre')));
+    if (m.joueur1) row199.append(el('button', { class: 'danger', onclick: () => { if (confirm(t('Forfait de') + ' ' + m.joueur1.pseudo + ' ?')) appel199(`/api/admin/match/${m.id}/forfait`, { joueur_id: m.joueur1.id }); } }, t('Forfait de') + ' ' + m.joueur1.pseudo));
+    if (m.joueur2) row199.append(el('button', { class: 'danger', onclick: () => { if (confirm(t('Forfait de') + ' ' + m.joueur2.pseudo + ' ?')) appel199(`/api/admin/match/${m.id}/forfait`, { joueur_id: m.joueur2.id }); } }, t('Forfait de') + ' ' + m.joueur2.pseudo));
+    row199.append(el('button', { class: 'secondary', onclick: () => { const s1 = prompt(t('Score') + ' ' + (m.joueur1 ? m.joueur1.pseudo : '?'), String(m.score1)); const s2 = prompt(t('Score') + ' ' + (m.joueur2 ? m.joueur2.pseudo : '?'), String(m.score2)); if (s1 != null && s2 != null) appel199(`/api/admin/match/${m.id}/correction`, { score1: Number(s1) || 0, score2: Number(s2) || 0, manches: m.manches, motif: 'arbitre' }); } }, '✏️ ' + t('Corriger le score')));
+  }
+  if (m.etat === 'termine' || m.etat === 'forfait') row199.append(el('button', { class: 'secondary', onclick: () => { if (confirm(t('Rouvrir le match') + ' ?')) appel199(`/api/admin/match/${m.id}/rouvrir`, {}); } }, '↩ ' + t('Rouvrir le match')));
+  box.append(row199);
+  box.append(el('p', { class: 'muted small', style: 'margin-top:8px' }, t('Ce lien secret permet de gérer ce match sans le code du club.')));
+  return box;
+}
+
 async function init() {
   try { state = await api(urlEtat19a()); } // 19a: suit le tournoi choisi (sélecteur du bandeau)
   catch (e) {
@@ -174,6 +199,10 @@ async function init() {
       return;
     }
     throw e;
+  }
+  if (REF199) { // 199: vérifie le lien arbitre -> panneau arbitre affiché seulement si valide
+    try { await api('/api/match/' + matchId + '/arbitre?ref=' + encodeURIComponent(REF199)); refOk199 = true; }
+    catch (e) { refOk199 = false; }
   }
   render();
   connecterSSE((s) => { state = s; render(); });

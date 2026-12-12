@@ -1991,7 +1991,46 @@ app.post('/api/admin/tirage', requireAdmin, (req, res) => {
   res.json({ ok: true, ...etatGlobal(req) });
 });
 
-app.post('/api/admin/match/:id/lancer', requireAdmin, (req, res) => {
+// ---------- 199. Lien arbitre du match (ROADMAP 6) : ?ref=<token> ouvre les opérations admin de CE match sans PIN club ----------
+function tokenRef199() { return crypto.randomBytes(18).toString('base64url'); } // 24 car URL-safe, secret
+function refTokenMatch199(m) { // 199: token généré à la création (bracket) ou à la demande ici
+  if (!m.ref_token) { const tk = tokenRef199(); db.prepare('UPDATE match SET ref_token = ? WHERE id = ?').run(tk, m.id); return tk; }
+  return m.ref_token;
+}
+function requireAdminOuRef199(req, res, next) { // 199: ref valide -> opérations du match sans PIN ; sinon requireAdmin classique
+  const ref = String(req.query.ref || (req.body && req.body.ref) || '').trim();
+  if (ref) {
+    const m = matchDuClub(req, req.params.id);
+    if (!m) return res.status(404).json({ error: 'Match introuvable' });
+    if (m.ref_token !== ref) return res.status(403).json({ error: 'Lien arbitre invalide pour ce match' });
+    req.viaRef199 = true; // auteur null dans l'audit (comme un PIN), la route est tracée quand même
+    return next();
+  }
+  return requireAdmin(req, res, next);
+}
+app.get('/api/match/:id/arbitre', (req, res) => { // 199: vérif publique du lien (le token EST le secret) -> match.html affiche le panneau arbitre
+  const m = matchDuClub(req, req.params.id);
+  if (!m) return res.status(404).json({ error: 'Match introuvable' });
+  const ref = String(req.query.ref || '').trim();
+  if (!ref || m.ref_token !== ref) return res.status(403).json({ error: 'Lien arbitre invalide' });
+  res.json({ ok: true, match: vueMatch(m) });
+});
+app.get('/api/admin/match/:id/referee', requireAdmin, (req, res) => { // 199: lien arbitre du match, à partager à la personne de table
+  const m = matchDuClub(req, req.params.id);
+  if (!m) return res.status(404).json({ error: 'Match introuvable' });
+  const tk = refTokenMatch199(m);
+  res.json({ ok: true, url: `/match.html?id=${m.id}&club=${req.club.slug}&ref=${tk}` });
+});
+app.post('/api/admin/match/:id/referee/regenerer', requireAdmin, (req, res) => { // 199: nouveau lien, l'ancien est invalidé
+  const m = matchDuClub(req, req.params.id);
+  if (!m) return res.status(404).json({ error: 'Match introuvable' });
+  const tk = tokenRef199();
+  db.prepare('UPDATE match SET ref_token = ? WHERE id = ?').run(tk, m.id);
+  logAuditReq(req, 'ref_match_regenere', 'match ' + m.id, null, {});
+  res.json({ ok: true, url: `/match.html?id=${m.id}&club=${req.club.slug}&ref=${tk}` });
+});
+
+app.post('/api/admin/match/:id/lancer', requireAdminOuRef199, (req, res) => {
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const tableId = req.body.table_id != null ? Number(req.body.table_id) : null;
   const m = M.lancerMatch(Number(req.params.id), tableId);
@@ -2015,7 +2054,7 @@ app.post('/api/admin/match/:id/lancer', requireAdmin, (req, res) => {
 
 
 
-app.post('/api/admin/match/:id/joueurs', requireAdmin, (req, res) => {
+app.post('/api/admin/match/:id/joueurs', requireAdminOuRef199, (req, res) => {
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const j1 = req.body.joueur1_id == null || req.body.joueur1_id === '' ? null : Number(req.body.joueur1_id);
   const j2 = req.body.joueur2_id == null || req.body.joueur2_id === '' ? null : Number(req.body.joueur2_id);
@@ -2025,7 +2064,7 @@ app.post('/api/admin/match/:id/joueurs', requireAdmin, (req, res) => {
   res.json({ ok: true, match: vueMatch(m) });
 });
 
-app.post('/api/admin/match/:id/table', requireAdmin, (req, res) => {
+app.post('/api/admin/match/:id/table', requireAdminOuRef199, (req, res) => {
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const m = M.setTableAdmin(Number(req.params.id), req.body.table_id == null ? null : Number(req.body.table_id));
   logAuditReq(req, 'match_table_change', `match #${req.params.id} -> table ${req.body.table_id}`, null, {});
@@ -2033,7 +2072,7 @@ app.post('/api/admin/match/:id/table', requireAdmin, (req, res) => {
   res.json({ ok: true, match: vueMatch(m) });
 });
 
-app.post('/api/admin/match/:id/correction', requireAdmin, (req, res) => {
+app.post('/api/admin/match/:id/correction', requireAdminOuRef199, (req, res) => {
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const { score1, score2, manches, motif } = req.body;
   const m = M.corrigerScore(Number(req.params.id), Number(score1) || 0, Number(score2) || 0, Number(manches) || 3, motif || '', auteurAdmin(req));
@@ -2041,7 +2080,7 @@ app.post('/api/admin/match/:id/correction', requireAdmin, (req, res) => {
   res.json({ ok: true, match: vueMatch(m) });
 });
 
-app.post('/api/admin/match/:id/rouvrir', requireAdmin, (req, res) => {
+app.post('/api/admin/match/:id/rouvrir', requireAdminOuRef199, (req, res) => {
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const m = M.rouvrirMatch(Number(req.params.id));
   logAuditReq(req, 'rouvrir_match', `match ${m.id}`, null, { etat: 'en_cours' });
@@ -2050,7 +2089,7 @@ app.post('/api/admin/match/:id/rouvrir', requireAdmin, (req, res) => {
 });
 
 // 23b: suspendre un match lancé à 0 manche jouée (repasse pret, table libérée, relançable plus tard)
-app.post('/api/admin/match/:id/suspendre', requireAdmin, (req, res) => {
+app.post('/api/admin/match/:id/suspendre', requireAdminOuRef199, (req, res) => {
   const lc = matchDuClub(req, req.params.id);
   if (!lc) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const m = M.suspendreMatch(Number(req.params.id));
@@ -2059,7 +2098,7 @@ app.post('/api/admin/match/:id/suspendre', requireAdmin, (req, res) => {
   res.json({ ok: true, match: vueMatch(m) });
 });
 
-app.post('/api/admin/match/:id/forfait', requireAdmin, (req, res) => {
+app.post('/api/admin/match/:id/forfait', requireAdminOuRef199, (req, res) => {
   const mid = Number(req.params.id);
   const m0 = matchDuClub(req, mid);
   if (!m0) return res.status(404).json({ error: "Match introuvable" }); // isolation club
@@ -2301,7 +2340,7 @@ app.delete('/api/admin/compte/:id', requireAdmin, requireGestionCompte, requireC
   res.json({ ok: true });
 });
 
-app.get('/api/admin/match/:id/events', requireAdmin, (req, res) => {
+app.get('/api/admin/match/:id/events', requireAdminOuRef199, (req, res) => {
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   res.json({ events: M.listerEvents(Number(req.params.id)) });
 });

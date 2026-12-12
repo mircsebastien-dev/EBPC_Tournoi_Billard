@@ -489,6 +489,10 @@ db.exec('CREATE INDEX IF NOT EXISTS idx_fil_msg_194 ON fil_msg (tournoi_id, crea
 if (!db.prepare("PRAGMA table_info(fil_msg)").all().some(c => c.name === 'reply_to'))
   db.exec('ALTER TABLE fil_msg ADD COLUMN reply_to TEXT'); // 196: réponse à une ligne du fil (clé client, pas de FK)
 db.exec('DELETE FROM fil_msg WHERE tournoi_id NOT IN (SELECT id FROM tournoi)'); // 196: le fil est archivé avec son tournoi — purge des orphelins uniquement (plus de purge à 7 jours)
+
+// 199. Lien arbitre du match (ROADMAP 6) : token secret par match, jamais exposé dans les payloads publics
+if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'ref_token'))
+  db.exec('ALTER TABLE match ADD COLUMN ref_token TEXT');
 // 84. Mode démo du club : bac à sable dont les données sont jetables (reset réservé admin/super-admin)
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'demo'))
   db.exec('ALTER TABLE club ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');

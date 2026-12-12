@@ -787,6 +787,23 @@ function renderTournoi(t) {
           catch (e) { prompt('Copie le lien du match :', url); }
         } catch (e) { alert(e.message); }
       } }, '🔗 Partager le match')),
+      el('div', { style: 'margin:12px 0' }, el('button', { class: 'secondary', style: 'width:100%', onclick: async () => { // 199: lien arbitre du match (secret : gère CE match sans le PIN du club)
+        try {
+          const r = await adminApi(`/api/admin/match/${m.id}/referee`);
+          const url = location.origin + r.url;
+          try { await navigator.clipboard.writeText(url); alert(t('Lien arbitre copié !') + '\n\n' + url); }
+          catch (e) { prompt(t('Copier le lien arbitre') + ' :', url); }
+        } catch (e) { alert(e.message); }
+      } }, '🔗 ' + t('Lien arbitre du match'))),
+      el('div', { style: 'margin:12px 0' }, el('button', { class: 'secondary', style: 'width:100%', onclick: async () => { // 199: régénère le lien (l'ancien est invalidé)
+        if (!confirmer(t('Régénérer le lien arbitre (ancien lien invalidé) ?'))) return;
+        try {
+          const r = await adminApi(`/api/admin/match/${m.id}/referee/regenerer`, { method: 'POST', body: '{}' });
+          const url = location.origin + r.url;
+          try { await navigator.clipboard.writeText(url); alert(t('Lien arbitre copié !') + '\n\n' + url); }
+          catch (e) { prompt(t('Copier le lien arbitre') + ' :', url); }
+        } catch (e) { alert(e.message); }
+      } }, '🔗 ' + t('Régénérer le lien arbitre'))),
       el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, el('button', { class: 'secondary', onclick: fermer }, 'Fermer'))));
     overlay.addEventListener('click', (e) => { if (e.target === overlay) fermer(); });
     document.addEventListener('keydown', surEchap); // 28c: Échap ferme aussi la modale
