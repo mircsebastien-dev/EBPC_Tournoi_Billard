@@ -500,6 +500,8 @@ if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'quotas_js
   db.exec('ALTER TABLE club ADD COLUMN quotas_json TEXT'); // 37. quotas du club (JSON, null = quotas par défaut = illimité)
 if (!db.prepare("PRAGMA table_info(compte)").all().some(c => c.name === 'actif'))
   db.exec('ALTER TABLE compte ADD COLUMN actif INTEGER NOT NULL DEFAULT 1'); // 37. modération plateforme : 0 = suspendu (sessions invalidées, connexion refusée)
+if (!db.prepare("PRAGMA table_info(compte)").all().some(c => c.name === 'profil_json'))
+  db.exec('ALTER TABLE compte ADD COLUMN profil_json TEXT'); // 200 (ROADMAP 96): fiche publique optionnelle {club, pays, cuescore}, opt-in RGPD
 if (!db.prepare("PRAGMA table_info(audit_log)").all().some(c => c.name === 'club_id'))
   db.exec('ALTER TABLE audit_log ADD COLUMN club_id INTEGER REFERENCES club(id)');
 if (!db.prepare("PRAGMA table_info(audit_snapshot)").all().some(c => c.name === 'club_id'))

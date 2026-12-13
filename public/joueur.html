@@ -34,6 +34,21 @@ async function init() {
         el('span', { class: 'chip' }, `❌ ${s.perdus} perdus`),
         s.enCours ? el('span', { class: 'chip' }, `🔴 ${s.enCours} en cours`) : null,
         el('span', { class: 'chip' }, `📊 ${s.winrate}% victoires`))));
+    // 200 (ROADMAP 96) : profil public optionnel (champs renseignés uniquement) ; club rendu en puce-lien si ça matche un club plateforme
+    try {
+      const pr200 = await api(`/api/joueur/${id}/profil`);
+      const p200 = pr200.profil || {};
+      if (p200.club || p200.pays || p200.cuescore) {
+        const clubs200 = await api('/api/clubs').then(r => r.clubs || r || []).catch(() => []);
+        const mc200 = p200.club ? clubs200.find(c => String(c.nom || '').toLowerCase() === String(p200.club).toLowerCase() || String(c.slug || '') === String(p200.club).toLowerCase()) : null;
+        main.append(el('div', { class: 'panel', id: 'panel-profil-public-200', style: 'text-align:center' },
+          el('h2', {}, '🌐 ' + t('Profil public')),
+          el('div', { class: 'row', style: 'justify-content:center;gap:10px;flex-wrap:wrap' },
+            p200.club ? el('span', { class: 'chip' }, mc200 ? el('a', { href: '/?club=' + encodeURIComponent(mc200.slug), style: 'color:inherit;text-decoration:none' }, '🎱 ' + p200.club) : '🎱 ' + p200.club) : null,
+            p200.pays ? el('span', { class: 'chip' }, '🌍 ' + p200.pays) : null,
+            p200.cuescore ? el('a', { class: 'chip', href: p200.cuescore, target: '_blank', rel: 'noopener noreferrer', style: 'color:var(--pink-soft)' }, '🏆 CueScore ↗') : null)));
+      }
+    } catch (e) {}
     main.append(el('div', { class: 'panel' },
       el('h2', {}, '📈 Statistiques'),
       el('div', { class: 'row', style: 'flex-wrap:wrap;gap:10px' },

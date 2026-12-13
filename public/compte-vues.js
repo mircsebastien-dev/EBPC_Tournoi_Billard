@@ -4,7 +4,7 @@
 // Dependances : common.js (el, api, LANG, themeActuel, basculerTheme, matchCard) ; push-client.js pour vueParametres.
 
 async function vueParametres(main) {
-  const { compte, prefs, clubs, push_tous_clubs } = await api('/api/compte/moi'); // 173: + clubs + push_tous_clubs
+  const { compte, prefs, clubs, push_tous_clubs, profil } = await api('/api/compte/moi'); // 173: + clubs + push_tous_clubs ; 200 (ROADMAP 96): + profil fiche publique
   // panneau parametres : theme clair/sombre (preferences locales, disponibles meme sans compte) ;
   // interrupteur 0-1 aligne (grille .pref-row) : 0 = sombre (defaut) / 1 = clair ; la langue se choisit dans le bandeau (liste deroulante FR/EN)
   const majSwTheme = () => { const on = themeActuel() === 'light'; swTheme.className = 'toggle-mini' + (on ? ' on' : ''); swTheme.setAttribute('aria-pressed', on ? 'true' : 'false'); };
@@ -69,6 +69,26 @@ async function vueParametres(main) {
         catch (err) { e.target.checked = !actif; alert(err.message); }
       } })),
   ].filter(Boolean));
+
+  // 200 (ROADMAP 96) : panneau « Ma fiche publique » (champs optionnels, opt-in RGPD)
+  if (compte) {
+    const p200 = profil || {};
+    const inpClub200 = el('input', { id: 'profil-club-200', maxlength: 60, value: p200.club || '', placeholder: 'Ex. Le 147 Toulouse', style: 'width:100%' });
+    const inpPays200 = el('input', { id: 'profil-pays-200', maxlength: 40, value: p200.pays || '', placeholder: 'FR', style: 'width:100%' });
+    const inpCue200 = el('input', { id: 'profil-cuescore-200', maxlength: 200, value: p200.cuescore || '', placeholder: 'https://cuescore.com/...', style: 'width:100%' });
+    main.append(el('div', { class: 'panel', id: 'panel-profil-200', style: 'max-width:420px;margin:20px auto' },
+      el('h2', {}, '🌐 ' + t('Ma fiche publique')),
+      el('p', { class: 'muted small' }, t('Champs optionnels, visibles par tous sur ta fiche joueur.html — modifiables ou supprimables ici à tout moment (RGPD).')),
+      el('div', { class: 'small muted', style: 'margin-top:8px' }, t('Club (ta salle habituelle)')), inpClub200,
+      el('div', { class: 'small muted', style: 'margin-top:8px' }, t('Pays')), inpPays200,
+      el('div', { class: 'small muted', style: 'margin-top:8px' }, t('Lien CueScore')), inpCue200,
+      el('div', { style: 'margin-top:10px' }, el('button', { id: 'profil-save-200', style: 'width:100%', onclick: async () => {
+        try {
+          await api('/api/compte/profil', { method: 'PUT', body: JSON.stringify({ club: inpClub200.value, pays: inpPays200.value, cuescore: inpCue200.value }) });
+          alert(t('Fiche publique enregistrée !'));
+        } catch (e) { alert(e.message); }
+      } }, t('Enregistrer')))));
+  }
 }
 
 async function vueAmis(main) {

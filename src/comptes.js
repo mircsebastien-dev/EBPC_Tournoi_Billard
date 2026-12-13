@@ -344,7 +344,28 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
       },
       clubs: clubsMoi173, // 173: mes clubs (toggles par club dans parametres)
       push_tous_clubs: subsPush173.length > 0 && subsPush173.every(s => s.club_id === null), // 173: abonnement "tous mes clubs"
+      profil: parseProfil200(db.prepare('SELECT profil_json FROM compte WHERE id = ?').get(req.compte.id)), // 200 (ROADMAP 96): fiche publique optionnelle {club, pays, cuescore} (la session ne charge pas profil_json)
     });
+  });
+
+  // 200 (ROADMAP 96). Fiche publique optionnelle du compte (opt-in RGPD) : profil_json {club, pays, cuescore}
+  function parseProfil200(row) {
+    try { const p = JSON.parse(row && row.profil_json || '{}'); return { club: String(p.club || ''), pays: String(p.pays || ''), cuescore: String(p.cuescore || '') }; }
+    catch { return { club: '', pays: '', cuescore: '' }; }
+  }
+  app.put('/api/compte/profil', (req, res) => {
+    if (!req.compte) return res.status(401).json({ error: 'Compte requis' });
+    const club = String(req.body.club || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    const pays = String(req.body.pays || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    let cuescore = String(req.body.cuescore || '').trim().slice(0, 200);
+    if (cuescore) {
+      let u200;
+      try { u200 = new URL(cuescore); } catch { return res.status(400).json({ error: 'Lien CueScore invalide (URL http(s) attendue)' }); }
+      if (u200.protocol !== 'https:' && u200.protocol !== 'http:') return res.status(400).json({ error: 'Lien CueScore invalide (http/https uniquement)' });
+      cuescore = u200.toString().slice(0, 200);
+    }
+    db.prepare('UPDATE compte SET profil_json = ? WHERE id = ?').run(JSON.stringify({ club, pays, cuescore }), req.compte.id); // pas d'audit : donnée perso (comme les prefs, RGPD)
+    res.json({ ok: true, profil: { club, pays, cuescore } });
   });
   // 181: « Mes matchs » du hub — matchs terminés/forfaits du compte sur TOUTE la plateforme, paginés (10/page par défaut)
   app.get('/api/compte/moi/matchs/historique', (req, res) => { // 182: /historique pour ne PAS masquer la route mes-matchs.html (vueMatch)

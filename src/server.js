@@ -3657,6 +3657,24 @@ app.post('/api/match/:id/runout', (req, res) => {
   res.json({ ok: true, match: vueMatch(m) });
 });
 
+// 200 (ROADMAP 96). Profil public de la fiche joueur : champs opt-in non vides uniquement ; joueur sans compte -> null
+app.get('/api/joueur/:id/profil', (req, res) => {
+  if (!joueurDuClub(req, req.params.id)) return res.status(404).json({ error: 'Joueur introuvable' });
+  const j = db.prepare('SELECT compte_id FROM joueur WHERE id = ?').get(Number(req.params.id));
+  if (!j || !j.compte_id) return res.json({ profil: null });
+  const c = db.prepare('SELECT profil_json FROM compte WHERE id = ?').get(j.compte_id);
+  let out = null;
+  try {
+    const p = JSON.parse((c && c.profil_json) || '{}');
+    out = {};
+    if (p.club) out.club = String(p.club);
+    if (p.pays) out.pays = String(p.pays);
+    if (p.cuescore) out.cuescore = String(p.cuescore);
+    if (!Object.keys(out).length) out = null;
+  } catch { out = null; }
+  res.json({ profil: out });
+});
+
 app.get('/api/joueur/:id/stats', (req, res) => {
   if (!joueurDuClub(req, req.params.id)) return res.status(404).json({ error: "Joueur introuvable" }); // isolation club
   const id = Number(req.params.id);
