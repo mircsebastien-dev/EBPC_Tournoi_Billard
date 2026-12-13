@@ -4347,9 +4347,11 @@ function aviserClubInconnu17r(slug) {
 })();
 
 async function api(path, opts = {}) {
+  // 211: ...opts AVANT headers: sinon un opts.headers (ex: X-HL-Id pose par apiHorsLigne) ecrasait
+  // tout le merge et X-Club partait -> mutations sans club -> 404 « Match introuvable » hors club par defaut
   const appel17h = () => fetch(API + path, {
-    headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...clubHeaders(), ...(opts.headers || {}) },
     ...opts,
+    headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...clubHeaders(), ...(opts.headers || {}) },
   });
   let res = await appel17h();
   if (res.status === 404) {
@@ -5003,8 +5005,8 @@ async function estAdmin110() { // 110: admin = PIN en memoire OU compte connecte
 async function adminCall(path, opts = {}) {
   const pin = localStorage.getItem('ebpc_admin_pin') || '';
   const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', ...(typeof LANG !== 'undefined' && LANG && LANG !== 'fr' ? { 'X-Lang': LANG } : {}), ...(pin ? { 'X-Admin-Pin': pin } : {}) },
-    ...opts,
+    ...opts, // 211: avant headers (meme bug que api(): opts.headers ecrasait X-Admin-Pin)
+    headers: { 'Content-Type': 'application/json', ...(typeof LANG !== 'undefined' && LANG && LANG !== 'fr' ? { 'X-Lang': LANG } : {}), ...(pin ? { 'X-Admin-Pin': pin } : {}), ...((opts && opts.headers) || {}) },
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) { localStorage.removeItem('ebpc_admin_pin'); throw new Error('PIN invalide — reconnecte-toi dans l\'admin'); }

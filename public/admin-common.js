@@ -36,7 +36,7 @@ function adminHeaders(extra = {}) {
 }
 
 async function adminApi(path, opts = {}) {
-  const appel17h = () => fetch(path, { headers: adminHeaders(), ...opts });
+  const appel17h = () => fetch(path, { ...opts, headers: { ...adminHeaders(), ...(opts.headers || {}) } }); // 211: merge des headers (...opts d'abord, sinon X-Admin-Pin/X-Club perdaient)
   let res = await appel17h();
   if (res.status === 404) {
     const data404 = await res.json().catch(() => ({}));
