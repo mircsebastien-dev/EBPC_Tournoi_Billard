@@ -172,6 +172,8 @@ function renderCreer() {
       el('div', {}, el('label', { for: 'nbtables' }, 'Tables'), el('input', { id: 'nbtables', type: 'number', value: 8, min: 1, max: 64 })),
       el('div', { style: 'flex:1 1 170px' }, el('label', { for: 'zone' }, '🎯 Zone de tables'), el('input', { id: 'zone', placeholder: 'ex : 1-4 ou 5-8 (vide = toutes)', maxlength: 60 })),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'tds', type: 'checkbox', class: 'toggle-mini' }), 'Têtes de série')),
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'rating-off', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Compte pour le rating ELO (officiel)')), // 202
+      el('div', { style: 'flex:0 0 150px' }, el('label', { for: 'rating-min' }, 'ELO min (0 = ouvert)'), el('input', { id: 'rating-min', type: 'number', value: 0, min: 0, max: 3000 })), // 202
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'auto', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Ajuster auto la taille au nombre de payés')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'notifpush', type: 'checkbox', class: 'toggle-mini', checked: '' }), '🔔 Notif push « inscriptions ouvertes »')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'consolante', type: 'checkbox', class: 'toggle-mini' }), '🎮 Consolante auto')),
@@ -213,6 +215,7 @@ function renderCreer() {
         date_heure: val('dateheure'), lieu: val('lieu'), zone_tables: val('zone'), notif_push: document.getElementById('notifpush').checked,
         evenement: val('evenement'), categorie: val('categorie'), // 176 (ROADMAP 138)
         consolante: document.getElementById('consolante').checked, consolante_tours: Number(val('consolante-tours')),
+        rating_officiel: document.getElementById('rating-off').checked, rating_min: Number(val('rating-min')), // 202
       })});
     } catch (e) { alert(e.message); }
   }
@@ -258,6 +261,8 @@ function ouvrirCreation19c(t) { // modale (même pattern que 17y/24a) : la saisi
       el('div', {}, el('label', { for: 'nbtables' }, 'Tables'), el('input', { id: 'nbtables', type: 'number', value: 8, min: 1, max: 64 })),
       el('div', { style: 'flex:1 1 170px' }, el('label', { for: 'zone' }, '🎯 Zone de tables'), el('input', { id: 'zone', placeholder: 'ex : 1-4 ou 5-8 (vide = toutes)', maxlength: 60 })),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'tds', type: 'checkbox', class: 'toggle-mini' }), 'Têtes de série')),
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'rating-off', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Compte pour le rating ELO (officiel)')), // 202
+      el('div', { style: 'flex:0 0 150px' }, el('label', { for: 'rating-min' }, 'ELO min (0 = ouvert)'), el('input', { id: 'rating-min', type: 'number', value: 0, min: 0, max: 3000 })), // 202
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'auto', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Ajuster auto la taille au nombre de payés')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'notifpush', type: 'checkbox', class: 'toggle-mini', checked: '' }), '🔔 Notif push « inscriptions ouvertes »')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'consolante', type: 'checkbox', class: 'toggle-mini' }), '🎮 Consolante auto')),
@@ -303,6 +308,7 @@ async function creerParallele19c() {
       date_heure: val('dateheure'), lieu: val('lieu'), zone_tables: val('zone'), notif_push: document.getElementById('notifpush').checked,
         evenement: val('evenement'), categorie: val('categorie'), // 176 (ROADMAP 138)
       consolante: document.getElementById('consolante').checked, consolante_tours: Number(val('consolante-tours')),
+      rating_officiel: document.getElementById('rating-off').checked, rating_min: Number(val('rating-min')), // 202
     })});
     const nouveau = rep && rep.actif && rep.actif.tournoi ? Number(rep.actif.tournoi.id) : null;
     if (nouveau) { try { localStorage.setItem(TOURNOI_SEL_KEY_19a(), String(nouveau)); } catch {} } // 19c: le sélecteur du bandeau pilote le NOUVEAU tournoi
@@ -365,6 +371,8 @@ function renderInscriptions(t) {
       el('div', { style: 'flex:1 1 200px' }, el('label', { for: 'edit-evenement' }, '🎪 Événement (multi-catégories, optionnel)'), el('input', { id: 'edit-evenement', value: tn.evenement || '', maxlength: 80, placeholder: 'ex : Grand Prix de printemps' })),
       el('div', { style: 'flex:1 1 140px' }, el('label', { for: 'edit-categorie' }, '🏷 Catégorie'), el('input', { id: 'edit-categorie', value: tn.categorie || '', maxlength: 40, list: 'cats-138', placeholder: 'ex : U23' })),
       el('div', { style: 'flex:0 0 190px' }, el('label', { for: 'edit-zone' }, '🎯 Zone de tables'), el('input', { id: 'edit-zone', value: tn.zone_tables || '', maxlength: 60, placeholder: 'ex : 1-4 ou 5-8 (vide = toutes)' })),
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'edit-rating-off', type: 'checkbox', class: 'toggle-mini', ...(tn.rating_officiel ? { checked: '' } : {}) }), 'Compte pour le rating ELO (officiel)')), // 202
+      el('div', { style: 'flex:0 0 150px' }, el('label', { for: 'edit-rating-min' }, 'ELO min (0 = ouvert)'), el('input', { id: 'edit-rating-min', type: 'number', value: tn.rating_min || 0, min: 0, max: 3000 })), // 202
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: majInfos }, 'Enregistrer date/lieu'))),
     el('div', { class: 'row' },
       el('div', {}, el('label', { for: 'pseudo' }, 'Pseudo'), el('input', { id: 'pseudo', maxlength: 40, placeholder: 'Nouveau joueur', autocomplete: 'off', disabled: tn.inscriptions_cloturees ? '' : null })), // 128
@@ -412,6 +420,7 @@ function renderInscriptions(t) {
       await adminApi('/api/admin/tournoi', { method: 'PUT', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, 
         nom: tn.nom, tetes_de_serie: tn.tetes_de_serie, nb_tables: tn.nb_tables, ajustement_auto: tn.ajustement_auto,
         date_heure: val('edit-dateheure'), lieu: val('edit-lieu'), zone_tables: val('edit-zone'), evenement: val('edit-evenement'), categorie: val('edit-categorie'), // 176
+        rating_officiel: document.getElementById('edit-rating-off').checked, rating_min: Number(val('edit-rating-min')), // 202
       })) });
     } catch (e) { alert(e.message); }
   }

@@ -454,6 +454,13 @@ if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'catego
 db.exec("UPDATE tournoi SET categorie = '' WHERE categorie IN ('null','undefined')");
 db.exec("UPDATE tournoi SET evenement = '' WHERE evenement IN ('null','undefined')");
 
+// 202 (ROADMAP 101): ELO optionnel par tournoi — rating_officiel = 0 -> tournoi amical (aucun ELO),
+// rating_min > 0 -> inscription restreinte (compte requis + ELO >= min)
+if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'rating_officiel'))
+  db.exec('ALTER TABLE tournoi ADD COLUMN rating_officiel INTEGER NOT NULL DEFAULT 1');
+if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'rating_min'))
+  db.exec('ALTER TABLE tournoi ADD COLUMN rating_min INTEGER NOT NULL DEFAULT 0');
+
 // 190. « Disponible pour jouer » : annonce one-shot d'un joueur dans un club (créneau début/fin en UTC naive + message),
 // visible UNIQUEMENT jusqu'à la fin du créneau (expire_at = fin) — jamais de périodicité ; purge au boot et au GET.
 db.exec(`CREATE TABLE IF NOT EXISTS disponibilite (

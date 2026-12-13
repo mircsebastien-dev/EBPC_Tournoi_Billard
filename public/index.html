@@ -105,6 +105,7 @@ function render() {
             return el('a', { href: '/?tournoi_id=' + a.id, class: 'tournoi-lien-128', style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:var(--text)' },
               el('b', {}, a.nom),
               txt187(a.categorie) ? el('span', { class: 'badge' }, txt187(a.categorie)) : null, // 188
+              !a.rating_officiel ? el('span', { class: 'badge' }, globalThis.t('Amical (hors ELO)')) : (a.rating_min ? el('span', { class: 'badge' }, 'ELO ≥ ' + a.rating_min) : null), // 202
               el('span', { class: 'badge ' + st128.cls }, st128.label));
           }
           // 177: un ÉVÉNEMENT = plusieurs catégories -> panneau avec bouton "S'inscrire" par catégorie (1 clic)
@@ -119,6 +120,7 @@ function render() {
                   el('a', { href: '/?tournoi_id=' + a.id, style: 'text-decoration:none;color:inherit;display:flex;gap:8px;align-items:center;flex:1;min-width:0' },
                     el('span', { class: 'badge' }, txt187(a.categorie) || 'Open'), // 188
                     el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, a.nom),
+                    !a.rating_officiel ? el('span', { class: 'badge' }, globalThis.t('Amical (hors ELO)')) : (a.rating_min ? el('span', { class: 'badge' }, 'ELO ≥ ' + a.rating_min) : null), // 202
                     el('span', { class: 'badge ' + st128.cls }, st128.label)),
                   a.statut === 'inscription'
                     ? el('button', { class: 'secondary', style: 'padding:4px 10px;font-size:13px;flex:0 0 auto', 'data-insc-177': a.id, onclick: (e) => inscrireRapide177(a, e.currentTarget) }, globalThis.t("S'inscrire"))

@@ -547,6 +547,8 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     if (t.statut !== 'inscription') return res.status(409).json({ error: 'Les inscriptions sont fermées (tournoi lancé)' });
     if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Les inscriptions sont clôturées — en attente du tirage au sort' }); // 128
     if (t.taille && t.nb_inscrits >= t.taille) return res.status(409).json({ error: 'Tournoi complet' });
+    const errR202b = require('./matchs').verifRatingMin202(t, req.compte.id); // 202 (ROADMAP 101): tournoi à rating restreint -> ELO min requis
+    if (errR202b) return res.status(409).json({ error: errR202b });
     const q37 = quotasClub(req.club); // 37. quota de joueurs du club, tous tournois confondus (0 = illimité)
     if (q37.joueurs > 0 && req.club) {
       const nJ37 = db.prepare('SELECT COUNT(*) c FROM joueur j JOIN tournoi t2 ON t2.id = j.tournoi_id WHERE t2.club_id = ?').get(req.club.id).c;

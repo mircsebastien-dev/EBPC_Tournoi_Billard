@@ -28,8 +28,11 @@ function syncElo200(matchId) {
       db.prepare('UPDATE compte SET elo = elo - ? WHERE id = ?').run(e.da, e.a);
       db.prepare('UPDATE compte SET elo = elo - ? WHERE id = ?').run(e.db, e.b);
       db.prepare('UPDATE match SET elo_json = NULL WHERE id = ?').run(row.id);
-    } catch {}
-  }
+      } catch {}
+    }
+  // 202 (ROADMAP 101): tournoi amical (rating_officiel = 0) -> aucun ELO ; le revert ci-dessus reste actif (rouvrir/correction)
+  const t202 = db.prepare('SELECT rating_officiel FROM tournoi WHERE id = ?').get(row.tournoi_id);
+  if (t202 && !t202.rating_officiel) return;
   if (!((row.etat === 'termine' || row.etat === 'forfait') && row.gagnant_id != null)) return;
   const j1 = row.joueur1_id ? joueurById(row.joueur1_id) : null;
   const j2 = row.joueur2_id ? joueurById(row.joueur2_id) : null;
@@ -46,6 +49,18 @@ function syncElo200(matchId) {
   db.prepare('UPDATE compte SET elo = elo + ? WHERE id = ?').run(da, winJ.compte_id);
   db.prepare('UPDATE compte SET elo = elo + ? WHERE id = ?').run(dbb, loseJ.compte_id);
   db.prepare('UPDATE match SET elo_json = ? WHERE id = ?').run(JSON.stringify({ a: winJ.compte_id, b: loseJ.compte_id, da, db: dbb }), row.id);
+}
+
+// 202 (ROADMAP 101). Tournoi à rating restreint (tournoi.rating_min > 0) : inscription réservée aux comptes dont
+// l'ELO atteint le seuil. Renvoie null si OK, sinon le message d'erreur (409 côté appelant).
+function verifRatingMin202(t, compteId) {
+  const min202 = t && t.rating_min != null ? Number(t.rating_min) : 0;
+  if (!min202 || min202 <= 0) return null;
+  if (compteId == null) return 'Tournoi restreint : crée un compte (pseudo + email + mot de passe) pour t’inscrire';
+  const c202 = db.prepare('SELECT elo FROM compte WHERE id = ?').get(compteId);
+  const elo202 = c202 && typeof c202.elo === 'number' ? c202.elo : 1200;
+  if (elo202 < min202) return `ELO insuffisant pour ce tournoi restreint (minimum ${min202}, ton ELO actuel : ${elo202})`;
+  return null;
 }
 
 function joueurById(id) {
@@ -705,6 +720,7 @@ module.exports = { listerEvents, supprimerEventAdmin, eviterRematchF, eviterRema
   terminerMatch,
   declarerManche,
   syncElo200,
+  verifRatingMin202,
   retirerManche,
   lancerMatch,
   corrigerScore,

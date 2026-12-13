@@ -801,7 +801,7 @@ function etatGlobal(req) {
     actif,
     historique: vueTournoiListe(clubId).filter(t => t.statut === 'termine'),
     club: req && req.club ? { id: req.club.id, slug: req.club.slug, nom: req.club.nom, accent: themeDuClub(req.club).accent, demo: !!req.club.demo } : null, // 84: mode démo exposé au front
-    actifs: clubId == null ? [] : db.prepare("SELECT id, nom, statut, inscriptions_cloturees, categorie, evenement FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours') ORDER BY id DESC").all(clubId), // 19a + 128: tournois ouverts du club (sélecteur du bandeau, liste accueil)
+    actifs: clubId == null ? [] : db.prepare("SELECT id, nom, statut, inscriptions_cloturees, categorie, evenement, rating_officiel, rating_min FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours') ORDER BY id DESC").all(clubId), // 19a + 128: tournois ouverts du club (sélecteur du bandeau, liste accueil)
     auto: getSetting('auto_on') === '1',
     alertes: alertes82Seui(), // 82. alertes table de marque (push admins club)
     table_pref: getSetting('table_pref') || '',
@@ -1371,7 +1371,7 @@ function normTxt187(v, max) { // 187: normalise un champ texte libre — jamais 
   return (s === 'null' || s === 'undefined') ? '' : s;
 }
 function insererTournoi176(club, body) { // 176/177: cœur de création d'un tournoi (POST /api/admin/tournoi = 1 tournoi ; POST /api/admin/evenement = 1 tournoi PAR catégorie)
-  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie } = body;
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min } = body;
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
   const ev176 = normTxt187(evenement, 80); // 187
   const cat176 = normTxt187(categorie, 40);
@@ -1397,6 +1397,9 @@ function insererTournoi176(club, body) { // 176/177: cœur de création d'un tou
     if (consTours81 > bracket.log2int(Number(taille)) - 1) throw httpError(400, `Trop de tours de consolante pour une taille de ${taille} (max ${bracket.log2int(Number(taille)) - 1})` );
   }
   const nbTables19d = Math.max(1, Number(nb_tables) || 8);
+  // 202 (ROADMAP 101): ELO optionnel par tournoi (défaut = officiel) + seuil ELO min (0 = ouvert à tous)
+  const rOff202 = rating_officiel === false ? 0 : 1;
+  const rMin202 = Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0)));
   if (nbTables19d > MAX_TABLES) throw httpError(400, `Trop de tables : ${MAX_TABLES} max par tournoi (reçu ${nbTables19d})` ); // 118
   let zoneSave19d = null;
   if (body.zone_tables != null && typeof body.zone_tables !== 'string') {
@@ -1418,9 +1421,9 @@ function insererTournoi176(club, body) { // 176/177: cœur de création d'un tou
   const th17j = themeDuClub(club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
   const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
   const info = db.prepare(`
-    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
-  `).run(club.id, nom || ('Tournoi ' + club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176);
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(club.id, nom || ('Tournoi ' + club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202);
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
   for (let i = 1; i <= t.nb_tables; i++) {
     db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
@@ -1476,7 +1479,7 @@ app.post('/api/admin/evenement', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
-  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie } = req.body;
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min } = req.body;
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
   const ev176 = normTxt187(evenement, 80); // 187
   const cat176 = normTxt187(categorie, 40);
@@ -1502,6 +1505,9 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
     if (consTours81 > bracket.log2int(Number(taille)) - 1) return res.status(400).json({ error: `Trop de tours de consolante pour une taille de ${taille} (max ${bracket.log2int(Number(taille)) - 1})` });
   }
   const nbTables19d = Math.max(1, Number(nb_tables) || 8);
+  // 202 (ROADMAP 101): ELO optionnel par tournoi (défaut = officiel) + seuil ELO min (0 = ouvert à tous)
+  const rOff202 = rating_officiel === false ? 0 : 1;
+  const rMin202 = Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0)));
   if (nbTables19d > MAX_TABLES) return res.status(400).json({ error: `Trop de tables : ${MAX_TABLES} max par tournoi (reçu ${nbTables19d})` }); // 118
   let zoneSave19d = null;
   if (req.body.zone_tables != null && typeof req.body.zone_tables !== 'string') {
@@ -1523,9 +1529,9 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   const th17j = themeDuClub(req.club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
   const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
   const info = db.prepare(`
-    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
-  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176);
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202);
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
   for (let i = 1; i <= t.nb_tables; i++) {
     db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
@@ -1623,7 +1629,7 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   if (!t) return;
   const enCours = t.statut === 'en_cours';
   if (t.statut !== 'inscription' && !enCours) return res.status(409).json({ error: 'Tournoi terminé, config verrouillée' });
-  const { nom, tetes_de_serie, nb_tables, ajustement_auto, date_heure, lieu } = req.body;
+  const { nom, tetes_de_serie, nb_tables, ajustement_auto, date_heure, lieu, rating_officiel, rating_min } = req.body;
   const setDate = (typeof date_heure === 'string' && date_heure.trim()) ? date_heure.trim().slice(0, 16) : t.date_heure;
   const setLieu = (typeof lieu === 'string') ? (lieu.trim() ? lieu.trim().slice(0, 200) : t.lieu) : t.lieu;
   // En cours : nom/têtes/ajustement verrouillés, mais nb_tables modifiable (ajout ou retrait de tables LIBRES)
@@ -1677,8 +1683,11 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   const evEdit176 = req.body.evenement === undefined ? t.evenement : normTxt187(req.body.evenement, 80); // 187
   const catEdit176 = req.body.categorie === undefined ? t.categorie : normTxt187(req.body.categorie, 40); // 187
   if (catEdit176 && !evEdit176) return res.status(400).json({ error: 'Une catégorie appartient à un événement : renseigne aussi le nom de l’événement (176)' });
-  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ? WHERE id = ?')
-    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, t.id);
+  // 202 (ROADMAP 101): rating optionnel par tournoi — verrouillé en cours comme tetes_de_serie, champ absent = inchangé
+  const rOffEdit202 = enCours ? t.rating_officiel : ('rating_officiel' in req.body ? (rating_officiel === false ? 0 : 1) : t.rating_officiel);
+  const rMinEdit202 = enCours ? t.rating_min : ('rating_min' in req.body ? Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0))) : t.rating_min);
+  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ?, rating_officiel = ?, rating_min = ? WHERE id = ?')
+    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, rOffEdit202, rMinEdit202, t.id);
   const t2 = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(t.id);
   const existantes2 = db.prepare('SELECT numero FROM table_billard WHERE tournoi_id = ?').all(t.id).map(r => r.numero);
   // ne recréer des tables que si on a AUGMENTÉ (en phase inscriptions ou ajout en cours) — jamais après une réduction
@@ -1785,6 +1794,8 @@ app.post('/api/joueur', (req, res) => {
   if (!t) return;
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Inscriptions closes : le tournoi en cours n\'est pas terminé' });
   if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Inscriptions clôturées — en attente du tirage au sort' }); // 128
+  const errR202a = M.verifRatingMin202(t, null); // 202 (ROADMAP 101): tournoi à rating restreint = compte requis (anonyme refusé)
+  if (errR202a) return res.status(409).json({ error: errR202a });
   const pseudo = cleanPseudo(req.body.pseudo, 40);
   if (!pseudo) return res.status(400).json({ error: 'Pseudo requis' });
   // compte connecté : l'inscription anonyme n'est pas proposée (l'accueil n'affiche plus le champ pseudo),
@@ -1976,6 +1987,19 @@ app.post('/api/admin/tirage', requireAdmin, (req, res) => {
   const manchesMap = distancesMap(t.id);
   // Tirage VRAIMENT aléatoire (crypto), pas Math.random prévisible
   const rngCrypto = () => crypto.randomInt(0, 2 ** 31) / 2 ** 31;
+  // 202 (ROADMAP 101): seeding automatique par ELO au tirage quand « têtes de série » est actif et PAS de slots manuels (117) —
+  // les N meilleurs ELO payés du tournoi deviennent graines 1..N (N = min(8, max(2, floor(nb/2)))), les autres NULL
+  if (t.tetes_de_serie && !slotsManuel117) {
+    const elos202 = db.prepare('SELECT j.id, COALESCE(c.elo, 1200) elo FROM joueur j LEFT JOIN compte c ON c.id = j.compte_id WHERE j.tournoi_id = ? AND j.statut = ? ORDER BY elo DESC, j.id').all(t.id, 'paye');
+    const nbG202 = Math.min(8, Math.max(2, Math.floor(joueurs.length / 2)));
+    const graines202 = elos202.slice(0, nbG202);
+    db.prepare('UPDATE joueur SET tete_de_serie = NULL WHERE tournoi_id = ? AND statut = ?').run(t.id, 'paye');
+    const upG202 = db.prepare('UPDATE joueur SET tete_de_serie = ? WHERE id = ?');
+    graines202.forEach((g202, i202) => upG202.run(i202 + 1, g202.id));
+    const mapG202 = new Map(graines202.map((g202, i202) => [g202.id, i202 + 1])); // aussi en mémoire pour genererBracket
+    for (const j of joueurs) j.tete_de_serie = mapG202.has(j.id) ? mapG202.get(j.id) : null;
+    logAuditReq(req, 'seeding_elo202', `tournoi ${t.id}`, null, { graines: graines202.map(g202 => g202.id), nb: nbG202 });
+  }
   bracket.genererBracket(t, joueurs, manchesMap, rngCrypto, slotsManuel117);
   db.prepare(`UPDATE tournoi SET statut = 'en_cours' WHERE id = ?`).run(t.id);
   // 81. Consolante automatique : au tirage du principal, création du tournoi consolante
