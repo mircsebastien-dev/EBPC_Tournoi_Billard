@@ -551,6 +551,30 @@ db.exec(`CREATE TABLE IF NOT EXISTS signalement (
 db.exec('CREATE INDEX IF NOT EXISTS idx_signalement_club_205 ON signalement(club_id, statut)');
 db.exec('DELETE FROM signalement WHERE tournoi_id IS NOT NULL AND tournoi_id NOT IN (SELECT id FROM tournoi)'); // archivé avec le tournoi, purge des orphelins
 
+// 206 (ROADMAP 35): chat live modéré du tournoi (SSE via etat.chat_msgs) + bannissements temporaires du club
+db.exec(`CREATE TABLE IF NOT EXISTS chat_msg (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL,
+  tournoi_id INTEGER NOT NULL,
+  auteur_pseudo TEXT NOT NULL,
+  compte_id INTEGER,
+  texte TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_chat_msg_tournoi_206 ON chat_msg(tournoi_id, id)');
+db.exec('DELETE FROM chat_msg WHERE tournoi_id NOT IN (SELECT id FROM tournoi)'); // archivé avec le tournoi, purge des orphelins
+db.exec(`CREATE TABLE IF NOT EXISTS chat_ban (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL,
+  compte_id INTEGER,
+  pseudo TEXT,
+  jusqua TEXT NOT NULL,
+  raison TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_chat_ban_club_206 ON chat_ban(club_id)');
+db.exec("DELETE FROM chat_ban WHERE jusqua <= datetime('now')"); // purge des bannissements expirés au boot
+
 // 199. Lien arbitre du match (ROADMAP 6) : token secret par match, jamais exposé dans les payloads publics
 if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'ref_token'))
   db.exec('ALTER TABLE match ADD COLUMN ref_token TEXT');

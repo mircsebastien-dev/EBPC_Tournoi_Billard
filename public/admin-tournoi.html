@@ -57,8 +57,40 @@ function render() {
   const pSig205 = el('div', { id: 'panel-signalements-205' });
   main.append(pSig205);
   chargerSignalements205(pSig205); // 205: file des signalements (rechargée à chaque rendu SSE)
+  const pChat206 = el('div', { id: 'panel-chat-206-admin' });
+  main.append(pChat206);
+  chargerChatAdmin206(pChat206); // 206: modération du chat (messages + bannissements actifs)
   renderOverlays160(t); // 160: overlays embarquables OBS
   renderIo(t);
+}
+
+/* ---------- 206 (ROADMAP 35). Modération du chat live : messages + bannissements temporaires ---------- */
+async function chargerChatAdmin206(box) {
+  let data = { messages: [], bans: [] };
+  try { data = await adminApi('/api/admin/chat'); } catch (e) { if (box) box.innerHTML = ''; return; }
+  if (!box) return;
+  box.innerHTML = '';
+  box.append(el('div', { class: 'panel' },
+    el('h2', {}, `💬 ${globalThis.t('Modération du chat')}`),
+    el('p', { class: 'muted small' }, `${globalThis.t('Bannissements actifs')} : ${data.bans.length}`),
+    data.bans.length > 0 ? el('div', { style: 'display:flex;flex-direction:column;gap:4px;margin:6px 0' },
+      data.bans.map(b => el('div', { class: 'row', style: 'gap:8px;align-items:center' },
+        el('span', { class: 'badge danger' }, '🔇 ' + (b.pseudo || ('compte #' + b.compte_id))),
+        el('span', { class: 'muted small' }, `${globalThis.t('jusqu’à')} ${b.jusqua}${b.raison ? ' · ' + b.raison : ''}`),
+        el('button', { class: 'secondary', style: 'padding:0 8px;font-size:12px', onclick: async () => { try { await adminApi(`/api/admin/chat/ban/${b.id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); return; } chargerChatAdmin206(box); } }, globalThis.t('Lever le bannissement'))))) : null,
+    el('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:300px;overflow:auto' },
+      (data.messages || []).map(m => el('div', { style: 'border:1px solid var(--line);border-radius:8px;padding:6px 10px' },
+        el('div', { class: 'row', style: 'justify-content:space-between;gap:8px;align-items:center' },
+          el('span', {}, el('b', {}, m.auteur_pseudo), ' ', el('span', { class: 'muted small' }, m.created_at)),
+          el('span', {},
+            el('button', { class: 'secondary', style: 'padding:0 6px;font-size:12px', title: '🗑', onclick: async () => { try { await adminApi(`/api/admin/chat/msg/${m.id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); return; } chargerChatAdmin206(box); } }, '🗑'),
+            el('button', { class: 'secondary', style: 'padding:0 6px;font-size:12px;margin-left:6px', title: globalThis.t('Bannir du chat'), onclick: async () => {
+              const duree = prompt(globalThis.t('Durée (min)') + ' ?', '60') || '60';
+              const raison = prompt(globalThis.t('Raison') + ' ?') || '';
+              try { await adminApi('/api/admin/chat/ban', { method: 'POST', body: JSON.stringify({ pseudo: m.auteur_pseudo, duree_min: Number(duree) || 60, raison }) }); } catch (e) { alert(e.message); return; }
+              chargerChatAdmin206(box);
+            } }, '🔇'))),
+        el('div', { style: 'margin-top:2px' }, m.texte))))));
 }
 
 /* ---------- 205 (ROADMAP 135). File des signalements examinée par l'équipe du club ---------- */

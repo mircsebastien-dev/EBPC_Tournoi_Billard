@@ -127,7 +127,7 @@ function render() {
                     : null);
               })));
         }))));
-    ajouterFil197(main, t); // 197: tant qu aucun tournoi n est lancé, on conserve le fil du dernier terminé
+    ajouterFil197(main, t); ajouterChat206(main, t); // 206 // 197: tant qu aucun tournoi n est lancé, on conserve le fil du dernier terminé
     return;
   }
   // 128: en vue détail avec plusieurs actifs, un lien permet de revenir à la liste
@@ -224,7 +224,7 @@ function render() {
   }
 
   // ---- Fil du tournoi (3 dernières lignes, « Voir tout » pour étendre) ----
-  ajouterFil197(main, t); // 197: fil de l actif seulement s il est en_cours, sinon fil du dernier terminé (archive 196)
+  ajouterFil197(main, t); ajouterChat206(main, t); // 206 // 197: fil de l actif seulement s il est en_cours, sinon fil du dernier terminé (archive 196)
 
   // lien vers le tableau complet (rose, comme les autres liens de contenu)
   main.append(el('div', { style: 'text-align:center;margin-top:6px' },
@@ -900,6 +900,62 @@ async function supprimerMsg197(tv, id) { // 197: l auteur supprime SON encourage
     render();
   } catch (e) { alert(e.message); }
 }
+function estMoiChat206(m) { // 206: mine (etat) ou pseudo mémo, comme estMoiMsg197
+  if (m.mine) return true;
+  let p = ''; try { p = localStorage.getItem('ebpc_msg_pseudo') || ''; } catch {}
+  return !!p && p.toLowerCase() === String(m.auteur_pseudo || '').toLowerCase();
+}
+async function envoyerChat206() { // 206 (ROADMAP 35): envoi d'un message du chat live
+  const inp = document.getElementById('chat-texte-206');
+  const texte = ((inp && inp.value) || '').trim();
+  if (!texte) return;
+  let pseudo = ''; try { pseudo = localStorage.getItem('ebpc_msg_pseudo') || ''; } catch {}
+  if (!pseudo) {
+    const c206 = await compteMoi110();
+    if (!c206) { pseudo = prompt(globalThis.t('Pseudo') + ' ?') || ''; if (pseudo) { try { localStorage.setItem('ebpc_msg_pseudo', pseudo); } catch {} } }
+  }
+  try {
+    await apiTournoi19c('/api/chat', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ texte, pseudo })) });
+    window.__chatBrouillon206 = '';
+    if (inp) inp.value = '';
+  } catch (e) { alert(e.message); }
+}
+async function supprimerChat206(id) { // 206: l'auteur supprime son message (compte ou pseudo)
+  if (!confirm(globalThis.t('Supprimer') + ' ?')) return;
+  let pseudo = ''; try { pseudo = localStorage.getItem('ebpc_msg_pseudo') || ''; } catch {}
+  try { await apiTournoi19c(`/api/chat/msg/${id}`, { method: 'DELETE', body: JSON.stringify({ pseudo }) }); } catch (e) { alert(e.message); }
+}
+async function supprimerChatAdmin206(id) { // 206: modération admin depuis l'accueil (session admin forte, PIN non requis)
+  try { await api(`/api/admin/chat/msg/${id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); }
+}
+async function bannirChat206(pseudo) { // 206: bannissement temporaire depuis l'accueil (admin)
+  const duree = prompt(globalThis.t('Durée (min)') + ' ?', '60') || '60';
+  const raison = prompt(globalThis.t('Raison') + ' ?') || '';
+  try { await api('/api/admin/chat/ban', { method: 'POST', body: JSON.stringify({ pseudo, duree_min: Number(duree) || 60, raison }) }); } catch (e) { alert(e.message); }
+}
+function ajouterChat206(mainEl, t) { // 206 (ROADMAP 35): chat live du tournoi (SSE via etat.chat_msgs), modération admin si compte admin
+  if (!t || !t.tournoi) return;
+  const msgs = t.chat_msgs || [];
+  const estAdmin206 = !!(typeof compteNav !== 'undefined' && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin'));
+  const input = el('input', { id: 'chat-texte-206', maxlength: 280, placeholder: globalThis.t('Écris un message…'), style: 'flex:1', value: window.__chatBrouillon206 || '' });
+  input.addEventListener('input', () => { window.__chatBrouillon206 = input.value; }); // le brouillon survit aux re-rendus SSE
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') envoyerChat206(); });
+  mainEl.append(el('div', { class: 'panel', id: 'panel-chat-206' },
+    el('h2', {}, '💬 ' + globalThis.t('Chat live du tournoi')),
+    msgs.length === 0
+      ? el('p', { class: 'muted small' }, globalThis.t('Aucun message pour l’instant'))
+      : el('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:320px;overflow:auto' },
+        msgs.map(m => el('div', { style: 'border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px' },
+          el('div', { class: 'row', style: 'justify-content:space-between;gap:8px;align-items:center' },
+            el('span', {}, el('b', {}, m.auteur_pseudo), ' ', el('span', { class: 'muted small' }, typeof filAgo === 'function' ? filAgo(m.created_at) : m.created_at)),
+            el('span', {},
+              estMoiChat206(m) ? el('button', { class: 'secondary', style: 'padding:0 6px;font-size:12px', title: globalThis.t('Supprimer'), onclick: () => supprimerChat206(m.id) }, '🗑') : null,
+              estAdmin206 ? el('button', { class: 'secondary', style: 'padding:0 6px;font-size:12px;margin-left:6px', title: '🗑 (admin)', onclick: () => supprimerChatAdmin206(m.id) }, '🗑') : null,
+              estAdmin206 ? el('button', { class: 'secondary', style: 'padding:0 6px;font-size:12px;margin-left:6px', title: globalThis.t('Bannir du chat'), onclick: () => bannirChat206(m.auteur_pseudo) }, '🔇') : null)),
+          el('div', { style: 'margin-top:2px' }, m.texte)))),
+    el('div', { class: 'row', style: 'margin-top:10px' }, input, el('button', { onclick: envoyerChat206 }, globalThis.t('Envoyer')))));
+}
+
 function ajouterFil197(mainEl, t) { // 197: fil de l actif UNIQUEMENT s il est lancé (en_cours) ; sinon (inscription ou aucun actif) on conserve le fil du dernier tournoi terminé, archivé avec l historique (196)
   if (t && t.tournoi && t.tournoi.statut === 'en_cours') { const p = panneauFil(t); if (p) mainEl.append(p); return; }
   mainEl.append(el('div', { id: 'fil-panneau' }));

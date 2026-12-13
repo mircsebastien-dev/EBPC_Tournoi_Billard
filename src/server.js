@@ -645,6 +645,7 @@ function vueTournoiComplet(t, compteMoi197) { // 197: flag mine sur fil_msgs (co
     champion,
     stats: calculerStats(t.id),
     fil_msgs: db.prepare('SELECT id, auteur_pseudo, compte_id, cible_pseudo, texte, created_at, reply_to FROM fil_msg WHERE tournoi_id = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(t.id).map(f197 => { const mine197 = !!(compteMoi197 && f197.compte_id === compteMoi197); return { id: f197.id, auteur_pseudo: f197.auteur_pseudo, cible_pseudo: f197.cible_pseudo, texte: f197.texte, created_at: f197.created_at, reply_to: f197.reply_to, mine: mine197 }; }), // 194/196/197: encouragements dans le fil (+ reply_to thread 196, flag mine 197 sans compte_id), etat actif + /api/tournois/:id
+    chat_msgs: db.prepare('SELECT id, auteur_pseudo, compte_id, texte, created_at FROM chat_msg WHERE tournoi_id = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(t.id).map(c206 => ({ id: c206.id, auteur_pseudo: c206.auteur_pseudo, texte: c206.texte, created_at: c206.created_at, mine: !!(compteMoi197 && c206.compte_id === compteMoi197) })), // 206: chat live du tournoi, jamais de compte_id exposé
   };
 }
 
@@ -1621,6 +1622,7 @@ function supprimerTournoiComplet(id) {
   db.prepare('DELETE FROM audit_snapshot WHERE tournoi_id = ?').run(id);
   db.prepare('DELETE FROM fil_msg WHERE tournoi_id = ?').run(id); // 196: le fil est archivé avec le tournoi, supprimé avec lui
   db.prepare('DELETE FROM signalement WHERE tournoi_id = ?').run(id); // 205: les signalements partent avec le tournoi
+  db.prepare('DELETE FROM chat_msg WHERE tournoi_id = ?').run(id); // 206: le chat part avec le tournoi
   delSetting(`alerte82_t${id}`); // 82. état des alertes du tournoi
   db.prepare('DELETE FROM tournoi WHERE id = ?').run(id);
   return t;
@@ -2408,6 +2410,84 @@ app.post('/api/admin/signalement/:id/traiter', requireAdmin, (req, res) => {
   if (s.auteur_compte_id && statut205 !== 'ouvert') { try { push.notifierSignalementTraite205(s.auteur_compte_id, s.tournoi_id, statut205, s.motif, req.club.id).catch(() => {}); } catch {} }
   majEtBroadcast();
   res.json({ ok: true, statut: statut205 });
+});
+
+// 206 (ROADMAP 35). Chat live du tournoi, visible par tous (SSE via etat.chat_msgs) — anti-flood 10/10 min/IP + bannissements temporaires
+const chatRate206 = new Map(); // ip -> [timestamps]
+app.post('/api/chat', (req, res) => {
+  const ip = ipClient(req);
+  const maintenant = Date.now();
+  const file = (chatRate206.get(ip) || []).filter(ts => maintenant - ts < 10 * 60 * 1000);
+  if (file.length >= 10) return res.status(429).json({ error: 'Trop de messages, réessaie dans 10 min' });
+  file.push(maintenant);
+  chatRate206.set(ip, file);
+  if (chatRate206.size > 5000) chatRate206.clear();
+  const brut = (typeof req.body.texte === 'string' ? req.body.texte : '').trim();
+  if (!brut || brut.length > 280) return res.status(400).json({ error: 'Message vide ou trop long (280 caractères max)' });
+  const clubId206 = req.club ? req.club.id : clubParDefaut().id;
+  const recu206 = Number((req.query.tournoi_id || (req.body && req.body.tournoi_id)) || 0) || 0;
+  const t206 = (recu206 ? db.prepare("SELECT * FROM tournoi WHERE id = ? AND club_id = ? AND statut IN ('inscription','en_cours')").get(recu206, clubId206) : null) || tournoiActif(clubId206);
+  if (!t206) return res.status(409).json({ error: 'Aucun tournoi actif dans ce club' });
+  let auteur206, compteId206 = null;
+  if (req.compte) { compteId206 = req.compte.id; auteur206 = req.compte.pseudo; }
+  else {
+    auteur206 = cleanPseudo(req.body.pseudo, 40);
+    if (!auteur206) return res.status(400).json({ error: 'Pseudo requis (non connecté)' });
+  }
+  const ban206 = db.prepare(`SELECT * FROM chat_ban WHERE club_id = ? AND (compte_id = ? OR (? IS NOT NULL AND LOWER(pseudo) = LOWER(?))) AND jusqua > datetime('now') ORDER BY jusqua DESC LIMIT 1`)
+    .get(clubId206, compteId206, auteur206, auteur206);
+  if (ban206) return res.status(403).json({ error: `Tu es temporairement exclu du chat (jusqu’à ${ban206.jusqua.replace(' ', ' à ')})${ban206.raison ? ' — ' + ban206.raison : ''}` });
+  const info = db.prepare('INSERT INTO chat_msg (club_id, tournoi_id, auteur_pseudo, compte_id, texte) VALUES (?, ?, ?, ?, ?)').run(clubId206, t206.id, auteur206, compteId206, brut);
+  logAuditReq(req, 'chat_msg', `chat_msg ${info.lastInsertRowid}`, null, { auteur: auteur206, tournoi: t206.id, len: brut.length });
+  majEtBroadcast();
+  res.status(201).json({ ok: true, msg: { id: Number(info.lastInsertRowid), auteur_pseudo: auteur206, texte: brut, created_at: db.prepare("SELECT datetime('now') n").get().n } });
+});
+
+app.delete('/api/chat/msg/:id', (req, res) => { // 206: l'auteur supprime SON message (compte OU pseudo anonyme), comme 197
+  const clubId206 = req.club ? req.club.id : clubParDefaut().id;
+  const m = db.prepare('SELECT * FROM chat_msg WHERE id = ? AND club_id = ?').get(req.params.id, clubId206);
+  if (!m) return res.status(404).json({ error: 'Message introuvable' });
+  const pseudoBody = String((req.body && req.body.pseudo) || '').trim().toLowerCase();
+  const estAuteur = req.compte ? (m.compte_id === req.compte.id) : (m.compte_id == null && m.auteur_pseudo.toLowerCase() === pseudoBody);
+  if (!estAuteur) return res.status(403).json({ error: 'Seul l’auteur peut supprimer son message' });
+  db.prepare('DELETE FROM chat_msg WHERE id = ?').run(m.id);
+  logAuditReq(req, 'chat_supprime', 'chat_msg ' + m.id, null, { auteur: m.auteur_pseudo });
+  majEtBroadcast();
+  res.json({ ok: true });
+});
+app.delete('/api/admin/chat/msg/:id', requireAdmin, requireConfirmPin, (req, res) => { // 206: modération admin (suppression)
+  const m = db.prepare('SELECT * FROM chat_msg WHERE id = ? AND club_id = ?').get(req.params.id, req.club.id);
+  if (!m) return res.status(404).json({ error: 'Message introuvable' });
+  db.prepare('DELETE FROM chat_msg WHERE id = ?').run(m.id);
+  logAuditReq(req, 'chat_supprime_admin', 'chat_msg ' + m.id, null, { auteur: m.auteur_pseudo });
+  majEtBroadcast();
+  res.json({ ok: true });
+});
+app.get('/api/admin/chat', requireAdmin, (req, res) => { // 206: panneau modération — 50 derniers messages + bannissements actifs du club
+  const msgs = db.prepare('SELECT id, tournoi_id, auteur_pseudo, compte_id, texte, created_at FROM chat_msg WHERE club_id = ? ORDER BY id DESC LIMIT 50').all(req.club.id)
+    .map((r) => { const { compte_id, ...rest } = r; return { ...rest, compte_id: compte_id || undefined }; });
+  const bans = db.prepare(`SELECT id, compte_id, pseudo, jusqua, raison, created_at FROM chat_ban WHERE club_id = ? AND jusqua > datetime('now') ORDER BY jusqua DESC`).all(req.club.id);
+  res.json({ messages: msgs, bans });
+});
+app.post('/api/admin/chat/ban', requireAdmin, requireConfirmPin, (req, res) => { // 206: bannissement temporaire (1 min .. 7 jours)
+  const pseudo206 = cleanPseudo(req.body.pseudo, 40);
+  const compteId206 = req.body.compte_id != null ? Number(req.body.compte_id) : null;
+  if (!pseudo206 && !compteId206) return res.status(400).json({ error: 'pseudo ou compte_id requis' });
+  const duree206 = Math.max(1, Math.min(10080, Math.floor(Number(req.body.duree_min) || 60)));
+  const raison206 = (typeof req.body.raison === 'string' ? req.body.raison.trim() : '').slice(0, 200);
+  db.prepare('DELETE FROM chat_ban WHERE club_id = ? AND (compte_id = ? OR (? IS NOT NULL AND LOWER(pseudo) = LOWER(?)))').run(req.club.id, compteId206, pseudo206 || null, pseudo206 || '');
+  const info = db.prepare(`INSERT INTO chat_ban (club_id, compte_id, pseudo, jusqua, raison) VALUES (?, ?, ?, datetime('now', ?), ?)`)
+    .run(req.club.id, compteId206, pseudo206 || null, `+${duree206} minutes`, raison206);
+  logAuditReq(req, 'chat_ban', `chat_ban ${info.lastInsertRowid}`, null, { pseudo: pseudo206, compte_id: compteId206, duree_min: duree206, raison: raison206 });
+  majEtBroadcast();
+  res.json({ ok: true, id: Number(info.lastInsertRowid), jusqua: db.prepare('SELECT jusqua FROM chat_ban WHERE id = ?').get(Number(info.lastInsertRowid)).jusqua });
+});
+app.delete('/api/admin/chat/ban/:id', requireAdmin, requireConfirmPin, (req, res) => { // 206: lever un bannissement
+  const b = db.prepare('SELECT * FROM chat_ban WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+  if (!b) return res.status(404).json({ error: 'Bannissement introuvable' });
+  db.prepare('DELETE FROM chat_ban WHERE id = ?').run(b.id);
+  logAuditReq(req, 'chat_unban', `chat_ban ${b.id}`, null, { pseudo: b.pseudo, compte_id: b.compte_id });
+  res.json({ ok: true });
 });
 
 // 203: déclenche le scan « la veille » maintenant (le scan auto tourne aussi toutes les 5 min)
