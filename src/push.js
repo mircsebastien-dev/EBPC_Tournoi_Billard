@@ -633,4 +633,38 @@ async function notifierRsvpVeille203(compteId, tournoiNom, tournoiId, dateH, lie
   } catch (e) { console.error('[PUSH] notifierRsvpVeille203:', e.message); return 0; }
 }
 
-module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203 };
+// 204 (ROADMAP #8/#131): push au joueur dont la préinscription est validée ('validee') ou promu de la liste d'attente ('promue')
+async function notifierStatutInscription204(compteId, tournoiNom, tournoiId, statut, clubId) {
+  try {
+    getVapid();
+    const club = clubId != null ? clubId : -1;
+    const subs = db.prepare(`
+      SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
+      FROM push_subscription s JOIN compte c ON c.id = s.compte_id
+      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
+      ${MUTE_CLUB_173}
+    `).all(compteId, club, club);
+    const url204 = urlClub17s('/', club);
+    const promue204 = statut === 'promue';
+    const p204 = (title, body) => JSON.stringify({ title, body, url: url204, tag: 'statut-insc-' + tournoiId + '-' + compteId });
+    const payloads = {
+      fr: p204(promue204 ? `🎉 Place obtenue — ${tournoiNom}` : `✅ Inscription validée — ${tournoiNom}`, promue204 ? `Tu passes de la liste d'attente au tournoi « ${tournoiNom} »` : `Ta préinscription au tournoi « ${tournoiNom} » est validée par le club`),
+      en: p204(promue204 ? `🎉 Spot secured — ${tournoiNom}` : `✅ Entry approved — ${tournoiNom}`, promue204 ? `You moved from the waiting list into the tournament "${tournoiNom}"` : `Your pre-entry for the tournament "${tournoiNom}" has been approved by the club`),
+      es: p204(promue204 ? `🎉 Plaza conseguida — ${tournoiNom}` : `✅ Inscripción validada — ${tournoiNom}`, promue204 ? `Pasas de la lista de espera al torneo « ${tournoiNom} »` : `Tu preinscripción al torneo « ${tournoiNom} » ha sido validada por el club`),
+      it: p204(promue204 ? `🎉 Posto ottenuto — ${tournoiNom}` : `✅ Iscrizione convalidata — ${tournoiNom}`, promue204 ? `Passi dalla lista d'attesa al torneo « ${tournoiNom} »` : `La tua pre-iscrizione al torneo « ${tournoiNom} » è stata convalidata dal club`),
+      de: p204(promue204 ? `🎉 Platz erhalten — ${tournoiNom}` : `✅ Anmeldung bestätigt — ${tournoiNom}`, promue204 ? `Du rückst von der Warteliste in das Turnier „${tournoiNom}“ auf` : `Deine Vorabanmeldung für das Turnier „${tournoiNom}“ wurde vom Club bestätigt`),
+    };
+    let n = 0;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, club));
+        n++;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); // abonnement mort
+      }
+    }
+    return n;
+  } catch (e) { console.error('[PUSH] notifierStatutInscription204:', e.message); return 0; }
+}
+
+module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203, notifierStatutInscription204 };

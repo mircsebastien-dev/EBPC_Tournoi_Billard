@@ -174,6 +174,7 @@ function renderCreer() {
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'tds', type: 'checkbox', class: 'toggle-mini' }), 'Têtes de série')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'rating-off', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Compte pour le rating ELO (officiel)')), // 202
       el('div', { style: 'flex:0 0 150px' }, el('label', { for: 'rating-min' }, 'ELO min (0 = ouvert)'), el('input', { id: 'rating-min', type: 'number', value: 0, min: 0, max: 3000 })), // 202
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'valreq', type: 'checkbox', class: 'toggle-mini' }), 'Préinscriptions à valider par le club')), // 204
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'auto', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Ajuster auto la taille au nombre de payés')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'notifpush', type: 'checkbox', class: 'toggle-mini', checked: '' }), '🔔 Notif push « inscriptions ouvertes »')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'consolante', type: 'checkbox', class: 'toggle-mini' }), '🎮 Consolante auto')),
@@ -215,7 +216,7 @@ function renderCreer() {
         date_heure: val('dateheure'), lieu: val('lieu'), zone_tables: val('zone'), notif_push: document.getElementById('notifpush').checked,
         evenement: val('evenement'), categorie: val('categorie'), // 176 (ROADMAP 138)
         consolante: document.getElementById('consolante').checked, consolante_tours: Number(val('consolante-tours')),
-        rating_officiel: document.getElementById('rating-off').checked, rating_min: Number(val('rating-min')), // 202
+        rating_officiel: document.getElementById('rating-off').checked, rating_min: Number(val('rating-min')), validation_requise: document.getElementById('valreq').checked, // 202+204
       })});
     } catch (e) { alert(e.message); }
   }
@@ -263,6 +264,7 @@ function ouvrirCreation19c(t) { // modale (même pattern que 17y/24a) : la saisi
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'tds', type: 'checkbox', class: 'toggle-mini' }), 'Têtes de série')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'rating-off', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Compte pour le rating ELO (officiel)')), // 202
       el('div', { style: 'flex:0 0 150px' }, el('label', { for: 'rating-min' }, 'ELO min (0 = ouvert)'), el('input', { id: 'rating-min', type: 'number', value: 0, min: 0, max: 3000 })), // 202
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'valreq', type: 'checkbox', class: 'toggle-mini' }), 'Préinscriptions à valider par le club')), // 204
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'auto', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Ajuster auto la taille au nombre de payés')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'notifpush', type: 'checkbox', class: 'toggle-mini', checked: '' }), '🔔 Notif push « inscriptions ouvertes »')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'consolante', type: 'checkbox', class: 'toggle-mini' }), '🎮 Consolante auto')),
@@ -308,7 +310,7 @@ async function creerParallele19c() {
       date_heure: val('dateheure'), lieu: val('lieu'), zone_tables: val('zone'), notif_push: document.getElementById('notifpush').checked,
         evenement: val('evenement'), categorie: val('categorie'), // 176 (ROADMAP 138)
       consolante: document.getElementById('consolante').checked, consolante_tours: Number(val('consolante-tours')),
-      rating_officiel: document.getElementById('rating-off').checked, rating_min: Number(val('rating-min')), // 202
+      rating_officiel: document.getElementById('rating-off').checked, rating_min: Number(val('rating-min')), validation_requise: document.getElementById('valreq').checked, // 202+204
     })});
     const nouveau = rep && rep.actif && rep.actif.tournoi ? Number(rep.actif.tournoi.id) : null;
     if (nouveau) { try { localStorage.setItem(TOURNOI_SEL_KEY_19a(), String(nouveau)); } catch {} } // 19c: le sélecteur du bandeau pilote le NOUVEAU tournoi
@@ -365,6 +367,7 @@ function renderInscriptions(t) {
     el('div', { class: 'hero-title' }, `${tn.nom} — inscriptions`),
     el('p', { class: 'hero-sub' }, `${tn.taille} max · ${t.joueurs.length} inscrits · ${t.joueurs.filter(j => j.statut === 'paye').length} payés · ${t.tables.length} tables`),
     el('p', { class: 'muted small', style: 'margin-top:4px' }, `${globalThis.t('Bilan des réponses')} : ✅ ${t.joueurs.filter(j => j.rsvp === 'participe').length} · ❌ ${t.joueurs.filter(j => j.rsvp === 'absent').length} · ${t.joueurs.filter(j => !j.rsvp).length} ${globalThis.t('sans réponse')}`), // 203
+    el('p', { class: 'muted small', style: 'margin-top:4px' }, `${t.joueurs.filter(j => j.statut === 'demande').length} ${globalThis.t('demandes')} · ${t.joueurs.filter(j => j.statut === 'liste_attente').length} ${globalThis.t('en liste d’attente')}`), // 204
     tn.consolante_tours > 0 ? el('div', { class: 'row' }, el('span', { class: 'chip', style: 'border-color:var(--gold)' }, tn.consolante_id ? `🎮 Consolante liée #${tn.consolante_id} (${tn.consolante_tours} tour${tn.consolante_tours > 1 ? 's' : ''})` : `🎮 Consolante prévue au tirage (${tn.consolante_tours} tour${tn.consolante_tours > 1 ? 's' : ''})`)) : null,
     el('div', { class: 'row', style: 'margin-top:10px' },
       el('div', { class: 'champ-date' }, el('label', { for: 'edit-dateheure' }, '📅 Date et heure'), el('input', { id: 'edit-dateheure', type: 'datetime-local', value: toLocalInput(tn.date_heure) })),
@@ -374,6 +377,7 @@ function renderInscriptions(t) {
       el('div', { style: 'flex:0 0 190px' }, el('label', { for: 'edit-zone' }, '🎯 Zone de tables'), el('input', { id: 'edit-zone', value: tn.zone_tables || '', maxlength: 60, placeholder: 'ex : 1-4 ou 5-8 (vide = toutes)' })),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'edit-rating-off', type: 'checkbox', class: 'toggle-mini', ...(tn.rating_officiel ? { checked: '' } : {}) }), 'Compte pour le rating ELO (officiel)')), // 202
       el('div', { style: 'flex:0 0 150px' }, el('label', { for: 'edit-rating-min' }, 'ELO min (0 = ouvert)'), el('input', { id: 'edit-rating-min', type: 'number', value: tn.rating_min || 0, min: 0, max: 3000 })), // 202
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'edit-valreq', type: 'checkbox', class: 'toggle-mini', ...(tn.validation_requise ? { checked: '' } : {}) }), 'Préinscriptions à valider par le club')), // 204
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: majInfos }, 'Enregistrer date/lieu'))),
     el('div', { class: 'row' },
       el('div', {}, el('label', { for: 'pseudo' }, 'Pseudo'), el('input', { id: 'pseudo', maxlength: 40, placeholder: 'Nouveau joueur', autocomplete: 'off', disabled: tn.inscriptions_cloturees ? '' : null })), // 128
@@ -381,7 +385,7 @@ function renderInscriptions(t) {
       el('div', { style: 'flex:0 0 auto' }, el('button', { onclick: ajouter, disabled: tn.inscriptions_cloturees ? '' : null }, 'Inscrire'))), // 128: plus d ajout une fois clôturé
     el('div', { class: 'liste-joueurs', style: 'margin-top:10px' },
       // 17y: la gestion d un joueur (pseudo, paiement, retrait) vit dans la modale ouvert au clic sur sa puce
-      t.joueurs.map(j => el('span', { class: 'chip', style: 'cursor:pointer', title: 'Gérer ' + j.pseudo + ' (pseudo, paiement, retrait)', onclick: () => openFicheJoueur(j, t) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}${j.rsvp === 'participe' ? ' ✅' : j.rsvp === 'absent' ? ' ❌' : ''}`, // 203
+      t.joueurs.map(j => el('span', { class: 'chip', style: 'cursor:pointer', title: 'Gérer ' + j.pseudo + ' (pseudo, paiement, retrait)', onclick: () => openFicheJoueur(j, t) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}${j.rsvp === 'participe' ? ' ✅' : j.rsvp === 'absent' ? ' ❌' : ''}${j.statut === 'demande' ? ' ⏳' : j.statut === 'liste_attente' ? ' 📋' : ''}`, // 203+204
         el('span', { role: 'button', class: j.statut === 'paye' ? 'paiement-ok' : 'paiement-attente', title: j.statut === 'paye' ? 'Inscription payée — cliquer pour annuler le paiement (1 clic, sans modale)' : 'En attente de paiement — cliquer pour marquer payé (1 clic, sans modale)', style: 'cursor:pointer', onclick: async (e107) => { e107.stopPropagation(); const nv107 = j.statut === 'paye' ? 'en_attente' : 'paye'; try { await adminApi(`/api/admin/joueur/${j.id}/paiement`, { method: 'POST', body: JSON.stringify({ statut: nv107 }) }); } catch (err107) { alert(err107.message); } } }, j.statut === 'paye' ? 'inscription payée' : 'attente paiement')))))); // 105+107: rectangle VERT (payé) / ROUGE (attente) CLIQUABLE = toggle paiement en 1 clic, sans modale et sans emoji
 
   if (demoClub90()) main.append(el('div', { class: 'panel' }, // 90: outils de simulation affichés UNIQUEMENT en mode démo (84)
@@ -421,7 +425,7 @@ function renderInscriptions(t) {
       await adminApi('/api/admin/tournoi', { method: 'PUT', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, 
         nom: tn.nom, tetes_de_serie: tn.tetes_de_serie, nb_tables: tn.nb_tables, ajustement_auto: tn.ajustement_auto,
         date_heure: val('edit-dateheure'), lieu: val('edit-lieu'), zone_tables: val('edit-zone'), evenement: val('edit-evenement'), categorie: val('edit-categorie'), // 176
-        rating_officiel: document.getElementById('edit-rating-off').checked, rating_min: Number(val('edit-rating-min')), // 202
+        rating_officiel: document.getElementById('edit-rating-off').checked, rating_min: Number(val('edit-rating-min')), validation_requise: document.getElementById('edit-valreq').checked, // 202+204
       })) });
     } catch (e) { alert(e.message); }
   }
@@ -598,7 +602,7 @@ function openFicheJoueur(j, t) {
   const pseudoI = el('input', { value: j.pseudo, maxlength: 40, style: 'width:100%' });
   overlay.append(el('div', { class: 'panel', style: 'max-width:440px;width:92%;max-height:92vh;overflow:auto' },
     el('h3', {}, `👤 Gérer « ${j.pseudo} »`),
-    el('p', { class: 'muted small' }, `${tdsTxt}${j.statut === 'paye' ? 'payé' : 'en attente de paiement'}${t && t.tournoi ? ' · ' + t.tournoi.nom : ''}`),
+    el('p', { class: 'muted small' }, `${tdsTxt}${j.statut === 'paye' ? 'payé' : j.statut === 'demande' ? '⏳ ' + globalThis.t('demande en attente') : j.statut === 'liste_attente' ? '📋 ' + globalThis.t('en liste d’attente') : 'en attente de paiement'}${t && t.tournoi ? ' · ' + t.tournoi.nom : ''}`), // 204
     enCours23a ? null : el('div', { style: 'margin:12px 0' },
       el('label', { class: 'small muted' }, 'Pseudo (le pseudo d un compte existant est réservé)'),
       el('div', { class: 'row', style: 'margin-top:4px' }, pseudoI,
@@ -643,6 +647,10 @@ function openFicheJoueur(j, t) {
         el('option', { value: '', ...(!j.rsvp ? { selected: '' } : {}) }, globalThis.t('Pas encore répondu')),
         el('option', { value: 'participe', ...(j.rsvp === 'participe' ? { selected: '' } : {}) }, '✅ ' + globalThis.t('Je participe')),
         el('option', { value: 'absent', ...(j.rsvp === 'absent' ? { selected: '' } : {}) }, '❌ ' + globalThis.t('Absent')))),
+    j.statut === 'demande' && !enCours23a ? el('div', { style: 'margin:12px 0' }, // 204 (#131): validation / refus de la préinscription
+      el('div', { class: 'row' },
+        el('button', { style: 'flex:1', onclick: async () => { try { await adminApi(`/api/admin/joueur/${j.id}/valider`, { method: 'POST' }); } catch (e) { alert(e.message); return; } apres(); } }, '✅ ' + globalThis.t('Valider')),
+        el('button', { class: 'danger', style: 'flex:1;margin-left:8px', onclick: async () => { if (!confirmer(`Refuser la préinscription de ${j.pseudo} ?`)) return; try { await adminApi(`/api/admin/joueur/${j.id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); return; } apres(); } }, '❌ ' + globalThis.t('Refuser')))) : null,
     enCours23a ? null : el('div', { style: 'margin:12px 0' }, el('button', { class: 'danger', style: 'width:100%', onclick: async () => {
       if (!confirmer(`Retirer ${j.pseudo} du tournoi ?`)) return;
       try { await adminApi(`/api/admin/joueur/${j.id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); return; }

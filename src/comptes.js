@@ -546,7 +546,9 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     if (!t) return res.status(404).json({ error: 'Aucun tournoi actif' });
     if (t.statut !== 'inscription') return res.status(409).json({ error: 'Les inscriptions sont fermées (tournoi lancé)' });
     if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Les inscriptions sont clôturées — en attente du tirage au sort' }); // 128
-    if (t.taille && t.nb_inscrits >= t.taille) return res.status(409).json({ error: 'Tournoi complet' });
+    // 204 (#8/#131): validation_requise -> 'demande' (à valider par le club) ; tableau plein -> 'liste_attente' au lieu de 409
+    const places204 = db.prepare(`SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ? AND statut NOT IN ('demande','liste_attente')`).get(t.id).c;
+    const statutIns204 = t.validation_requise ? 'demande' : (places204 >= t.taille ? 'liste_attente' : 'en_attente');
     const errR202b = require('./matchs').verifRatingMin202(t, req.compte.id); // 202 (ROADMAP 101): tournoi à rating restreint -> ELO min requis
     if (errR202b) return res.status(409).json({ error: errR202b });
     const q37 = quotasClub(req.club); // 37. quota de joueurs du club, tous tournois confondus (0 = illimité)
@@ -572,11 +574,11 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
       return res.json({ ok: true, rattache: true, joueur: { id: anon.id, pseudo: anon.pseudo, statut: anon.statut } });
     }
     const info = db.prepare('INSERT INTO joueur (tournoi_id, pseudo, statut, compte_id) VALUES (?, ?, ?, ?)')
-      .run(t.id, req.compte.pseudo, 'en_attente', req.compte.id);
+      .run(t.id, req.compte.pseudo, statutIns204, req.compte.id); // 204
     logAuditC(req, 'inscription', `joueur ${info.lastInsertRowid}`, null, { compte: req.compte.pseudo });
     notifierAmis();
     majEtBroadcast();
-    res.status(201).json({ ok: true, joueur: { id: Number(info.lastInsertRowid), pseudo: req.compte.pseudo, statut: 'en_attente' } });
+    res.status(201).json({ ok: true, joueur: { id: Number(info.lastInsertRowid), pseudo: req.compte.pseudo, statut: statutIns204 } }); // 204
   });
 
   // self-désinscription du tournoi actif (uniquement en phase d'inscription, pas encore payé)
@@ -605,6 +607,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     // déjà payé : la désinscription autonome est refusée (remboursement à gérer par le club)
     if (j.statut === 'paye') return res.status(409).json({ error: 'Tu as déjà payé ton inscription : la désinscription se fait auprès de la table de marque', deja_paye: true });
     db.prepare('DELETE FROM joueur WHERE id = ?').run(j.id);
+    require('./matchs').promouvoirListeAttente204(t.id); // 204 (#8): promotion auto de la liste d'attente
     logAuditC(req, 'desinscription', `joueur ${j.id}`, null, { compte: req.compte.pseudo, self: true });
     majEtBroadcast();
     res.json({ ok: true, pseudo: j.pseudo });

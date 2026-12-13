@@ -1391,7 +1391,7 @@ function normTxt187(v, max) { // 187: normalise un champ texte libre — jamais 
   return (s === 'null' || s === 'undefined') ? '' : s;
 }
 function insererTournoi176(club, body) { // 176/177: cœur de création d'un tournoi (POST /api/admin/tournoi = 1 tournoi ; POST /api/admin/evenement = 1 tournoi PAR catégorie)
-  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min } = body;
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min, validation_requise } = body;
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
   const ev176 = normTxt187(evenement, 80); // 187
   const cat176 = normTxt187(categorie, 40);
@@ -1420,6 +1420,7 @@ function insererTournoi176(club, body) { // 176/177: cœur de création d'un tou
   // 202 (ROADMAP 101): ELO optionnel par tournoi (défaut = officiel) + seuil ELO min (0 = ouvert à tous)
   const rOff202 = rating_officiel === false ? 0 : 1;
   const rMin202 = Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0)));
+  const valReq204 = validation_requise === true ? 1 : 0; // 204 (#131): préinscriptions à valider par le club
   if (nbTables19d > MAX_TABLES) throw httpError(400, `Trop de tables : ${MAX_TABLES} max par tournoi (reçu ${nbTables19d})` ); // 118
   let zoneSave19d = null;
   if (body.zone_tables != null && typeof body.zone_tables !== 'string') {
@@ -1441,9 +1442,9 @@ function insererTournoi176(club, body) { // 176/177: cœur de création d'un tou
   const th17j = themeDuClub(club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
   const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
   const info = db.prepare(`
-    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
-  `).run(club.id, nom || ('Tournoi ' + club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202);
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(club.id, nom || ('Tournoi ' + club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202, valReq204);
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
   for (let i = 1; i <= t.nb_tables; i++) {
     db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
@@ -1499,7 +1500,7 @@ app.post('/api/admin/evenement', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
-  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min } = req.body;
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min, validation_requise } = req.body;
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
   const ev176 = normTxt187(evenement, 80); // 187
   const cat176 = normTxt187(categorie, 40);
@@ -1528,6 +1529,7 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   // 202 (ROADMAP 101): ELO optionnel par tournoi (défaut = officiel) + seuil ELO min (0 = ouvert à tous)
   const rOff202 = rating_officiel === false ? 0 : 1;
   const rMin202 = Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0)));
+  const valReq204 = validation_requise === true ? 1 : 0; // 204 (#131): préinscriptions à valider par le club
   if (nbTables19d > MAX_TABLES) return res.status(400).json({ error: `Trop de tables : ${MAX_TABLES} max par tournoi (reçu ${nbTables19d})` }); // 118
   let zoneSave19d = null;
   if (req.body.zone_tables != null && typeof req.body.zone_tables !== 'string') {
@@ -1549,9 +1551,9 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   const th17j = themeDuClub(req.club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
   const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
   const info = db.prepare(`
-    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
-  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202);
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202, valReq204);
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
   for (let i = 1; i <= t.nb_tables; i++) {
     db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
@@ -1649,7 +1651,7 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   if (!t) return;
   const enCours = t.statut === 'en_cours';
   if (t.statut !== 'inscription' && !enCours) return res.status(409).json({ error: 'Tournoi terminé, config verrouillée' });
-  const { nom, tetes_de_serie, nb_tables, ajustement_auto, date_heure, lieu, rating_officiel, rating_min } = req.body;
+  const { nom, tetes_de_serie, nb_tables, ajustement_auto, date_heure, lieu, rating_officiel, rating_min, validation_requise } = req.body;
   const setDate = (typeof date_heure === 'string' && date_heure.trim()) ? date_heure.trim().slice(0, 16) : t.date_heure;
   const setLieu = (typeof lieu === 'string') ? (lieu.trim() ? lieu.trim().slice(0, 200) : t.lieu) : t.lieu;
   // En cours : nom/têtes/ajustement verrouillés, mais nb_tables modifiable (ajout ou retrait de tables LIBRES)
@@ -1706,8 +1708,9 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   // 202 (ROADMAP 101): rating optionnel par tournoi — verrouillé en cours comme tetes_de_serie, champ absent = inchangé
   const rOffEdit202 = enCours ? t.rating_officiel : ('rating_officiel' in req.body ? (rating_officiel === false ? 0 : 1) : t.rating_officiel);
   const rMinEdit202 = enCours ? t.rating_min : ('rating_min' in req.body ? Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0))) : t.rating_min);
-  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ?, rating_officiel = ?, rating_min = ? WHERE id = ?')
-    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, rOffEdit202, rMinEdit202, t.id);
+  const valEdit204 = enCours ? t.validation_requise : ('validation_requise' in req.body ? (validation_requise === true ? 1 : 0) : t.validation_requise);
+  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ?, rating_officiel = ?, rating_min = ?, validation_requise = ? WHERE id = ?')
+    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, rOffEdit202, rMinEdit202, valEdit204, t.id);
   const t2 = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(t.id);
   const existantes2 = db.prepare('SELECT numero FROM table_billard WHERE tournoi_id = ?').all(t.id).map(r => r.numero);
   // ne recréer des tables que si on a AUGMENTÉ (en phase inscriptions ou ajout en cours) — jamais après une réduction
@@ -1748,7 +1751,7 @@ app.post('/api/admin/joueur', requireAdmin, (req, res) => {
   if (t.inscriptions_cloturees) return res.status(409).json({ error: 'Inscriptions clôturées — en attente du tirage au sort' }); // 128
   const pseudo = cleanPseudo(req.body.pseudo, 40);
   if (!pseudo) return res.status(400).json({ error: 'Pseudo requis' });
-  const count = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(t.id).c;
+  const count = db.prepare(`SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ? AND statut NOT IN ('demande','liste_attente')`).get(t.id).c; // 204: les places = hors demande/liste_attente
   if (count >= t.taille) return res.status(409).json({ error: `Tableau complet (${t.taille} joueurs max)` });
   const q37j = quotasClub(req.club); // 37. quota de joueurs du club, tous tournois confondus (0 = illimité)
   if (q37j.joueurs > 0) {
@@ -1827,20 +1830,21 @@ app.post('/api/joueur', (req, res) => {
   if (compteAvecPseudo(pseudo)) { // 17u: réservé sur TOUTE la plateforme
     return res.status(409).json({ error: 'Ce pseudo appartient à un compte : connecte-toi pour t\'inscrire, ou choisis un autre pseudo', compte_pseudo: true });
   }
-  const count = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(t.id).c;
-  if (count >= t.taille) return res.status(409).json({ error: `Tableau complet (${t.taille} joueurs max)` });
+  const count = db.prepare(`SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ? AND statut NOT IN ('demande','liste_attente')`).get(t.id).c; // 204: les places = hors demande/liste_attente
   const q37j = quotasClub(req.club); // 37. quota de joueurs du club, tous tournois confondus (0 = illimité)
   if (q37j.joueurs > 0) {
     const nJ37 = db.prepare('SELECT COUNT(*) c FROM joueur j JOIN tournoi t2 ON t2.id = j.tournoi_id WHERE t2.club_id = ?').get(req.club.id).c;
     if (nJ37 >= q37j.joueurs) return res.status(409).json({ error: `Quota de joueurs atteint pour ce club (${q37j.joueurs} max)`, quota: 'joueurs', joueurs: nJ37, max: q37j.joueurs });
   }
   try {
-    const info = db.prepare('INSERT INTO joueur (tournoi_id, pseudo) VALUES (?, ?)').run(t.id, pseudo);
+    // 204 (#8/#131): validation_requise -> 'demande' (à valider par le club) ; tableau plein -> 'liste_attente' au lieu de 409
+    const statut204 = t.validation_requise ? 'demande' : (count >= t.taille ? 'liste_attente' : 'en_attente');
+    const info = db.prepare('INSERT INTO joueur (tournoi_id, pseudo, statut) VALUES (?, ?, ?)').run(t.id, pseudo, statut204);
     logAuditReq(req, 'inscription_publique', `joueur ${info.lastInsertRowid}`, null, { pseudo });
     // push « inscription d'un ami » aux comptes qui suivent ce pseudo (ami sans compte)
     try { push.notifierInscriptionAmi(null, pseudo, t.nom, req.club.id); } catch (e) { console.error('[PUSH] notifierInscriptionAmi (pseudo):', e.message); }
     majEtBroadcast();
-    res.json({ ok: true, id: Number(info.lastInsertRowid), pseudo });
+    res.json({ ok: true, id: Number(info.lastInsertRowid), pseudo, statut: statut204 }); // 204
   } catch (e) {
     if (String(e.message).includes('UNIQUE')) return res.status(409).json({ error: 'Pseudo déjà pris' });
     throw e;
@@ -1854,6 +1858,7 @@ app.delete('/api/admin/joueur/:id', requireAdmin, (req, res) => { // désinscrip
   if (!t || t.statut === 'termine') return res.status(404).json({ error: 'Joueur introuvable' }); // joueur d un tournoi terminé: rien à désinscrire
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Tournoi lancé' });
   db.prepare('DELETE FROM joueur WHERE id = ?').run(j.id);
+  M.promouvoirListeAttente204(t.id); // 204 (#8): promotion auto de la liste d'attente quand une place se libère
   logAuditReq(req, 'desinscription', `joueur ${j.id}`, { pseudo: j.pseudo }, null);
   majEtBroadcast();
   res.json({ ok: true });
@@ -2299,6 +2304,23 @@ app.post('/api/admin/joueur/:id/rsvp', requireAdmin, (req, res) => {
   logAuditReq(req, 'rsvp_admin', `joueur ${j.id}`, { rsvp: j.rsvp }, { rsvp: rsvp203, pseudo: j.pseudo });
   majEtBroadcast();
   res.json({ ok: true, rsvp: rsvp203 });
+});
+
+// 204 (#131): la table de marque valide une préinscription ('demande' -> 'en_attente', ou 'liste_attente' si tableau plein)
+app.post('/api/admin/joueur/:id/valider', requireAdmin, (req, res) => {
+  const j = joueurDuClub(req, req.params.id);
+  if (!j) return res.status(404).json({ error: 'Joueur introuvable' });
+  const t = tournoiDuClub(req, j.tournoi_id);
+  if (!t || t.statut === 'termine') return res.status(404).json({ error: 'Joueur introuvable' });
+  if (t.statut !== 'inscription') return res.status(409).json({ error: 'Tournoi lancé' });
+  if (j.statut !== 'demande') return res.status(409).json({ error: 'Seule une préinscription (demande) peut être validée' });
+  const places = db.prepare(`SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ? AND statut NOT IN ('demande','liste_attente')`).get(t.id).c;
+  const nouveau = places >= t.taille ? 'liste_attente' : 'en_attente';
+  db.prepare('UPDATE joueur SET statut = ? WHERE id = ?').run(nouveau, j.id);
+  logAuditReq(req, 'validation_joueur', `joueur ${j.id}`, { statut: j.statut }, { statut: nouveau, pseudo: j.pseudo });
+  if (j.compte_id && nouveau === 'en_attente') { try { push.notifierStatutInscription204(j.compte_id, t.nom, t.id, 'validee', req.club.id).catch(() => {}); } catch {} }
+  majEtBroadcast();
+  res.json({ ok: true, statut: nouveau });
 });
 
 // 203: déclenche le scan « la veille » maintenant (le scan auto tourne aussi toutes les 5 min)

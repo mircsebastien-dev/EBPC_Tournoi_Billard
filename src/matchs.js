@@ -63,6 +63,20 @@ function verifRatingMin202(t, compteId) {
   return null;
 }
 
+// 204 (ROADMAP #8): promotion auto du 1er de la liste d'attente quand une place se libère (retrait/désinscription, phase inscription)
+function promouvoirListeAttente204(tournoiId) {
+  const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(tournoiId);
+  if (!t || t.statut !== 'inscription') return null;
+  const places = db.prepare(`SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ? AND statut NOT IN ('demande','liste_attente')`).get(tournoiId).c;
+  if (places >= t.taille) return null;
+  const att = db.prepare(`SELECT * FROM joueur WHERE tournoi_id = ? AND statut = 'liste_attente' ORDER BY id LIMIT 1`).get(tournoiId);
+  if (!att) return null;
+  db.prepare(`UPDATE joueur SET statut = 'en_attente' WHERE id = ?`).run(att.id);
+  logAuditTournoi('promotion_liste_attente', `joueur ${att.id}`, { statut: 'liste_attente' }, { statut: 'en_attente', pseudo: att.pseudo }, tournoiId);
+  if (att.compte_id) { try { push.notifierStatutInscription204(att.compte_id, t.nom, t.id, 'promue', t.club_id != null ? t.club_id : undefined).catch(() => {}); } catch {} }
+  return { id: att.id, pseudo: att.pseudo };
+}
+
 function joueurById(id) {
   return id == null ? null : db.prepare('SELECT * FROM joueur WHERE id = ?').get(id);
 }
@@ -721,6 +735,7 @@ module.exports = { listerEvents, supprimerEventAdmin, eviterRematchF, eviterRema
   declarerManche,
   syncElo200,
   verifRatingMin202,
+  promouvoirListeAttente204,
   retirerManche,
   lancerMatch,
   corrigerScore,

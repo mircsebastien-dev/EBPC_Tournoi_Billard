@@ -467,6 +467,35 @@ if (!db.prepare("PRAGMA table_info(joueur)").all().some(c => c.name === 'rsvp'))
 if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'rappel_veille_envoye'))
   db.exec('ALTER TABLE tournoi ADD COLUMN rappel_veille_envoye INTEGER NOT NULL DEFAULT 0');
 
+// 204 (ROADMAP #8 + #131): préinscription à valider par le club (par tournoi) + statuts 'demande' / 'liste_attente'
+if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'validation_requise'))
+  db.exec('ALTER TABLE tournoi ADD COLUMN validation_requise INTEGER NOT NULL DEFAULT 0');
+// élargissement du CHECK de joueur.statut : rebuild de la table (pattern tournoi_mig) — 'demande' + 'liste_attente' (+ 'inscrit'/'absent' tolérés)
+{
+  const sqlJ204 = db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'joueur'`).get();
+  if (sqlJ204 && /CHECK\s*\(\s*statut\s+IN\s*\('en_attente',\s*'paye'\)/i.test(sqlJ204.sql || '')) {
+    db.pragma('foreign_keys = OFF');
+    db.exec('BEGIN');
+    db.exec(`CREATE TABLE joueur_mig_204 (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tournoi_id INTEGER NOT NULL REFERENCES tournoi(id),
+  pseudo TEXT NOT NULL,
+  tete_de_serie INTEGER,
+  statut TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'paye', 'inscrit', 'absent', 'demande', 'liste_attente')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  compte_id INTEGER REFERENCES compte(id),
+  rsvp TEXT,
+  UNIQUE (tournoi_id, pseudo)
+)`);
+    db.exec(`INSERT INTO joueur_mig_204 (id, tournoi_id, pseudo, tete_de_serie, statut, created_at, compte_id, rsvp) SELECT id, tournoi_id, pseudo, tete_de_serie, statut, created_at, compte_id, rsvp FROM joueur`);
+    db.exec('DROP TABLE joueur');
+    db.exec('ALTER TABLE joueur_mig_204 RENAME TO joueur');
+    db.exec('COMMIT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_joueur_tournoi_pseudo_nocase ON joueur(tournoi_id, pseudo COLLATE NOCASE)');
+    db.pragma('foreign_keys = ON');
+  }
+}
+
 // 190. « Disponible pour jouer » : annonce one-shot d'un joueur dans un club (créneau début/fin en UTC naive + message),
 // visible UNIQUEMENT jusqu'à la fin du créneau (expire_at = fin) — jamais de périodicité ; purge au boot et au GET.
 db.exec(`CREATE TABLE IF NOT EXISTS disponibilite (
