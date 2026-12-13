@@ -1620,6 +1620,7 @@ function supprimerTournoiComplet(id) {
   db.prepare('DELETE FROM distance_round WHERE tournoi_id = ?').run(id);
   db.prepare('DELETE FROM audit_snapshot WHERE tournoi_id = ?').run(id);
   db.prepare('DELETE FROM fil_msg WHERE tournoi_id = ?').run(id); // 196: le fil est archivé avec le tournoi, supprimé avec lui
+  db.prepare('DELETE FROM signalement WHERE tournoi_id = ?').run(id); // 205: les signalements partent avec le tournoi
   delSetting(`alerte82_t${id}`); // 82. état des alertes du tournoi
   db.prepare('DELETE FROM tournoi WHERE id = ?').run(id);
   return t;
@@ -2323,6 +2324,92 @@ app.post('/api/admin/joueur/:id/valider', requireAdmin, (req, res) => {
   res.json({ ok: true, statut: nouveau });
 });
 
+// 205 (ROADMAP 135). Signalement joueur/match -> file examinée par l'équipe du club (anti-flood 3/10 min/IP, push aux admins)
+app.post('/api/signalement', (req, res) => {
+  const ip = ipClient(req);
+  const maintenant = Date.now();
+  const file = (sigRate205.get(ip) || []).filter(ts => maintenant - ts < 10 * 60 * 1000);
+  if (file.length >= 3) return res.status(429).json({ error: 'Trop de signalements, réessaie dans 10 min' });
+  file.push(maintenant);
+  sigRate205.set(ip, file);
+  if (sigRate205.size > 5000) sigRate205.clear();
+  const motif = (typeof req.body.motif === 'string' ? req.body.motif.trim() : '').slice(0, 200);
+  if (!motif) return res.status(400).json({ error: 'Motif requis (200 caractères max)' });
+  const clubId205 = req.club ? req.club.id : clubParDefaut().id;
+  let tournoiId205 = null, matchId205 = null, joueurId205 = null, cible205 = '';
+  if (req.body.match_id != null) {
+    const m205 = matchDuClub(req, req.body.match_id);
+    if (!m205) return res.status(404).json({ error: 'Match introuvable dans ce club' });
+    matchId205 = m205.id; tournoiId205 = m205.tournoi_id;
+    cible205 = `match ${m205.bracket.toLowerCase()}${m205.tour}-${String(m205.position).padStart(3, '0')}`;
+  } else if (req.body.joueur_id != null) {
+    const j205 = joueurDuClub(req, req.body.joueur_id);
+    if (!j205) return res.status(404).json({ error: 'Joueur introuvable dans ce club' });
+    joueurId205 = j205.id; tournoiId205 = j205.tournoi_id;
+    cible205 = `joueur ${j205.pseudo}`;
+  } else {
+    return res.status(400).json({ error: 'match_id ou joueur_id requis' });
+  }
+  let auteur205, compteId205 = null;
+  if (req.compte) { compteId205 = req.compte.id; auteur205 = req.compte.pseudo; }
+  else {
+    auteur205 = cleanPseudo(req.body.pseudo, 40);
+    if (!auteur205) return res.status(400).json({ error: 'Pseudo requis (non connecté)' });
+  }
+  const info = db.prepare('INSERT INTO signalement (club_id, tournoi_id, match_id, joueur_id, auteur_pseudo, auteur_compte_id, motif) VALUES (?, ?, ?, ?, ?, ?, ?)').run(clubId205, tournoiId205, matchId205, joueurId205, auteur205, compteId205, motif);
+  logAuditReq(req, 'signalement_cree', `signalement ${info.lastInsertRowid}`, null, { cible: cible205, auteur: auteur205, motif });
+  try {
+    push.envoyerAdminsClub({
+      title: '🚩 Nouveau signalement',
+      body: `${auteur205} signale ${cible205} : ${motif.slice(0, 80)}`,
+      url: '/admin-tournoi.html',
+      tag: 'signalement-' + info.lastInsertRowid,
+    }, clubId205, {
+      en: { title: '🚩 New report', body: `${auteur205} reports ${cible205}: ${motif.slice(0, 80)}`, url: '/admin-tournoi.html', tag: 'signalement-' + info.lastInsertRowid },
+      es: { title: '🚩 Nueva denuncia', body: `${auteur205} denuncia ${cible205}: ${motif.slice(0, 80)}`, url: '/admin-tournoi.html', tag: 'signalement-' + info.lastInsertRowid },
+      it: { title: '🚩 Nuova segnalazione', body: `${auteur205} segnala ${cible205}: ${motif.slice(0, 80)}`, url: '/admin-tournoi.html', tag: 'signalement-' + info.lastInsertRowid },
+      de: { title: '🚩 Neue Meldung', body: `${auteur205} meldet ${cible205}: ${motif.slice(0, 80)}`, url: '/admin-tournoi.html', tag: 'signalement-' + info.lastInsertRowid },
+    }).catch(() => {});
+  } catch (e) { console.error('[PUSH] signalement:', e.message); }
+  majEtBroadcast();
+  res.status(201).json({ ok: true, id: Number(info.lastInsertRowid) });
+});
+
+app.get('/api/admin/signalements', requireAdmin, (req, res) => {
+  const rows = db.prepare(`
+    SELECT s.*, j.pseudo AS joueur_pseudo, t.nom AS tournoi_nom
+    FROM signalement s
+    LEFT JOIN joueur j ON j.id = s.joueur_id
+    LEFT JOIN tournoi t ON t.id = s.tournoi_id
+    WHERE s.club_id = ? ORDER BY s.id DESC LIMIT 50
+  `).all(req.club.id);
+  const matchs205 = new Map();
+  for (const r of rows) {
+    if (r.match_id != null && !matchs205.has(r.match_id)) matchs205.set(r.match_id, db.prepare('SELECT * FROM match WHERE id = ?').get(r.match_id));
+  }
+  res.json({ signalements: rows.map(r => ({
+    ...r,
+    cible: r.match_id != null
+      ? (matchs205.get(r.match_id) ? `match ${matchs205.get(r.match_id).bracket.toLowerCase()}${matchs205.get(r.match_id).tour}-${String(matchs205.get(r.match_id).position).padStart(3, '0')}` : `match #${r.match_id}`)
+      : (r.joueur_pseudo ? `joueur ${r.joueur_pseudo}` : ''),
+  })) });
+});
+
+// 205: l'équipe du club traite un signalement (résoudre / rejeter + commentaire) — notif push à l'auteur si compte
+app.post('/api/admin/signalement/:id/traiter', requireAdmin, (req, res) => {
+  const s = db.prepare('SELECT * FROM signalement WHERE id = ? AND club_id = ?').get(Number(req.params.id), req.club.id);
+  if (!s) return res.status(404).json({ error: 'Signalement introuvable' });
+  const statut205 = (req.body.statut === 'resolu' || req.body.statut === 'rejete' || req.body.statut === 'ouvert') ? req.body.statut : undefined;
+  if (statut205 === undefined) return res.status(400).json({ error: 'Statut invalide (resolu, rejete ou ouvert)' });
+  const comm205 = (typeof req.body.commentaire === 'string' ? req.body.commentaire.trim() : '').slice(0, 300);
+  db.prepare(`UPDATE signalement SET statut = ?, commentaire = ?, traite_at = CASE WHEN ? = 'ouvert' THEN NULL ELSE datetime('now') END, traite_par = CASE WHEN ? = 'ouvert' THEN NULL ELSE ? END WHERE id = ?`)
+    .run(statut205, comm205, statut205, statut205, auteurAdmin(req) || 'pin', s.id);
+  logAuditReq(req, 'signalement_traite', `signalement ${s.id}`, { statut: s.statut }, { statut: statut205, commentaire: comm205, cible: s.match_id != null ? `match #${s.match_id}` : `joueur #${s.joueur_id}` });
+  if (s.auteur_compte_id && statut205 !== 'ouvert') { try { push.notifierSignalementTraite205(s.auteur_compte_id, s.tournoi_id, statut205, s.motif, req.club.id).catch(() => {}); } catch {} }
+  majEtBroadcast();
+  res.json({ ok: true, statut: statut205 });
+});
+
 // 203: déclenche le scan « la veille » maintenant (le scan auto tourne aussi toutes les 5 min)
 app.post('/api/admin/tournoi/rappel-veille', requireAdmin, async (req, res) => {
   const r203 = await verifierRappelsVeille203();
@@ -2888,6 +2975,7 @@ app.delete('/api/admin/dispo/:id', requireAdmin, requireConfirmPin, (req, res) =
 });
 
 // ---------- 194. Encouragements dans le fil du tournoi (« Allez Seb ! 👏 ») ----------
+const sigRate205 = new Map(); // 205: ip -> [timestamps], 3 signalements / 10 min / IP (anti-flood, sujet sensible)
 const filRate194 = new Map(); // ip -> [timestamps], 10 messages / 10 min / IP
 const EMOJIS_FIL_194 = ['👏', '🔥', '💪', '🎉', '🏆', '😄', '❤️'];
 app.post('/api/fil/encourager', (req, res) => {

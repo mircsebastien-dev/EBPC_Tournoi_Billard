@@ -54,8 +54,38 @@ function render() {
     if (t.tournoi.statut === 'inscription') renderInscriptions(t);
     else renderTournoi(t);
   }
+  const pSig205 = el('div', { id: 'panel-signalements-205' });
+  main.append(pSig205);
+  chargerSignalements205(pSig205); // 205: file des signalements (rechargée à chaque rendu SSE)
   renderOverlays160(t); // 160: overlays embarquables OBS
   renderIo(t);
+}
+
+/* ---------- 205 (ROADMAP 135). File des signalements examinée par l'équipe du club ---------- */
+async function chargerSignalements205(box) {
+  let liste = [];
+  try { liste = (await adminApi('/api/admin/signalements')).signalements || []; } catch (e) { if (box) box.innerHTML = ''; return; }
+  if (!box) return;
+  const ouverts205 = liste.filter(s => s.statut === 'ouvert').length;
+  box.innerHTML = '';
+  box.append(el('div', { class: 'panel' },
+    el('h2', {}, `🚩 ${globalThis.t('Signalements')} (${ouverts205})`),
+    liste.length === 0 ? el('p', { class: 'muted small' }, globalThis.t('Aucun signalement pour l’instant'))
+      : el('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' },
+        liste.map(s => el('div', { style: 'border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px' },
+          el('div', { class: 'row', style: 'justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap' },
+            el('span', {}, el('b', {}, s.cible || '#' + s.id), ' ', el('span', { class: 'muted small' }, `${s.auteur_pseudo} · ${s.tournoi_nom || ''} · ${s.created_at}`)),
+            el('span', { class: 'badge ' + (s.statut === 'ouvert' ? '' : s.statut === 'resolu' ? 'cloture' : 'danger') }, globalThis.t(s.statut === 'ouvert' ? 'Ouvert' : s.statut === 'resolu' ? 'Résolu' : 'Rejeté'))),
+          el('p', { style: 'margin:6px 0 0' }, s.motif),
+          s.commentaire ? el('p', { class: 'muted small', style: 'margin:4px 0 0' }, '💬 ' + s.commentaire) : null,
+          s.statut === 'ouvert' ? el('div', { class: 'row', style: 'margin-top:8px' },
+            el('button', { class: 'secondary', style: 'flex:1', onclick: () => traiterSignalement205(s.id, 'resolu', box) }, '✅ ' + globalThis.t('Résoudre')),
+            el('button', { class: 'danger', style: 'flex:1;margin-left:8px', onclick: () => traiterSignalement205(s.id, 'rejete', box) }, '❌ ' + globalThis.t('Rejeter'))) : null)))));
+}
+async function traiterSignalement205(id, statut, box) {
+  const comm = prompt(globalThis.t('Commentaire (optionnel)') + '…') || '';
+  try { await adminApi(`/api/admin/signalement/${id}/traiter`, { method: 'POST', body: JSON.stringify({ statut, commentaire: comm }) }); chargerSignalements205(box); }
+  catch (e) { alert(e.message); }
 }
 
 /* ---------- Export / import JSON (backup, rejouer ailleurs) ---------- */

@@ -73,6 +73,22 @@ function avecTournoiCible19c(obj) {
   return obj;
 }
 // 128. Libellé de statut d un tournoi : inscription ouverte / clôturée (en attente du tirage) / live / terminé
+// 205 (ROADMAP 135): signaler un match ou un joueur -> file des signalements examinée par l'équipe du club
+async function signalerCible205(kind, cibleId) {
+  const motif = prompt(globalThis.t('Motif du signalement') + '…');
+  if (!motif || !motif.trim()) return;
+  let pseudo = '';
+  try { pseudo = localStorage.getItem('ebpc_msg_pseudo') || ''; } catch {}
+  if (!pseudo) {
+    pseudo = prompt(globalThis.t('Pseudo') + ' ?') || '';
+    if (pseudo) { try { localStorage.setItem('ebpc_msg_pseudo', pseudo); } catch {} }
+  }
+  try {
+    await api('/api/signalement', { method: 'POST', body: JSON.stringify(Object.assign(kind === 'match' ? { match_id: cibleId } : { joueur_id: cibleId }, { motif: motif.trim(), pseudo: pseudo.trim() })) });
+    alert(globalThis.t('Signalement envoyé — l’équipe du club va l’examiner'));
+  } catch (e) { alert(e.message); }
+}
+
 function statutTournoi128(tn) {
   if (!tn) return { cls: '', label: '' };
   if (tn.statut === 'en_cours') return { cls: 'en_cours', label: '🔴 Live' };
@@ -575,6 +591,20 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Signaler": "Report",
+  "Signaler ce match": "Report this match",
+  "Signaler ce joueur": "Report this player",
+  "Motif du signalement": "Reason for the report",
+  "Signalement envoyé — l’équipe du club va l’examiner": "Report sent — the club team will review it",
+  "Signalements": "Reports",
+  "Nouveau signalement": "New report",
+  "Résoudre": "Resolve",
+  "Rejeter": "Dismiss",
+  "Ouvert": "Open",
+  "Résolu": "Resolved",
+  "Rejeté": "Dismissed",
+  "Commentaire (optionnel)": "Comment (optional)",
+  "Aucun signalement pour l’instant": "No reports yet",
   "Préinscriptions à valider par le club": "Pre-entries to be validated by the club",
   "Demande envoyée — en attente de validation du club": "Request sent — waiting for club approval",
   "File d’attente": "Waiting list",
@@ -1504,6 +1534,20 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Signaler": "Denunciar",
+  "Signaler ce match": "Denunciar este partido",
+  "Signaler ce joueur": "Denunciar este jugador",
+  "Motif du signalement": "Motivo de la denuncia",
+  "Signalement envoyé — l’équipe du club va l’examiner": "Denuncia enviada — el equipo del club la revisará",
+  "Signalements": "Denuncias",
+  "Nouveau signalement": "Nueva denuncia",
+  "Résoudre": "Resolver",
+  "Rejeter": "Descartar",
+  "Ouvert": "Abierta",
+  "Résolu": "Resuelta",
+  "Rejeté": "Descartada",
+  "Commentaire (optionnel)": "Comentario (opcional)",
+  "Aucun signalement pour l’instant": "Aún no hay denuncias",
   "Préinscriptions à valider par le club": "Preinscripciones a validar por el club",
   "Demande envoyée — en attente de validation du club": "Solicitud enviada — pendiente de validación del club",
   "File d’attente": "Lista de espera",
@@ -2433,6 +2477,20 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Signaler": "Segnala",
+  "Signaler ce match": "Segnala questa partita",
+  "Signaler ce joueur": "Segnala questo giocatore",
+  "Motif du signalement": "Motivo della segnalazione",
+  "Signalement envoyé — l’équipe du club va l’examiner": "Segnalazione inviata — la squadra del club la esaminerà",
+  "Signalements": "Segnalazioni",
+  "Nouveau signalement": "Nuova segnalazione",
+  "Résoudre": "Risolvi",
+  "Rejeter": "Rifiuta",
+  "Ouvert": "Aperta",
+  "Résolu": "Risolta",
+  "Rejeté": "Respinta",
+  "Commentaire (optionnel)": "Commento (opzionale)",
+  "Aucun signalement pour l’instant": "Nessuna segnalazione per ora",
   "Préinscriptions à valider par le club": "Pre-iscrizioni da validare dal club",
   "Demande envoyée — en attente de validation du club": "Richiesta inviata — in attesa di convalida del club",
   "File d’attente": "Lista d'attesa",
@@ -3362,6 +3420,20 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Signaler": "Melden",
+  "Signaler ce match": "Dieses Match melden",
+  "Signaler ce joueur": "Diesen Spieler melden",
+  "Motif du signalement": "Grund der Meldung",
+  "Signalement envoyé — l’équipe du club va l’examiner": "Meldung gesendet — das Club-Team prüft sie",
+  "Signalements": "Meldungen",
+  "Nouveau signalement": "Neue Meldung",
+  "Résoudre": "Erledigen",
+  "Rejeter": "Verwerfen",
+  "Ouvert": "Offen",
+  "Résolu": "Erledigt",
+  "Rejeté": "Verworfen",
+  "Commentaire (optionnel)": "Kommentar (optional)",
+  "Aucun signalement pour l’instant": "Noch keine Meldungen",
   "Préinscriptions à valider par le club": "Vorabanmeldungen vom Club zu bestätigen",
   "Demande envoyée — en attente de validation du club": "Anfrage gesendet — wartet auf Club-Bestätigung",
   "File d’attente": "Warteliste",

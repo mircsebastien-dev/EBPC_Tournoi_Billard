@@ -532,6 +532,25 @@ if (!db.prepare("PRAGMA table_info(fil_msg)").all().some(c => c.name === 'reply_
   db.exec('ALTER TABLE fil_msg ADD COLUMN reply_to TEXT'); // 196: réponse à une ligne du fil (clé client, pas de FK)
 db.exec('DELETE FROM fil_msg WHERE tournoi_id NOT IN (SELECT id FROM tournoi)'); // 196: le fil est archivé avec son tournoi — purge des orphelins uniquement (plus de purge à 7 jours)
 
+// 205 (ROADMAP 135): signalements joueur/match -> file examinée par l'équipe du club (résoudre/rejeter + commentaire)
+db.exec(`CREATE TABLE IF NOT EXISTS signalement (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL,
+  tournoi_id INTEGER,
+  match_id INTEGER,
+  joueur_id INTEGER,
+  auteur_pseudo TEXT NOT NULL,
+  auteur_compte_id INTEGER,
+  motif TEXT NOT NULL,
+  statut TEXT NOT NULL DEFAULT 'ouvert' CHECK (statut IN ('ouvert', 'resolu', 'rejete')),
+  commentaire TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  traite_at TEXT,
+  traite_par TEXT
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_signalement_club_205 ON signalement(club_id, statut)');
+db.exec('DELETE FROM signalement WHERE tournoi_id IS NOT NULL AND tournoi_id NOT IN (SELECT id FROM tournoi)'); // archivé avec le tournoi, purge des orphelins
+
 // 199. Lien arbitre du match (ROADMAP 6) : token secret par match, jamais exposé dans les payloads publics
 if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'ref_token'))
   db.exec('ALTER TABLE match ADD COLUMN ref_token TEXT');

@@ -34,7 +34,8 @@ async function init() {
         el('span', { class: 'chip' }, `❌ ${s.perdus} perdus`),
         s.enCours ? el('span', { class: 'chip' }, `🔴 ${s.enCours} en cours`) : null,
         el('span', { class: 'chip' }, `📊 ${s.winrate}% victoires`),
-        s.elo != null ? el('span', { class: 'chip' }, '⚡ ELO ' + s.elo) : null))); // 201: ELO du compte rattaché
+        s.elo != null ? el('span', { class: 'chip' }, '⚡ ELO ' + s.elo) : null)),
+      el('div', { style: 'margin-top:10px;text-align:center' }, el('button', { class: 'secondary', onclick: () => signalerCible205('joueur', id) }, '🚩 ' + t('Signaler ce joueur')))); // 205
     // 200 (ROADMAP 96) : profil public optionnel (champs renseignés uniquement) ; club rendu en puce-lien si ça matche un club plateforme
     try {
       const pr200 = await api(`/api/joueur/${id}/profil`);

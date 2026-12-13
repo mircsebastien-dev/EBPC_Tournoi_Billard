@@ -667,4 +667,39 @@ async function notifierStatutInscription204(compteId, tournoiNom, tournoiId, sta
   } catch (e) { console.error('[PUSH] notifierStatutInscription204:', e.message); return 0; }
 }
 
-module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203, notifierStatutInscription204 };
+// 205 (ROADMAP 135): push à l'auteur d'un signalement quand l'équipe du club l'a traité (résolu / rejeté)
+async function notifierSignalementTraite205(compteId, tournoiId, statut, motif, clubId) {
+  try {
+    getVapid();
+    const club = clubId != null ? clubId : -1;
+    const subs = db.prepare(`
+      SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
+      FROM push_subscription s JOIN compte c ON c.id = s.compte_id
+      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
+      ${MUTE_CLUB_173}
+    `).all(compteId, club, club);
+    const url205 = urlClub17s('/', club);
+    const res205 = statut === 'resolu';
+    const p205 = (title, body) => JSON.stringify({ title, body, url: url205, tag: 'signalement-traite-' + tournoiId + '-' + compteId });
+    const m205 = (motif || '').slice(0, 80);
+    const payloads = {
+      fr: p205(res205 ? '✅ Ton signalement a été résolu' : '❌ Ton signalement a été rejeté', m205),
+      en: p205(res205 ? '✅ Your report has been resolved' : '❌ Your report was dismissed', m205),
+      es: p205(res205 ? '✅ Tu denuncia ha sido resuelta' : '❌ Tu denuncia ha sido descartada', m205),
+      it: p205(res205 ? '✅ La tua segnalazione è stata risolta' : '❌ La tua segnalazione è stata respinta', m205),
+      de: p205(res205 ? '✅ Deine Meldung wurde bearbeitet' : '❌ Deine Meldung wurde verworfen', m205),
+    };
+    let n = 0;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, club));
+        n++;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); // abonnement mort
+      }
+    }
+    return n;
+  } catch (e) { console.error('[PUSH] notifierSignalementTraite205:', e.message); return 0; }
+}
+
+module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203, notifierStatutInscription204, notifierSignalementTraite205 };
