@@ -8,7 +8,7 @@ Deux environnements Fly.io (région `cdg`), chacun avec **sa propre base SQLite 
 | **Prod** | `ebpc-tournoi-billard` | https://ebpc-tournoi-billard.fly.dev | branche **`main`** | automatique : intégration GitHub de Fly, déployée dès le push |
 
 **Le flux au quotidien** :
-1. tu travailles et tu pousses sur `staging` → CI complète (batterie 316, e2e, fullrun, simu, unitaires) → l'app de **test** se déploie automatiquement,
+1. tu travailles et tu pousses sur `staging` → CI complète (batterie 871 checks, e2e, fullrun, simu, unitaires) → l'app de **test** se déploie automatiquement,
 2. tu valides sur https://ebpc-tournoi-billard-test.fly.dev (tournois de répétition, données de test, vrais usages),
 3. quand c'est stable et livrable : **fusion `staging` → `main`** (PR ou push direct) → la **prod** se déploie automatiquement via l'intégration GitHub de Fly.
 
@@ -39,7 +39,8 @@ Note : les sous-domaines de `*.fly.dev` ne sont PAS routables (Fly ne sert que `
 ## Routines
 
 - **Faire vivre l'app de test** : pousse n'importe quel commit sur `staging` → job `deploy-test` dans l'onglet Actions → l'app se met à jour en ~5 minutes après la CI.
-- **Passer en prod** : fusionne `staging` → `main` (PR recommandée pour relecture + CI visible) → la prod se redéploie toute seule. Ou, en plan B : onglet Actions → « Déployer prod » → Run workflow → champ confirmation : `PROD`.
+- **Passer en prod** : avant le merge, **snapshot du volume prod** (`fly volumes snapshots create -a ebpc-tournoi-billard`) ; puis fusionne `staging` → `main` (PR recommandée pour relecture + CI verte obligatoire, jamais de push direct sur `main`) → la prod se redéploie toute seule. Ou, en plan B : onglet Actions → « Déployer prod » → Run workflow → champ confirmation : `PROD`.
+- **Après chaque livraison front** : le nom de cache du service worker est bumpé (`tpc-app-vXXX` dans `public/sw.js`) → côté utilisateurs, **recharger la page 2×** (ou vider le cache) pour récupérer le nouveau shell.
 - **Garder les branches propres** : après chaque fusion, rebase ou mets à jour `staging` depuis `main` pour éviter les divergences longues (l'app de test doit refléter le futur proche de la prod, pas un ancêtre éloigné).
 - **Suivre un déploiement** : `fly releases -a ebpc-tournoi-billard-test` / `fly logs -a ebpc-tournoi-billard-test` (idem prod).
 - **Réinitialiser la base de test** : `fly ssh console -a ebpc-tournoi-billard-test` puis `rm /data/tournoi.db*` et redémarrage de la machine ; ou détruire puis recréer le volume.

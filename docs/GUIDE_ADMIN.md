@@ -18,6 +18,7 @@ Accès : `/admin.html` → **code PIN** (variable `ADMIN_PIN` sur Fly) **ou** co
 - Switch **🔔 Notif push « inscriptions ouvertes »** (coché par défaut) : à la création, tous les comptes abonnés reçoivent une notif push « 🎱 Nouveau tournoi — inscriptions ouvertes »
 - **Plusieurs tournois actifs** du même club possibles **en même temps** (19c) : la création pendant un tournoi actif est permise (bouton **➕ Nouveau tournoi** en tête de la table de marque), et la table de marque pilote le tournoi choisi via le **sélecteur du bandeau** (19a, qui affiche depuis 28b le statut de chaque tournoi à côté de son nom : « · Inscriptions » ou « · En cours », traduit) : chaque action d écriture (inscriptions, tirage, distances, simulation, rappel, édition, terminaison, suppression ciblée avec confirmation du code) vise CE tournoi ; sans choix, un seul actif reprend le comportement d origine, et **plusieurs tournois actifs sans choix donnent un 409 explicite** (jamais le plus grand id par accident) ; les tables de billard sont partagées entre les tournois du club : un numéro occupé par un match d un tournoi voisin n est jamais réattribué, et l attribution automatique saute les numéros pris ; chaque tournoi peut en plus réserver **SES tables** avec le champ **🎯 Zone de tables** à la création (page de création et modale ➕ Nouveau tournoi) et dans le panneau des infos du tournoi (ex : l Open sur « 1-4 », la consolande sur « 5-8 », formats « 1-4 » ou « 1,3,5-8 ») : l attribution automatique et le choix manuel ne prennent alors QUE les tables de sa zone (refus explicite hors zone, vide = toutes les tables)
 - ⚠️ **Tables réservées** : vide par défaut (aucune réservation). Remplir ex. `1,2` pour réserver des tables à partir des quarts
+- À la création (et édition) : case **« Rating officiel (ELO) »** (défaut oui ; « non » = tournoi amical, aucun ELO touché) + **« ELO min »** (inscription restreinte si > 0, 409 sinon) + **seeding automatique par ELO** au tirage si têtes de série (202, ROADMAP #101) ; case **« Préinscriptions à valider »** (204, ROADMAP #131) : les inscriptions publiques partent en demande, à valider ici
 - Une fois créé (statut `inscription`) : la **TV affiche un grand QR code centré** pour que les joueurs s'inscrivent depuis leur téléphone
 
 
@@ -32,6 +33,8 @@ Accès : `/admin.html` → **code PIN** (variable `ADMIN_PIN` sur Fly) **ou** co
 - Un joueur inscrit en invité (sans compte) qui crée plus tard un compte avec le **même pseudo** est rattaché automatiquement (inscription ET connexion, phase inscription ET tournoi en cours) → il reçoit les pushs
 - 🔒 **Compte connecté = pas d'inscription anonyme** : l'accueil ne propose que le bouton 1-clic du compte (pas de champ pseudo), et `POST /api/joueur` refuse avec **409 `compte_connecte`** ; l'inscription passe par `/api/tournoi/inscrire`
 - ♻️ **Self-désinscription** : un compte connecté peut se retirer lui-même du tournoi (bouton « Me désinscrire » sur l'accueil et `/compte.html`, `DELETE /api/tournoi/desinscrire`) tant que les inscriptions sont ouvertes **et qu'il n'a pas payé** (**409 `deja_paye`** sinon ; le bouton est masqué au joueur payé, qui est invité à voir la table de marque) — action loguée `desinscription` (`self: true`). Un joueur déjà payé ou sans compte reste désinscriptible par un admin uniquement (remboursement à gérer par le club).
+- **RSVP** (203, ROADMAP #102) : bilan ✅ participe / ❌ absent / sans réponse dans le panneau inscriptions ; select RSVP dans la fiche joueur ; **rappel push la veille** envoyé automatiquement aux inscrits avec compte (flag one-shot, `POST /api/admin/tournoi/rappel-veille` pour forcer)
+- **Demandes à valider / file d'attente** (204, ROADMAP #8 + #131) : si « préinscriptions à valider » est coché, les inscriptions publiques arrivent en ⏳ **demande** — boutons **Valider / Refuser** dans la fiche joueur (notif push « validée ») ; si le tableau est plein, statut 📋 **liste d'attente n°N** et **promotion automatique** (notif push « place obtenue ») à chaque place libérée (retrait admin ou désinscription)
 - Compte joueur oublie son pseudo/mdp : `/admin-comptes.html` → ✏️ pseudo / 🔑 mdp (sessions invalidées)
 
 ## 3. Tirage au sort
@@ -49,9 +52,9 @@ Accès : `/admin.html` → **code PIN** (variable `ADMIN_PIN` sur Fly) **ou** co
 
 ## 5. Interventions pendant le tournoi (modale « ⚙️ Gérer le match »)
 
-Clic sur une card avec le PIN saisi → modale avec **joueurs / table / score / rouvrir / forfait**.
+Clic sur une card avec le PIN saisi → modale avec **joueurs / table / score / rouvrir / forfait**. Sur les pages publiques (accueil, page tournoi, suivi, mes matchs), le clic mène à la page publique du match même pour un admin connecté (209) — la modale n'apparaît que depuis la table de marque et `/tableau.html`.
 
-Dans la table de marque, les cartes des panneaux « ⏳ Prêts à lancer » et « 🔴 En cours » ne portent plus qu un bouton « ⚙️ Gérer » ouvrant la même logique en modale (24a) : choix de la table et ▶ Lancer pour un match prêt, saisie rapide du score pour un match en cours (champ UNIQUE prérempli 3-2 + distance à côté, la touche ENTRÉE ou « ✔ Valider » envoie la correction, motif demandé ensuite ; 28a) / ⏸ Suspendre / forfaits, plus « 🔗 Partager le match ».
+Dans la table de marque, les cartes des panneaux « ⏳ Prêts à lancer » et « 🔴 En cours » ne portent plus qu un bouton « ⚙️ Gérer » ouvrant la même logique en modale (24a) : choix de la table et ▶ Lancer pour un match prêt, saisie rapide du score pour un match en cours : **une ligne par joueur** (208) avec boutons **− score +** — chaque clic envoie la correction et rafraîchit l affichage, la modale reste ouverte tant que la distance n est pas atteinte (104/106/108) / ⏸ Suspendre / forfaits, plus « 🔗 Partager le match » (lien public) et les **liens arbitre** 🔗 copier / régénérer (199 : lien secret `?ref=` ouvrant le panneau arbitre de CE match sans le PIN du club).
 
 Accessibilité (28c) : les labels des formulaires sont cliquables, la touche Échap ferme la modale de gestion de match, la fiche joueur et la modale de création en parallèle, le premier champ reçoit le focus à l ouverture, et la langue de la page suit le sélecteur FR/EN du bandeau.
 
@@ -202,7 +205,7 @@ Le panneau « 📊 Rapport d usage du tournoi » en tête de `/admin-journal.htm
 
 ```bash
 # serveur frais sur DB temporaire, puis:
-BASE=http://127.0.0.1:PORT node test/batterie.js   # 203 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
+BASE=http://127.0.0.1:PORT node test/batterie.js   # 871 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
 BASE=http://127.0.0.1:PORT [NO_MANUEL=1] [SEED=…] node test/simu-invariants.js   # simus randomisées 32j DKO k=1/2/3 + 32j simple + 16j, interventions admin aléatoires, invariant anti-rematch après chaque mutation
 BASE=http://127.0.0.1:PORT node test/e2e.js         # structure DKO, distances LB, SSE
 BASE=http://127.0.0.1:PORT node test/fullrun.js     # simulations complètes (16/32 joueurs, simple + DKO)
@@ -228,3 +231,8 @@ Fly.io : secrets `ADMIN_PIN`, `RESEND_API_KEY`, `MAIL_FROM`, `VAPID_*` (ne JAMAI
 - **Sauvegarder** : bouton « 📤 Télécharger la sauvegarde du club (JSON) » → fichier `club-<slug>-AAAA-MM-JJ-HH-MM-SS.json` contenant UNIQUEMENT les données de votre club (tournois même terminés, joueurs, matchs, events, journal, snapshots). Ni les comptes, ni les emails, ni les données des autres clubs.
 - **Restaurer** : bouton « 📥 Restaurer le club depuis un fichier… » → la restauration REMPLACE les données actuelles du club par le fichier, uniquement si le fichier provient du même club (sinon refus clair, jamais de mélange). Les autres clubs et les comptes ne sont jamais touchés ; transaction intégrale (tout ou rien) + confirmation destructive exigée.
 - **Ouvert à votre code de club** : c est la sauvegarde de VOTRE club, à faire avant chaque tournoi et après chaque clôture. Une sauvegarde de club ne restaure ni les comptes rattachés ni le PIN du club (gérés par le super-admin) ; en cas d ids incompatibles (base divergente), demandez plutôt la restauration de la base complète au super-admin.
+
+## 9. Signalements et chat live (205/206)
+
+- **🚩 Signalements** (205, ROADMAP #135) : panneau « 🚨 Signalements (N ouverts) » en bas de la table de marque : cible (match `wb1-001` ou joueur), auteur, motif, statut ; **✅ Résoudre / ❌ Rejeter** (+ commentaire facultatif) ; l'auteur reçoit un push s'il a un compte. Les joueurs envoient depuis le bouton 🚩 de la card match / fiche joueur (anti-flood 3/10 min).
+- **💬 Modération du chat live** (206, ROADMAP #35) : panneau « 💬 Modération du chat » dans la table de marque : derniers messages du chat du tournoi actif (🗑 supprimer), bannissements actifs (« Lever le bannissement ») et **🔇 Bannir** un pseudo (durée en minutes + raison, upsert).

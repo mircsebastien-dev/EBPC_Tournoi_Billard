@@ -1,6 +1,6 @@
-# EBPC — Tournoi de billard « Eight Ball Pink City »
+# The Pool Corner — tournois de billard multi-clubs (EBPC « Eight Ball Pink City »)
 
-Gestionnaire de tournois de billard (règles **blackball** ou **ultimate**) : inscription, tirage au sort, tableaux en **élimination directe** ou **double KO partiel** (paramètre 1/2/3 tours) puis tableau final, matchs en direct avec saisie des scores par les joueurs, gestion des tables, écran TV castable. 100 % open source (MIT), stack Node.js + Express + SQLite + SSE.
+Plateforme multi-clubs **« The Pool Corner »** — gestion de tournois de billard (règles **blackball** ou **ultimate**), chaque club vit sa vie (données, PIN, comptes, thème, PWA dédiée) : inscription, tirage au sort, tableaux en **élimination directe** ou **double KO partiel** (paramètre 1/2/3 tours) puis tableau final, matchs en direct avec saisie des scores par les joueurs, gestion des tables, écran TV castable. 100 % open source (MIT), stack Node.js + Express + SQLite + SSE.
 
 Design **« Eight Ball Pink City »** : thème sombre noir profond avec accents néon rose, gros boutons tactiles, parcours simplifiés (mobile-first).
 
@@ -34,8 +34,18 @@ Design **« Eight Ball Pink City »** : thème sombre noir profond avec accents 
 - **Slots explicites** dans les tableaux : tant que les joueurs d'un match ne sont pas connus, les cartes affichent « gagnant wb1-001 » / « perdant lb2-003 » / « blanc » (une ligne par slot)
 - **Byes exclus du classement** : un match contre blanc ne compte ni gagné ni perdu dans les stats
 - **Email masqué** sur la page compte du joueur
-- **Spectateurs** : accueil public + **page TV** (`/tv.html`) rafraîchie en temps réel (SSE), castable sur TV
-- Un seul tournoi actif à la fois
+- **Spectateurs** : accueil public + **page TV** (`/tv.html`) rafraîchie en temps réel (SSE), castable sur TV + overlays embarquables OBS (`/embed.html#live/#bracket/#scoreboard…`)
+- **Hub plateforme** (accueil sans `?club=`) : clubs, tournois en cours/à venir de tous les clubs, recherche de joueur (`/joueurs.html`), actus des clubs, géolocalisation des clubs ayant partagé leur position
+- **« Disponible pour jouer »** : page dédiée **`/dispos.html`** (lien 🎯 depuis la page Compte, 🙋 « Je suis dispo aussi » depuis la recherche de joueur) — publie un créneau + message, vois toutes les dispos de la plateforme, accepte en un clic, « près de chez toi » (géoloc), 🗑 pour supprimer ta propre annonce (190–193, 210, 212)
+- **Chat live du tournoi** sur l'accueil (280 car, anti-flood, 🗑 ses messages, modération par le club : bannissements temporaires depuis la table de marque) — 206 (ROADMAP #35)
+- **RSVP « je participe / absent »** sur la carte du tournoi + **rappel push la veille** pour les inscrits avec compte — 203 (ROADMAP #102)
+- **Préinscription à valider par le club** (case à la création) et **liste d'attente avec promotion automatique** quand une place se libère — 204 (ROADMAP #8 + #131)
+- **Signalements** 🚩 match/joueur (motif) → file examinée par le club dans la table de marque (résoudre/rejeter + commentaire, notif push à l'auteur) — 205 (ROADMAP #135)
+- **ELO all-time** par compte (base 1200, K=32, zero-sum, idempotent) sur `/classement.html`, la fiche joueur et le compte ; **ELO optionnel par tournoi** (case « rating officiel » + « ELO min » à la création, seeding auto par ELO au tirage) — 201/202 (ROADMAP #9 + #101)
+- **Encouragements dans le fil** 👏 (réponses inline sous chaque ligne du fil du tournoi, emoji whitelist) — 194/195
+- **Lien arbitre secret par match** (`?ref=`) : panneau de gestion de CE match sans le PIN du club — 199 (ROADMAP #6)
+- **Admin aussi joueur** : depuis l'accueil, la page tournoi, le suivi et « Mes matchs », un clic sur une card de match mène à la page publique du match ; la modale d'édition ⚙️ n'apparaît que depuis la table de marque et le tableau — 209
+- **Plusieurs tournois actifs en même temps par club** (sélecteur de tournoi dans le bandeau, actions ciblées par `tournoi_id`) et **plusieurs clubs sur une même instance** (multi-tenant : sous-domaine par club ou `?club=`, hub plateforme à l'accueil sans club, console super-admin, icône/splash PWA par club)
 
 ## Prérequis
 
@@ -57,6 +67,7 @@ Variables d'environnement :
 | `ADMIN_PIN` | `0000` | Code PIN de la table de marque (**à changer en production**) — fallback si aucun compte admin connecté |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | — | Optionnel : bootstrap au démarrage d'un compte avec `role=admin` (premier compte admin du produit) |
 | `CLUB_DEFAULT_SLUG` / `CLUB_DEFAULT_NAME` | `ebpc` / `EBPC — Pink City Billard` | Club par défaut créé/backfillé au boot (multi-club, étape 1) |
+| `GEOCODE_PROVIDER` | `gouv` | Géocodage des adresses : API Adresse data.gouv.fr (CP FR exacts, sans clé) ; `nominatim` (countrycodes=fr), `google` (clé serveur), `off`, `stub` (tests) |
 | `DB_PATH` | `./tournoi.db` | Chemin du fichier SQLite |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | générées à la volée en dev | Clés web-push (**secrets en prod**, sinon les notifs ne marchent pas d'un déploiement à l'autre) |
 | `VAPID_SUBJECT` | `mailto:admin@…` | Sujet VAPID (contact) |
@@ -78,6 +89,19 @@ Pages :
 | `/tournoi.html?id=<id>` | Détail d'un tournoi archivé (tableau, stats, classement) |
 | `/stats.html` | Statistiques joueurs all-time (tous tournois) |
 | `/joueur.html?id=<id>` | Fiche joueur (stats + face-à-face contre chaque adversaire + historique de ses matchs) |
+| `/joueurs.html?q=…` | Recherche de joueur sur toute la plateforme + dispos filtrables |
+| `/dispos.html` | Page « disponibles pour jouer » : publier, liste plateforme, géo, accepter/supprimer |
+| `/classement.html` | Classement saison du club + ELO all-time de la plateforme |
+| `/mes-matchs.html` | Tes matchs (compte) |
+| `/leclub.html` | Page publique du club (bannière, présentation, actus, calendrier) |
+| `/clubs.html` | Gestion des clubs (super-admin) |
+| `/embed.html#…` | Overlays embarquables OBS/Wirecast (`#live`, `#next`, `#bracket`, `#scoreboard`, `#flash`) |
+| `/console.html`, `/super-clubs.html`, `/super-comptes.html`, `/super-base.html`, `/super-kpi.html`, `/super-journal.html` | Console super-admin plateforme |
+| `/connexion.html`, `/inscription.html`, `/oubli.html`, `/reinit.html` | Connexion / création de compte / mot de passe oublié |
+| `/parametres.html` | Préférences (thème, langue, notifications push) |
+| `/amis.html` | Amis (suivi de joueurs) |
+| `/admin-apparence.html` | Apparence du club (logo, bannière, icône, couleurs, adresse) |
+| `/admin-actu.html` | News du club (rédaction, épinglage) |
 | `/aide.html` | Aide joueur (inscription, push, saisie des scores…) |
 | `/compte.html` | Compte joueur (email masqué, amis, notifs, export RGPD) |
 | `/confidentialite.html` | Confidentialité / RGPD |
@@ -91,7 +115,7 @@ Pages :
 
 ```bash
 PORT=4100 DB_PATH=/tmp/t.db ADMIN_PIN=0000 node src/server.js &   # serveur frais
-BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 203 checks → test/rapport.md
+BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 871 checks → test/rapport.md
 BASE=http://127.0.0.1:4100 node test/e2e.js                        # structure DKO, SSE…
 BASE=http://127.0.0.1:4100 node test/fullrun.js                    # simulations complètes 16/32 joueurs
 node test/push-unit.js                                             # push (web-push mocké), sans serveur
@@ -183,11 +207,11 @@ Dans tous les cas : `PORT` est fourni automatiquement par la plateforme, ne le f
 ```
 public/          pages (accueil, TV, tableau, suivi, match, admin, aide) + common.js
 src/
-  db.js          schéma SQLite + audit_log + audit_snapshot (purge > 90 j au boot)
+  db.js          schéma SQLite : club, tournoi, joueur, match, match_event, audit_log, audit_snapshot, distance_round, table_billard, disponibilite, fil_msg, chat_msg, chat_ban, signalement, compte, compte_club, push_subscription, setting, usage_page/api, hl_op (purge > 90 j au boot)
   bracket.js     génération des tableaux (simple / double KO partiel / final)
   matchs.js      logique métier : manches, byes, propagation, forfaits, corrections
   comptes.js     auth, sessions, amis, RGPD
-  push.js        VAPID + web-push (à toi de jouer, ami, inscriptions ouvertes)
+  push.js        VAPID + web-push (à toi de jouer, prochain match, ami, inscriptions ouvertes, RSVP veille, validation inscription, dispo prise, signalement traité, rappel…), 5 langues
   server.js      API REST + SSE + PIN admin (+ confirm_pin sur actions destructives + rollback)
 ```
 
