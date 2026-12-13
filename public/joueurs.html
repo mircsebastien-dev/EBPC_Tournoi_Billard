@@ -37,7 +37,8 @@ async function init20a() {
   const inpFiltre191 = el('input', { id: 'filtre-dispos-191', placeholder: t('Filtrer (pseudo, message, club)'), maxlength: 60, value: q20a, style: 'max-width:280px', oninput: () => afficherDispos191j() });
   pDispo191j.append(el('div', { class: 'row', style: 'gap:8px;align-items:center' },
     el('div', {}, inpFiltre191),
-    el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: () => chargerDispos191j() }, t('Rafraîchir')))));
+    el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: () => chargerDispos191j() }, t('Rafraîchir'))),
+    el('div', { style: 'flex:0 0 auto' }, el('a', { href: '/dispos.html' }, el('button', { class: 'secondary' }, '🙋 ' + t('Je suis dispo aussi')))))); // 212: lien vers la page dédiée pour publier sa propre dispo
   const listeDispo191j = el('div', { id: 'liste-dispos-191-joueurs', style: 'margin-top:8px' });
   pDispo191j.append(listeDispo191j);
   main.append(pDispo191j);
@@ -48,7 +49,7 @@ async function init20a() {
     listeDispo191j.innerHTML = '';
     const f191 = (inpFiltre191.value || '').trim().toLowerCase();
     const rows191 = dispos191j.filter(x => !f191 || (x.pseudo + ' ' + (x.message || '') + ' ' + x.club_nom).toLowerCase().includes(f191));
-    if (!rows191.length) { listeDispo191j.append(el('p', { class: 'muted small' }, t('Aucun joueur disponible pour le moment.'))); return; }
+    if (!rows191.length) { listeDispo191j.append(el('p', { class: 'muted small' }, t('Aucun joueur disponible pour le moment.'), ' ', el('a', { href: '/dispos.html' }, t('Je suis dispo aussi') + ' →'))); return; } // 212
     for (const x of rows191) {
       const row191 = el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' });
       row191.append(
