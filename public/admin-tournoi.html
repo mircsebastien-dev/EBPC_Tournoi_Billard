@@ -854,16 +854,18 @@ function renderTournoi(t) {
         el('div', { class: 'row', style: 'margin-top:4px' }, sel,
           el('button', { style: 'margin-left:8px', onclick: () => { lancer(m.id, sel.value ? Number(sel.value) : null); fermer(); } }, '▶ Lancer'))),
       estEnCours ? el('div', { style: 'margin:12px 0' },
-        el('div', { class: 'row', style: 'margin-top:8px;flex-wrap:wrap;gap:8px;align-items:center' }, // 104+106+108: score rapide +/- SANS label texte ; chaque clic valide et met a jour l affichage, la modale reste ouverte tant que la distance n est pas atteinte
-          el('b', { class: 'small' }, (m.joueur1 ? m.joueur1.pseudo : '?')),
-          btnM1 = el('button', { class: 'secondary', style: 'min-width:44px;font-size:18px', disabled: m.score1 <= 0 ? '' : null, title: '-1 ' + (m.joueur1 ? m.joueur1.pseudo : ''), onclick: () => ajuster(m, -1, 0) }, '−'),
-          lblS1 = el('b', { style: 'min-width:2ch;text-align:center' }, String(m.score1)),
-          el('button', { style: 'min-width:44px;font-size:18px', title: '+1 ' + (m.joueur1 ? m.joueur1.pseudo : ''), onclick: () => ajuster(m, 1, 0) }, '+'),
-          el('span', { class: 'muted', style: 'margin:0 6px' }, '—'),
-          el('b', { class: 'small' }, (m.joueur2 ? m.joueur2.pseudo : '?')),
-          btnM2 = el('button', { class: 'secondary', style: 'min-width:44px;font-size:18px', disabled: m.score2 <= 0 ? '' : null, title: '-1 ' + (m.joueur2 ? m.joueur2.pseudo : ''), onclick: () => ajuster(m, 0, -1) }, '−'),
-          lblS2 = el('b', { style: 'min-width:2ch;text-align:center' }, String(m.score2)),
-          el('button', { style: 'min-width:44px;font-size:18px', title: '+1 ' + (m.joueur2 ? m.joueur2.pseudo : ''), onclick: () => ajuster(m, 0, 1) }, '+')),
+        // 208: score rapide +/- sur UNE LIGNE PAR JOUEUR (lisible sur mobile : pseudo tronque a gauche, boutons a droite)
+        el('div', { style: 'margin-top:8px;display:flex;flex-direction:column;gap:8px' }, // 104+106+108: chaque clic valide et met a jour l affichage, la modale reste ouverte tant que la distance n est pas atteinte
+          el('div', { class: 'row', style: 'gap:8px;align-items:center' },
+            el('b', { class: 'small', style: 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, (m.joueur1 ? m.joueur1.pseudo : '?')),
+            btnM1 = el('button', { class: 'secondary', style: 'min-width:44px;font-size:18px', disabled: m.score1 <= 0 ? '' : null, title: '-1 ' + (m.joueur1 ? m.joueur1.pseudo : ''), onclick: () => ajuster(m, -1, 0) }, '\u2212'),
+            lblS1 = el('b', { style: 'min-width:2ch;text-align:center' }, String(m.score1)),
+            el('button', { style: 'min-width:44px;font-size:18px', title: '+1 ' + (m.joueur1 ? m.joueur1.pseudo : ''), onclick: () => ajuster(m, 1, 0) }, '+')),
+          el('div', { class: 'row', style: 'gap:8px;align-items:center' },
+            el('b', { class: 'small', style: 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, (m.joueur2 ? m.joueur2.pseudo : '?')),
+            btnM2 = el('button', { class: 'secondary', style: 'min-width:44px;font-size:18px', disabled: m.score2 <= 0 ? '' : null, title: '-1 ' + (m.joueur2 ? m.joueur2.pseudo : ''), onclick: () => ajuster(m, 0, -1) }, '\u2212'),
+            lblS2 = el('b', { style: 'min-width:2ch;text-align:center' }, String(m.score2)),
+            el('button', { style: 'min-width:44px;font-size:18px', title: '+1 ' + (m.joueur2 ? m.joueur2.pseudo : ''), onclick: () => ajuster(m, 0, 1) }, '+'))),
         el('div', { class: 'row', style: 'margin-top:8px;flex-wrap:wrap;gap:8px' },
           m.score1 === 0 && m.score2 === 0 ? el('button', { class: 'secondary', onclick: () => { suspendre(m); } }, '⏸ Suspendre') : null, // 23b: possible seulement à 0 manche jouée
           el('button', { class: 'danger', onclick: () => { forfait(m, m.joueur1.id); } }, `${m.joueur1 ? m.joueur1.pseudo : ''} forfait`),
