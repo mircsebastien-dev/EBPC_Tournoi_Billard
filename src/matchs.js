@@ -16,6 +16,38 @@ function matchById(id) {
   return db.prepare('SELECT * FROM match WHERE id = ?').get(id);
 }
 
+// 201 (ROADMAP 9). ELO all-time par compte (base 1200, K=32, zero-sum) — idempotent grâce à match.elo_json :
+// si le match a déjà une trace, on la REVERT d'abord (rouvrir / correction changeant le gagnant), puis on
+// applique si le match est terminé avec un gagnant et que LES DEUX joueurs ont un compte.
+function syncElo200(matchId) {
+  const row = matchById(matchId);
+  if (!row) return;
+  if (row.elo_json) {
+    try {
+      const e = JSON.parse(row.elo_json);
+      db.prepare('UPDATE compte SET elo = elo - ? WHERE id = ?').run(e.da, e.a);
+      db.prepare('UPDATE compte SET elo = elo - ? WHERE id = ?').run(e.db, e.b);
+      db.prepare('UPDATE match SET elo_json = NULL WHERE id = ?').run(row.id);
+    } catch {}
+  }
+  if (!((row.etat === 'termine' || row.etat === 'forfait') && row.gagnant_id != null)) return;
+  const j1 = row.joueur1_id ? joueurById(row.joueur1_id) : null;
+  const j2 = row.joueur2_id ? joueurById(row.joueur2_id) : null;
+  if (!j1 || !j2 || !j1.compte_id || !j2.compte_id) return; // ELO uniquement compte vs compte
+  const winJ = row.gagnant_id === row.joueur1_id ? j1 : j2;
+  const loseJ = row.gagnant_id === row.joueur1_id ? j2 : j1;
+  const cw = db.prepare('SELECT elo FROM compte WHERE id = ?').get(winJ.compte_id);
+  const cl = db.prepare('SELECT elo FROM compte WHERE id = ?').get(loseJ.compte_id);
+  if (!cw || !cl) return;
+  const K = 32;
+  const ea = 1 / (1 + Math.pow(10, (cl.elo - cw.elo) / 400)); // espérance du gagnant
+  const da = Math.round(K * (1 - ea));
+  const dbb = Math.round(K * (0 - (1 - ea))); // perdant (zero-sum)
+  db.prepare('UPDATE compte SET elo = elo + ? WHERE id = ?').run(da, winJ.compte_id);
+  db.prepare('UPDATE compte SET elo = elo + ? WHERE id = ?').run(dbb, loseJ.compte_id);
+  db.prepare('UPDATE match SET elo_json = ? WHERE id = ?').run(JSON.stringify({ a: winJ.compte_id, b: loseJ.compte_id, da, db: dbb }), row.id);
+}
+
 function joueurById(id) {
   return id == null ? null : db.prepare('SELECT * FROM joueur WHERE id = ?').get(id);
 }
@@ -125,6 +157,7 @@ function terminerMatch(matchId, gagnantId, perdantId, raison) {
   propagerGagnant(matchId, gagnantId);
   propagerPerdant(matchId, perdantId);
   verifierFinTournoi(matchById(matchId));
+  syncElo200(matchId); // 201: ELO appliqué à la fin du match
 }
 
 // Tirage à la bande: déclare qui casse en premier
@@ -356,6 +389,7 @@ function rouvrirMatch(matchId) {
   annulerEnAval(matchId);
   db.prepare(`UPDATE match SET etat = 'en_cours', gagnant_id = NULL, ended_at = NULL, updated_at = datetime('now') WHERE id = ?`).run(matchId);
   insererEvent(matchId, null, 'correction', { action: 'rouvrir' });
+  syncElo200(matchId); // 201: rouvrir -> revert de l'ELO appliquée
   return matchById(matchId);
 }
 
@@ -394,6 +428,7 @@ function corrigerScore(matchId, score1, score2, manches, motif, auteur) {
     propagerPerdant(matchId, perdant);
     verifierFinTournoi(matchById(matchId));
   }
+  syncElo200(matchId); // 201: revert si plus terminé, appliqué si terminé avec gagnant (correction changeant le gagnant)
   return matchById(matchId);
 }
 
@@ -409,6 +444,7 @@ function declarerForfait(matchId, forfaitJoueurId, auteur) {
   propagerGagnant(matchId, autre);
   propagerPerdant(matchId, forfaitJoueurId);
   verifierFinTournoi(matchById(matchId));
+  syncElo200(matchId); // 201: forfait = victoire ELO pour l'autre (les 2 comptes requis)
   return matchById(matchId);
 }
 
@@ -668,6 +704,7 @@ module.exports = { listerEvents, supprimerEventAdmin, eviterRematchF, eviterRema
   propagerPerdant,
   terminerMatch,
   declarerManche,
+  syncElo200,
   retirerManche,
   lancerMatch,
   corrigerScore,

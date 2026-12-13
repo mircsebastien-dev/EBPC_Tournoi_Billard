@@ -33,7 +33,8 @@ async function init() {
         el('span', { class: 'chip' }, `🎱 ${s.joues} joués`),
         el('span', { class: 'chip' }, `❌ ${s.perdus} perdus`),
         s.enCours ? el('span', { class: 'chip' }, `🔴 ${s.enCours} en cours`) : null,
-        el('span', { class: 'chip' }, `📊 ${s.winrate}% victoires`))));
+        el('span', { class: 'chip' }, `📊 ${s.winrate}% victoires`),
+        s.elo != null ? el('span', { class: 'chip' }, '⚡ ELO ' + s.elo) : null))); // 201: ELO du compte rattaché
     // 200 (ROADMAP 96) : profil public optionnel (champs renseignés uniquement) ; club rendu en puce-lien si ça matche un club plateforme
     try {
       const pr200 = await api(`/api/joueur/${id}/profil`);

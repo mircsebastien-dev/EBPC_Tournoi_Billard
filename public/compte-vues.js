@@ -78,6 +78,7 @@ async function vueParametres(main) {
     const inpCue200 = el('input', { id: 'profil-cuescore-200', maxlength: 200, value: p200.cuescore || '', placeholder: 'https://cuescore.com/...', style: 'width:100%' });
     main.append(el('div', { class: 'panel', id: 'panel-profil-200', style: 'max-width:420px;margin:20px auto' },
       el('h2', {}, '🌐 ' + t('Ma fiche publique')),
+      el('p', { class: 'muted small' }, '⚡ ' + t('Ton ELO') + ' : ' + (compte.elo != null ? compte.elo : 1200)), // 201 (ROADMAP 9)
       el('p', { class: 'muted small' }, t('Champs optionnels, visibles par tous sur ta fiche joueur.html — modifiables ou supprimables ici à tout moment (RGPD).')),
       el('div', { class: 'small muted', style: 'margin-top:8px' }, t('Club (ta salle habituelle)')), inpClub200,
       el('div', { class: 'small muted', style: 'margin-top:8px' }, t('Pays')), inpPays200,

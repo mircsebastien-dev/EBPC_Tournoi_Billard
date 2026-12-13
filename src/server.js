@@ -836,6 +836,19 @@ app.post('/api/usage', (req, res) => {
 });
 
 // liste publique des clubs actifs (slug pour ?club= / X-Club)
+// 201 (ROADMAP 9). Classement ELO all-time de la plateforme (comptes actifs), base 1200 / K=32 — public
+app.get('/api/elo', (req, res) => {
+  const rows = db.prepare(`
+    SELECT c.id, c.pseudo, c.elo, cl.slug AS club_slug, cl.nom AS club_nom,
+      (SELECT COUNT(*) FROM match m
+        JOIN joueur ja ON ja.id = m.joueur1_id JOIN joueur jb ON jb.id = m.joueur2_id
+        WHERE m.etat IN ('termine','forfait') AND m.gagnant_id IS NOT NULL
+          AND (ja.compte_id = c.id OR jb.compte_id = c.id)) AS matchs
+    FROM compte c LEFT JOIN club cl ON cl.id = c.club_id
+    WHERE c.actif = 1 ORDER BY c.elo DESC, c.pseudo COLLATE NOCASE LIMIT 50`).all();
+  res.json({ base: 1200, k: 32, classement: rows });
+});
+
 app.get('/api/clubs', (req, res) => {
   res.json({ clubs: db.prepare('SELECT * FROM club WHERE actif = 1 ORDER BY id').all().map(c => { // 84 + 165: liste publique du hub ; 165 expose adresse + lat/lon UNIQUEMENT si le club a coché partager_position (on ne renvoie que id/slug/nom/demo/adresse/lat/lon, jamais de champ sensible)
     const th = themeDuClub(c);
@@ -3678,9 +3691,9 @@ app.get('/api/joueur/:id/profil', (req, res) => {
 app.get('/api/joueur/:id/stats', (req, res) => {
   if (!joueurDuClub(req, req.params.id)) return res.status(404).json({ error: "Joueur introuvable" }); // isolation club
   const id = Number(req.params.id);
-  const j = db.prepare('SELECT id, pseudo FROM joueur WHERE id = ?').get(id);
+  const j = db.prepare('SELECT j.id, j.pseudo, c.elo FROM joueur j LEFT JOIN compte c ON c.id = j.compte_id WHERE j.id = ?').get(id);
   if (!j) return res.status(404).json({ error: 'Joueur introuvable' });
-  const { ids } = idsMemeJoueur(id, req.club.id);
+  const { ids } = idsMemeJoueur(id, req.club.id); // 201: elo du compte rattaché (null si anonyme)
   const ph = ids.map(() => '?').join(',');
   const matchs = db.prepare(`SELECT * FROM match WHERE (joueur1_id IN (${ph}) OR joueur2_id IN (${ph})) AND joueur1_id IS NOT NULL AND joueur2_id IS NOT NULL`).all(...ids, ...ids);
   const evs = db.prepare(`SELECT e.type, e.detail, e.match_id, m.tournoi_id FROM match_event e JOIN match m ON m.id = e.match_id WHERE e.joueur_id IN (${ph})`).all(...ids);
@@ -3694,7 +3707,7 @@ app.get('/api/joueur/:id/stats', (req, res) => {
   const gagnes = termines.filter(m => ids.includes(m.gagnant_id)).length;
   const joues = termines.length;
   const enCours = matchs.filter(m => m.etat === 'en_cours').length;
-  res.json({ joueur: j, joues, gagnes, perdus: joues - gagnes, enCours, manches, runouts: runouts.length, casse, reprise, winrate: joues ? Math.round(100 * gagnes / joues) : 0 });
+  res.json({ joueur: j, elo: (j.elo == null ? null : j.elo), joues, gagnes, perdus: joues - gagnes, enCours, manches, runouts: runouts.length, casse, reprise, winrate: joues ? Math.round(100 * gagnes / joues) : 0 }); // 201: elo affiché sur la fiche
 });
 
 app.post('/api/match/:id/retirer', (req, res) => {

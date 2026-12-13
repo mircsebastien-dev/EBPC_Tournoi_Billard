@@ -493,6 +493,10 @@ db.exec('DELETE FROM fil_msg WHERE tournoi_id NOT IN (SELECT id FROM tournoi)');
 // 199. Lien arbitre du match (ROADMAP 6) : token secret par match, jamais exposé dans les payloads publics
 if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'ref_token'))
   db.exec('ALTER TABLE match ADD COLUMN ref_token TEXT');
+if (!db.prepare("PRAGMA table_info(compte)").all().some(c => c.name === 'elo'))
+  db.exec('ALTER TABLE compte ADD COLUMN elo INTEGER NOT NULL DEFAULT 1200'); // 201 (ROADMAP 9): ELO all-time par compte (base 1200, K=32)
+if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'elo_json'))
+  db.exec('ALTER TABLE match ADD COLUMN elo_json TEXT'); // 201: trace de l'ELO appliquée au match (revert sur rouvrir/correction)
 // 84. Mode démo du club : bac à sable dont les données sont jetables (reset réservé admin/super-admin)
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'demo'))
   db.exec('ALTER TABLE club ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');

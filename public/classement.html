@@ -50,6 +50,22 @@ async function init() {
         el('td', {}, String(p.tournois)),
         el('td', {}, p.titres > 0 ? '🏆 ' + p.titres : '—'),
         el('td', { class: 'small muted' }, p.dernier || '')))))));
+  // 201 (ROADMAP 9): classement ELO all-time de la plateforme (comptes), sous le classement saison du club
+  try {
+    const e201 = await api('/api/elo');
+    if (e201.classement && e201.classement.length) {
+      main.append(el('div', { class: 'panel', id: 'panel-elo-201' },
+        el('h2', {}, '⚡ ' + t('Classement ELO all-time') + ` (${e201.base} + K${e201.k})`),
+        el('div', { class: 'table-wrap' }, el('table', { class: 'audit' },
+          el('tr', {}, el('th', {}, '#'), el('th', {}, t('Joueur')), el('th', {}, t('ELO')), el('th', {}, t('Matchs joués')), el('th', {}, 'Club')),
+          ...e201.classement.slice(0, 20).map((r, i201) => el('tr', {},
+            el('td', {}, String(i201 + 1)),
+            el('td', { style: 'font-weight:700' }, r.pseudo),
+            el('td', { style: 'font-weight:800;color:var(--gold)' }, String(r.elo)),
+            el('td', {}, String(r.matchs)),
+            el('td', { class: 'small muted' }, r.club_nom || '—')))))));
+    }
+  } catch (e) {}
 }
 init();
 </script>

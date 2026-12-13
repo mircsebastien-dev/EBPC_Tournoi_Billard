@@ -54,7 +54,7 @@ function rateLimit(cle, max, fenetreMs) {
 }
 
 // ---------- helpers ----------
-function comptePublic(c) { return c ? { id: c.id, pseudo: c.pseudo, email: c.email || null, role: c.role || 'user' } : null; }
+function comptePublic(c) { return c ? { id: c.id, pseudo: c.pseudo, email: c.email || null, role: c.role || 'user', elo: typeof c.elo === 'number' ? c.elo : 1200 } : null; } // 201: ELO all-time exposé (classement public)
 function parseCookies(req) {
   const out = {};
   const h = req.headers.cookie || '';
@@ -86,7 +86,7 @@ function compteDepuisReq(req) {
   const token = cookies[SESSION_COOKIE];
   if (!token) return null;
   const row = db.prepare(`
-    SELECT c.id, c.pseudo, c.email, c.role, c.club_id, c.actif, s.expires FROM session s JOIN compte c ON c.id = s.compte_id
+    SELECT c.id, c.pseudo, c.email, c.role, c.club_id, c.actif, c.elo, s.expires FROM session s JOIN compte c ON c.id = s.compte_id
     WHERE s.token_hash = ? AND s.expires > datetime('now')
   `).get(hashToken(token));
   if (row && !row.actif) return null; // 37. modération: compte suspendu -> la session ne vaut plus rien
