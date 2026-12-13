@@ -72,12 +72,12 @@ function renderMatchs() {
   if (aJouer.length > 0) {
     main.append(el('div', { class: 'panel' },
       el('h2', {}, '🔴 À toi de jouer'),
-      el('div', { class: 'matchs-grid' }, aJouer.map(m => matchCard(m, { t, onClick: () => location.href = matchUrl(m, `joueur=${joueurId}`) })))));
+      el('div', { class: 'matchs-grid' }, aJouer.map(m => matchCard(m, { t, adminEdit: false, onClick: () => location.href = matchUrl(m, `joueur=${joueurId}`) }))))); // 209
   }
   if (autres.length > 0) {
     main.append(el('div', { class: 'panel' },
       el('h2', {}, 'Tes matchs'),
-      el('div', { class: 'matchs-grid' }, autres.map(m => matchCard(m, { t })))));
+      el('div', { class: 'matchs-grid' }, autres.map(m => matchCard(m, { t, adminEdit: false }))))); // 209
   }
 }
 

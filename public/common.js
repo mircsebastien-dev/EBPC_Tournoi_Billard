@@ -4670,8 +4670,8 @@ function matchCard(m, opts = {}) {
   // match virtuel (tableau à vide avant tirage) : pure affichage, pas de navigation
   if (!m.virtuel) {
     card.addEventListener('click', async () => {
-      // 109+110: un admin agit sur la card depuis N'IMPORTE quelle page — par PIN ou par compte a privilege (admin/super_admin) — l'editeur a priorite sur la navigation
-      if (typeof estAdmin110 === 'function' && await estAdmin110() && typeof openMatchEditor === 'function') {
+      // 109+110: un admin agit sur la card depuis N'IMPORTE quelle page — par PIN ou par compte a privilege (admin/super_admin) ; 209: adminEdit:false (pages publiques) desactive la modale, navigation publique — l'editeur a priorite sur la navigation
+      if (opts.adminEdit !== false && typeof estAdmin110 === 'function' && await estAdmin110() && typeof openMatchEditor === 'function') {
         openMatchEditor(m, () => { if (opts.onAdminChange) opts.onAdminChange(); });
         return;
       }
@@ -4679,8 +4679,8 @@ function matchCard(m, opts = {}) {
       location.href = matchUrl(m);
     });
     card.style.cursor = 'pointer';
-    if (typeof hasAdminPin === 'function' && hasAdminPin()) card.title = 'Clic = éditer (admin)';
-    compteMoi110().then((c) => { if (c && (c.role === 'admin' || c.role === 'super_admin')) card.title = 'Clic = éditer (admin)'; }); // 110
+    if (opts.adminEdit !== false && typeof hasAdminPin === 'function' && hasAdminPin()) card.title = 'Clic = éditer (admin)';
+    if (opts.adminEdit !== false) compteMoi110().then((c) => { if (c && (c.role === 'admin' || c.role === 'super_admin')) card.title = 'Clic = éditer (admin)'; }); // 110
   }
   return card;
 }
@@ -4818,14 +4818,14 @@ function renderBracket(container, t, opts = {}) {
           m.duree_s != null ? el('span', {}, '⏳ ' + fmtDuree(m.duree_s)) : null));
       if (!opts.readonly && !m.virtuel) {
         node.addEventListener('click', () => {
-          if (typeof hasAdminPin === 'function' && hasAdminPin() && typeof openMatchEditor === 'function') {
+          if (opts.adminEdit !== false && typeof hasAdminPin === 'function' && hasAdminPin() && typeof openMatchEditor === 'function') {
             openMatchEditor(m, () => { if (opts.onAdminChange) opts.onAdminChange(); });
           } else {
             location.href = matchUrl(m);
           }
         });
         node.style.cursor = 'pointer';
-        if (typeof hasAdminPin === 'function' && hasAdminPin()) node.title = 'Clic = éditer (admin)';
+        if (opts.adminEdit !== false && typeof hasAdminPin === 'function' && hasAdminPin()) node.title = 'Clic = éditer (admin)';
       }
       node.style.position = 'absolute';
       node.style.top = top + 'px';

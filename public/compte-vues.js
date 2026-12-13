@@ -177,7 +177,7 @@ async function vueMesMatchs(main) {
   if (mm.matchs && mm.matchs.length) {
     main.append(el('div', { class: 'panel' },
       el('h2', {}, '🎱 Mes matchs'),
-      el('div', { class: 'matchs-grid' }, mm.matchs.map(m => matchCard(m))))); // tous les matchs, pas de limite
+      el('div', { class: 'matchs-grid' }, mm.matchs.map(m => matchCard(m, { adminEdit: false }))))); // 209: mes matchs = navigation publique ; tous les matchs, pas de limite
   }
   if (!mesInscriptions.length && !(mm.matchs && mm.matchs.length)) {
     main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:20px auto;text-align:center' },

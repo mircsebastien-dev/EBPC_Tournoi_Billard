@@ -76,7 +76,7 @@ function renderListeTournoi(container, t) {
     if (!matchs.length) continue;
     container.append(el('div', { class: 'round' },
       el('h3', {}, `${r.label} · race to ${r.manches}`),
-      el('div', { class: 'matchs-grid' }, ...matchs.map(m => matchCard(m, { hit: matchJoueur(m) })))));
+      el('div', { class: 'matchs-grid' }, ...matchs.map(m => matchCard(m, { hit: matchJoueur(m), adminEdit: false }))))); // 209: page tournoi publique
   }
 }
 
