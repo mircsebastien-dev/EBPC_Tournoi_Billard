@@ -184,6 +184,11 @@ function render() {
         deja
           ? el('div', {},
               el('p', { style: 'color:var(--green);font-weight:700' }, `✅ Inscrit (${deja.statut === 'paye' ? 'payé' : 'en attente de paiement'})`),
+              tn.statut === 'inscription' ? el('div', { style: 'margin-top:8px' }, // 203 (ROADMAP 102): RSVP je participe / absent
+                el('p', { class: 'muted small' }, globalThis.t('RSVP : ta réponse') + ' — ' + (deja.rsvp === 'participe' ? '✅ ' + globalThis.t('Je participe') : deja.rsvp === 'absent' ? '❌ ' + globalThis.t('Absent') : globalThis.t('Pas encore répondu'))),
+                el('div', { class: 'row', style: 'justify-content:center;margin-top:6px' },
+                  el('button', { class: deja.rsvp === 'participe' ? '' : 'secondary', onclick: () => rsvp203('participe') }, '✅ ' + globalThis.t('Je participe')),
+                  el('button', { class: deja.rsvp === 'absent' ? 'danger' : 'secondary', style: 'margin-left:8px', onclick: () => rsvp203('absent') }, '❌ ' + globalThis.t('Absent')))) : null,
               deja.statut === 'paye'
                 ? el('p', { class: 'muted small', style: 'margin-top:6px' }, '💰 Déjà payé : la désinscription se fait auprès de la table de marque (remboursement à voir avec le club).')
                 : el('div', {},
@@ -204,7 +209,7 @@ function render() {
     main.append(el('div', { class: 'panel' },
       el('p', { class: 'muted small', style: 'margin:0;text-align:center' }, `${t.joueurs.length}/${tn.taille} inscrits · ${t.joueurs.filter(j => j.statut === 'paye').length} payés`),
       t.joueurs.length > 0 ? el('div', { class: 'liste-joueurs', style: 'margin-top:12px' },
-        t.joueurs.map(j => el('a', { class: 'chip', href: `/joueur.html?id=${j.id}`, style: 'text-decoration:none;color:var(--text)' }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}${j.statut === 'paye' ? ' ✅' : ''}`))) : null));
+        t.joueurs.map(j => el('a', { class: 'chip', href: `/joueur.html?id=${j.id}`, style: 'text-decoration:none;color:var(--text)' }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}${j.statut === 'paye' ? ' ✅' : ''}${j.rsvp === 'absent' ? ' ❌' : ''}`))) : null)); // 203
   }
 
   // ---- Uniquement les matchs EN COURS ----
@@ -224,6 +229,12 @@ function render() {
   // lien vers le tableau complet (rose, comme les autres liens de contenu)
   main.append(el('div', { style: 'text-align:center;margin-top:6px' },
     el('a', { href: '/tableau.html', class: 'small' }, '🗺 Voir le tableau complet →')));
+}
+
+async function rsvp203(v) { // 203 (ROADMAP 102): RSVP « je participate / absent » sur la carte du tournoi
+  try {
+    await apiTournoi19c('/api/tournoi/rsvp', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ rsvp: v })) });
+  } catch (e) { alert(e.message); }
 }
 
 async function inscrire() {

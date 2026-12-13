@@ -461,6 +461,12 @@ if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'rating
 if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'rating_min'))
   db.exec('ALTER TABLE tournoi ADD COLUMN rating_min INTEGER NOT NULL DEFAULT 0');
 
+// 203 (ROADMAP 102): RSVP « je participe / absent » du joueur + flag one-shot du rappel push « la veille »
+if (!db.prepare("PRAGMA table_info(joueur)").all().some(c => c.name === 'rsvp'))
+  db.exec("ALTER TABLE joueur ADD COLUMN rsvp TEXT"); // NULL | 'participe' | 'absent'
+if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'rappel_veille_envoye'))
+  db.exec('ALTER TABLE tournoi ADD COLUMN rappel_veille_envoye INTEGER NOT NULL DEFAULT 0');
+
 // 190. « Disponible pour jouer » : annonce one-shot d'un joueur dans un club (créneau début/fin en UTC naive + message),
 // visible UNIQUEMENT jusqu'à la fin du créneau (expire_at = fin) — jamais de périodicité ; purge au boot et au GET.
 db.exec(`CREATE TABLE IF NOT EXISTS disponibilite (

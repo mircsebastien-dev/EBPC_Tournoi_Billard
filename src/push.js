@@ -600,4 +600,37 @@ async function notifierEncourage194(compteId, auteur, texte, clubId) {
     return n;
   } catch (e) { console.error('[PUSH] notifierEncourage194:', e.message); return 0; }
 }
-module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194 };
+// 203 (ROADMAP 102): push « la veille » aux inscrits (compte + rsvp != 'absent') d'un tournoi à moins de 24 h
+async function notifierRsvpVeille203(compteId, tournoiNom, tournoiId, dateH, lieu, clubId) {
+  try {
+    getVapid();
+    const club = clubId != null ? clubId : -1;
+    const subs = db.prepare(`
+      SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
+      FROM push_subscription s JOIN compte c ON c.id = s.compte_id
+      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
+      ${MUTE_CLUB_173}
+    `).all(compteId, club, club);
+    const url203 = urlClub17s('/', club);
+    const ou203 = lieu ? ` · ${lieu}` : '';
+    const payloads = {
+      fr: JSON.stringify({ title: `⏰ Demain : ${tournoiNom}`, body: `Le tournoi « ${tournoiNom} » est demain à ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }),
+      en: JSON.stringify({ title: `⏰ Tomorrow: ${tournoiNom}`, body: `The tournament "${tournoiNom}" is tomorrow at ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }),
+      es: JSON.stringify({ title: `⏰ Mañana: ${tournoiNom}`, body: `El torneo « ${tournoiNom} » es mañana a las ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }),
+      it: JSON.stringify({ title: `⏰ Domani: ${tournoiNom}`, body: `Il torneo « ${tournoiNom} » è domani alle ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + torneoId }),
+      de: JSON.stringify({ title: `⏰ Morgen: ${tournoiNom}`, body: `Das Turnier „${tournoiNom}“ ist morgen um ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }),
+    };
+    let n = 0;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, club));
+        n++;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint); // abonnement mort
+      }
+    }
+    return n;
+  } catch (e) { console.error('[PUSH] notifierRsvpVeille203:', e.message); return 0; }
+}
+
+module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203 };

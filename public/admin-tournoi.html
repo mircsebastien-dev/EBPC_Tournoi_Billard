@@ -364,6 +364,7 @@ function renderInscriptions(t) {
   main.append(el('div', { class: 'panel' },
     el('div', { class: 'hero-title' }, `${tn.nom} — inscriptions`),
     el('p', { class: 'hero-sub' }, `${tn.taille} max · ${t.joueurs.length} inscrits · ${t.joueurs.filter(j => j.statut === 'paye').length} payés · ${t.tables.length} tables`),
+    el('p', { class: 'muted small', style: 'margin-top:4px' }, `${globalThis.t('Bilan des réponses')} : ✅ ${t.joueurs.filter(j => j.rsvp === 'participe').length} · ❌ ${t.joueurs.filter(j => j.rsvp === 'absent').length} · ${t.joueurs.filter(j => !j.rsvp).length} ${globalThis.t('sans réponse')}`), // 203
     tn.consolante_tours > 0 ? el('div', { class: 'row' }, el('span', { class: 'chip', style: 'border-color:var(--gold)' }, tn.consolante_id ? `🎮 Consolante liée #${tn.consolante_id} (${tn.consolante_tours} tour${tn.consolante_tours > 1 ? 's' : ''})` : `🎮 Consolante prévue au tirage (${tn.consolante_tours} tour${tn.consolante_tours > 1 ? 's' : ''})`)) : null,
     el('div', { class: 'row', style: 'margin-top:10px' },
       el('div', { class: 'champ-date' }, el('label', { for: 'edit-dateheure' }, '📅 Date et heure'), el('input', { id: 'edit-dateheure', type: 'datetime-local', value: toLocalInput(tn.date_heure) })),
@@ -380,7 +381,7 @@ function renderInscriptions(t) {
       el('div', { style: 'flex:0 0 auto' }, el('button', { onclick: ajouter, disabled: tn.inscriptions_cloturees ? '' : null }, 'Inscrire'))), // 128: plus d ajout une fois clôturé
     el('div', { class: 'liste-joueurs', style: 'margin-top:10px' },
       // 17y: la gestion d un joueur (pseudo, paiement, retrait) vit dans la modale ouvert au clic sur sa puce
-      t.joueurs.map(j => el('span', { class: 'chip', style: 'cursor:pointer', title: 'Gérer ' + j.pseudo + ' (pseudo, paiement, retrait)', onclick: () => openFicheJoueur(j, t) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}`,
+      t.joueurs.map(j => el('span', { class: 'chip', style: 'cursor:pointer', title: 'Gérer ' + j.pseudo + ' (pseudo, paiement, retrait)', onclick: () => openFicheJoueur(j, t) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}${j.rsvp === 'participe' ? ' ✅' : j.rsvp === 'absent' ? ' ❌' : ''}`, // 203
         el('span', { role: 'button', class: j.statut === 'paye' ? 'paiement-ok' : 'paiement-attente', title: j.statut === 'paye' ? 'Inscription payée — cliquer pour annuler le paiement (1 clic, sans modale)' : 'En attente de paiement — cliquer pour marquer payé (1 clic, sans modale)', style: 'cursor:pointer', onclick: async (e107) => { e107.stopPropagation(); const nv107 = j.statut === 'paye' ? 'en_attente' : 'paye'; try { await adminApi(`/api/admin/joueur/${j.id}/paiement`, { method: 'POST', body: JSON.stringify({ statut: nv107 }) }); } catch (err107) { alert(err107.message); } } }, j.statut === 'paye' ? 'inscription payée' : 'attente paiement')))))); // 105+107: rectangle VERT (payé) / ROUGE (attente) CLIQUABLE = toggle paiement en 1 clic, sans modale et sans emoji
 
   if (demoClub90()) main.append(el('div', { class: 'panel' }, // 90: outils de simulation affichés UNIQUEMENT en mode démo (84)
@@ -633,6 +634,15 @@ function openFicheJoueur(j, t) {
         j.statut === 'paye'
           ? el('button', { class: 'secondary', style: 'width:100%', onclick: async () => { try { await adminApi(`/api/admin/joueur/${j.id}/paiement`, { method: 'POST', body: JSON.stringify({ statut: 'en_attente' }) }); } catch (e) { alert(e.message); return; } apres(); } }, 'payé annuler')
           : el('button', { style: 'width:100%', onclick: async () => { try { await adminApi(`/api/admin/joueur/${j.id}/paiement`, { method: 'POST', body: JSON.stringify({ statut: 'paye' }) }); } catch (e) { alert(e.message); return; } apres(); } }, 'marquer payé'))),
+    enCours23a ? null : el('div', { style: 'margin:12px 0' }, // 203 (ROADMAP 102): RSVP du joueur, éditable par la table de marque
+      el('label', { class: 'small muted', for: 'rsvp203' }, globalThis.t('RSVP (réponse du joueur)')),
+      el('select', { id: 'rsvp203', style: 'width:100%;margin-top:4px', onchange: async (e203) => {
+        try { await adminApi(`/api/admin/joueur/${j.id}/rsvp`, { method: 'POST', body: JSON.stringify({ rsvp: e203.target.value }) }); } catch (e203b) { alert(e203b.message); return; }
+        apres();
+      } },
+        el('option', { value: '', ...(!j.rsvp ? { selected: '' } : {}) }, globalThis.t('Pas encore répondu')),
+        el('option', { value: 'participe', ...(j.rsvp === 'participe' ? { selected: '' } : {}) }, '✅ ' + globalThis.t('Je participe')),
+        el('option', { value: 'absent', ...(j.rsvp === 'absent' ? { selected: '' } : {}) }, '❌ ' + globalThis.t('Absent')))),
     enCours23a ? null : el('div', { style: 'margin:12px 0' }, el('button', { class: 'danger', style: 'width:100%', onclick: async () => {
       if (!confirmer(`Retirer ${j.pseudo} du tournoi ?`)) return;
       try { await adminApi(`/api/admin/joueur/${j.id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); return; }

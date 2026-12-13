@@ -593,7 +593,7 @@ function calculerStats(tournoiId) {
 
 function vueTournoiComplet(t, compteMoi197) { // 197: flag mine sur fil_msgs (compte courant), sans jamais exposer compte_id
   if (!t) return null;
-  const joueurs = db.prepare('SELECT id, pseudo, tete_de_serie, statut, compte_id FROM joueur WHERE tournoi_id = ? ORDER BY pseudo').all(t.id);
+  const joueurs = db.prepare('SELECT id, pseudo, tete_de_serie, statut, compte_id, rsvp FROM joueur WHERE tournoi_id = ? ORDER BY pseudo').all(t.id);
   let matchs = db.prepare(`SELECT * FROM match WHERE tournoi_id = ? ORDER BY CASE bracket WHEN 'WB' THEN 1 WHEN 'LB' THEN 2 ELSE 3 END, tour, position`).all(t.id);
   const distances = distancesMap(t.id);
   const rounds = (t.est_consolante // 81. consolante : LB + F redimensionné, pas de WB
@@ -1251,6 +1251,26 @@ function alertes82Seui() {
     table_min: Math.min(240, Math.max(0, parseInt(getSetting('alerte_table_min') || '30', 10) || 0)),
   };
 }
+// 203 (ROADMAP 102): scan périodique — push « la veille » aux inscrits (compte + rsvp != 'absent') des tournois à moins de 24 h, une fois par tournoi
+async function verifierRappelsVeille203() {
+  const maintenant203 = Date.now();
+  const traites = []; let cibles = 0, envoyes = 0;
+  for (const t of db.prepare(`SELECT * FROM tournoi WHERE statut IN ('inscription','en_cours') AND rappel_veille_envoye = 0`).all()) {
+    const ts203 = Date.parse(String(t.date_heure || '').replace(' ', 'T')); // date_heure saisie en heure locale
+    if (isNaN(ts203) || ts203 <= maintenant203 || ts203 > maintenant203 + 24 * 3600 * 1000) continue;
+    const clubId203 = t.club_id != null ? t.club_id : clubParDefaut().id;
+    const inscrits203 = db.prepare(`SELECT id, pseudo, compte_id, rsvp FROM joueur WHERE tournoi_id = ? AND compte_id IS NOT NULL AND (rsvp IS NULL OR rsvp != 'absent') ORDER BY id`).all(t.id);
+    for (const j of inscrits203) {
+      cibles++;
+      try { envoyes += await push.notifierRsvpVeille203(j.compte_id, t.nom, t.id, String(t.date_heure).slice(11), t.lieu, clubId203); } catch (e) { console.error('[PUSH] rappelVeille203:', e.message); }
+    }
+    db.prepare('UPDATE tournoi SET rappel_veille_envoye = 1 WHERE id = ?').run(t.id);
+    traites.push(t.id);
+    logAudit('rappel_veille', `tournoi ${t.id}`, null, { date_heure: t.date_heure, cibles, envoyes }, clubId203);
+  }
+  return { traites, cibles, envoyes };
+}
+
 function verifierAlertes82() {
   const seuils = alertes82Seui();
   if (!seuils.on) return;
@@ -2243,6 +2263,50 @@ app.post('/api/admin/tournoi/rappel-paiement', requireAdmin, async (req, res) =>
   logAuditReq(req, 'rappel_paiement', `tournoi ${t.id}`, { non_payes: nonPayes.length, sans_compte: nonPayes.filter(j => !j.compte_id).length }, { envoyes });
   res.json({ ok: true, non_payes: nonPayes.length, envoyes });
 });
+
+// 203 (ROADMAP 102). RSVP « je participe / absent » : l'inscrit répond à la convocation (phase inscriptions uniquement)
+app.post('/api/tournoi/rsvp', (req, res) => {
+  const t = tournoiCibleOuErreur19c(req, res); // 19c: tournoi choisi (sélecteur du bandeau), sinon l'unique actif
+  if (!t) return;
+  if (t.statut !== 'inscription') return res.status(409).json({ error: 'Le RSVP se fait avant le tirage (tournoi lancé)' });
+  const rsvp203 = req.body.rsvp === 'participe' || req.body.rsvp === 'absent' ? req.body.rsvp : (req.body.rsvp == null || req.body.rsvp === '' ? null : undefined);
+  if (rsvp203 === undefined) return res.status(400).json({ error: 'RSVP invalide (participe ou absent)' });
+  let j203 = null;
+  if (req.compte) {
+    j203 = db.prepare('SELECT * FROM joueur WHERE tournoi_id = ? AND compte_id = ?').get(t.id, req.compte.id);
+    if (!j203) return res.status(404).json({ error: 'Inscris-toi d’abord pour répondre (RSVP)' });
+  } else {
+    const p203 = cleanPseudo(req.body.pseudo, 40);
+    if (!p203) return res.status(400).json({ error: 'Pseudo requis (non connecté)' });
+    j203 = db.prepare('SELECT * FROM joueur WHERE tournoi_id = ? AND compte_id IS NULL AND pseudo = ? COLLATE NOCASE').get(t.id, p203);
+    if (!j203) return res.status(404).json({ error: 'Aucun inscrit anonyme avec ce pseudo dans ce tournoi' });
+  }
+  db.prepare('UPDATE joueur SET rsvp = ? WHERE id = ?').run(rsvp203, j203.id);
+  logAuditReq(req, 'rsvp', `joueur ${j203.id}`, { rsvp: j203.rsvp }, { rsvp: rsvp203, pseudo: j203.pseudo });
+  majEtBroadcast();
+  res.json({ ok: true, rsvp: rsvp203 });
+});
+
+// 203: la table de marque fixe / modifie le RSVP d'un joueur (bilan des dispos)
+app.post('/api/admin/joueur/:id/rsvp', requireAdmin, (req, res) => {
+  const j = joueurDuClub(req, req.params.id);
+  if (!j) return res.status(404).json({ error: 'Joueur introuvable' });
+  const t = tournoiDuClub(req, j.tournoi_id);
+  if (!t || t.statut === 'termine') return res.status(404).json({ error: 'Joueur introuvable' });
+  const rsvp203 = req.body.rsvp === 'participe' || req.body.rsvp === 'absent' ? req.body.rsvp : (req.body.rsvp == null || req.body.rsvp === '' ? null : undefined);
+  if (rsvp203 === undefined) return res.status(400).json({ error: 'RSVP invalide (participe, absent ou vide)' });
+  db.prepare('UPDATE joueur SET rsvp = ? WHERE id = ?').run(rsvp203, j.id);
+  logAuditReq(req, 'rsvp_admin', `joueur ${j.id}`, { rsvp: j.rsvp }, { rsvp: rsvp203, pseudo: j.pseudo });
+  majEtBroadcast();
+  res.json({ ok: true, rsvp: rsvp203 });
+});
+
+// 203: déclenche le scan « la veille » maintenant (le scan auto tourne aussi toutes les 5 min)
+app.post('/api/admin/tournoi/rappel-veille', requireAdmin, async (req, res) => {
+  const r203 = await verifierRappelsVeille203();
+  res.json({ ok: true, ...r203 });
+});
+
 
 app.post('/api/admin/simuler', requireAdmin, (req, res) => {
   const t = tournoiCibleOuErreur19c(req, res); // 19c: simulation ciblée sur le tournoi CHOISI
@@ -3855,6 +3919,7 @@ if (typeof comptes.purgerComptesInactifs === 'function') {
   try { comptes.purgerComptesInactifs(); } catch (e) { console.error('[PURGE]', e.message); }
   setInterval(() => { try { comptes.purgerComptesInactifs(); } catch {} }, 60 * 60 * 1000);
   setInterval(() => { try { verifierAlertes82(); } catch {} }, 60 * 1000).unref(); // 82. scan alertes même sans action
+  setInterval(() => { verifierRappelsVeille203().catch(() => {}); }, 5 * 60 * 1000).unref(); // 203 (ROADMAP 102): scan du rappel « la veille » toutes les 5 min
 }
 
 if (require.main === module) {
