@@ -139,10 +139,11 @@ function pageSansClub20a() {
     const p20b = new URLSearchParams(location.search);
     // 113+114: les pages d'authentification sont TOUJOURS neutres plateforme (jamais de contexte club)
     if (['/connexion.html', '/inscription.html', '/oubli.html'].includes(location.pathname)) return true;
-    const PAGES_HUB20a = ['/', '/index.html', '/joueurs.html', '/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html', '/aide.html', '/confidentialite.html']; // 114: compte & cie aussi neutres
+    const PAGES_HUB20a = ['/', '/index.html', '/joueurs.html', '/dispos.html', '/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html', '/aide.html', '/confidentialite.html']; // 114+215: compte & cie aussi neutres ; 215: page dispo = plateforme aussi
     if (!PAGES_HUB20a.includes(location.pathname)) return false;
     if (p20b.get('hub')) return true; // 20b: ?hub=1 force le hub (retour depuis une page de club), même avec un club mémorisé
     if (location.pathname === '/joueurs.html') return true; // 20b: page joueur = toujours plateforme
+    if (location.pathname === '/dispos.html') return true; // 215: page dispo = toujours plateforme (jamais de ?club= injecté ni de thème de club : clic « Je suis dispo aussi » reste sur la plateforme)
     if (hoteSousDomaine20() && localStorage.getItem(CLUB_HOTE_OK) === '1') return false; // 20. sous-domaine d'un club valide: page DE club, même sans ?club=
     return !p20b.get('club');
   } catch (e) { return false; }
