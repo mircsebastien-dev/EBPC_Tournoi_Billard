@@ -598,7 +598,7 @@ db.exec('DELETE FROM signalement WHERE tournoi_id IS NOT NULL AND tournoi_id NOT
 // 216 (défis / matchs amicaux, ROADMAP « défier depuis la recherche joueur »): table defi
 db.exec(`CREATE TABLE IF NOT EXISTS defi (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  club_id INTEGER NOT NULL REFERENCES club(id),
+  club_id INTEGER REFERENCES club(id),
   createur_compte_id INTEGER REFERENCES compte(id),
   createur_joueur_id INTEGER NOT NULL REFERENCES joueur(id),
   createur_pseudo TEXT NOT NULL,
@@ -611,6 +611,35 @@ db.exec(`CREATE TABLE IF NOT EXISTS defi (
 )`);
 db.exec('CREATE INDEX IF NOT EXISTS idx_defi_club_216 ON defi(club_id, statut)');
 db.exec('DELETE FROM defi WHERE club_id NOT IN (SELECT id FROM club) OR createur_joueur_id NOT IN (SELECT id FROM joueur) OR cible_joueur_id NOT IN (SELECT id FROM joueur)'); // purge des orphelins
+
+// 217 (matchs amicaux au niveau plateforme): defi.club_id devient nullable, défis existants passés en club_id NULL ; tournoi amical en club_id NULL
+{
+  const sqlD217 = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'defi'").get();
+  if (sqlD217 && sqlD217.sql.includes('club_id INTEGER NOT NULL')) {
+    db.pragma('foreign_keys = OFF');
+    db.exec('BEGIN');
+    db.exec(`CREATE TABLE defi_mig_217 (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER REFERENCES club(id),
+  createur_compte_id INTEGER REFERENCES compte(id),
+  createur_joueur_id INTEGER NOT NULL REFERENCES joueur(id),
+  createur_pseudo TEXT NOT NULL,
+  cible_joueur_id INTEGER NOT NULL REFERENCES joueur(id),
+  manches INTEGER NOT NULL DEFAULT 3 CHECK (manches IN (3, 5, 7)),
+  statut TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'accepte', 'refuse', 'annule')),
+  match_id INTEGER REFERENCES match(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  repondu_at TEXT
+)`);
+    db.exec('INSERT INTO defi_mig_217 (id, club_id, createur_compte_id, createur_joueur_id, createur_pseudo, cible_joueur_id, manches, statut, match_id, created_at, repondu_at) SELECT id, NULL, createur_compte_id, createur_joueur_id, createur_pseudo, cible_joueur_id, manches, statut, match_id, created_at, repondu_at FROM defi');
+    db.exec('DROP TABLE defi');
+    db.exec('ALTER TABLE defi_mig_217 RENAME TO defi');
+    db.exec('COMMIT');
+    db.pragma('foreign_keys = ON');
+    db.exec('CREATE INDEX IF NOT EXISTS idx_defi_club_216 ON defi(club_id, statut)');
+  }
+}
+db.exec("UPDATE tournoi SET club_id = NULL WHERE statut = 'amical' AND club_id IS NOT NULL"); // 217: le tournoi amical est plateforme (club_id NULL)
 
 // 206 (ROADMAP 35): chat live modéré du tournoi (SSE via etat.chat_msgs) + bannissements temporaires du club
 db.exec(`CREATE TABLE IF NOT EXISTS chat_msg (
@@ -660,7 +689,7 @@ if (!db.prepare("PRAGMA table_info(push_subscription)").all().some(c => c.name =
   db.exec('ALTER TABLE push_subscription ADD COLUMN club_id INTEGER REFERENCES club(id)');
 {
   const defId = clubParDefaut().id;
-  db.prepare('UPDATE tournoi SET club_id = ? WHERE club_id IS NULL').run(defId);
+  db.prepare("UPDATE tournoi SET club_id = ? WHERE club_id IS NULL AND statut <> 'amical'").run(defId); // 217: le tournoi amical (statut 'amical') reste plateforme (club_id NULL)
   db.prepare('UPDATE audit_log SET club_id = ? WHERE club_id IS NULL').run(defId);
   db.prepare('UPDATE audit_snapshot SET club_id = COALESCE((SELECT t.club_id FROM tournoi t WHERE t.id = audit_snapshot.tournoi_id), ?) WHERE club_id IS NULL').run(defId);
   db.prepare('UPDATE push_subscription SET club_id = ? WHERE club_id IS NULL').run(defId);

@@ -711,9 +711,8 @@ async function notifierDefiRecu216(compteId, createurPseudo, manches, defiId, cl
     const subs = db.prepare(`
       SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
       FROM push_subscription s JOIN compte c ON c.id = s.compte_id
-      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
-      ${MUTE_CLUB_173}
-    `).all(compteId, club, club);
+      WHERE s.compte_id = ?
+    `).all(compteId); // 217: notification plateforme (toutes les subs du compte)
     const url216 = urlClub17s('/mes-matchs.html', club);
     const p216 = (title, body) => JSON.stringify({ title, body, url: url216, tag: 'defi-recu-216-' + defiId });
     const cp = String(createurPseudo || '?').slice(0, 40);
@@ -745,9 +744,8 @@ async function notifierDefiStatut216(compteId, statut, ciblePseudo, manches, def
     const subs = db.prepare(`
       SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
       FROM push_subscription s JOIN compte c ON c.id = s.compte_id
-      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
-      ${MUTE_CLUB_173}
-    `).all(compteId, club, club);
+      WHERE s.compte_id = ?
+    `).all(compteId); // 217: notification plateforme (toutes les subs du compte)
     const url216 = urlClub17s('/mes-matchs.html', club);
     const p216 = (title, body) => JSON.stringify({ title, body, url: url216, tag: 'defi-statut-216-' + defiId + '-' + statut });
     const cp = String(ciblePseudo || '?').slice(0, 40);

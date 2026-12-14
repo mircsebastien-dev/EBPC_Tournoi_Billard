@@ -36,9 +36,9 @@ function modaleDefi216(c, pseudoCible) { // 216: modale « défier » avec choix
   overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
   document.body.append(overlay);
 }
-async function envoyerDefi216(c, manches, pseudoCible) { // 216: POST /api/defi dans le club du joueur trouvé
+async function envoyerDefi216(c, manches, pseudoCible) { // 216+217: POST /api/defi au niveau plateforme, sans X-Club
   try {
-    await api('/api/defi', { method: 'POST', headers: { 'X-Club': c.slug }, body: JSON.stringify({ joueur_id: c.joueur_id, manches }) });
+    await api('/api/defi', { method: 'POST', body: JSON.stringify({ joueur_id: c.joueur_id, manches }) }); // 217: défi au niveau plateforme (pas de X-Club)
     alert('⚔️ ' + t('Défi envoyé à {p} !').replace('{p}', pseudoCible));
   } catch (e) { alert(e.message); }
 }

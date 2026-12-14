@@ -456,8 +456,8 @@ function tournoiInscription19c(req) {
 
 // helpers d'isolation: une entité n'existe que si son tournoi appartient au club courant
 function clubIdOf(t) { return t && t.club_id != null ? t.club_id : clubParDefaut().id; }
-function tournoiDuClub(req, id) { const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(id)); return (t && clubIdOf(t) === req.club.id) ? t : null; }
-function matchDuClub(req, id) { return db.prepare('SELECT m.* FROM match m JOIN tournoi t ON t.id = m.tournoi_id WHERE m.id = ? AND t.club_id = ?').get(Number(id), req.club.id) || null; }
+function tournoiDuClub(req, id) { const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(id)); return (t && t.statut !== 'amical' && clubIdOf(t) === req.club.id) ? t : null; } // 217: le tournoi amical (plateforme, club_id NULL) n est géré par aucun club
+function matchDuClub(req, id) { return db.prepare("SELECT m.* FROM match m JOIN tournoi t ON t.id = m.tournoi_id WHERE m.id = ? AND (t.club_id = ? OR t.statut = 'amical')").get(Number(id), req.club.id) || null; }
 function joueurDuClub(req, id) { return db.prepare('SELECT j.* FROM joueur j JOIN tournoi t ON t.id = j.tournoi_id WHERE j.id = ? AND t.club_id = ?').get(Number(id), req.club.id) || null; }
 // audit toujours rattaché au club de la requête
 // pseudo du compte admin à l'origine d'une action (session admin), null si auth par code PIN ou action auto
@@ -802,7 +802,7 @@ function etatGlobal(req) {
   if (actif && Array.isArray(actif.matchs)) actif.h2h = h2hPourMatchs(clubId, actif.matchs);
   return {
     actif,
-    amical: vueAmical216(clubId), // 216: matchs amicaux du club (défis), exposés à part — jamais dans actif ni historique
+    amical: vueAmical216(), // 216: matchs amicaux du club (défis), exposés à part — jamais dans actif ni historique
     historique: vueTournoiListe(clubId).filter(t => t.statut === 'termine'),
     club: req && req.club ? { id: req.club.id, slug: req.club.slug, nom: req.club.nom, accent: themeDuClub(req.club).accent, demo: !!req.club.demo } : null, // 84: mode démo exposé au front
     actifs: clubId == null ? [] : db.prepare("SELECT id, nom, statut, inscriptions_cloturees, categorie, evenement, rating_officiel, rating_min FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours') ORDER BY id DESC").all(clubId), // 19a + 128: tournois ouverts du club (sélecteur du bandeau, liste accueil)
@@ -3924,16 +3924,16 @@ app.get('/api/admin/tournoi/rollback/diff', requireAdmin, (req, res) => {
 
 
 // ---------- 216. Défis / matchs amicaux (défier depuis la recherche joueur, ROADMAP) ----------
-function tournoiAmical216(clubId) { // tournoi amical du club, créé à la volée — jamais actif ni historique (statut 'amical', rating_officiel=0, inscriptions clôturées)
-  let t = db.prepare("SELECT * FROM tournoi WHERE club_id = ? AND statut = 'amical' ORDER BY id LIMIT 1").get(clubId);
+function tournoiAmical216() { // tournoi amical du club, créé à la volée — jamais actif ni historique (statut 'amical', rating_officiel=0, inscriptions clôturées)
+  let t = db.prepare("SELECT * FROM tournoi WHERE club_id IS NULL AND statut = 'amical' ORDER BY id LIMIT 1").get();
   if (!t) {
-    const r = db.prepare(`INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, nb_tables, ajustement_auto, statut, inscriptions_cloturees, rating_officiel) VALUES (?, '⚔️ Matchs amicaux', 'blackball', 16, 'simple', 0, 0, 0, 'amical', 1, 0)`).run(clubId);
+    const r = db.prepare(`INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, nb_tables, ajustement_auto, statut, inscriptions_cloturees, rating_officiel) VALUES (NULL, '⚔️ Matchs amicaux', 'blackball', 16, 'simple', 0, 0, 0, 'amical', 1, 0)`).run();
     t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(r.lastInsertRowid);
   }
   return t;
 }
-function createurJoueur216(clubId, compte) { // joueur du compte DANS le tournoi amical (créé si besoin) — garantit les 2 ids du match
-  const ta = tournoiAmical216(clubId);
+function createurJoueur216(compte) { // joueur du compte DANS le tournoi amical (créé si besoin) — garantit les 2 ids du match
+  const ta = tournoiAmical216(); // 217: tournoi amical plateforme
   let j = db.prepare('SELECT * FROM joueur WHERE tournoi_id = ? AND (compte_id = ? OR LOWER(pseudo) = LOWER(?)) ORDER BY id LIMIT 1').get(ta.id, compte.id, compte.pseudo);
   if (!j) {
     const r = db.prepare('INSERT INTO joueur (tournoi_id, pseudo, compte_id, statut) VALUES (?, ?, ?, ?)').run(ta.id, compte.pseudo, compte.id, 'paye');
@@ -3941,14 +3941,13 @@ function createurJoueur216(clubId, compte) { // joueur du compte DANS le tournoi
   }
   return j;
 }
-function vueAmical216(clubId) { // exposé dans /api/etat à part
-  if (clubId == null) return null;
-  const t = db.prepare("SELECT * FROM tournoi WHERE club_id = ? AND statut = 'amical' ORDER BY id LIMIT 1").get(clubId);
+function vueAmical216() { // exposé dans /api/etat à part
+  const t = db.prepare("SELECT * FROM tournoi WHERE club_id IS NULL AND statut = 'amical' ORDER BY id LIMIT 1").get();
   if (!t) return null;
   return { tournoi: { id: t.id, nom: t.nom, statut: t.statut }, matchs: db.prepare('SELECT * FROM match WHERE tournoi_id = ? ORDER BY id DESC').all(t.id).map(vueMatch) };
 }
 const defiRate216 = new Map(); // 216: ip -> [timestamps], 5 défis / 10 min / IP (anti-flood)
-function defiDuClub216(req, id) { return db.prepare('SELECT * FROM defi WHERE id = ? AND club_id = ?').get(Number(id), req.club.id) || null; }
+function defiParId217(id) { return db.prepare('SELECT * FROM defi WHERE id = ?').get(Number(id)) || null; } // 217: défi plateforme, sans filtre club
 app.post('/api/defi', (req, res) => { // créer un défi (compte requis) vers un joueur du club
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
   const ip216 = ipClient(req);
@@ -3958,50 +3957,52 @@ app.post('/api/defi', (req, res) => { // créer un défi (compte requis) vers un
   file216.push(now216);
   defiRate216.set(ip216, file216);
   if (defiRate216.size > 5000) defiRate216.clear();
-  const cible = joueurDuClub(req, Number(req.body.joueur_id) || 0);
+  const cible = db.prepare('SELECT * FROM joueur WHERE id = ?').get(Number(req.body.joueur_id) || 0); // 217: lookup plateforme, sans filtre club
   if (!cible) return res.status(404).json({ error: 'Joueur introuvable' });
   if (!cible.compte_id) return res.status(400).json({ error: 'Le joueur visé doit avoir un compte' });
   if (cible.compte_id === req.compte.id) return res.status(400).json({ error: 'Tu ne peux pas te défier toi-même' });
-  const createur = createurJoueur216(req.club.id, req.compte);
+  const createur = createurJoueur216(req.compte);
+  const compteCible217 = db.prepare('SELECT * FROM compte WHERE id = ?').get(cible.compte_id);
+  const cibleP217 = createurJoueur216(compteCible217); // 217: ligne du compte visé dans le tournoi amical plateforme
   const manches = [3, 5, 7].includes(Number(req.body.manches)) ? Number(req.body.manches) : 3;
-  const deja216 = db.prepare('SELECT id FROM defi WHERE club_id = ? AND statut = \'en_attente\' AND ((createur_joueur_id = ? AND cible_joueur_id = ?) OR (createur_joueur_id = ? AND cible_joueur_id = ?))').get(req.club.id, createur.id, cible.id, cible.id, createur.id);
+  const deja216 = db.prepare("SELECT id FROM defi WHERE statut = 'en_attente' AND ((createur_joueur_id = ? AND cible_joueur_id = ?) OR (createur_joueur_id = ? AND cible_joueur_id = ?))").get(createur.id, cibleP217.id, cibleP217.id, createur.id); // 217: plateforme, sans club_id
   if (deja216) return res.status(409).json({ error: 'Un défi est déjà en attente entre vous.' });
-  const ta216 = tournoiAmical216(req.club.id);
-  const mc216 = db.prepare('SELECT id FROM match WHERE tournoi_id = ? AND etat IN (\'pret\', \'en_cours\') AND ((joueur1_id = ? AND joueur2_id = ?) OR (joueur1_id = ? AND joueur2_id = ?))').get(ta216.id, createur.id, cible.id, cible.id, createur.id);
+  const ta216 = tournoiAmical216();
+  const mc216 = db.prepare('SELECT id FROM match WHERE tournoi_id = ? AND etat IN (\'pret\', \'en_cours\') AND ((joueur1_id = ? AND joueur2_id = ?) OR (joueur1_id = ? AND joueur2_id = ?))').get(ta216.id, createur.id, cibleP217.id, cibleP217.id, createur.id);
   if (mc216) return res.status(409).json({ error: 'Un match amical est déjà en cours entre vous.' });
-  const r = db.prepare('INSERT INTO defi (club_id, createur_compte_id, createur_joueur_id, createur_pseudo, cible_joueur_id, manches) VALUES (?, ?, ?, ?, ?, ?)').run(req.club.id, req.compte.id, createur.id, req.compte.pseudo, cible.id, manches);
+  const r = db.prepare('INSERT INTO defi (club_id, createur_compte_id, createur_joueur_id, createur_pseudo, cible_joueur_id, manches) VALUES (NULL, ?, ?, ?, ?, ?)').run(req.compte.id, createur.id, req.compte.pseudo, cibleP217.id, manches); // 217: club_id NULL (plateforme), cible = ligne plateforme du compte visé
   logAuditReq(req, 'defi_cree', `défi #${r.lastInsertRowid} ${req.compte.pseudo} -> ${cible.pseudo} (race to ${manches})`, null, {});
-  try { push.notifierDefiRecu216(cible.compte_id, req.compte.pseudo, manches, Number(r.lastInsertRowid), req.club.id); } catch (e) { console.error('[PUSH]', e.message); }
-  res.json({ ok: true, defi: defiDuClub216(req, r.lastInsertRowid) });
+  try { push.notifierDefiRecu216(cible.compte_id, req.compte.pseudo, manches, Number(r.lastInsertRowid), null); } catch (e) { console.error('[PUSH]', e.message); }
+  res.json({ ok: true, defi: defiParId217(r.lastInsertRowid) });
 });
 app.get('/api/defis', (req, res) => { // mes défis : reçus (cible = mon compte) + envoyés (créateur)
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
   const mesJ = db.prepare('SELECT id FROM joueur WHERE compte_id = ?').all(req.compte.id).map(r => r.id);
   const phJ = mesJ.length ? mesJ.map(() => '?').join(',') : 'NULL';
-  const recus = db.prepare(`SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id WHERE d.club_id = ? AND d.cible_joueur_id IN (${phJ}) ORDER BY d.id DESC`).all(req.club.id, ...mesJ);
-  const envoyes = db.prepare('SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id WHERE d.club_id = ? AND d.createur_compte_id = ? ORDER BY d.id DESC').all(req.club.id, req.compte.id);
+  const recus = db.prepare(`SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id WHERE d.cible_joueur_id IN (${phJ}) ORDER BY d.id DESC`).all(...mesJ); // 217: plateforme
+  const envoyes = db.prepare('SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id WHERE d.createur_compte_id = ? ORDER BY d.id DESC').all(req.compte.id); // 217: plateforme
   res.json({ recus, envoyes });
 });
 app.post('/api/defi/:id/accepter', (req, res) => { // la cible accepte -> match amical créé (en_cours, tirage à la bande sur la card)
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
-  const d = defiDuClub216(req, req.params.id);
+  const d = defiParId217(req.params.id);
   if (!d) return res.status(404).json({ error: 'Défi introuvable' });
   if (d.statut !== 'en_attente') return res.status(409).json({ error: 'Défi déjà traité' });
   const cible = db.prepare('SELECT * FROM joueur WHERE id = ?').get(d.cible_joueur_id);
   if (!cible || cible.compte_id !== req.compte.id) return res.status(403).json({ error: 'Seul le joueur défié peut accepter' });
-  const ta = tournoiAmical216(req.club.id);
+  const ta = tournoiAmical216();
   const pos = db.prepare("SELECT COALESCE(MAX(position), 0) + 1 p FROM match WHERE tournoi_id = ? AND bracket = 'F' AND tour = 1").get(ta.id).p;
   const ins = db.prepare(`INSERT INTO match (tournoi_id, bracket, tour, position, joueur1_id, joueur2_id, etat, score1, score2, manches, started_at) VALUES (?, 'F', 1, ?, ?, ?, 'en_cours', 0, 0, ?, datetime('now'))`).run(ta.id, pos, d.createur_joueur_id, d.cible_joueur_id, d.manches);
   db.prepare("UPDATE defi SET statut = \'accepte\', match_id = ?, repondu_at = datetime('now') WHERE id = ?").run(ins.lastInsertRowid, d.id);
   logAuditReq(req, 'defi_accepte', `défi #${d.id} -> match #${ins.lastInsertRowid} (race to ${d.manches})`, null, {});
   const createur = db.prepare('SELECT compte_id FROM joueur WHERE id = ?').get(d.createur_joueur_id);
-  if (createur && createur.compte_id) { try { push.notifierDefiStatut216(createur.compte_id, 'accepte', cible.pseudo, d.manches, d.id, req.club.id); } catch (e) { console.error('[PUSH]', e.message); } }
+  if (createur && createur.compte_id) { try { push.notifierDefiStatut216(createur.compte_id, 'accepte', cible.pseudo, d.manches, d.id, null); } catch (e) { console.error('[PUSH]', e.message); } }
   majEtBroadcast();
   res.json({ ok: true, match: vueMatch(db.prepare('SELECT * FROM match WHERE id = ?').get(ins.lastInsertRowid)) });
 });
 app.post('/api/defi/:id/refuser', (req, res) => {
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
-  const d = defiDuClub216(req, req.params.id);
+  const d = defiParId217(req.params.id);
   if (!d) return res.status(404).json({ error: 'Défi introuvable' });
   if (d.statut !== 'en_attente') return res.status(409).json({ error: 'Défi déjà traité' });
   const cible = db.prepare('SELECT * FROM joueur WHERE id = ?').get(d.cible_joueur_id);
@@ -4009,22 +4010,22 @@ app.post('/api/defi/:id/refuser', (req, res) => {
   db.prepare("UPDATE defi SET statut = \'refuse\', repondu_at = datetime('now') WHERE id = ?").run(d.id);
   logAuditReq(req, 'defi_refuse', `défi #${d.id}`, null, {});
   const createur = db.prepare('SELECT compte_id FROM joueur WHERE id = ?').get(d.createur_joueur_id);
-  if (createur && createur.compte_id) { try { push.notifierDefiStatut216(createur.compte_id, 'refuse', cible.pseudo, d.manches, d.id, req.club.id); } catch (e) { console.error('[PUSH]', e.message); } }
+  if (createur && createur.compte_id) { try { push.notifierDefiStatut216(createur.compte_id, 'refuse', cible.pseudo, d.manches, d.id, null); } catch (e) { console.error('[PUSH]', e.message); } }
   res.json({ ok: true });
 });
 app.delete('/api/defi/:id', (req, res) => { // le créateur annule son défi en attente
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
-  const d = defiDuClub216(req, req.params.id);
+  const d = defiParId217(req.params.id);
   if (!d) return res.status(404).json({ error: 'Défi introuvable' });
   if (d.createur_compte_id !== req.compte.id) return res.status(403).json({ error: 'Seul le créateur peut annuler' });
   if (d.statut !== 'en_attente') return res.status(409).json({ error: 'Défi déjà traité' });
   db.prepare("UPDATE defi SET statut = \'annule\', repondu_at = datetime('now') WHERE id = ?").run(d.id);
   logAuditReq(req, 'defi_annule', `défi #${d.id}`, null, {});
   const cible = db.prepare('SELECT compte_id, pseudo FROM joueur WHERE id = ?').get(d.cible_joueur_id);
-  if (cible && cible.compte_id) { try { push.notifierDefiStatut216(cible.compte_id, 'annule', cible.pseudo, d.manches, d.id, req.club.id); } catch (e) { console.error('[PUSH]', e.message); } }
+  if (cible && cible.compte_id) { try { push.notifierDefiStatut216(cible.compte_id, 'annule', cible.pseudo, d.manches, d.id, null); } catch (e) { console.error('[PUSH]', e.message); } }
   res.json({ ok: true });
 });
-app.post('/api/match/:id/annuler216', (req, res) => { // annuler un match amical (joueur du match ou admin), tant qu'aucune manche jouée
+app.post('/api/match/:id/annuler216', (req, res) => { // 217: supprimer un match amical, MEME déjà joué (joueur du match ou admin)
   const m = matchDuClub(req, req.params.id);
   if (!m) return res.status(404).json({ error: 'Match introuvable' });
   const t = db.prepare('SELECT statut FROM tournoi WHERE id = ?').get(m.tournoi_id);
@@ -4033,7 +4034,6 @@ app.post('/api/match/:id/annuler216', (req, res) => { // annuler un match amical
   const estJoueur216 = req.compte && (mesJ.includes(m.joueur1_id) || mesJ.includes(m.joueur2_id));
   const estAdmin216 = req.compte && (estAdminSession(req) || roleClubSession(req));
   if (!estJoueur216 && !estAdmin216) return res.status(403).json({ error: 'Réservé aux joueurs du match' });
-  if (!['pret', 'en_cours'].includes(m.etat) || m.score1 !== 0 || m.score2 !== 0) return res.status(409).json({ error: 'Match déjà joué — forfait à la place' });
   db.prepare("UPDATE defi SET statut = \'annule\', repondu_at = datetime('now'), match_id = NULL WHERE match_id = ?").run(m.id); // avant le DELETE match (FK)
   db.prepare('DELETE FROM match_event WHERE match_id = ?').run(m.id);
   db.prepare('DELETE FROM match WHERE id = ?').run(m.id);
