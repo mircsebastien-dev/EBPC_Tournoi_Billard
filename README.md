@@ -93,6 +93,7 @@ Pages :
 | `/dispos.html` | Page « disponibles pour jouer » : publier, liste plateforme, géo, accepter/supprimer |
 | `/classement.html` | Classement saison du club + ELO all-time de la plateforme |
 | `/mes-matchs.html` | Tes matchs (compte) |
+| `/defis.html` | Page « ⚔️ Défis » (plateforme) : rechercher un joueur à défier, accepter/refuser, lancer le match, historique |
 | `/leclub.html` | Page publique du club (bannière, présentation, actus, calendrier) |
 | `/clubs.html` | Gestion des clubs (super-admin) |
 | `/embed.html#…` | Overlays embarquables OBS/Wirecast (`#live`, `#next`, `#bracket`, `#scoreboard`, `#flash`) |

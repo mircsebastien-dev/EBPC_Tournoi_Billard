@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Défis — The Pool Corner</title>
+<link rel="stylesheet" href="/style.css">
+<script>try{if(localStorage.getItem('ebpc_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<header class="top">
+  <h1>🎱 The Pool Corner</h1>
+  <div id="nav"></div>
+</header>
+<main id="main"></main>
+<script src="/common.js"></script>
+<script src="/compte-vues.js"></script>
+<script>
+document.getElementById('nav').append(nav('defis'));
+const main = document.getElementById('main');
+const val221 = (id) => document.getElementById(id)?.value;
+
+// 221: page dédiée aux défis (plateforme). modaleDefi216/envoyerDefi216 sont les mêmes que /joueurs.html (copie 216/221)
+function modaleDefi216(c, pseudoCible) { // modale « défier » avec choix de la distance
+  const overlay = el('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999' });
+  const sel216 = el('select', { id: 'defi-manches-216' }, [3, 5, 7].map(n => el('option', { value: String(n), selected: n === 3 ? true : null }, t('race to {n}').replace('{n}', String(n)))));
+  const box = el('div', { class: 'panel', style: 'max-width:340px;text-align:center' },
+    el('h3', {}, '⚔️ ' + pseudoCible),
+    el('p', { class: 'muted small' }, c.nom),
+    el('div', { class: 'row', style: 'justify-content:center;margin:10px 0;gap:8px;align-items:center' }, el('label', { class: 'muted small' }, t('Choisis la distance') + ' :'), sel216),
+    el('div', { class: 'row', style: 'justify-content:center' },
+      el('button', { 'data-envoyer-defi-221': '1', onclick: async () => { overlay.remove(); await envoyerDefi216(c, Number(sel216.value) || 3, pseudoCible); } }, '⚔️ ' + t('Défier')),
+      el('button', { class: 'secondary', onclick: () => overlay.remove() }, t('Annuler'))));
+  overlay.append(box);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+  document.body.append(overlay);
+}
+async function envoyerDefi216(c, manches, pseudoCible) { // POST /api/defi au niveau plateforme, sans X-Club (217)
+  try {
+    await api('/api/defi', { method: 'POST', body: JSON.stringify({ joueur_id: c.joueur_id, manches }) });
+    alert('⚔️ ' + t('Défi envoyé à {p} !').replace('{p}', pseudoCible));
+    location.reload();
+  } catch (e) { alert(e.message); }
+}
+
+// 221: recherche de joueur sur toute la plateforme, bouton ⚔️ Défier sur chaque club trouvé
+async function chercherJoueurs221() {
+  const v = (val221('rech-defi-221') || '').trim();
+  const pRes = document.getElementById('res-defi-221');
+  pRes.innerHTML = '';
+  if (v.length < 2) return;
+  const moi = await api('/api/compte/moi').catch(() => ({}));
+  const monJ = (moi && moi.joueur_id) || 0;
+  let js = [];
+  try { js = (await api('/api/plateforme/joueurs?q=' + encodeURIComponent(v))).joueurs || []; } catch (e) { alert(e.message); return; }
+  if (!js.length) pRes.append(el('p', { class: 'muted' }, t('Aucun joueur trouvé.')));
+  for (const j of js) {
+    const lig = el('div', { style: 'border-top:1px solid var(--line);padding:10px 2px' });
+    lig.append(el('div', { style: 'font-weight:800' }, j.pseudo));
+    for (const c of j.clubs) {
+      lig.append(el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;gap:8px' },
+        el('a', { href: '/joueur.html?id=' + c.joueur_id + '&club=' + encodeURIComponent(c.slug), style: 'text-decoration:none;color:inherit;font-weight:700' }, '👤 ' + c.nom),
+        el('span', { class: 'muted small' }, c.nb + ' tournoi(s)'),
+        c.joueur_id && c.joueur_id !== monJ ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-defier-221': c.joueur_id, onclick: () => modaleDefi216(c, j.pseudo) }, '⚔️ ' + t('Défier')) : null));
+    }
+    pRes.append(lig);
+  }
+}
+
+// 221: historique des défis (traités : refusés/annulés, ou acceptés dont le match est terminé)
+async function panneauHistoDefis221(main) {
+  let d;
+  try { d = await api('/api/defis'); } catch (e) { return; }
+  const tout = [...(d.recus || []).map(x => ({ ...x, sens221: 'recu' })), ...(d.envoyes || []).map(x => ({ ...x, sens221: 'envoye' }))];
+  const histo = tout.filter(x => x.statut !== 'en_attente' && !(x.statut === 'accepte' && x.match_etat !== 'termine'));
+  if (!histo.length) return;
+  const p = el('div', { class: 'panel', id: 'panel-defis-histo-221' });
+  p.append(el('h2', {}, '🗂 ' + t('Historique des défis')));
+  for (const x of histo.sort((a, b) => b.id - a.id)) {
+    const qui = x.sens221 === 'recu' ? t('Reçu de {p}').replace('{p}', x.createur_pseudo) : t('Envoyé à {p}').replace('{p}', x.cible_pseudo);
+    const score = (x.statut === 'accepte' && x.match_etat === 'termine') ? ' · ' + x.m_score1 + '-' + x.m_score2 : '';
+    p.append(el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' },
+      el('b', {}, qui),
+      el('span', { class: 'muted small' }, t('race to {n}').replace('{n}', String(x.manches)) + score),
+      el('span', { class: 'badge termine' }, x.statut),
+      el('span', { class: 'muted small' }, String(x.created_at || '').slice(0, 16).replace('T', ' '))));
+  }
+  main.append(p);
+}
+
+async function init() {
+  main.innerHTML = '';
+  const moi = await api('/api/compte/moi').catch(() => ({}));
+  if (!moi || !moi.compte) {
+    main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:20px auto;text-align:center' },
+      el('h2', {}, '⚔️ ' + t('Défis')),
+      el('p', { class: 'muted' }, t('Connecte-toi pour défier.')),
+      el('a', { href: '/connexion.html?hub=1' }, el('button', {}, t('Connexion')))));
+    return;
+  }
+  main.append(el('div', { class: 'panel' },
+    el('h2', {}, '⚔️ ' + t('Défis')),
+    el('p', { class: 'muted small' }, t('Recherche un joueur sur toute la plateforme et défie-le.'))));
+  // recherche joueur à défier
+  const pRech = el('div', { class: 'panel', id: 'panel-rech-defi-221' });
+  const inp = el('input', { id: 'rech-defi-221', placeholder: t('Un pseudo'), maxlength: 40, style: 'max-width:280px' });
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') chercherJoueurs221(); });
+  pRech.append(el('h3', {}, '🔎 ' + t('Défier un joueur')));
+  pRech.append(el('div', { class: 'row', style: 'gap:8px' },
+    el('div', {}, inp),
+    el('div', { style: 'flex:0 0 auto' }, el('button', { id: 'btn-rech-defi-221', onclick: () => chercherJoueurs221() }, t('Rechercher un joueur')))));
+  pRech.append(el('div', { id: 'res-defi-221' }));
+  main.append(pRech);
+  // défis reçus/envoyés + actions (accepter, refuser, annuler, lancer le match) — panneau partagé compte-vues.js (216/218)
+  await panneauDefis216(main, { entree: true });
+  // historique des défis traités
+  await panneauHistoDefis221(main);
+}
+init();
+</script>
+</body>
+</html>

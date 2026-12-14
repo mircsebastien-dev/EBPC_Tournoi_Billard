@@ -139,12 +139,13 @@ function pageSansClub20a() {
     const p20b = new URLSearchParams(location.search);
     // 113+114: les pages d'authentification sont TOUJOURS neutres plateforme (jamais de contexte club)
     if (['/connexion.html', '/inscription.html', '/oubli.html'].includes(location.pathname)) return true;
-    const PAGES_HUB20a = ['/', '/index.html', '/joueurs.html', '/dispos.html', '/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html', '/aide.html', '/confidentialite.html']; // 114+215: compte & cie aussi neutres ; 215: page dispo = plateforme aussi
+    const PAGES_HUB20a = ['/', '/index.html', '/joueurs.html', '/dispos.html', '/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html', '/defis.html', '/aide.html', '/confidentialite.html']; // 114+215: compte & cie aussi neutres ; 215: page dispo = plateforme aussi
     if (!PAGES_HUB20a.includes(location.pathname)) return false;
     if (p20b.get('hub')) return true; // 20b: ?hub=1 force le hub (retour depuis une page de club), même avec un club mémorisé
     if (location.pathname === '/joueurs.html') return true; // 20b: page joueur = toujours plateforme
     if (location.pathname === '/dispos.html') return true;
-    if (['/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html'].includes(location.pathname)) return true; // 219: pages compte = toujours plateforme, même avec ?club= (miroir de dispos 215) // 215: page dispo = toujours plateforme (jamais de ?club= injecté ni de thème de club : clic « Je suis dispo aussi » reste sur la plateforme)
+    if (['/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html'].includes(location.pathname)) return true; // 219: pages compte = toujours plateforme, même avec ?club= (miroir de dispos 215)
+    if (location.pathname === '/defis.html') return true; // 221: page défis = toujours plateforme // 215: page dispo = toujours plateforme (jamais de ?club= injecté ni de thème de club : clic « Je suis dispo aussi » reste sur la plateforme)
     if (hoteSousDomaine20() && localStorage.getItem(CLUB_HOTE_OK) === '1') return false; // 20. sous-domaine d'un club valide: page DE club, même sans ?club=
     return !p20b.get('club');
   } catch (e) { return false; }
@@ -458,6 +459,11 @@ const I18N = {
   "Voir le club (nouvel onglet)": "View the club (new tab)",
   "Défis & matchs amicaux": "Challenges & friendly matches",
   "Aucun défi pour l’instant.": "No challenge yet.",
+  "Défier un joueur": "Challenge a player",
+  "Historique des défis": "Challenge history",
+  "Reçu de {p}": "Received from {p}",
+  "Envoyé à {p}": "Sent to {p}",
+  "Recherche un joueur sur toute la plateforme et défie-le.": "Search a player across the platform and challenge them.",
   "Défier un joueur depuis la recherche de la plateforme": "Challenge a player from the platform search",
   "Tes défis reçus/envoyés et tes matchs amicaux (hors statistiques).": "Your received/sent challenges and your friendly matches (excluded from stats).",
   "Défis": "Challenges",
@@ -1438,6 +1444,11 @@ const I18N_ES = {
   "Voir le club (nouvel onglet)": "Ver el club (nueva pestaña)",
   "Défis & matchs amicaux": "Desafíos y partidos amistosos",
   "Aucun défi pour l’instant.": "Aún no hay desafíos.",
+  "Défier un joueur": "Desafiar a un jugador",
+  "Historique des défis": "Historial de desafíos",
+  "Reçu de {p}": "Recibido de {p}",
+  "Envoyé à {p}": "Enviado a {p}",
+  "Recherche un joueur sur toute la plateforme et défie-le.": "Busca un jugador en toda la plataforma y desafíalo.",
   "Défier un joueur depuis la recherche de la plateforme": "Desafía a un jugador desde la búsqueda de la plataforma",
   "Tes défis reçus/envoyés et tes matchs amicaux (hors statistiques).": "Tus desafíos recibidos/enviados y tus partidos amistosos (fuera de las estadísticas).",
   "Défis": "Desafíos",
@@ -2418,6 +2429,11 @@ const I18N_IT = {
   "Voir le club (nouvel onglet)": "Vedi il club (nuova scheda)",
   "Défis & matchs amicaux": "Sfide e partite amichevoli",
   "Aucun défi pour l’instant.": "Nessuna sfida al momento.",
+  "Défier un joueur": "Sfida un giocatore",
+  "Historique des défis": "Cronologia delle sfide",
+  "Reçu de {p}": "Ricevuto da {p}",
+  "Envoyé à {p}": "Inviato a {p}",
+  "Recherche un joueur sur toute la plateforme et défie-le.": "Cerca un giocatore su tutta la piattaforma e sfidalo.",
   "Défier un joueur depuis la recherche de la plateforme": "Sfida un giocatore dalla ricerca della piattaforma",
   "Tes défis reçus/envoyés et tes matchs amicaux (hors statistiques).": "Le tue sfide ricevute/inviate e i tuoi match amichevoli (esclusi dalle statistiche).",
   "Défis": "Sfide",
@@ -3398,6 +3414,11 @@ const I18N_DE = {
   "Voir le club (nouvel onglet)": "Verein ansehen (neuer Tab)",
   "Défis & matchs amicaux": "Herausforderungen & Freundschaftsspiele",
   "Aucun défi pour l’instant.": "Noch keine Herausforderung.",
+  "Défier un joueur": "Spieler herausfordern",
+  "Historique des défis": "Herausforderungs-Verlauf",
+  "Reçu de {p}": "Erhalten von {p}",
+  "Envoyé à {p}": "Gesendet an {p}",
+  "Recherche un joueur sur toute la plateforme et défie-le.": "Suche einen Spieler auf der ganzen Plattform und fordere ihn heraus.",
   "Défier un joueur depuis la recherche de la plateforme": "Fordere einen Spieler über die Plattform-Suche heraus",
   "Tes défis reçus/envoyés et tes matchs amicaux (hors statistiques).": "Deine empfangenen/gesendeten Herausforderungen und Freundschaftsspiele (nicht in den Statistiken).",
   "Défis": "Herausforderungen",
@@ -4651,7 +4672,7 @@ function nav(active) {
     // 100. « Table de marque » réservé aux comptes admin/super_admin : ajouté à chaque ouverture du burger
     // selon le compte connecté (compteNav chargé en async par /api/compte/moi, déclaration plus bas dans nav() :
     // le callback ne tourne qu au clic, donc compteNav est initialisé) ; jamais sur le hub (sansClub92)
-    if (compteNav) drop.append(el('a', { href: '/compte.html#panel-defis-216', class: active === 'defis' ? 'active' : null, role: 'menuitem' }, '⚔️ ' + t('Défis'))); // 220: entrée ⚔️ Défis dans le menu principal quand on est connecté
+    if (compteNav) drop.append(el('a', { href: '/defis.html', class: active === 'defis' ? 'active' : null, role: 'menuitem' }, '⚔️ ' + t('Défis'))); // 220: entrée ⚔️ Défis dans le menu principal quand on est connecté
     if (!sansClub92 && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin')) drop.append(el('a', { href: '/admin.html', class: active === 'admin' ? 'active' : null, role: 'menuitem' }, 'Table de marque'));
     // 174: lien « 🛡️ Console super-admin » dans le burger de la PLATEFORME (hub inclus, pas de garde sansClub92) dès qu'un compte super_admin est connecté
     if (compteNav && compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', class: active === 'console' ? 'active' : null, role: 'menuitem' }, '🛡️ Console super-admin'));
@@ -4707,7 +4728,7 @@ function nav(active) {
     drop.append(el('a', { href: '/parametres.html', role: 'menuitem' }, 'Paramètres'));
     if (compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', role: 'menuitem' }, '🛡️ Console super-admin')); // 174: aussi depuis le hub (page plateforme)
     drop.append(el('a', { href: '/amis.html', role: 'menuitem' }, 'Amis'));
-    drop.append(el('a', { href: '/compte.html#panel-defis-216', role: 'menuitem' }, '⚔️ ' + t('Défis'))); // 220: entrée ⚔️ Défis dans le burger Compte (visible aussi sur le hub — page compte plateforme 219)
+    drop.append(el('a', { href: '/defis.html', role: 'menuitem' }, '⚔️ ' + t('Défis'))); // 220: entrée ⚔️ Défis dans le burger Compte (visible aussi sur le hub — page compte plateforme 219)
     if (!sansClub92) { // 92: sur le hub, pas d entrees liees au club (Mes matchs / fiche joueur / table de marque sont scopées club)
       drop.append(el('a', { href: '/mes-matchs.html', role: 'menuitem' }, 'Mes matchs'));
       drop.append(el('a', { href: joueurIdNav ? '/joueur.html?id=' + joueurIdNav : '/compte.html', role: 'menuitem' }, 'Ma fiche joueur'));

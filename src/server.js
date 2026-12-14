@@ -3979,8 +3979,8 @@ app.get('/api/defis', (req, res) => { // mes défis : reçus (cible = mon compte
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
   const mesJ = db.prepare('SELECT id FROM joueur WHERE compte_id = ?').all(req.compte.id).map(r => r.id);
   const phJ = mesJ.length ? mesJ.map(() => '?').join(',') : 'NULL';
-  const recus = db.prepare(`SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id WHERE d.cible_joueur_id IN (${phJ}) ORDER BY d.id DESC`).all(...mesJ); // 217: plateforme
-  const envoyes = db.prepare('SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id WHERE d.createur_compte_id = ? ORDER BY d.id DESC').all(req.compte.id); // 217: plateforme
+  const recus = db.prepare(`SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo, m.etat AS match_etat, m.score1 AS m_score1, m.score2 AS m_score2 FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id LEFT JOIN match m ON m.id = d.match_id WHERE d.cible_joueur_id IN (${phJ}) ORDER BY d.id DESC`).all(...mesJ); // 217: plateforme ; 221: + infos match pour l historique
+  const envoyes = db.prepare('SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo, m.etat AS match_etat, m.score1 AS m_score1, m.score2 AS m_score2 FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id LEFT JOIN match m ON m.id = d.match_id WHERE d.createur_compte_id = ? ORDER BY d.id DESC').all(req.compte.id); // 217: plateforme ; 221: + infos match
   res.json({ recus, envoyes });
 });
 app.post('/api/defi/:id/accepter', (req, res) => { // la cible accepte -> match amical créé (en_cours, tirage à la bande sur la card)

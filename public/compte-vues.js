@@ -192,7 +192,7 @@ async function panneauDefis216(main, opts = {}) { // 218: opts.entree = entrée 
         d.statut === 'en_attente'
           ? [el('span', { class: 'muted small' }, t('en attente de réponse de {p}').replace('{p}', d.cible_pseudo)), el('button', { class: 'secondary', 'data-annuler-defi-216': d.id, onclick: () => annulerDefi216(d.id) }, '🗑 ' + t('Annuler'))]
           : d.statut === 'accepte' && d.match_id
-            ? [el('a', { href: '/match.html?id=' + d.match_id }, '⚔️ ' + t('Voir le match')), el('button', { class: 'danger', 'data-annuler-match-216': d.match_id, onclick: () => annulerMatchAmical216(d.match_id) }, '🚫 ' + t('Annuler'))]
+            ? [el('a', { href: '/match.html?id=' + d.match_id }, '▶ ' + t('Lancer le match')), el('button', { class: 'danger', 'data-annuler-match-216': d.match_id, onclick: () => annulerMatchAmical216(d.match_id) }, '🚫 ' + t('Annuler'))]
             : el('span', { class: 'badge termine' }, d.statut));
       p.append(lig);
     }
