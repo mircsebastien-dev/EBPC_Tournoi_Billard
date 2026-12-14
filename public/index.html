@@ -670,6 +670,25 @@ async function initHub20a() {
     btnLoc165,
     el('label', { for: 'rayon-165', class: 'muted small' }, t('Rayon') + ' :'),
     selRayon165));
+  // 214: recherche de club en tapant les premieres lettres (autocomplétion sur tous les clubs, sans ville) — la ville/adresse reste un champ libre
+  const resRech214 = el('div', { id: 'res-rech-club-214', style: 'margin-top:6px' });
+  const inpRech214 = el('input', { id: 'rech-club-214', placeholder: t('Nom du club'), maxlength: 60, style: 'max-width:220px', oninput: () => {
+    const q214 = (inpRech214.value || '').trim().toLowerCase();
+    resRech214.innerHTML = '';
+    if (q214.length < 2) return;
+    const trouves214 = (clubsGeo165 || []).filter(c => ((c.nom || '') + ' ' + (c.adresse || '')).toLowerCase().includes(q214)).slice(0, 8);
+    if (!trouves214.length) { resRech214.append(el('p', { class: 'muted small' }, t('Aucun club trouvé'))); return; }
+    for (const c of trouves214) {
+      const lig214 = el('a', { href: '/?club=' + encodeURIComponent(c.slug), style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 2px;text-decoration:none;color:inherit' });
+      lig214.append(
+        el('button', { class: 'secondary', 'data-fav172': c.slug, title: t('Favori'), style: 'padding:2px 8px;font-size:16px;flex:0 0 auto', onclick: (e) => { e.preventDefault(); e.stopPropagation(); toggleFavori172(c.slug, c.id); } }, favSlug172.has(c.slug) ? '⭐' : '☆'),
+        el('b', {}, c.nom + (c.demo ? ' 🧪' : '')),
+        el('span', { class: 'muted small' }, c.adresse || ''));
+      resRech214.append(lig214);
+    }
+  } });
+  pGeo165.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px' }, el('span', { class: 'muted' }, '🔍'), inpRech214));
+  pGeo165.append(resRech214);
   pGeo165.append(resGeo165);
   main.append(pGeo165);
   renderCalendrier172();

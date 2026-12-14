@@ -108,7 +108,7 @@ async function chargerDispos191() {
     row191.append(
       el('span', { class: 'badge en_cours' }, '🎯'),
       el('b', {}, x.pseudo),
-      el('a', { href: '/?club=' + encodeURIComponent(x.club_slug), style: 'font-weight:700;text-decoration:none;color:inherit' }, x.club_nom),
+      el('a', { href: '/?club=' + encodeURIComponent(x.club_slug), target: '_blank', rel: 'noopener', title: t('Voir le club (nouvel onglet)') + ' ↗', style: 'font-weight:700;text-decoration:none;color:inherit' }, x.club_nom + ' ↗'), // 214: le club s'ouvre dans un nouvel onglet, on reste sur la page plateforme
       el('span', { class: 'muted small' }, fmtUtc190(x.debut) + ' → ' + fmtUtc190(x.fin)),
       x.message ? el('span', {}, '« ' + x.message + ' »') : null,
       x.statut === 'ouverte'
@@ -159,7 +159,7 @@ function rafraichirDispos193() {
         el('span', { class: 'badge en_cours' }, '🎯'),
         el('b', {}, x.pseudo),
         x.distance_km != null ? el('span', { class: 'badge', style: 'font-weight:800' }, Math.round(x.distance_km) + ' km') : null,
-        el('a', { href: '/?club=' + encodeURIComponent(x.club_slug), style: 'font-weight:700;text-decoration:none;color:inherit' }, x.club_nom),
+        el('a', { href: '/?club=' + encodeURIComponent(x.club_slug), target: '_blank', rel: 'noopener', title: t('Voir le club (nouvel onglet)') + ' ↗', style: 'font-weight:700;text-decoration:none;color:inherit' }, x.club_nom + ' ↗'), // 214: le club s'ouvre dans un nouvel onglet, on reste sur la page plateforme
         el('span', { class: 'muted small' }, fmtUtc190(x.debut) + ' → ' + fmtUtc190(x.fin)),
         x.message ? el('span', {}, '« ' + x.message + ' »') : null,
         x.statut === 'ouverte'
