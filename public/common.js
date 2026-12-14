@@ -143,7 +143,8 @@ function pageSansClub20a() {
     if (!PAGES_HUB20a.includes(location.pathname)) return false;
     if (p20b.get('hub')) return true; // 20b: ?hub=1 force le hub (retour depuis une page de club), même avec un club mémorisé
     if (location.pathname === '/joueurs.html') return true; // 20b: page joueur = toujours plateforme
-    if (location.pathname === '/dispos.html') return true; // 215: page dispo = toujours plateforme (jamais de ?club= injecté ni de thème de club : clic « Je suis dispo aussi » reste sur la plateforme)
+    if (location.pathname === '/dispos.html') return true;
+    if (['/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html'].includes(location.pathname)) return true; // 219: pages compte = toujours plateforme, même avec ?club= (miroir de dispos 215) // 215: page dispo = toujours plateforme (jamais de ?club= injecté ni de thème de club : clic « Je suis dispo aussi » reste sur la plateforme)
     if (hoteSousDomaine20() && localStorage.getItem(CLUB_HOTE_OK) === '1') return false; // 20. sous-domaine d'un club valide: page DE club, même sans ?club=
     return !p20b.get('club');
   } catch (e) { return false; }

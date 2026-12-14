@@ -230,7 +230,7 @@ async function vueMesMatchs(main) {
       el('h2', {}, '🎱 Mes matchs'),
       el('div', { class: 'matchs-grid' }, mm.matchs.map(m => matchCard(m, { adminEdit: false }))))); // 209: mes matchs = navigation publique ; tous les matchs, pas de limite (216: les matchs amicaux y figurent avec le chip ⚔️)
   }
-  await panneauDefis216(main); // 216: panneau ⚔️ Défis (reçus/envoyés, accepter/refuser/annuler, annuler le match amical)
+  // 219: plus de panneau ⚔️ Défis ici — l entrée Défis vit uniquement sur compte.html (218) // 216: panneau ⚔️ Défis (reçus/envoyés, accepter/refuser/annuler, annuler le match amical)
   if (!mesInscriptions.length && !(mm.matchs && mm.matchs.length)) {
     main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:20px auto;text-align:center' },
       el('h2', {}, '🎱 Mes matchs'),
