@@ -165,12 +165,12 @@ async function annulerMatchAmical216(mid) { // 216: annuler un match amical (tan
   if (!confirm(t('Match amical annulé.') + ' ?')) return;
   try { await api('/api/match/' + mid + '/annuler216', { method: 'POST' }); location.reload(); } catch (e) { alert(e.message); }
 }
-async function panneauDefis216(main) { // 216: défis reçus/envoyés + matchs amicaux acceptés (annulables)
+async function panneauDefis216(main, opts = {}) { // 218: opts.entree = entrée rendue même vide // 216: défis reçus/envoyés + matchs amicaux acceptés (annulables)
   let d216;
   try { d216 = await api('/api/defis'); } catch (e) { return; } // pas connecté -> rien
   const recus = (d216.recus || []), envoyes = (d216.envoyes || []);
-  if (!recus.length && !envoyes.length) return;
-  const p = el('div', { class: 'panel', id: 'panel-defis-216' });
+  if (!recus.length && !envoyes.length && !opts.entree) return; // 218: entrée compte = panneau même vide
+  const p = el('div', { class: 'panel', id: 'panel-defis-216', style: opts.entree ? 'max-width:420px;margin:0 auto 20px' : '' }); // 218: entrée compte centrée
   p.append(el('h2', {}, '⚔️ ' + t('Défis')));
   if (recus.length) {
     p.append(el('h3', { style: 'margin:10px 0 4px' }, t('Défis reçus')));
@@ -196,6 +196,10 @@ async function panneauDefis216(main) { // 216: défis reçus/envoyés + matchs a
             : el('span', { class: 'badge termine' }, d.statut));
       p.append(lig);
     }
+  }
+  if (!recus.length && !envoyes.length) {
+    p.append(el('p', { class: 'muted small' }, t('Aucun défi pour l’instant.')));
+    p.append(el('p', { class: 'muted small' }, el('a', { href: '/joueurs.html' }, t('Défier un joueur depuis la recherche de la plateforme'))));
   }
   main.append(p);
 }

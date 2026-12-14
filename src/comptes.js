@@ -476,11 +476,11 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   // mes matchs (via les joueurs liés à mon compte)
   app.get('/api/compte/moi/matchs', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
-    // 17x: mes matchs scopés au club OUVERT : un match d un autre club ne s y ouvre pas (isolation)
+    // 17x+218: mes matchs scopés au club OUVERT : un match d un autre club ne s y ouvre pas (isolation)
     const rows = db.prepare(`
       SELECT m.* FROM match m JOIN joueur j ON (j.id = m.joueur1_id OR j.id = m.joueur2_id)
       JOIN tournoi t ON t.id = m.tournoi_id
-      WHERE j.compte_id = ? AND t.club_id = ?
+      WHERE j.compte_id = ? AND (t.club_id = ? OR t.statut = 'amical')
       ORDER BY m.tournoi_id DESC, m.tour, m.position
     `).all(req.compte.id, (req.club && req.club.id) || clubParDefaut().id);
     res.json({ matchs: rows.map(r => vueMatch(r)) });

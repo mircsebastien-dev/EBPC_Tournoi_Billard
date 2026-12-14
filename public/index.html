@@ -213,7 +213,7 @@ function render() {
   }
 
   // ---- Uniquement les matchs EN COURS ----
-  const enCours = [...(t.matchs || []), ...((state && state.amical && state.amical.matchs) || [])].filter(m => m.etat === 'en_cours'); // 216: matchs amicaux inclus
+  const enCours = [...(t.matchs || []), ...(pageSansClub20a() ? ((state && state.amical && state.amical.matchs) || []) : [])].filter(m => m.etat === 'en_cours'); // 216+218: matchs amicaux inclus sur la plateforme (hub) uniquement, jamais dans les pages club
   if (enCours.length > 0) {
     const MAX_DIRECT_120 = 12; // 120: comme la TV (12 matchs/page, 21a/119), l accueil n affiche pas 40 cards d un coup
     main.append(el('div', { class: 'panel' },

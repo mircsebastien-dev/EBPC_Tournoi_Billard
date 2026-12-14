@@ -15,6 +15,7 @@
 </header>
 <main id="main"></main>
 <script src="/common.js"></script>
+<script src="/compte-vues.js"></script>
 <script>
 document.getElementById('nav').append(nav('compte'));
 const main = document.getElementById('main');
@@ -39,10 +40,8 @@ async function init() {
     main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:0 auto 20px;text-align:center' },
       el('a', { href: '/dispos.html' }, el('button', { class: 'secondary', style: 'width:100%' }, '🎯 ' + t('Qui est dispo pour jouer ?'))),
       el('p', { class: 'muted small', style: 'margin-top:6px' }, t('Publie ta dispo et vois qui est disponible pour jouer.'))));
-    // 217: lien vers les défis / matchs amicaux (niveau plateforme, hors club)
-    main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:0 auto 20px;text-align:center' },
-      el('a', { href: '/mes-matchs.html' }, el('button', { class: 'secondary', style: 'width:100%' }, '⚔️ ' + t('Défis & matchs amicaux'))),
-      el('p', { class: 'muted small', style: 'margin-top:6px' }, t('Tes défis reçus/envoyés et tes matchs amicaux (hors statistiques).'))));
+    // 218: entrée ⚔️ Défis directement dans le compte plateforme (remplace le simple lien 217)
+    await panneauDefis216(main, { entree: true });
     // panneau email (masqué: l'email complet n'est affiché nulle part)
     main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:0 auto 20px' },
       el('h2', {}, '✉️ Email'),
