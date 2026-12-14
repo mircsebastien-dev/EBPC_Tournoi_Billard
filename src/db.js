@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS tournoi (
   date_heure TEXT,
   lieu TEXT,
   zone_tables TEXT,
-  statut TEXT NOT NULL DEFAULT 'inscription' CHECK (statut IN ('inscription', 'en_cours', 'termine')),
+  statut TEXT NOT NULL DEFAULT 'inscription' CHECK (statut IN ('inscription', 'en_cours', 'termine', 'amical')),
   champion_id INTEGER REFERENCES joueur(id),
   consolante_tours INTEGER NOT NULL DEFAULT 0 CHECK (consolante_tours BETWEEN 0 AND 3), -- 81. nb de tours du tournoi principal dont les perdants alimentent la consolante (0 = off)
   consolante_id INTEGER, -- 81. tournoi consolante auto-créée au tirage (PAS de FK: lien inter-tournois, vidé si cible absente à l'import)
@@ -310,7 +310,7 @@ if (tournoiCols.length > 0 && (manquantes.length > 0 || idFixe)) {
     "  distance_speciale INTEGER NOT NULL DEFAULT 3 CHECK (distance_speciale IN (2, 3, 5, 7)),",
     "  date_heure TEXT,",
     "  lieu TEXT,",
-    "  statut TEXT NOT NULL DEFAULT 'inscription' CHECK (statut IN ('inscription', 'en_cours', 'termine')),",
+    "  statut TEXT NOT NULL DEFAULT 'inscription' CHECK (statut IN ('inscription', 'en_cours', 'termine', 'amical')),",
     "  inscriptions_cloturees INTEGER NOT NULL DEFAULT 0,", // 128
     "  champion_id INTEGER,",
     "  created_at TEXT NOT NULL DEFAULT (datetime('now'))",
@@ -470,6 +470,50 @@ if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'rappel
 // 204 (ROADMAP #8 + #131): préinscription à valider par le club (par tournoi) + statuts 'demande' / 'liste_attente'
 if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'validation_requise'))
   db.exec('ALTER TABLE tournoi ADD COLUMN validation_requise INTEGER NOT NULL DEFAULT 0');
+// 216 (défis / matchs amicaux): le CHECK de tournoi.statut gagne 'amical' — rebuild pour les BDD existantes
+{
+  const sqlT216 = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tournoi'").get();
+  if (sqlT216 && !sqlT216.sql.includes("'amical'")) {
+    const cols216 = ['id', 'club_id', 'nom', 'regle', 'taille', 'format', 'dko_tours', 'tetes_de_serie', 'nb_tables', 'ajustement_auto', 'seuil_distance', 'distance_speciale', 'date_heure', 'lieu', 'zone_tables', 'statut', 'champion_id', 'consolante_tours', 'consolante_id', 'est_consolante', 'evenement', 'categorie', 'inscriptions_cloturees', 'rating_officiel', 'rating_min', 'rappel_veille_envoye', 'validation_requise', 'created_at'];
+    db.pragma('foreign_keys = OFF');
+    db.exec('BEGIN');
+    db.exec(`CREATE TABLE tournoi_mig_216 (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER REFERENCES club(id),
+  nom TEXT NOT NULL,
+  regle TEXT NOT NULL CHECK (regle IN ('blackball', 'ultimate')),
+  taille INTEGER NOT NULL CHECK (taille IN (4, 8, 16, 32, 64, 128)),
+  format TEXT NOT NULL CHECK (format IN ('simple', 'double')),
+  dko_tours INTEGER NOT NULL DEFAULT 0 CHECK (dko_tours BETWEEN 0 AND 3),
+  tetes_de_serie INTEGER NOT NULL DEFAULT 0,
+  nb_tables INTEGER NOT NULL DEFAULT 4,
+  ajustement_auto INTEGER NOT NULL DEFAULT 1,
+  seuil_distance TEXT NOT NULL DEFAULT 'jamais' CHECK (seuil_distance IN ('jamais', 'quarts', 'demis', 'finale')),
+  distance_speciale INTEGER NOT NULL DEFAULT 3 CHECK (distance_speciale IN (2, 3, 5, 7)),
+  date_heure TEXT,
+  lieu TEXT,
+  zone_tables TEXT,
+  statut TEXT NOT NULL DEFAULT 'inscription' CHECK (statut IN ('inscription', 'en_cours', 'termine', 'amical')),
+  champion_id INTEGER REFERENCES joueur(id),
+  consolante_tours INTEGER NOT NULL DEFAULT 0 CHECK (consolante_tours BETWEEN 0 AND 3),
+  consolante_id INTEGER,
+  est_consolante INTEGER NOT NULL DEFAULT 0,
+  evenement TEXT NOT NULL DEFAULT '',
+  categorie TEXT NOT NULL DEFAULT '',
+  inscriptions_cloturees INTEGER NOT NULL DEFAULT 0,
+  rating_officiel INTEGER NOT NULL DEFAULT 1,
+  rating_min INTEGER NOT NULL DEFAULT 0,
+  rappel_veille_envoye INTEGER NOT NULL DEFAULT 0,
+  validation_requise INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+    db.exec('INSERT INTO tournoi_mig_216 (' + cols216.join(', ') + ') SELECT ' + cols216.join(', ') + ' FROM tournoi');
+    db.exec('DROP TABLE tournoi');
+    db.exec('ALTER TABLE tournoi_mig_216 RENAME TO tournoi');
+    db.exec('COMMIT');
+    db.pragma('foreign_keys = ON');
+  }
+}
 // élargissement du CHECK de joueur.statut : rebuild de la table (pattern tournoi_mig) — 'demande' + 'liste_attente' (+ 'inscrit'/'absent' tolérés)
 {
   const sqlJ204 = db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'joueur'`).get();
@@ -550,6 +594,23 @@ db.exec(`CREATE TABLE IF NOT EXISTS signalement (
 )`);
 db.exec('CREATE INDEX IF NOT EXISTS idx_signalement_club_205 ON signalement(club_id, statut)');
 db.exec('DELETE FROM signalement WHERE tournoi_id IS NOT NULL AND tournoi_id NOT IN (SELECT id FROM tournoi)'); // archivé avec le tournoi, purge des orphelins
+
+// 216 (défis / matchs amicaux, ROADMAP « défier depuis la recherche joueur »): table defi
+db.exec(`CREATE TABLE IF NOT EXISTS defi (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES club(id),
+  createur_compte_id INTEGER REFERENCES compte(id),
+  createur_joueur_id INTEGER NOT NULL REFERENCES joueur(id),
+  createur_pseudo TEXT NOT NULL,
+  cible_joueur_id INTEGER NOT NULL REFERENCES joueur(id),
+  manches INTEGER NOT NULL DEFAULT 3 CHECK (manches IN (3, 5, 7)),
+  statut TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'accepte', 'refuse', 'annule')),
+  match_id INTEGER REFERENCES match(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  repondu_at TEXT
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_defi_club_216 ON defi(club_id, statut)');
+db.exec('DELETE FROM defi WHERE club_id NOT IN (SELECT id FROM club) OR createur_joueur_id NOT IN (SELECT id FROM joueur) OR cible_joueur_id NOT IN (SELECT id FROM joueur)'); // purge des orphelins
 
 // 206 (ROADMAP 35): chat live modéré du tournoi (SSE via etat.chat_msgs) + bannissements temporaires du club
 db.exec(`CREATE TABLE IF NOT EXISTS chat_msg (

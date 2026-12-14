@@ -43,8 +43,9 @@ const main = document.getElementById('main');
 
 function monMatch() {
   const t = state && state.actif;
-  if (!t) return null;
-  return t.matchs.find(m => m.id === matchId) || null;
+  if (t) { const m = t.matchs.find(m => m.id === matchId); if (m) return m; }
+  const a = state && state.amical; // 216: match amical (défi accepté)
+  return (a && a.matchs.find(m => m.id === matchId)) || null;
 }
 
 function render() {

@@ -22,6 +22,27 @@ const main = document.getElementById('main');
 // 20a. Page joueur de la plateforme : recherche PUBLIQUE d un pseudo dans TOUS les clubs (aucune connexion
 // requise, comme le reste du site) ; résultat : les clubs où le pseudo a joué + lien direct vers la fiche
 // joueur dans le contexte explicite du club (17s). Page neutre : aucun thème de club (pageSansClub20a).
+function modaleDefi216(c, pseudoCible) { // 216: modale « défier » avec choix de la distance
+  const overlay = el('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999' });
+  const sel216 = el('select', { id: 'defi-manches-216' }, [3, 5, 7].map(n => el('option', { value: String(n), selected: n === 3 ? true : null }, t('race to {n}').replace('{n}', String(n)))));
+  const box = el('div', { class: 'panel', style: 'max-width:340px;text-align:center' },
+    el('h3', {}, '⚔️ ' + pseudoCible),
+    el('p', { class: 'muted small' }, c.nom),
+    el('div', { class: 'row', style: 'justify-content:center;margin:10px 0;gap:8px;align-items:center' }, el('label', { class: 'muted small' }, t('Choisis la distance') + ' :'), sel216),
+    el('div', { class: 'row', style: 'justify-content:center' },
+      el('button', { 'data-envoyer-defi-216': '1', onclick: async () => { overlay.remove(); await envoyerDefi216(c, Number(sel216.value) || 3, pseudoCible); } }, '⚔️ ' + t('Défier')),
+      el('button', { class: 'secondary', onclick: () => overlay.remove() }, t('Annuler'))));
+  overlay.append(box);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+  document.body.append(overlay);
+}
+async function envoyerDefi216(c, manches, pseudoCible) { // 216: POST /api/defi dans le club du joueur trouvé
+  try {
+    await api('/api/defi', { method: 'POST', headers: { 'X-Club': c.slug }, body: JSON.stringify({ joueur_id: c.joueur_id, manches }) });
+    alert('⚔️ ' + t('Défi envoyé à {p} !').replace('{p}', pseudoCible));
+  } catch (e) { alert(e.message); }
+}
+
 async function init20a() {
   const q20a = new URLSearchParams(location.search).get('q') || '';
   const inpJ20a = el('input', { placeholder: t('Un pseudo'), maxlength: 40, value: q20a, style: 'max-width:280px' });
@@ -91,6 +112,8 @@ async function init20a() {
   const v20a = q20a.trim();
   if (v20a.length < 2) return;
   let joueurs20a = [];
+  const moi216 = await api('/api/compte/moi').catch(() => ({})); // 216: pour ne pas se défier soi-même
+  const monJoueur216 = (moi216 && moi216.joueur_id) || 0;
   try { joueurs20a = (await api('/api/plateforme/joueurs?q=' + encodeURIComponent(v20a))).joueurs || []; } catch (e) { alert(e.message); return; }
   const pRes20a = el('div', { class: 'panel' });
   pRes20a.append(el('h2', {}, t('Résultats')));
@@ -101,7 +124,8 @@ async function init20a() {
     for (const c of j.clubs) {
       lig20a.append(el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;gap:8px' },
         el('a', { href: '/joueur.html?id=' + c.joueur_id + '&club=' + encodeURIComponent(c.slug), style: 'text-decoration:none;color:inherit;font-weight:700' }, '👤 ' + c.nom),
-        el('span', { class: 'muted small' }, c.nb + ' tournoi(s)')));
+        el('span', { class: 'muted small' }, c.nb + ' tournoi(s)'),
+        c.joueur_id && c.joueur_id !== monJoueur216 ? el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:13px', 'data-defier-216': c.joueur_id, 'data-club-216': c.slug, onclick: () => modaleDefi216(c, j.pseudo) }, '⚔️ ' + t('Défier')) : null)); // 216
     }
     pRes20a.append(lig20a);
   }

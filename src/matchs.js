@@ -33,6 +33,8 @@ function syncElo200(matchId) {
   // 202 (ROADMAP 101): tournoi amical (rating_officiel = 0) -> aucun ELO ; le revert ci-dessus reste actif (rouvrir/correction)
   const t202 = db.prepare('SELECT rating_officiel FROM tournoi WHERE id = ?').get(row.tournoi_id);
   if (t202 && !t202.rating_officiel) return;
+  const t216 = db.prepare('SELECT statut FROM tournoi WHERE id = ?').get(row.tournoi_id); // 216: match amical = hors ELO quoi qu'il arrive
+  if (t216 && t216.statut === 'amical') return;
   if (!((row.etat === 'termine' || row.etat === 'forfait') && row.gagnant_id != null)) return;
   const j1 = row.joueur1_id ? joueurById(row.joueur1_id) : null;
   const j2 = row.joueur2_id ? joueurById(row.joueur2_id) : null;
@@ -159,6 +161,8 @@ function propagerPerdant(matchId, perdantId) {
 }
 
 function verifierFinTournoi(m) {
+  const t216 = db.prepare('SELECT statut FROM tournoi WHERE id = ?').get(m.tournoi_id); // 216: un tournoi amical ne se termine jamais (pas de champion, reste ouvert aux défis)
+  if (t216 && t216.statut === 'amical') return;
   const dernier = db.prepare(`
     SELECT id, gagnant_id FROM match WHERE tournoi_id = ?
     ORDER BY CASE bracket WHEN 'F' THEN 2 WHEN 'WB' THEN 1 ELSE 0 END DESC, tour DESC, position ASC LIMIT 1

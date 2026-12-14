@@ -153,6 +153,53 @@ async function vueAmis(main) {
   renderAmis();
 }
 
+async function repondreDefi216(id, action) { // 216: accepter / refuser un défi reçu
+  try { await api('/api/defi/' + id + '/' + action, { method: 'POST' }); } catch (e) { alert(e.message); }
+  location.reload();
+}
+async function annulerDefi216(id) { // 216: le créateur annule son défi en attente
+  try { await api('/api/defi/' + id, { method: 'DELETE' }); alert(t('Défi annulé.')); } catch (e) { alert(e.message); }
+  location.reload();
+}
+async function annulerMatchAmical216(mid) { // 216: annuler un match amical (tant qu'aucune manche jouée)
+  if (!confirm(t('Match amical annulé.') + ' ?')) return;
+  try { await api('/api/match/' + mid + '/annuler216', { method: 'POST' }); location.reload(); } catch (e) { alert(e.message); }
+}
+async function panneauDefis216(main) { // 216: défis reçus/envoyés + matchs amicaux acceptés (annulables)
+  let d216;
+  try { d216 = await api('/api/defis'); } catch (e) { return; } // pas connecté -> rien
+  const recus = (d216.recus || []), envoyes = (d216.envoyes || []);
+  if (!recus.length && !envoyes.length) return;
+  const p = el('div', { class: 'panel', id: 'panel-defis-216' });
+  p.append(el('h2', {}, '⚔️ ' + t('Défis')));
+  if (recus.length) {
+    p.append(el('h3', { style: 'margin:10px 0 4px' }, t('Défis reçus')));
+    for (const d of recus) {
+      p.append(el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' },
+        el('b', {}, d.createur_pseudo),
+        el('span', { class: 'muted small' }, t('race to {n}').replace('{n}', String(d.manches))),
+        d.statut === 'en_attente'
+          ? [el('button', { 'data-accept-defi-216': d.id, onclick: () => repondreDefi216(d.id, 'accepter') }, '✅ ' + t('Accepter le défi')), el('button', { class: 'secondary', 'data-refuse-defi-216': d.id, onclick: () => repondreDefi216(d.id, 'refuser') }, '❌ ' + t('Refuser le défi'))]
+          : el('span', { class: 'badge ' + (d.statut === 'accepte' ? 'en_cours' : 'termine') }, d.statut)));
+    }
+  }
+  if (envoyes.length) {
+    p.append(el('h3', { style: 'margin:10px 0 4px' }, t('Défis envoyés')));
+    for (const d of envoyes) {
+      const lig = el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' },
+        el('b', {}, d.cible_pseudo),
+        el('span', { class: 'muted small' }, t('race to {n}').replace('{n}', String(d.manches))),
+        d.statut === 'en_attente'
+          ? [el('span', { class: 'muted small' }, t('en attente de réponse de {p}').replace('{p}', d.cible_pseudo)), el('button', { class: 'secondary', 'data-annuler-defi-216': d.id, onclick: () => annulerDefi216(d.id) }, '🗑 ' + t('Annuler'))]
+          : d.statut === 'accepte' && d.match_id
+            ? [el('a', { href: '/match.html?id=' + d.match_id }, '⚔️ ' + t('Voir le match')), el('button', { class: 'danger', 'data-annuler-match-216': d.match_id, onclick: () => annulerMatchAmical216(d.match_id) }, '🚫 ' + t('Annuler'))]
+            : el('span', { class: 'badge termine' }, d.statut));
+      p.append(lig);
+    }
+  }
+  main.append(p);
+}
+
 async function vueMesMatchs(main) {
   const { compte } = await api('/api/compte/moi');
   if (!compte) { location.replace('/connexion.html'); return; } // 112: page connexion dediee
@@ -177,8 +224,9 @@ async function vueMesMatchs(main) {
   if (mm.matchs && mm.matchs.length) {
     main.append(el('div', { class: 'panel' },
       el('h2', {}, '🎱 Mes matchs'),
-      el('div', { class: 'matchs-grid' }, mm.matchs.map(m => matchCard(m, { adminEdit: false }))))); // 209: mes matchs = navigation publique ; tous les matchs, pas de limite
+      el('div', { class: 'matchs-grid' }, mm.matchs.map(m => matchCard(m, { adminEdit: false }))))); // 209: mes matchs = navigation publique ; tous les matchs, pas de limite (216: les matchs amicaux y figurent avec le chip ⚔️)
   }
+  await panneauDefis216(main); // 216: panneau ⚔️ Défis (reçus/envoyés, accepter/refuser/annuler, annuler le match amical)
   if (!mesInscriptions.length && !(mm.matchs && mm.matchs.length)) {
     main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:20px auto;text-align:center' },
       el('h2', {}, '🎱 Mes matchs'),

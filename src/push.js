@@ -702,4 +702,74 @@ async function notifierSignalementTraite205(compteId, tournoiId, statut, motif, 
   } catch (e) { console.error('[PUSH] notifierSignalementTraite205:', e.message); return 0; }
 }
 
-module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203, notifierStatutInscription204, notifierSignalementTraite205 };
+
+// 216: défi reçu (push au joueur défié)
+async function notifierDefiRecu216(compteId, createurPseudo, manches, defiId, clubId) {
+  try {
+    getVapid();
+    const club = clubId != null ? clubId : -1;
+    const subs = db.prepare(`
+      SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
+      FROM push_subscription s JOIN compte c ON c.id = s.compte_id
+      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
+      ${MUTE_CLUB_173}
+    `).all(compteId, club, club);
+    const url216 = urlClub17s('/mes-matchs.html', club);
+    const p216 = (title, body) => JSON.stringify({ title, body, url: url216, tag: 'defi-recu-216-' + defiId });
+    const cp = String(createurPseudo || '?').slice(0, 40);
+    const payloads = {
+      fr: p216('⚔️ ' + cp + ' te défie !', 'Race to ' + manches + ' — accepte ou refuse dans « Mes matchs ».'),
+      en: p216('⚔️ ' + cp + ' challenges you!', 'Race to ' + manches + ' — accept or decline in « My matches ».'),
+      es: p216('⚔️ ' + cp + ' te desafía!', 'Race to ' + manches + ' — acepta o rechaza en « Mis partidos ».'),
+      it: p216('⚔️ ' + cp + ' ti sfida!', 'Race to ' + manches + ' — accetta o rifiuta in « I miei match ».'),
+      de: p216('⚔️ ' + cp + ' fordert dich heraus!', 'Race to ' + manches + ' — annehmen oder ablehnen unter « Meine Matches ».'),
+    };
+    let n = 0;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, club));
+        n++;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint);
+      }
+    }
+    return n;
+  } catch (e) { console.error('[PUSH] notifierDefiRecu216:', e.message); return 0; }
+}
+
+// 216: réponse à un défi (accepte / refuse / annule) -> push au créateur
+async function notifierDefiStatut216(compteId, statut, ciblePseudo, manches, defiId, clubId) {
+  try {
+    getVapid();
+    const club = clubId != null ? clubId : -1;
+    const subs = db.prepare(`
+      SELECT s.endpoint, s.keys_json, COALESCE(c.lang, 'fr') AS lang
+      FROM push_subscription s JOIN compte c ON c.id = s.compte_id
+      WHERE s.compte_id = ? AND (s.club_id IS NULL OR s.club_id = ?)
+      ${MUTE_CLUB_173}
+    `).all(compteId, club, club);
+    const url216 = urlClub17s('/mes-matchs.html', club);
+    const p216 = (title, body) => JSON.stringify({ title, body, url: url216, tag: 'defi-statut-216-' + defiId + '-' + statut });
+    const cp = String(ciblePseudo || '?').slice(0, 40);
+    const ok216 = statut === 'accepte';
+    const payloads = {
+      fr: p216(ok216 ? '✅ Défi accepté par ' + cp : '❌ Défi ' + (statut === 'refuse' ? 'refusé' : 'annulé') + ' par ' + cp, ok216 ? 'Race to ' + manches + ' — le match amical est créé, à la table !' : 'Race to ' + manches + '.'),
+      en: p216(ok216 ? '✅ Challenge accepted by ' + cp : '❌ Challenge ' + (statut === 'refuse' ? 'declined' : 'cancelled') + ' by ' + cp, ok216 ? 'Race to ' + manches + ' — friendly match created, to the table!' : 'Race to ' + manches + '.'),
+      es: p216(ok216 ? '✅ Desafío aceptado por ' + cp : '❌ Desafío ' + (statut === 'refuse' ? 'rechazado' : 'anulado') + ' por ' + cp, ok216 ? 'Race to ' + manches + ' — partido amistoso creado.' : 'Race to ' + manches + '.'),
+      it: p216(ok216 ? '✅ Sfida accettata da ' + cp : '❌ Sfida ' + (statut === 'refuse' ? 'rifiutata' : 'annullata') + ' da ' + cp, ok216 ? 'Race to ' + manches + ' — match amichevole creato.' : 'Race to ' + manches + '.'),
+      de: p216(ok216 ? '✅ Herausforderung angenommen von ' + cp : '❌ Herausforderung ' + (statut === 'refuse' ? 'abgelehnt' : 'annulliert') + ' von ' + cp, ok216 ? 'Race to ' + manches + ' — Freundschaftsmatch erstellt.' : 'Race to ' + manches + '.'),
+    };
+    let n = 0;
+    for (const s of subs) {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: JSON.parse(s.keys_json) }, avecIcone116(payloads[s.lang] || payloads.fr, club));
+        n++;
+      } catch (e) {
+        if (e.statusCode === 404 || e.statusCode === 410) db.prepare('DELETE FROM push_subscription WHERE endpoint = ?').run(s.endpoint);
+      }
+    }
+    return n;
+  } catch (e) { console.error('[PUSH] notifierDefiStatut216:', e.message); return 0; }
+}
+
+module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203, notifierStatutInscription204, notifierSignalementTraite205, notifierDefiRecu216, notifierDefiStatut216 };
