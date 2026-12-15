@@ -103,7 +103,7 @@ Pages :
 | `/amis.html` | Amis (suivi de joueurs) |
 | `/admin-apparence.html` | Apparence du club (logo, bannière, icône, couleurs, adresse) |
 | `/admin-actu.html` | News du club (rédaction, épinglage) |
-| `/aide.html` | Aide joueur (inscription, push, saisie des scores…) |
+| `/aide.html` | Aide contextuelle plateforme/club (inscription, push, défis ⚔️, saisie des scores…) |
 | `/compte.html` | Compte joueur (email masqué, amis, notifs, export RGPD) |
 | `/confidentialite.html` | Confidentialité / RGPD |
 | `/admin.html` | Table de marque (PIN **ou** session compte admin) + gestion de l'historique |

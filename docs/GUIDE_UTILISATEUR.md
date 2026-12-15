@@ -54,6 +54,15 @@ Compte → ton **email est masqué** (affiché partiellement) ; tu peux changer 
 ## 🎯 Être disponible pour jouer (trouver un partenaire)
 Page dédiée **`/dispos.html`** (lien 🎯 depuis ta page **Compte**, 🙋 « Je suis dispo aussi » depuis la page **Joueurs de la plateforme**) : publie un créneau (De / À) + un message (« dispo à la salle de 18h à 23h »), vois toutes les annonces non expirées de tous les clubs, **Accepter de jouer** en un clic (l'annonce passe « prise par … »), 🗑 pour supprimer TA propre annonce, et « 📍 Dispos près de chez toi » (bouton Me localiser + rayon) pour les clubs ayant partagé leur position.
 
+## ⚔️ Défier un joueur — match amical (plateforme)
+
+Depuis la page **Joueurs** (`/joueurs.html`) ou directement depuis **`/defis.html`**, clique sur **⚔️ Défier** à côté d'un joueur et choisis la distance (3 à 8 manches). Le défi arrive chez l'autre joueur dans `/defis.html` (entrée **⚔️ Défis** du burger Compte, visible uniquement sur la plateforme, jamais dans les pages club) : **accepter** ou **refuser**. Le créateur retrouve ses défis envoyés dans `/defis.html`.
+
+- **« ▶ Lancer le match »** ouvre la card du match (tirage à la bande, saisie des manches comme un tournoi).
+- Le résultat (**✅ Victoire / ❌ Défaite** + score) part dans l'**historique des défis** de `/defis.html` (tableau : adversaire, distance, résultat, statut, date en heure locale).
+- Un défi en attente peut être **annulé** ; un match amical **joué** peut être **supprimé** depuis `/defis.html`.
+- Les matchs amicaux **ne comptent pas** dans les stats ni dans l'ELO, et sont gérés au niveau de la **plateforme** (pas d'un club).
+
 ## 💬 Chat live du tournoi
 Sur l'accueil du tournoi actif, panneau **💬 Chat live** (SSE) : écris un message (280 car max, anti-flood 10 messages / 10 min), 🗑 pour supprimer le tien. Le club modère depuis la table de marque (bannissements temporaires avec durée + raison).
 
