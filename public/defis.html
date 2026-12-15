@@ -68,7 +68,7 @@ async function chercherJoueurs221() {
   }
 }
 
-// 221: historique des défis (traités : refusés/annulés, ou acceptés dont le match est terminé)
+// 221+223: historique des défis en TABLEAU (Adversaire / Distance / Résultat avec Victoire-Défaite + score / Statut / Date en heure LOCALE)
 async function panneauHistoDefis221(main) {
   let d;
   try { d = await api('/api/defis'); } catch (e) { return; }
@@ -77,15 +77,17 @@ async function panneauHistoDefis221(main) {
   if (!histo.length) return;
   const p = el('div', { class: 'panel', id: 'panel-defis-histo-221' });
   p.append(el('h2', {}, '🗂 ' + t('Historique des défis')));
-  for (const x of histo.sort((a, b) => b.id - a.id)) {
-    const qui = x.sens221 === 'recu' ? t('Reçu de {p}').replace('{p}', x.createur_pseudo) : t('Envoyé à {p}').replace('{p}', x.cible_pseudo);
-    const score = (x.statut === 'accepte' && x.match_etat === 'termine') ? ' · ' + x.m_score1 + '-' + x.m_score2 : '';
-    p.append(el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' },
-      el('b', {}, qui),
-      el('span', { class: 'muted small' }, t('race to {n}').replace('{n}', String(x.manches)) + score),
-      el('span', { class: 'badge termine' }, x.statut),
-      el('span', { class: 'muted small' }, String(x.created_at || '').slice(0, 16).replace('T', ' '))));
-  }
+  const ligne223 = (x) => el('tr', {},
+    el('td', { style: 'font-weight:700' }, (x.sens221 === 'recu' ? t('Reçu de {p}') : t('Envoyé à {p}')).replace('{p}', x.sens221 === 'recu' ? x.createur_pseudo : x.cible_pseudo)),
+    el('td', {}, t('race to {n}').replace('{n}', String(x.manches))),
+    el('td', {}, x.statut === 'accepte' && x.match_etat === 'termine'
+      ? (x.victoire222 === 1 ? '✅ ' + t('Victoire') : '❌ ' + t('Défaite')) + ' ' + x.m_score1 + '-' + x.m_score2
+      : '—'),
+    el('td', {}, el('span', { class: 'badge termine' }, x.statut)),
+    el('td', { class: 'muted small' }, fmtDateHeureSql(x.created_at))); // 223: heure locale (dateSqlUtc), plus de décalage UTC
+  p.append(el('div', { class: 'table-wrap' }, el('table', { class: 'audit' },
+    el('tr', {}, el('th', {}, t('Adversaire')), el('th', {}, t('Distance')), el('th', {}, t('Résultat')), el('th', {}, t('Statut')), el('th', {}, t('Date'))),
+    ...histo.sort((a, b) => b.id - a.id).map(ligne223))));
   main.append(p);
 }
 
