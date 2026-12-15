@@ -4680,7 +4680,6 @@ function nav(active) {
     // 100. « Table de marque » réservé aux comptes admin/super_admin : ajouté à chaque ouverture du burger
     // selon le compte connecté (compteNav chargé en async par /api/compte/moi, déclaration plus bas dans nav() :
     // le callback ne tourne qu au clic, donc compteNav est initialisé) ; jamais sur le hub (sansClub92)
-    if (compteNav) drop.append(el('a', { href: '/defis.html', class: active === 'defis' ? 'active' : null, role: 'menuitem' }, '⚔️ ' + t('Défis'))); // 220: entrée ⚔️ Défis dans le menu principal quand on est connecté
     if (!sansClub92 && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin')) drop.append(el('a', { href: '/admin.html', class: active === 'admin' ? 'active' : null, role: 'menuitem' }, 'Table de marque'));
     // 174: lien « 🛡️ Console super-admin » dans le burger de la PLATEFORME (hub inclus, pas de garde sansClub92) dès qu'un compte super_admin est connecté
     if (compteNav && compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', class: active === 'console' ? 'active' : null, role: 'menuitem' }, '🛡️ Console super-admin'));
@@ -4736,7 +4735,7 @@ function nav(active) {
     drop.append(el('a', { href: '/parametres.html', role: 'menuitem' }, 'Paramètres'));
     if (compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', role: 'menuitem' }, '🛡️ Console super-admin')); // 174: aussi depuis le hub (page plateforme)
     drop.append(el('a', { href: '/amis.html', role: 'menuitem' }, 'Amis'));
-    drop.append(el('a', { href: '/defis.html', role: 'menuitem' }, '⚔️ ' + t('Défis'))); // 220: entrée ⚔️ Défis dans le burger Compte (visible aussi sur le hub — page compte plateforme 219)
+    if (sansClub92) drop.append(el('a', { href: '/defis.html', role: 'menuitem' }, '⚔️ ' + t('Défis'))); // 220+224: entrée ⚔️ Défis dans le burger Compte, UNIQUEMENT sur la plateforme (hub), jamais sur les pages club
     if (!sansClub92) { // 92: sur le hub, pas d entrees liees au club (Mes matchs / fiche joueur / table de marque sont scopées club)
       drop.append(el('a', { href: '/mes-matchs.html', role: 'menuitem' }, 'Mes matchs'));
       drop.append(el('a', { href: joueurIdNav ? '/joueur.html?id=' + joueurIdNav : '/compte.html', role: 'menuitem' }, 'Ma fiche joueur'));
