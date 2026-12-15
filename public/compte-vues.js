@@ -168,7 +168,7 @@ async function annulerMatchAmical216(mid) { // 216: annuler un match amical (tan
 async function panneauDefis216(main, opts = {}) { // 218: opts.entree = entrée rendue même vide // 216: défis reçus/envoyés + matchs amicaux acceptés (annulables)
   let d216;
   try { d216 = await api('/api/defis'); } catch (e) { return; } // pas connecté -> rien
-  const recus = (d216.recus || []), envoyes = (d216.envoyes || []);
+  const recus = (d216.recus || []).filter(x => !(x.statut === 'accepte' && x.match_etat === 'termine')), envoyes = (d216.envoyes || []).filter(x => !(x.statut === 'accepte' && x.match_etat === 'termine')); // 222: défi accepté dont le match est terminé -> retiré de la liste (déjà dans l historique)
   if (!recus.length && !envoyes.length && !opts.entree) return; // 218: entrée compte = panneau même vide
   const p = el('div', { class: 'panel', id: 'panel-defis-216', style: opts.entree ? 'max-width:420px;margin:0 auto 20px' : '' }); // 218: entrée compte centrée
   p.append(el('h2', {}, '⚔️ ' + t('Défis')));
@@ -180,7 +180,9 @@ async function panneauDefis216(main, opts = {}) { // 218: opts.entree = entrée 
         el('span', { class: 'muted small' }, t('race to {n}').replace('{n}', String(d.manches))),
         d.statut === 'en_attente'
           ? [el('button', { 'data-accept-defi-216': d.id, onclick: () => repondreDefi216(d.id, 'accepter') }, '✅ ' + t('Accepter le défi')), el('button', { class: 'secondary', 'data-refuse-defi-216': d.id, onclick: () => repondreDefi216(d.id, 'refuser') }, '❌ ' + t('Refuser le défi'))]
-          : el('span', { class: 'badge ' + (d.statut === 'accepte' ? 'en_cours' : 'termine') }, d.statut)));
+          : d.statut === 'accepte' && d.match_id && d.match_etat !== 'termine'
+            ? [el('a', { href: '/match.html?id=' + d.match_id }, '▶ ' + t('Lancer le match'))]
+            : el('span', { class: 'badge ' + (d.statut === 'accepte' ? 'en_cours' : 'termine') }, d.statut)));
     }
   }
   if (envoyes.length) {
@@ -191,7 +193,7 @@ async function panneauDefis216(main, opts = {}) { // 218: opts.entree = entrée 
         el('span', { class: 'muted small' }, t('race to {n}').replace('{n}', String(d.manches))),
         d.statut === 'en_attente'
           ? [el('span', { class: 'muted small' }, t('en attente de réponse de {p}').replace('{p}', d.cible_pseudo)), el('button', { class: 'secondary', 'data-annuler-defi-216': d.id, onclick: () => annulerDefi216(d.id) }, '🗑 ' + t('Annuler'))]
-          : d.statut === 'accepte' && d.match_id
+          : d.statut === 'accepte' && d.match_id && d.match_etat !== 'termine' // 222: plus de « Lancer le match » si le match est terminé
             ? [el('a', { href: '/match.html?id=' + d.match_id }, '▶ ' + t('Lancer le match')), el('button', { class: 'danger', 'data-annuler-match-216': d.match_id, onclick: () => annulerMatchAmical216(d.match_id) }, '🚫 ' + t('Annuler'))]
             : el('span', { class: 'badge termine' }, d.statut));
       p.append(lig);

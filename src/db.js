@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS tournoi (
   nb_tables INTEGER NOT NULL DEFAULT 4,
   ajustement_auto INTEGER NOT NULL DEFAULT 1,
   seuil_distance TEXT NOT NULL DEFAULT 'jamais' CHECK (seuil_distance IN ('jamais', 'quarts', 'demis', 'finale')),
-  distance_speciale INTEGER NOT NULL DEFAULT 3 CHECK (distance_speciale IN (2, 3, 5, 7)),
+  distance_speciale INTEGER NOT NULL DEFAULT 3 CHECK (distance_speciale IN (2, 3, 4, 5, 6, 7, 8)),
   date_heure TEXT,
   lieu TEXT,
   zone_tables TEXT,
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS tournoi (
 CREATE TABLE IF NOT EXISTS distance_round (
   tournoi_id INTEGER NOT NULL REFERENCES tournoi(id),
   round TEXT NOT NULL,
-  manches INTEGER NOT NULL CHECK (manches IN (2, 3, 5, 7)),
+  manches INTEGER NOT NULL CHECK (manches IN (2, 3, 4, 5, 6, 7, 8)),
   PRIMARY KEY (tournoi_id, round)
 );
 
@@ -603,7 +603,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS defi (
   createur_joueur_id INTEGER NOT NULL REFERENCES joueur(id),
   createur_pseudo TEXT NOT NULL,
   cible_joueur_id INTEGER NOT NULL REFERENCES joueur(id),
-  manches INTEGER NOT NULL DEFAULT 3 CHECK (manches IN (3, 5, 7)),
+  manches INTEGER NOT NULL DEFAULT 3 CHECK (manches IN (3, 4, 5, 6, 7, 8)),
   statut TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'accepte', 'refuse', 'annule')),
   match_id INTEGER REFERENCES match(id),
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -829,5 +829,26 @@ function validerQuotas37(q) {
   if (!Number.isInteger(q.joueurs) || q.joueurs < 0 || q.joueurs > 100000) return 'quotas.joueurs invalide (entier 0-100000, 0 = illimité)';
   return null;
 }
+
+// 222: distances élargies (4, 6, 8 en plus de 2/3/5/7) pour tournois, événements et défis.
+// SQLite ne permet pas d ALTER un CHECK : rebuild de la table avec le CHECK élargi, index conservés.
+function elargirCheck222(table, fragOld, fragNew) {
+  const row = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").get(table);
+  if (!row || !row.sql || !row.sql.includes(fragOld)) return;
+  const idx = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL").all(table).map(r => r.sql);
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all().map(c => c.name);
+  db.pragma('foreign_keys = OFF');
+  db.exec('BEGIN');
+  db.exec(row.sql.replace(new RegExp('CREATE TABLE (IF NOT EXISTS )?"?' + table + '"? \\(', 'i'), `CREATE TABLE ${table}_mig_222 (`).replace(fragOld, fragNew));
+  db.exec(`INSERT INTO ${table}_mig_222 (${cols.join(', ')}) SELECT ${cols.join(', ')} FROM ${table}`);
+  db.exec(`DROP TABLE ${table}`);
+  db.exec(`ALTER TABLE ${table}_mig_222 RENAME TO ${table}`);
+  db.exec('COMMIT');
+  db.pragma('foreign_keys = ON');
+  for (const s of idx) { try { db.exec(s); } catch (e) {} }
+}
+elargirCheck222('tournoi', 'distance_speciale IN (2, 3, 5, 7)', 'distance_speciale IN (2, 3, 4, 5, 6, 7, 8)');
+elargirCheck222('distance_round', 'manches IN (2, 3, 5, 7)', 'manches IN (2, 3, 4, 5, 6, 7, 8)');
+elargirCheck222('defi', 'manches IN (3, 5, 7)', 'manches IN (3, 4, 5, 6, 7, 8)');
 
 module.exports = { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, QUOTAS_DEFAUT_37 };

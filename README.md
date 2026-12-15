@@ -8,7 +8,7 @@ Design **« Eight Ball Pink City »** : thème sombre noir profond avec accents 
 
 - Tournois jusqu'à **16 / 32 / 64 / 128** joueurs ; par défaut la **taille du tableau s'ajuste automatiquement au nombre de joueurs payés** au moment du tirage (ex. 5 payés → tableau de 8), désactivable pour forcer la taille max avec byes
 - **3 manches gagnantes par défaut pour tous les matchs** (race to 3). La table de marque peut :
-  - régler une **distance spéciale (3/5/7) à partir d'un seuil** (quarts / demis / finale) dans les paramètres,
+  - régler une **distance spéciale (3/4/5/6/7/8) à partir d'un seuil** (quarts / demis / finale) dans les paramètres,
   - **modifier les distances à tout moment**, même en cours de tournoi (appliqué aux matchs non joués)
 - **Clôture manuelle** : la table de marque peut terminer le tournoi à tout moment (champion = dernier gagnant ou choix manuel)
 - **Historique multi-tournois** : chaque tournoi terminé est archivé automatiquement et reste consultable (tableau complet, stats, classement) via `/historique.html` et `/tournoi.html?id=…` ; la table de marque peut **supprimer des tournois de l'historique** (bouton 🗑, `DELETE /api/admin/tournoi/:id`)

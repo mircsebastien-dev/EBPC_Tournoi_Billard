@@ -244,7 +244,7 @@ function renderCreer() {
     el('div', { class: 'row' },
       el('div', {}, el('label', { for: 'seuil' }, 'Distance spéciale à partir de'), el('select', { id: 'seuil' },
         el('option', { value: 'jamais' }, 'Jamais (3 partout)'), el('option', { value: 'quarts' }, 'Quarts'), el('option', { value: 'demis' }, 'Demis'), el('option', { value: 'finale' }, 'Finale seule'))),
-      el('div', { style: 'flex:0 0 130px' }, el('label', { for: 'distspe' }, 'Distance spéciale'), el('select', { id: 'distspe' }, [2, 3, 5, 7].map(n => el('option', { value: n }, `${n} manches`))))),
+      el('div', { style: 'flex:0 0 130px' }, el('label', { for: 'distspe' }, 'Distance spéciale'), el('select', { id: 'distspe' }, [2, 3, 4, 5, 6, 7, 8].map(n => el('option', { value: n }, `${n} manches`))))),
     el('div', { style: 'margin-top:16px;display:flex;gap:8px' },
       el('button', { onclick: creer, style: 'flex:1' }, 'Créer le tournoi'),
       el('button', { class: 'secondary', onclick: () => ouvrirCreationEvenement177() }, '🎪 ' + t('Nouvel événement'))))) // 177: création d'événement multi-catégories
@@ -334,7 +334,7 @@ function ouvrirCreation19c(t) { // modale (même pattern que 17y/24a) : la saisi
     el('div', { class: 'row' },
       el('div', {}, el('label', { for: 'seuil' }, 'Distance spéciale à partir de'), el('select', { id: 'seuil' },
         el('option', { value: 'jamais' }, 'Jamais (3 partout)'), el('option', { value: 'quarts' }, 'Quarts'), el('option', { value: 'demis' }, 'Demis'), el('option', { value: 'finale' }, 'Finale seule'))),
-      el('div', { style: 'flex:0 0 130px' }, el('label', { for: 'distspe' }, 'Distance spéciale'), el('select', { id: 'distspe' }, [2, 3, 5, 7].map(n => el('option', { value: n }, `${n} manches`))))),
+      el('div', { style: 'flex:0 0 130px' }, el('label', { for: 'distspe' }, 'Distance spéciale'), el('select', { id: 'distspe' }, [2, 3, 4, 5, 6, 7, 8].map(n => el('option', { value: n }, `${n} manches`))))),
     el('div', { style: 'margin-top:16px;display:flex;gap:8px' },
       el('button', { style: 'flex:1', onclick: creerParallele19c }, 'Créer le tournoi'),
       el('button', { class: 'secondary', onclick: fermer }, 'Annuler'))));
@@ -462,7 +462,7 @@ function renderInscriptions(t) {
     el('h2', {}, '📏 Distances (modifiables à tout moment)'),
     el('div', { class: 'row' }, t.rounds.map(r =>
       el('div', { style: 'flex:1 1 120px' }, el('label', { for: `dist-${r.key}` }, r.label), el('select', { id: `dist-${r.key}`, 'data-round': r.key },
-        [2, 3, 5, 7].map(n => el('option', { value: n, ...(n === r.manches ? { selected: '' } : {}) }, `${n} manches`)))))),
+        [2, 3, 4, 5, 6, 7, 8].map(n => el('option', { value: n, ...(n === r.manches ? { selected: '' } : {}) }, `${n} manches`)))))),
     el('div', { style: 'margin-top:12px' }, el('button', { class: 'secondary', onclick: sauverDistances }, 'Enregistrer'))));
 
   main.append(el('div', { class: 'panel' },
@@ -768,7 +768,7 @@ function renderTournoi(t) {
     el('summary', {}, '📏 Distances par tour — modifiables à tout moment'),
     el('div', { class: 'row' }, t.rounds.map(r =>
       el('div', { style: 'flex:1 1 120px' }, el('label', { for: `dist-${r.key}` }, r.label), el('select', { id: `dist-${r.key}`, 'data-round': r.key },
-        [2, 3, 5, 7].map(n => el('option', { value: n, ...(n === r.manches ? { selected: '' } : {}) }, `${n} manches`)))))),
+        [2, 3, 4, 5, 6, 7, 8].map(n => el('option', { value: n, ...(n === r.manches ? { selected: '' } : {}) }, `${n} manches`)))))),
     el('div', { style: 'margin-top:12px' }, el('button', { class: 'secondary', onclick: sauverDistances }, 'Enregistrer'))));
 
 

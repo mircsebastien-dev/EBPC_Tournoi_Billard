@@ -1407,7 +1407,7 @@ function insererTournoi176(club, body) { // 176/177: cœur de création d'un tou
   if (!['simple', 'double'].includes(format)) throw httpError(400, 'Format invalide' );
   const k = format === 'double' ? Math.min(3, Math.max(1, Number(dko_tours) || 1)) : 0;
   const seuil = ['jamais', 'quarts', 'demis', 'finale'].includes(seuil_distance) ? seuil_distance : 'jamais';
-  const distSpe = [3, 5, 7].includes(Number(distance_speciale)) ? Number(distance_speciale) : 3;
+  const distSpe = [3, 4, 5, 6, 7, 8].includes(Number(distance_speciale)) ? Number(distance_speciale) : 3;
   const dateH = (typeof date_heure === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(date_heure)) ? date_heure.replace('T', ' ').slice(0, 16) : bracket.prochainMardi20h();
   // 19d: zone de tables du tournoi (« 1-4 » ou « 1,3,5-8 », vide = toutes), stockée normalisée en numéros à virgule
   // 81. Tournoi consolante automatique (case à la création) : uniquement en épreuve simple
@@ -1516,7 +1516,7 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   if (!['simple', 'double'].includes(format)) return res.status(400).json({ error: 'Format invalide' });
   const k = format === 'double' ? Math.min(3, Math.max(1, Number(dko_tours) || 1)) : 0;
   const seuil = ['jamais', 'quarts', 'demis', 'finale'].includes(seuil_distance) ? seuil_distance : 'jamais';
-  const distSpe = [3, 5, 7].includes(Number(distance_speciale)) ? Number(distance_speciale) : 3;
+  const distSpe = [3, 4, 5, 6, 7, 8].includes(Number(distance_speciale)) ? Number(distance_speciale) : 3;
   const dateH = (typeof date_heure === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(date_heure)) ? date_heure.replace('T', ' ').slice(0, 16) : bracket.prochainMardi20h();
   // 19d: zone de tables du tournoi (« 1-4 » ou « 1,3,5-8 », vide = toutes), stockée normalisée en numéros à virgule
   // 81. Tournoi consolante automatique (case à la création) : uniquement en épreuve simple
@@ -1738,7 +1738,7 @@ app.put('/api/admin/distances', requireAdmin, (req, res) => {
   const ins = db.prepare(`INSERT INTO distance_round (tournoi_id, round, manches) VALUES (?, ?, ?)
     ON CONFLICT(tournoi_id, round) DO UPDATE SET manches = excluded.manches`);
   for (const [round, manches] of Object.entries(distances)) {
-    if (![2, 3, 5, 7].includes(Number(manches))) return res.status(400).json({ error: `Distance invalide pour ${round}` });
+    if (![2, 3, 4, 5, 6, 7, 8].includes(Number(manches))) return res.status(400).json({ error: `Distance invalide pour ${round}` });
     ins.run(t.id, round, Number(manches));
   }
   if (t.statut === 'en_cours') {
@@ -3964,7 +3964,7 @@ app.post('/api/defi', (req, res) => { // créer un défi (compte requis) vers un
   const createur = createurJoueur216(req.compte);
   const compteCible217 = db.prepare('SELECT * FROM compte WHERE id = ?').get(cible.compte_id);
   const cibleP217 = createurJoueur216(compteCible217); // 217: ligne du compte visé dans le tournoi amical plateforme
-  const manches = [3, 5, 7].includes(Number(req.body.manches)) ? Number(req.body.manches) : 3;
+  const manches = [3, 4, 5, 6, 7, 8].includes(Number(req.body.manches)) ? Number(req.body.manches) : 3;
   const deja216 = db.prepare("SELECT id FROM defi WHERE statut = 'en_attente' AND ((createur_joueur_id = ? AND cible_joueur_id = ?) OR (createur_joueur_id = ? AND cible_joueur_id = ?))").get(createur.id, cibleP217.id, cibleP217.id, createur.id); // 217: plateforme, sans club_id
   if (deja216) return res.status(409).json({ error: 'Un défi est déjà en attente entre vous.' });
   const ta216 = tournoiAmical216();
