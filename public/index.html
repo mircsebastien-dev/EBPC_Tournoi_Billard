@@ -832,6 +832,20 @@ async function init() {
 connecterSSE((s) => { renderAmisPanel(); state = s; render(); });
 }
 if (CLUB_EXPLICITE_20A) init(); else initHub20a();
+// 231: diagnostic visuel ?diag=1 — aucune console requise (PWA mobile) : affiche URL, SW actif, données /api/plateforme (categorie/evenement), présence de txt187 dans le common.js servi, et si le DOM rendu contient "null"
+if (new URLSearchParams(location.search).get('diag')) (async () => {
+  const lignes231 = ['DIAG 231 \u2014 ' + location.href];
+  try { const reg231 = await navigator.serviceWorker.getRegistration(); lignes231.push('SW: ' + (reg231 && reg231.active ? reg231.active.scriptURL + ' (' + reg231.active.state + ')' : 'aucun actif')); } catch (e) { lignes231.push('SW: erreur ' + e.message); }
+  try { const j231 = await (await fetch('/api/plateforme', { cache: 'no-store' })).json(); lignes231.push('tournois: ' + JSON.stringify((j231.tournois || []).map(x => [x.nom, x.categorie, x.evenement]))); } catch (e) { lignes231.push('api: erreur ' + e.message); }
+  try { const cj231 = await (await fetch('/common.js', { cache: 'no-store' })).text(); lignes231.push('common.js servi contient txt187: ' + cj231.includes('function txt187')); } catch (e) {}
+  await new Promise(r => setTimeout(r, 1500)); // laisser le hub se rendre
+  const m231 = document.getElementById('main');
+  const txt231 = (m231 && m231.textContent) || '';
+  lignes231.push('DOM contient "null": ' + (/null/i.test(txt231)));
+  lignes231.push('extrait: ' + ((txt231.match(/Tournoi[^\n]{0,90}/) || ['?'])[0]));
+  const p231 = el('pre', { id: 'diag-231', style: 'white-space:pre-wrap;word-break:break-all;background:var(--panel,#eee);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font-size:12px' }, lignes231.join('\n'));
+  if (m231) m231.prepend(p231); else document.body.prepend(p231);
+})();
 </script>
 </body>
 </html>
