@@ -68,6 +68,9 @@ async function vueParametres(main) {
         try { await api('/api/compte/preferences', { method: 'POST', body: JSON.stringify({ notif_amis_match: actif }) }); }
         catch (err) { e.target.checked = !actif; alert(err.message); }
       } })),
+    el('label', { class: 'row', style: 'justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0;cursor:pointer' },
+      el('span', {}, '🔊 ' + t('Son des notifications (bip)'), el('span', { class: 'hint muted small' }, 'off')),
+      el('input', { id: 'pref-son-233', type: 'checkbox', class: 'toggle-mini', checked: localStorage.getItem('ebpc_son_notif') === '1', onchange: (e) => { try { localStorage.setItem('ebpc_son_notif', e.target.checked ? '1' : '0'); } catch (err) {} } })),
   ].filter(Boolean));
 
   // 200 (ROADMAP 96) : panneau « Ma fiche publique » (champs optionnels, opt-in RGPD)

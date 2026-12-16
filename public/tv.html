@@ -137,6 +137,7 @@ let state = null;
 let slideIdx = 0;
 let timer = null;
 let prevSlideIdx119 = -1; // 119: pour ne jouer l animation flap QUE au changement de page
+let vuChampion99 = false; // 233: confettis une fois par apparition du champion
 const SLIDE_MS = 15000; // 21a + 119 + 127: 15 s entre chaque page TV (40 matchs = 4 pages, cycle 60 s) ; une page seule ne tourne pas
 
 function slidesList() {
@@ -210,6 +211,8 @@ function render() {
 
   // petit QR en coin masqué quand le slide courant montre le grand QR centré
   const cur = slides[slideIdx];
+  // 233 (ROADMAP 99): slide champion -> confettis couleur du club (une fois par apparition)
+  if (cur && cur.type === 'champion') { if (!vuChampion99) { vuChampion99 = true; confettis99(220); } } else vuChampion99 = false;
   const showBigQr = cur && (cur.type === 'vide' || (cur.type === 'attente' && (!cur.t || !cur.t.tournoi || cur.t.tournoi.statut === 'inscription')));
   const qrCoin = document.querySelector('.tv-qr');
   if (qrCoin) qrCoin.style.display = showBigQr ? 'none' : '';

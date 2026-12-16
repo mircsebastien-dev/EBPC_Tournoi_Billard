@@ -39,6 +39,7 @@ const REF199 = params.get('ref') || ''; // 199: lien arbitre du match (token sec
 let refOk199 = false;
 const joueurId = Number(params.get('joueur')) || Number(localStorage.getItem('ebpc_joueur_id') || 0);
 let state = null;
+const vuVictoire99 = new Set(); const vuAppel99 = new Set(); // 233: une fois par match
 const main = document.getElementById('main');
 
 function monMatch() {
@@ -57,6 +58,22 @@ function render() {
   const moi = estMoi(m.joueur1) ? m.joueur1 : (estMoi(m.joueur2) ? m.joueur2 : null);
   const adv = estMoi(m.joueur1) ? m.joueur2 : m.joueur1;
   const peutJouer = (m.etat === 'en_cours' || m.etat === 'pret') && moi;
+  // 233 (ROADMAP 99): effets waouh — victoire perso -> confettis + vibration ; appel à la table -> overlay plein écran + vibration/bip
+  if (moi) {
+    const moiGagne99 = m.gagnant && ((m.joueur1 && m.joueur1.id === moi.id && m.joueur1.pseudo === m.gagnant) || (m.joueur2 && m.joueur2.id === moi.id && m.joueur2.pseudo === m.gagnant));
+    if ((m.etat === 'termine' || m.etat === 'forfait') && moiGagne99 && !vuVictoire99.has(m.id)) { vuVictoire99.add(m.id); confettis99(140); vibrer99(); }
+    if (m.table != null && (m.etat === 'pret' || m.etat === 'en_cours') && !vuAppel99.has(m.id)) {
+      vuAppel99.add(m.id); vibrer99(); bip99();
+      const ov99 = el('div', { style: 'position:fixed;inset:0;background:rgba(5,5,8,.92);display:flex;align-items:center;justify-content:center;z-index:9999' });
+      ov99.append(el('div', { class: 'panel', style: 'max-width:420px;text-align:center' },
+        el('div', { style: 'font-size:56px' }, '📣'),
+        el('h2', {}, t('Appel à la table')),
+        el('p', { style: 'font-size:20px;font-weight:800' }, t('Va à la table n° {n} maintenant').replace('{n}', String(m.table))),
+        el('button', { onclick: () => ov99.remove() }, t('C’est parti !'))));
+      ov99.addEventListener('click', () => ov99.remove());
+      document.body.append(ov99);
+    }
+  }
 
   const btnScore = (target, label, plus) => el('button', {
     class: 'btn-score ' + (plus ? '' : 'secondary'),

@@ -452,3 +452,9 @@ body.bare header.top { display: none !important; }
 body.bare .skip-link { display: none !important; }
 body.bare main#main { padding: 8px !important; max-width: none !important; }
 html.bg-transparent, html.bg-transparent body { background: transparent !important; }
+
+/* 233 (ROADMAP 99): QR pulsant sur l'écran d'attente TV */
+@keyframes qrpulse233 { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.tv-qr-big img { animation: qrpulse233 2.2s ease-in-out infinite; }
+/* 233: prefers-reduced-motion respecté globalement (animations réduites à rien, dont le QR pulsant) */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

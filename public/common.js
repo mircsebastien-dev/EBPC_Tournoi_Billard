@@ -642,6 +642,10 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Appel à la table": "Table call",
+  "Va à la table n° {n} maintenant": "Go to table no. {n} now",
+  "C’est parti !": "Let’s go!",
+  "Son des notifications (bip)": "Notification sound (beep)",
   "Compte connecté": "Logged-in account",
   "🏠 Aide plateforme": "🏠 Platform help",
   "🎱 Aide du club": "🎱 Club help",
@@ -1636,6 +1640,10 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Appel à la table": "Llamada a la mesa",
+  "Va à la table n° {n} maintenant": "Ve a la mesa n.º {n} ahora",
+  "C’est parti !": "¡Vamos!",
+  "Son des notifications (bip)": "Sonido de notificaciones (bip)",
   "Compte connecté": "Cuenta conectada",
   "🏠 Aide plateforme": "🏠 Ayuda de la plataforma",
   "🎱 Aide du club": "🎱 Ayuda del club",
@@ -2630,6 +2638,10 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Appel à la table": "Chiamata al tavolo",
+  "Va à la table n° {n} maintenant": "Vai al tavolo n. {n} ora",
+  "C’est parti !": "Si va!",
+  "Son des notifications (bip)": "Suono delle notifiche (bip)",
   "Compte connecté": "Account connesso",
   "🏠 Aide plateforme": "🏠 Aiuto della piattaforma",
   "🎱 Aide du club": "🎱 Aiuto del club",
@@ -3624,6 +3636,10 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Appel à la table": "Tischruf",
+  "Va à la table n° {n} maintenant": "Geh jetzt zu Tisch Nr. {n}",
+  "C’est parti !": "Los geht’s!",
+  "Son des notifications (bip)": "Benachrichtigungston (Piepton)",
   "Compte connecté": "Angemeldetes Konto",
   "🏠 Aide plateforme": "🏠 Plattform-Hilfe",
   "🎱 Aide du club": "🎱 Vereins-Hilfe",
@@ -4895,12 +4911,64 @@ function grouperParRound(matchs, rounds) {
     .filter(g => g.matchs.length > 0);
 }
 
+// 233 (ROADMAP 99, slice 1) : effets waouh — confettis couleur club, vibration appel-à-la-table, bip optionnel (off par défaut), prefers-reduced-motion respecté
+function motionOK99() { try { return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return true; } }
+function confettis99(n) { // canvas plein écran, particules couleur accent du club + or ; no-op si reduced-motion
+  if (!motionOK99()) return null;
+  let accent = '#d6336c';
+  try { const v = getComputedStyle(document.documentElement).getPropertyValue('--pink'); if (v && v.trim()) accent = v.trim(); } catch (e) {}
+  const cv = document.createElement('canvas');
+  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998';
+  document.body.append(cv);
+  const ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const couleurs = [accent, '#ffd43b', '#ffffff', '#69db7c'];
+  const ps = [];
+  for (let i = 0; i < (n || 120); i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, vy: 2 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3, r: Math.random() * Math.PI, vr: -0.1 + Math.random() * 0.2, c: couleurs[i % couleurs.length] });
+  const t0 = performance.now();
+  const step = () => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    let alive = false;
+    for (const p of ps) {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y < cv.height + 20) alive = true;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (alive && performance.now() - t0 < 4000) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
+  return cv;
+}
+function vibrer99() { try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]); } catch (e) {} } // appel à la table : le tel vibre dans la poche (Android + iOS récent, surtout en PWA)
+function bip99() { // bip WebAudio optionnel, COUPÉ par défaut (pref locale ebpc_son_notif=1, toggle dans Paramètres)
+  try {
+    if (localStorage.getItem('ebpc_son_notif') !== '1') return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = bip99._ac || (bip99._ac = new AC());
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.35);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35);
+  } catch (e) {}
+}
+const vuAppelTable99 = new Set(); // une vibration/bip par match et par session de page
 function connecterSSE(onUpdate) {
   const refetch = async () => {
     try {
       const s = await api(urlEtat19a(), { pin: null }); // payload SSE léger -> re-fetch état complet (19a: tournoi choisi)
       // le broadcast global ne contient pas le compte de la session -> on le réinjecte
       if (s && !s.compte && compteCourant) s.compte = compteCourant;
+      // 233 (ROADMAP 99): appel à la table — un de mes matchs a une table (pret/en_cours) -> vibration + bip, une fois par match
+      try {
+        const cid99 = s && s.compte && s.compte.id;
+        const ms99 = (s && s.actif && s.actif.matchs) || [];
+        if (cid99) for (const m of ms99) {
+          if (m.table != null && (m.etat === 'pret' || m.etat === 'en_cours') && ((m.joueur1 && m.joueur1.compte_id === cid99) || (m.joueur2 && m.joueur2.compte_id === cid99)) && !vuAppelTable99.has(m.id)) {
+            vuAppelTable99.add(m.id); vibrer99(); bip99();
+          }
+        }
+      } catch (e) {}
       onUpdate(s);
     } catch {}
   };
