@@ -913,7 +913,8 @@ app.get('/api/plateforme', (req, res) => {
   const actus20a = db.prepare(`SELECT a.id, a.texte, a.epingle, a.created_at, c.slug AS club_slug, c.nom AS club_nom
     FROM actu a JOIN club c ON c.id = a.club_id
     WHERE c.actif = 1 ORDER BY a.epingle DESC, a.id DESC LIMIT 12`).all(); // 168: actus des clubs actifs (épinglées d'abord) pour le hub
-  res.json({ clubs: clubs20a, tournois: t20a, actus: actus20a });
+  // 228: jamais de null en JSON cote hub (categorie/evenement/lieu SQL NULL -> '') : plus de « nullnull » affiche a cote du nom
+  res.json({ clubs: clubs20a, tournois: t20a.map(tn => ({ ...tn, categorie: tn.categorie || '', evenement: tn.evenement || '', lieu: tn.lieu || '' })), actus: actus20a });
 });
 
 // 191: disponibilités « jouer maintenant » de TOUTE la plateforme (panneau hub + page joueurs) — annonces non expirées des clubs actifs
