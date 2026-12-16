@@ -66,6 +66,16 @@ jobs:
         if: always()
         run: node test/purge-unit.js 2>&1 | tee purge-unit-out.txt; exit ${PIPESTATUS[0]}
 
+      - name: Smoke hub (rendu réel anti « null »)
+        if: always()
+        run: |
+          pkill -f 'src/server.js' || true
+          rm -f /tmp/sm.db /tmp/sm.db-wal /tmp/sm.db-shm
+          DB_PATH=/tmp/sm.db PORT=4106 ADMIN_PIN=0000 GEOCODE_PROVIDER=stub node src/server.js > /tmp/server-smoke.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4106/api/health >/dev/null && break; sleep 1; done
+          BASE=http://127.0.0.1:4106 node test/smoke-hub.js 2>&1 | tee smoke-hub-out.txt
+          exit ${PIPESTATUS[0]}
+
       - name: Échecs en annotations
         if: failure()
         run: grep 'FAIL' batterie-out.txt 2>/dev/null | head -25 | while IFS= read -r l; do echo "::error::${l:0:250}"; done || true
@@ -77,7 +87,7 @@ jobs:
         run: |
           mkdir -p out
           [ -f test/rapport.md ] && cp test/rapport.md out/rapport.md || true
-          for f in batterie-out.txt e2e-out.txt fullrun-out.txt simu-out.txt push-unit-out.txt purge-unit-out.txt; do [ -f "$f" ] && cp "$f" out/ || true; done
+          for f in batterie-out.txt e2e-out.txt fullrun-out.txt simu-out.txt push-unit-out.txt purge-unit-out.txt smoke-hub-out.txt; do [ -f "$f" ] && cp "$f" out/ || true; done
           cp /tmp/server-*.log out/ 2>/dev/null || true
           echo "run: ${{ github.run_id }} — commit ${{ github.sha }} — ${{ github.event_name }}" > out/INFO.txt
           cd out
