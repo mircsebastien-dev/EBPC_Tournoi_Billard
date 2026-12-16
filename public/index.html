@@ -17,6 +17,13 @@
 <script src="/common.js"></script>
 <script src="/admin-common.js"></script>
 <script>
+// 232: patch DOM défensif en tête de page (miroir de appliquerPatchDom232 dans common.js, pour couvrir un vieux common.js en cache SW) — append/appendChild/prepend filtrent null/false, le DOM ne rend plus « null »
+if (typeof Element !== 'undefined' && !Element.prototype.__patch232) { Element.prototype.__patch232 = true; const __ap232 = Element.prototype.append; Element.prototype.append = function (...cs) { return __ap232.apply(this, cs.filter(c => c != null && c !== false)); }; const __ac232 = Element.prototype.appendChild; Element.prototype.appendChild = function (c) { return (c == null || c === false) ? c : __ac232.call(this, c); }; const __pp232 = Element.prototype.prepend; Element.prototype.prepend = function (...cs) { return __pp232.apply(this, cs.filter(c => c != null && c !== false)); }; }
+
+// 232: el() défensif — filtre les enfants null/false AVANT délégation : un vieux common.js en cache SW (el sans filtre interne) ne peut plus rendre « null » (diag 231: API propre + txt187 servi mais DOM avec nullnull) ; var (pas const : el est déjà une déclaration globale de common.js)
+var __elBase232 = el;
+var el = (...a232) => __elBase232(a232[0], a232[1], ...a232.slice(2).flat().filter(c => c != null && c !== false));
+
 document.getElementById('nav').append(nav('home'));
 const main = document.getElementById('main');
 let state = null;

@@ -4428,6 +4428,19 @@ function t(s) {
   for (const [re, rep] of (I18N_DYN_ALL[LANG] || I18N_DYN)) if (re.test(s)) return s.replace(re, rep);
   return s;
 }
+// 232: patch DOM défensif — append/appendChild/prepend filtrent les enfants null/false : le DOM rendrait sinon la chaîne « null »/« false » (bug « nullnull » vu dans le hub avec append(... ? el() : null)) ; idempotent (flag __patch232) ; aussi copié en tête du inline de index.html pour couvrir un vieux common.js en cache SW
+function appliquerPatchDom232() {
+  if (typeof Element === 'undefined' || Element.prototype.__patch232) return;
+  Element.prototype.__patch232 = true;
+  const ap = Element.prototype.append;
+  Element.prototype.append = function (...cs) { return ap.apply(this, cs.filter(c => c != null && c !== false)); };
+  const ac = Element.prototype.appendChild;
+  Element.prototype.appendChild = function (c) { return (c == null || c === false) ? c : ac.call(this, c); };
+  const pp = Element.prototype.prepend;
+  Element.prototype.prepend = function (...cs) { return pp.apply(this, cs.filter(c => c != null && c !== false)); };
+}
+appliquerPatchDom232();
+
 function txt187(v) { // 188: jamais de chaîne littérale "null"/"undefined" affichée (donnée sale ou cache SW périmé -> « nullnull » à côté du nom)
   return (typeof v === 'string' && v !== 'null' && v !== 'undefined') ? v : '';
 }
