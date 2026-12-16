@@ -4805,6 +4805,7 @@ function nav(active) {
   btnPlateforme20b.addEventListener('click', () => { location.href = '/?hub=1'; });
   const titre22a = document.querySelector('header.top h1');
   if (titre22a && !document.getElementById('logo-plateforme-22a') && !location.pathname.startsWith('/console.html')) titre22a.before(btnPlateforme20b);
+  if (sansClub92 && titre22a && /The Pool Corner/.test(titre22a.textContent || '')) titre22a.textContent = ''; // 227: sur le hub, le wordmark logo-plateforme-226 porte la marque — le h1 « 🎱 The Pool Corner » ne la répète pas (les h1 descriptifs type « ❓ Aide » sont conservés)
 
   return el('nav', {}, wrap, btnCompte, btnLang, btnTournoi19a); // 22a: sélecteur de club retiré, retour plateforme = logo en haut à gauche du bandeau
 }
