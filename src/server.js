@@ -277,9 +277,41 @@ function decoderPng17q(buf) { // PNG -> { w, h, rgba }, null si non décodable (
 // du club courant (?club= posé par le front : le navigateur n envoie ni X-Club ni session à la requête du manifeste).
 // Monté AVANT express.static (sinon public/manifest.webmanifest masquerait la route) ; club résolu à la main car le
 // middleware multi-club vient après. Slug inconnu -> club par défaut (jamais 404 : l installabilité est préservée).
+// 226. Identité plateforme « The Pool Corner » : accent cuivre + manifeste/icône/splash dédiés, servis quand AUCUN
+// club n est en contexte (hub : ni ?club= ni X-Club ni sous-domaine club). Les pages club gardent leur manifeste club.
+const ACCENT_PLATEFORME_226 = '#d97b3f';
+function plateformeIcone226() { // 226: icône PNG plateforme (fichier statique cuivre), lu une seule fois
+  try {
+    if (!plateformeIcone226._c) plateformeIcone226._c = { type: 'image/png', donnees: fs.readFileSync(path.join(__dirname, '..', 'public', 'icon-plateforme-192.png')) };
+    return plateformeIcone226._c;
+  } catch { return null; }
+}
+function manifestePlateforme226() {
+  return {
+    name: 'The Pool Corner',
+    short_name: 'Pool Corner',
+    description: 'Tournois de billard, défis entre joueurs et clubs — tableaux, scores en direct, notifications',
+    start_url: '/?hub=1', // 226: l app installée depuis le hub démarre sur le hub plateforme
+    scope: '/',
+    display: 'standalone',
+    background_color: ACCENT_PLATEFORME_226,
+    theme_color: ACCENT_PLATEFORME_226,
+    icons: [
+      { src: '/icon-plateforme-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-plateforme-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+    ],
+  };
+}
+app.get('/manifest-plateforme.webmanifest', (req, res) => { // 226: chemin dédié hub (Safari/iOS retire la query des liens d installation)
+  res.setHeader('Content-Type', 'application/manifest+json');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(JSON.stringify(manifestePlateforme226()));
+});
 app.get('/manifest.webmanifest', (req, res) => {
   const slug17o = String(req.query.club || '').trim();
-  const club17o = slug17o ? (clubParSlug(slug17o) || clubParDefaut()) : (clubDepuisHote20(req.headers.host) || clubParDefaut()); // 20. sous-domaine
+  const hostClub17o = clubDepuisHote20(req.headers.host); // 20. sous-domaine
+  const club17o = slug17o ? (clubParSlug(slug17o) || clubParDefaut()) : hostClub17o; // 226: aucun club explicite (hub) -> manifeste PLATEFORME
+  if (!club17o) { res.setHeader('Content-Type', 'application/manifest+json'); res.setHeader('Cache-Control', 'no-store'); res.send(JSON.stringify(manifestePlateforme226())); return; }
   const th17o = themeDuClub(club17o);
   const ic17o = iconeClub17o(club17o); // 17o: icône PNG du club, sinon icône générique de l app
   res.setHeader('Content-Type', 'application/manifest+json');
@@ -303,6 +335,7 @@ app.get('/manifest.webmanifest', (req, res) => {
 // et ne considère que le PREMIER manifeste posé sur la page : le lien manifeste du front pointe ici, sans query.
 // Même contenu que /manifest.webmanifest?club= ; slug inconnu -> club par défaut (jamais 404, l installabilité est préservée).
 app.get('/manifest-:slug17t.webmanifest', (req, res) => {
+  if (String(req.params.slug17t || '').trim() === 'plateforme') { res.setHeader('Content-Type', 'application/manifest+json'); res.setHeader('Cache-Control', 'no-store'); res.send(JSON.stringify(manifestePlateforme226())); return; } // 226: chemin plateforme
   const club17t = clubParSlug(String(req.params.slug17t || '').trim()) || clubParDefaut();
   const th17t = themeDuClub(club17t);
   const ic17t = iconeClub17o(club17t); // 17o: icône PNG du club, sinon icône générique de l app
@@ -338,8 +371,10 @@ app.use((req, res, next) => {
     if (err) return next(); // 404 gere par la suite
     const slugQ115 = String(req.headers['x-club'] || req.query.club || '').trim();
     let club115 = slugQ115 ? clubParSlug(slugQ115) : null;
-    if (!club115) club115 = clubDepuisHote20(req.headers.host) || clubParDefaut();
-    const p115s = club115 && club115.slug ? encodeURIComponent(club115.slug) : '';
+    const hostClub115 = clubDepuisHote20(req.headers.host);
+    if (!club115) club115 = hostClub115 || clubParDefaut();
+    // 226: hub (aucun club explicite : ni ?club=/X-Club ni sous-domaine) -> splash de la PLATEFORME (cuivre)
+    const p115s = (!slugQ115 && !hostClub115) ? 'plateforme' : (club115 && club115.slug ? encodeURIComponent(club115.slug) : '');
     const liens115 = TAILLES_SPLASH_115.map((d) => {
       const media = `screen and (device-width: ${d[0]}px) and (device-height: ${d[1]}px) and (-webkit-device-pixel-ratio: ${d[2]})`;
       const href = p115s ? `/splash/${p115s}/${d[3]}x${d[4]}.png` : `/api/club-splash?w=${d[3]}&h=${d[4]}`;
@@ -375,7 +410,8 @@ function clubDepuisHote20(host) {
 app.use((req, res, next) => {
   const slug = String(req.headers['x-club'] || req.query.club || '').trim();
   let club = null;
-  if (slug) {
+  if (slug === 'plateforme') { club = null; } // 226: slug réservé marque plateforme (The Pool Corner), jamais un club -> pas de 404, req.club = défaut
+  else if (slug) {
     club = clubParSlug(slug);
     if (!club) return res.status(404).json({ error: `Club inconnu « ${slug} »` }); // contrat historique: slug EXPLICITE inconnu -> 404
   } else {
@@ -1028,14 +1064,14 @@ app.get('/icone-:slug17t.png', (req, res) => {
 // <link rel=apple-touch-startup-image> posés par taille d écran (voir common.js), une seule requête par appareil.
 app.get('/api/club-splash', (req, res) => {
   const slug17q = String(req.query.club || '').trim();
-  const club17q = slug17q ? (clubParSlug(slug17q) || clubParDefaut()) : clubParDefaut(); // slug inconnu -> club par défaut
+  const club17q = slug17q === 'plateforme' ? null : (slug17q ? (clubParSlug(slug17q) || clubParDefaut()) : clubParDefaut()); // 226: club=plateforme -> splash plateforme ; sinon slug inconnu -> club par défaut
   const w17q = Number(req.query.w), h17q = Number(req.query.h);
   if (!Number.isInteger(w17q) || !Number.isInteger(h17q) || w17q < 320 || w17q > 3000 || h17q < 480 || h17q > 3500)
     return res.status(400).json({ error: 'Dimensions invalides (attendu : w entre 320 et 3000, h entre 480 et 3500)' });
-  const th17q = themeDuClub(club17q);
+  const th17q = club17q ? themeDuClub(club17q) : { accent: ACCENT_PLATEFORME_226 }; // 226
   const hex17q = /^#([0-9a-fA-F]{6})$/.exec(String(th17q.accent || ''));
   const fond17q = hex17q ? [parseInt(hex17q[1].slice(0, 2), 16), parseInt(hex17q[1].slice(2, 4), 16), parseInt(hex17q[1].slice(4, 6), 16)] : [230, 59, 122];
-  const ic17q = iconeClub17o(club17q);
+  const ic17q = club17q ? iconeClub17o(club17q) : plateformeIcone226(); // 226
   const pngSrc17q = ic17q && ic17q.type === 'image/png' ? decoderPng17q(ic17q.donnees) : null; // JPEG : pas de décodeur -> fond seul
   const rgba17q = Buffer.alloc(w17q * h17q * 4);
   for (let i = 0; i < w17q * h17q; i++) { rgba17q[i * 4] = fond17q[0]; rgba17q[i * 4 + 1] = fond17q[1]; rgba17q[i * 4 + 2] = fond17q[2]; rgba17q[i * 4 + 3] = 255; }
@@ -1067,11 +1103,12 @@ app.get('/splash/:slug17t/:dim17t', (req, res) => {
   const w17q = Number(px17t[0]), h17q = Number(px17t[1]);
   if (!Number.isInteger(w17q) || !Number.isInteger(h17q) || w17q < 320 || w17q > 3000 || h17q < 480 || h17q > 3500)
     return res.status(400).json({ error: 'Dimensions invalides (attendu : w entre 320 et 3000, h entre 480 et 3500)' });
-  const club17t = clubParSlug(String(req.params.slug17t || '').trim()) || clubParDefaut();
-  const th17q = themeDuClub(club17t);
+  const slug17tP = String(req.params.slug17t || '').trim();
+  const club17t = slug17tP === 'plateforme' ? null : (clubParSlug(slug17tP) || clubParDefaut()); // 226: slug 'plateforme' -> splash plateforme cuivre
+  const th17q = club17t ? themeDuClub(club17t) : { accent: ACCENT_PLATEFORME_226 };
   const hexS17t = String(th17q.accent || '');
   const fond17q = (hexS17t.length === 7 && hexS17t[0] === '#') ? [parseInt(hexS17t.slice(1, 3), 16), parseInt(hexS17t.slice(3, 5), 16), parseInt(hexS17t.slice(5, 7), 16)] : [230, 59, 122];
-  const ic17q = iconeClub17o(club17t);
+  const ic17q = club17t ? iconeClub17o(club17t) : plateformeIcone226(); // 226
   const pngSrc17q = ic17q && ic17q.type === 'image/png' ? decoderPng17q(ic17q.donnees) : null; // JPEG : pas de décodeur -> fond seul
   const rgba17q = Buffer.alloc(w17q * h17q * 4);
   for (let i = 0; i < w17q * h17q; i++) { rgba17q[i * 4] = fond17q[0]; rgba17q[i * 4 + 1] = fond17q[1]; rgba17q[i * 4 + 2] = fond17q[2]; rgba17q[i * 4 + 3] = 255; }

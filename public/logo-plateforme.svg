@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 262 44">
+  <defs>
+    <radialGradient id="b" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#3a3a46"/>
+      <stop offset="55%" stop-color="#14141c"/>
+      <stop offset="100%" stop-color="#000"/>
+    </radialGradient>
+  </defs>
+  <circle cx="22" cy="22" r="19" fill="url(#b)" stroke="#d97b3f" stroke-width="2.5"/>
+  <ellipse cx="15" cy="14" rx="5.5" ry="4" fill="#fff" opacity="0.85" transform="rotate(-25 15 14)"/>
+  <circle cx="22" cy="22" r="8" fill="#fff"/>
+  <text x="22" y="26.5" font-family="Arial, sans-serif" font-size="12" font-weight="900" text-anchor="middle" fill="#0b0b10">8</text>
+  <text x="50" y="30" font-family="'Big Shoulders Display','Arial Narrow',Impact,sans-serif" font-weight="900" font-size="27" letter-spacing="1.5" fill="#eceef2">THE POOL CORNER</text>
+</svg>

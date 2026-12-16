@@ -203,6 +203,7 @@ document.addEventListener('click', (e) => {
 // appliqué avant le premier rendu, puis rafraîchi par GET /api/club-theme (léger, public).
 // La page TV garde volontairement le thème sombre d origine.
 const ACCENT_KEY = 'ebpc_accent_club';
+const ACCENT_PLATEFORME_226 = '#d97b3f'; // 226: identité plateforme The Pool Corner (cuivre) — hub uniquement, jamais sur les pages club
 let accentClubApplique = ''; // dernier accent appliqué (re-appliqué au changement de thème: le soft dépend du thème)
 // accent -> HSL (h 0-360, s 0-1, l 0-1), pour garantir la lisibilité de la teinte dérivée
 function accentVersHsl(r, g, b) {
@@ -248,7 +249,7 @@ function appliquerAccentClub(hex) {
 function accentDepuisCache() {
   try {
     // 101: la page TV applique AUSSI l accent du club (plus d exclusion) ; seul le bandeau breaking news reste rouge/blanc (voir tv.html)
-    if (pageSansClub20a()) return; // 20a: accueil hub et joueur de la plateforme : pages neutres, aucun accent de club
+    if (pageSansClub20a()) { appliquerAccentClub(ACCENT_PLATEFORME_226); return; } // 20a+226: pages plateforme (hub) = accent cuivre The Pool Corner, jamais un accent de club
     const stocke = JSON.parse(localStorage.getItem(ACCENT_KEY) || '{}');
     const k = clubCourant20() || '_defaut';
     if (typeof stocke[k] === 'string' && stocke[k] !== '#d6336c') appliquerAccentClub(stocke[k]);
@@ -257,10 +258,28 @@ function accentDepuisCache() {
 // ATTENTION: rafraichirThemeClub() appelle api(), qui référence LANG (const déclaré plus bas dans ce fichier).
 // TDZ: l appeler avant la déclaration lèverait « Cannot access 'LANG' before initialization » (avalée par le
 // catch -> /api/club-theme jamais appelé -> accent jamais appliqué). L APPEL se fait en FIN de fichier.
+// 226. Pages plateforme (hub) : identité The Pool Corner — accent cuivre + liens d installation plateforme (manifeste, icône PWA, favicon, theme-color)
+function appliquerThemePlateforme226() {
+  try {
+    appliquerAccentClub(ACCENT_PLATEFORME_226);
+    let mf226 = document.querySelector('link[rel="manifest"]');
+    if (!mf226) { mf226 = document.createElement('link'); mf226.rel = 'manifest'; document.head.append(mf226); }
+    if (mf226.getAttribute('href') !== '/manifest-plateforme.webmanifest') mf226.href = '/manifest-plateforme.webmanifest';
+    let at226 = document.querySelector('link[rel="apple-touch-icon"]');
+    if (!at226) { at226 = document.createElement('link'); at226.rel = 'apple-touch-icon'; document.head.append(at226); }
+    if (at226.getAttribute('href') !== '/icon-plateforme-192.png') at226.href = '/icon-plateforme-192.png';
+    const mt226 = document.querySelector('meta[name="theme-color"]');
+    if (mt226 && mt226.content !== ACCENT_PLATEFORME_226) mt226.content = ACCENT_PLATEFORME_226;
+    let fav226 = document.querySelector('link[rel="icon"]');
+    if (!fav226) { fav226 = document.createElement('link'); fav226.rel = 'icon'; document.head.append(fav226); }
+    fav226.type = 'image/svg+xml';
+    if (fav226.getAttribute('href') !== '/favicon-plateforme.svg') fav226.href = '/favicon-plateforme.svg';
+  } catch {}
+}
 function rafraichirThemeClub() {
   try {
     // 101: la TV recoit le theme du club comme les autres pages club
-    if (pageSansClub20a()) return; // 20a: accueil hub et joueur de la plateforme : neutres, ni logo ni badge de club
+    if (pageSansClub20a()) { appliquerThemePlateforme226(); return; } // 20a+226: hub = marque plateforme (cuivre), ni logo ni badge de club
     api('/api/club-theme').then((th) => {
       if (!th || !th.accent) return;
       const stocke = JSON.parse(localStorage.getItem(ACCENT_KEY) || '{}');
@@ -623,6 +642,7 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Compte connecté": "Logged-in account",
   "🏠 Aide plateforme": "🏠 Platform help",
   "🎱 Aide du club": "🎱 Club help",
   "⚔️ Défis & matchs amicaux": "⚔️ Challenges & friendly matches",
@@ -1616,6 +1636,7 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Compte connecté": "Cuenta conectada",
   "🏠 Aide plateforme": "🏠 Ayuda de la plataforma",
   "🎱 Aide du club": "🎱 Ayuda del club",
   "⚔️ Défis & matchs amicaux": "⚔️ Desafíos y partidas amistosas",
@@ -2609,6 +2630,7 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Compte connecté": "Account connesso",
   "🏠 Aide plateforme": "🏠 Aiuto della piattaforma",
   "🎱 Aide du club": "🎱 Aiuto del club",
   "⚔️ Défis & matchs amicaux": "⚔️ Sfide e partite amichevoli",
@@ -3602,6 +3624,7 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Compte connecté": "Angemeldetes Konto",
   "🏠 Aide plateforme": "🏠 Plattform-Hilfe",
   "🎱 Aide du club": "🎱 Vereins-Hilfe",
   "⚔️ Défis & matchs amicaux": "⚔️ Herausforderungen & Freundschaftsspiele",
@@ -4450,7 +4473,8 @@ if (LANG !== 'fr') { const tt = t(document.title.trim()); if (tt !== document.ti
 // Thème clair/sombre : préférence locale (ebpc_theme), appliquée tôt dans <head> par un petit script inline anti-flash.
 // La page TV reste toujours sombre (pas de script anti-flash là-bas).
 function themeActuel() { try { return localStorage.getItem('ebpc_theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } }
-function appliquerTheme(t) { try { if (t === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme; } catch {} }
+function appliquerTheme(t) { try { if (t === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme; } catch {} majLogoPlateforme226(); }
+function majLogoPlateforme226() { try { const src226 = themeActuel() === 'light' ? '/logo-plateforme-clair.svg' : '/logo-plateforme.svg'; document.querySelectorAll('img.logo-plateforme-226').forEach((im) => { if (im.getAttribute('src') !== src226) im.src = src226; }); } catch {} } // 226: le wordmark plateforme suit le thème
 function basculerTheme() { const t = themeActuel() === 'light' ? 'dark' : 'light'; try { localStorage.setItem('ebpc_theme', t); } catch {} appliquerTheme(t); if (accentClubApplique) appliquerAccentClub(accentClubApplique); return t; } // 17j v2: le soft (lisibilité) dépend du thème -> on re-applique l accent du club
 
 let compteCourant = null; // mémo du compte connecté (le broadcast SSE ne le renvoie pas)
@@ -4747,7 +4771,11 @@ function nav(active) {
   // burger compte : entrees dynamiques selon l etat de connexion et le role (admin ou joueur),
   // vers des pages dediees (parametres / amis / mes matchs) + fiche joueur ; admin : table de marque uniquement
   let compteNav = null, joueurIdNav = null;
-  api('/api/compte/moi').then((r) => { compteNav = r && r.compte ? r.compte : null; joueurIdNav = r ? (r.joueur_id || null) : null; }).catch(() => {});
+  api('/api/compte/moi').then((r) => { compteNav = r && r.compte ? r.compte : null; joueurIdNav = r ? (r.joueur_id || null) : null;
+    // 226: indication du compte dans le bandeau — connecté : pastille verte + pseudo, sinon libellé « Connexion »
+    if (compteNav && compteNav.pseudo) { const ps226 = String(compteNav.pseudo); btnCompte.textContent = ps226.length > 14 ? ps226.slice(0, 14) + '…' : ps226; btnCompte.classList.add('connecte226'); btnCompte.title = t('Compte connecté') + ' : ' + ps226; }
+    else { btnCompte.textContent = t('Connexion'); btnCompte.title = t('Connexion'); }
+  }).catch(() => {});
   const btnCompte = el('a', { href: '/compte.html' + (sansClub92 ? '?hub=1' : ''), class: 'nav-login' + (active === 'compte' ? ' active' : ''), 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Mon compte' }, 'Compte'); // 113: depuis le hub, le bouton Compte reste plateforme (?hub=1 -> l intercepteur 17s ne rajoute pas de ?club=)
   menuDeroulant(btnCompte, (drop) => {
     if (!compteNav) {
@@ -4771,7 +4799,9 @@ function nav(active) {
   // le titre), à la place de l ancien gros bouton « 🏠 Plateforme » ; un clic ouvre /?hub=1 (l intercepteur
   // 17s n ajoute jamais de club à un lien ?hub= ; le hub n est pas une page de club). Ancre de marque
   // visible sur TOUTES les pages (depuis le hub, il recharge le hub), sauf la console super-admin.
-  const btnPlateforme20b = el('button', { id: 'logo-plateforme-22a', type: 'button', class: 'logo-plateforme-22a', title: t('Hub de la plateforme') }, el('img', { src: '/favicon.svg', alt: '', width: '26', height: '26' }));
+  // 226: sur le hub, le bouton haut-gauche affiche le WORDMARK The Pool Corner (bille 8 cuivre + texte, variante clair/sombre) ; sur les pages club, la bille 8 seule
+  const imgLogo226 = sansClub92 ? { class: 'logo-plateforme-226', src: themeActuel() === 'light' ? '/logo-plateforme-clair.svg' : '/logo-plateforme.svg', alt: 'The Pool Corner', height: '26' } : { src: '/favicon.svg', alt: '', width: '26', height: '26' };
+  const btnPlateforme20b = el('button', { id: 'logo-plateforme-22a', type: 'button', class: 'logo-plateforme-22a' + (sansClub92 ? ' large-226' : ''), title: t('Hub de la plateforme') }, el('img', imgLogo226));
   btnPlateforme20b.addEventListener('click', () => { location.href = '/?hub=1'; });
   const titre22a = document.querySelector('header.top h1');
   if (titre22a && !document.getElementById('logo-plateforme-22a') && !location.pathname.startsWith('/console.html')) titre22a.before(btnPlateforme20b);
