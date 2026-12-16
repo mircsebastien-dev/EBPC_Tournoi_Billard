@@ -4,8 +4,8 @@
 // /api/events et /sw.js lui-même ne sont JAMAIS interceptés. Les mutations (POST/PUT/DELETE) ne passent pas
 // par le SW : elles sont mises en file côté client (common.js apiHorsLigne, X-HL-Id) et rejouées en ligne.
 // 183: version de cache bumpée à chaque livraison front (sinon le cache-first sert l'ancien shell indéfiniment)
-const SW_CACHE_175 = 'tpc-app-v226';
-const SW_CACHE_API_175 = 'tpc-api-v226';
+const SW_CACHE_175 = 'tpc-app-v227';
+const SW_CACHE_API_175 = 'tpc-api-v227';
 const SHELL_175 = ['/', '/index.html', '/match.html', '/tableau.html', '/tv.html', '/suivi.html', '/tournoi.html', '/joueur.html', '/joueurs.html', '/dispos.html', '/stats.html', '/classement.html', '/historique.html', '/leclub.html', '/aide.html', '/confidentialite.html', '/compte.html', '/parametres.html', '/connexion.html', '/inscription.html', '/oubli.html', '/reinit.html', '/amis.html', '/mes-matchs.html', '/defis.html', '/clubs.html', '/embed.html', '/admin.html', '/admin-tournoi.html', '/admin-historique.html', '/admin-journal.html', '/admin-comptes.html', '/admin-data.html', '/admin-apparence.html', '/admin-actu.html', '/admin-aide.html', '/console.html', '/super-clubs.html', '/super-comptes.html', '/super-base.html', '/super-kpi.html', '/super-journal.html', '/common.js', '/admin-common.js', '/compte-vues.js', '/push-client.js', '/style.css', '/favicon.svg', '/favicon-plateforme.svg', '/logo-plateforme.svg', '/logo-plateforme-clair.svg', '/icon-plateforme-192.png', '/icon-plateforme-512.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SW_CACHE_175).then((c) => Promise.all(SHELL_175.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -40,14 +40,26 @@ self.addEventListener('fetch', (e) => {
   }
   e.respondWith((async () => {
     const cache = await caches.open(SW_CACHE_175);
-    const hit = await cache.match(req);
+    if (req.mode === 'navigate') { // 229: pages HTML en network-first — JAMAIS de shell périmé servi quand en ligne (cause racine du « nullnull » persistant : vieux SW en cache-first)
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) { try { await cache.put(req, res.clone()); } catch {} }
+        return res;
+      } catch (err) {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        const shell = await cache.match('/index.html');
+        if (shell) return shell;
+        return Response.error();
+      }
+    }
+    const hit = await cache.match(req); // assets : cache-first + revalidation en fond
     if (hit) { fetch(req).then((res) => { if (res && res.ok) cache.put(req, res.clone()).catch(() => {}); }).catch(() => {}); return hit; }
     try {
       const res = await fetch(req);
       if (res && res.ok) { try { await cache.put(req, res.clone()); } catch {} }
       return res;
     } catch (err) {
-      if (req.mode === 'navigate') { const shell = await cache.match('/index.html'); if (shell) return shell; }
       return Response.error();
     }
   })());
