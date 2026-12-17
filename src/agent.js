@@ -1,0 +1,389 @@
+// 240 — Agent LLM du club (chatbot admin, ROADMAP « chatbot assistance admins club »)
+// - provider abstrait par env : LLM_PROVIDER=mistral|groq|openrouter|ollama|gemini|stub|off
+//   (clé via LLM_API_KEY ou MISTRAL_API_KEY/GROQ_API_KEY/OPENROUTER_API_KEY/GEMINI_API_KEY ; LLM_MODEL sinon défaut par provider)
+// - stub = déterministe, AUCUN réseau -> utilisé en CI (LLM_PROVIDER=stub dans tests.yml)
+// - tools en deux familles : lecture (exécutés dans la boucle) et action (JAMAIS exécutés seuls :
+//   proposés en « propositions cliquables » ; exécutés via POST /api/agent/exec après clic admin, audités)
+const crypto = require('crypto');
+const { db, logAudit, quotasClub } = require('./db');
+const M = require('./matchs');
+const bracket = require('./bracket');
+
+function err240(status, message) { const e = new Error(message); e.status = status; return e; }
+
+// ---------- provider LLM (OpenAI-compatible chat/completions + tools) ----------
+const PROVIDERS_240 = {
+  mistral: { base: 'https://api.mistral.ai/v1', model: 'mistral-small-latest', keyEnv: ['LLM_API_KEY', 'MISTRAL_API_KEY'] },
+  groq: { base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', keyEnv: ['LLM_API_KEY', 'GROQ_API_KEY'] },
+  openrouter: { base: 'https://openrouter.ai/api/v1', model: 'mistralai/mistral-small-3.1-24b-instruct:free', keyEnv: ['LLM_API_KEY', 'OPENROUTER_API_KEY'] },
+  gemini: { base: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-3.8-flash', keyEnv: ['LLM_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY'] },
+  ollama: { base: (process.env.OLLAMA_BASE || 'http://localhost:11434') + '/v1', model: 'mistral-small', keyEnv: [] },
+};
+function llmConfig240() {
+  const provider = String(process.env.LLM_PROVIDER || 'mistral').trim().toLowerCase();
+  const conf = PROVIDERS_240[provider] || PROVIDERS_240.mistral;
+  const key = (process.env.LLM_API_KEY || conf.keyEnv.map(e => process.env[e]).find(Boolean) || '').trim();
+  return { provider, base: conf.base, model: String(process.env.LLM_MODEL || conf.model).trim(), key };
+}
+async function callLLM240(messages, tools) {
+  const { provider, base, model, key } = llmConfig240();
+  if (provider === 'off') throw err240(503, 'LLM désactivé sur ce serveur (LLM_PROVIDER=off)');
+  if (provider === 'stub') return callStub240(messages);
+  if (!key) throw err240(503, 'Clé LLM absente (LLM_API_KEY / ' + provider + ') — agent indisponible');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 45000);
+  try {
+    const r = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', temperature: 0.2, max_tokens: 1200 }),
+      signal: ctl.signal,
+    });
+    clearTimeout(timer);
+    if (r.status === 429 || r.status === 402) throw err240(503, 'Quota LLM atteint (' + provider + ', HTTP ' + r.status + ') — réessaie plus tard');
+    if (!r.ok) { const t = await r.text().catch(() => ''); throw err240(502, 'LLM indisponible (HTTP ' + r.status + ') ' + t.slice(0, 120)); }
+    const j = await r.json();
+    const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+    if (!msg) throw err240(502, 'Réponse LLM illisible');
+    return { content: msg.content || '', tool_calls: msg.tool_calls || null };
+  } catch (e) {
+    clearTimeout(timer);
+    if (e.status) throw e;
+    throw err240(502, 'LLM injoignable (' + (e.message || 'réseau') + ')');
+  }
+}
+
+// ---------- stub déterministe (CI) ----------
+function callStub240(messages) {
+  const last = [...messages].reverse().find(m => m.role === 'user');
+  const raw = String((last && last.content) || '');
+  const txt = raw.toLowerCase();
+  const call = (name, args) => ({ content: '', tool_calls: [{ id: 'stub-' + name, type: 'function', function: { name, arguments: JSON.stringify(args) } }] });
+  if (/cr[ée]e?r?\s+(un\s+)?tournoi/.test(txt) || /nouveau tournoi/.test(txt)) {
+    const t = txt.match(/(\d+)\s*joueurs?/);
+    const nom = raw.match(/«\s*([^»]+)\s*»/) || raw.match(/"\s*([^"]+)\s*"/) || txt.match(/tournoi\s+([a-z0-9\- ]{3,40})/);
+    return call('creer_tournoi', { nom: nom ? nom[1].trim() : '', regle: /ultimate/.test(txt) ? 'ultimate' : 'blackball', taille: t ? Number(t[1]) : 16, format: /double/.test(txt) ? 'double' : 'simple', nb_tables: 8 });
+  }
+  if (/tirage/.test(txt)) return call('faire_tirage', {});
+  if (/inscri[st]/.test(txt)) { const p = txt.match(/inscri[st].{0,20}?([a-z0-9_\-.]{2,30})/); return call('inscrire_joueur', { pseudo: p ? p[1] : '' }); }
+  const mm = txt.match(/match\s*#?\s*(\d+)/);
+  if (/corrig/.test(txt) && mm) {
+    const sc = txt.match(/(\d+)\s*[-–]\s*(\d+)/);
+    const mo = txt.match(/motif\s+["«]?\s*([^"»]+)/);
+    const args = { match_id: Number(mm[1]), score1: sc ? Number(sc[1]) : 0, score2: sc ? Number(sc[2]) : 0, motif: mo ? mo[1].trim() : '' };
+    const m = M.matchById(Number(mm[1]));
+    if (m) { args.manches = m.manches; if (/invers/.test(txt)) args.gagnant_id = (m.gagnant_id === m.joueur1_id ? m.joueur2_id : m.joueur1_id); }
+    return call('corriger_match', args);
+  }
+  if (/forfait/.test(txt) && mm) { const m = M.matchById(Number(mm[1])); return call('forfait_match', { match_id: Number(mm[1]), joueur_id: m ? (m.joueur2_id || m.joueur1_id) : 0 }); }
+  if (/rouvrir/.test(txt) && mm) return call('rouvrir_match', { match_id: Number(mm[1]) });
+  if (/suspendre/.test(txt) && mm) return call('suspendre_match', { match_id: Number(mm[1]) });
+  if (/lancer/.test(txt) && mm) return call('lancer_match', { match_id: Number(mm[1]) });
+  // lecture par défaut : résumé de l'état du club
+  return { content: resumeClub240(), tool_calls: null };
+}
+function resumeClub240() {
+  const t = db.prepare("SELECT * FROM tournoi WHERE club_id = (SELECT MIN(id) FROM club) AND statut IN ('inscription','en_cours') ORDER BY id DESC LIMIT 1").get();
+  if (!t) return 'Aucun tournoi actif pour le moment.';
+  const nbJ = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(t.id).c;
+  const nbP = db.prepare("SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ? AND statut = 'paye'").get(t.id).c;
+  const ms = db.prepare('SELECT etat, COUNT(*) c FROM match WHERE tournoi_id = ? GROUP BY etat').all(t.id);
+  return `Tournoi #${t.id} « ${t.nom} » (${t.regle}, ${t.taille} joueurs max, statut ${t.statut}) : ${nbJ} inscrits (${nbP} payés), matchs ${ms.map(x => x.etat + '=' + x.c).join(', ') || 'aucun'}.`;
+}
+
+// ---------- contexte club ----------
+function tournoiActifAgent240(clubId, tournoiId) {
+  if (tournoiId != null) {
+    const t = db.prepare('SELECT * FROM tournoi WHERE id = ? AND club_id = ?').get(Number(tournoiId), clubId);
+    if (!t) throw err240(404, 'Tournoi introuvable dans ce club');
+    return t;
+  }
+  const t = db.prepare("SELECT * FROM tournoi WHERE club_id = ? AND statut = 'en_cours' ORDER BY id DESC LIMIT 1").get(clubId)
+    || db.prepare("SELECT * FROM tournoi WHERE club_id = ? AND statut = 'inscription' ORDER BY id DESC LIMIT 1").get(clubId);
+  if (!t) throw err240(404, 'Aucun tournoi actif dans ce club');
+  return t;
+}
+function matchDuClubAgent240(clubId, matchId) {
+  const m = db.prepare('SELECT m.*, t.club_id AS t_club_id, t.statut AS t_statut, t.id AS tournoi_id2 FROM match m JOIN tournoi t ON t.id = m.tournoi_id WHERE m.id = ?').get(Number(matchId));
+  if (!m || (m.t_club_id !== clubId && m.t_statut !== 'amical')) throw err240(404, 'Match introuvable dans ce club');
+  return m;
+}
+function distancesMap240(tournoiId) {
+  const map = new Map();
+  for (const r of db.prepare('SELECT round, manches FROM distance_round WHERE tournoi_id = ?').all(tournoiId)) map.set(r.round, r.manches);
+  return map;
+}
+function cleanPseudo240(v) { return String(v || '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 40); }
+
+// ---------- tools ----------
+// action: true = JAMAIS exécuté dans la boucle -> proposition cliquable (exec via /api/agent/exec, admin requis)
+const TOOLS240 = [
+  { name: 'lire_etat', action: false, danger: false,
+    description: 'Résumé du tournoi actif du club : statut, inscrits/payés, matchs par état, prochain match à lancer.',
+    parameters: { type: 'object', properties: { tournoi_id: { type: 'number' } } },
+    run(club, compte, args) {
+      const t = tournoiActifAgent240(club.id, args.tournoi_id);
+      const joueurs = db.prepare('SELECT id, pseudo, statut FROM joueur WHERE tournoi_id = ? ORDER BY id').all(t.id);
+      const ms = db.prepare('SELECT id, bracket, tour, position, etat, score1, score2, manches, table_id, joueur1_id, joueur2_id FROM match WHERE tournoi_id = ? ORDER BY id').all(t.id);
+      const prochain = M.prochainMatchAuto(t.id);
+      return JSON.stringify({
+        tournoi: { id: t.id, nom: t.nom, regle: t.regle, taille: t.taille, format: t.format, statut: t.statut, date_heure: t.date_heure, lieu: t.lieu },
+        inscrits: joueurs.length, payes: joueurs.filter(j => j.statut === 'paye').length,
+        matchs: ms.reduce((a, m) => { a[m.etat] = (a[m.etat] || 0) + 1; return a; }, {}),
+        matchs_liste: ms.slice(0, 30).map(m => ({ id: m.id, code: (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0'), etat: m.etat, score: m.score1 + '-' + m.score2, j1: m.joueur1_id, j2: m.joueur2_id, table: m.table_id })),
+        prochain_match_id: prochain ? prochain.id : null,
+      });
+    } },
+  { name: 'lire_joueurs', action: false, danger: false,
+    description: 'Liste des joueurs inscrits au tournoi actif (id, pseudo, statut de paiement).',
+    parameters: { type: 'object', properties: { tournoi_id: { type: 'number' } } },
+    run(club, compte, args) {
+      const t = tournoiActifAgent240(club.id, args.tournoi_id);
+      return JSON.stringify(db.prepare('SELECT id, pseudo, statut FROM joueur WHERE tournoi_id = ? ORDER BY id').all(t.id));
+    } },
+  { name: 'creer_tournoi', action: true, danger: false,
+    description: 'Crée un tournoi (inscriptions ouvertes). Demande taille/règle/format s’ils manquent.',
+    parameters: { type: 'object', properties: {
+      nom: { type: 'string', description: 'nom du tournoi (optionnel)' },
+      regle: { type: 'string', enum: ['blackball', 'ultimate'] },
+      taille: { type: 'number', enum: [16, 32, 64, 128], description: 'taille max du tableau' },
+      format: { type: 'string', enum: ['simple', 'double'] },
+      nb_tables: { type: 'number', description: 'nb de tables (défaut 8)' },
+      dko_tours: { type: 'number', description: 'tours de loser bracket si format=double (1-3)' },
+      date_heure: { type: 'string', description: 'AAAA-MM-JJ HH:MM (optionnel)' },
+      lieu: { type: 'string', description: 'adresse/lieu (optionnel, défaut = adresse du club)' },
+    }, required: ['taille'] },
+    run(club, compte, args) {
+      const regle = args.regle === 'ultimate' ? 'ultimate' : 'blackball';
+      if (![16, 32, 64, 128].includes(Number(args.taille))) throw err240(400, 'taille invalide (16/32/64/128)');
+      const taille = Number(args.taille);
+      const format = args.format === 'double' ? 'double' : 'simple';
+      const k = format === 'double' ? Math.min(3, Math.max(1, Number(args.dko_tours) || 1)) : 0;
+      const nbTables = Math.max(1, Math.min(16, Math.floor(Number(args.nb_tables) || 8)));
+      const nom = String(args.nom || '').trim().slice(0, 80) || ('Tournoi ' + club.nom);
+      const q = quotasClub(club);
+      if (q.tournois_actifs > 0) {
+        const nA = db.prepare("SELECT COUNT(*) c FROM tournoi WHERE club_id = ? AND statut IN ('inscription','en_cours')").get(club.id).c;
+        if (nA >= q.tournois_actifs) throw err240(409, `Quota de tournois actifs atteint (${q.tournois_actifs} max)`);
+      }
+      const dateH = (typeof args.date_heure === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(args.date_heure)) ? args.date_heure.replace('T', ' ').slice(0, 16) : bracket.prochainMardi20h();
+      const lieu = String(args.lieu || '').trim().slice(0, 200);
+      const info = db.prepare(`INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, statut)
+        VALUES (?, ?, ?, ?, ?, ?, 0, ?, 1, 'jamais', 3, ?, ?, NULL, 0, '', '', 1, 0, 0, 'inscription')`)
+        .run(club.id, nom, regle, taille, format, k, nbTables, dateH, lieu || null);
+      const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
+      for (let i = 1; i <= t.nb_tables; i++) db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
+      const rounds = bracket.listeRounds(t.taille, t.format, t.dko_tours);
+      const def = bracket.manchesDefaut(rounds, t.seuil_distance, t.distance_speciale);
+      const ins = db.prepare('INSERT INTO distance_round (tournoi_id, round, manches) VALUES (?, ?, ?)');
+      for (const r of rounds) ins.run(t.id, r.key, def[r.key]);
+      logAudit('agent_creer_tournoi', `tournoi ${t.id}`, null, { nom, regle, taille, format, nb_tables: nbTables }, club.id, compte ? compte.pseudo : null);
+      return `Tournoi #${t.id} « ${nom} » créé — ${regle}, ${taille} joueurs max, format ${format}${k ? ' (' + k + ' tours LB)' : ''}, ${nbTables} table(s), ${dateH}. Inscriptions ouvertes.`;
+    } },
+  { name: 'inscrire_joueur', action: true, danger: false,
+    description: 'Inscrit un joueur (en attente de paiement) au tournoi ouvert aux inscriptions.',
+    parameters: { type: 'object', properties: { pseudo: { type: 'string' }, tournoi_id: { type: 'number' } }, required: ['pseudo'] },
+    run(club, compte, args) {
+      const pseudo = cleanPseudo240(args.pseudo);
+      if (!pseudo) throw err240(400, 'pseudo requis');
+      const t = tournoiActifAgent240(club.id, args.tournoi_id);
+      if (t.statut !== 'inscription') throw err240(409, 'Inscriptions fermées (tournoi déjà en cours)');
+      const count = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(t.id).c;
+      if (count >= t.taille) throw err240(409, `Tableau complet (${t.taille} max)`);
+      const q = quotasClub(club);
+      if (q.joueurs > 0) {
+        const nJ = db.prepare('SELECT COUNT(*) c FROM joueur j JOIN tournoi t2 ON t2.id = j.tournoi_id WHERE t2.club_id = ?').get(club.id).c;
+        if (nJ >= q.joueurs) throw err240(409, `Quota de joueurs atteint (${q.joueurs} max)`);
+      }
+      try {
+        const info = db.prepare('INSERT INTO joueur (tournoi_id, pseudo, tete_de_serie) VALUES (?, ?, NULL)').run(t.id, pseudo);
+        logAudit('agent_inscrire_joueur', `joueur ${info.lastInsertRowid} -> tournoi ${t.id}`, null, { pseudo }, club.id, compte ? compte.pseudo : null);
+        return `Joueur « ${pseudo} » inscrit (#${info.lastInsertRowid}) au tournoi #${t.id} « ${t.nom} » (en attente de paiement).`;
+      } catch (e) {
+        if (String(e.message).includes('UNIQUE')) throw err240(409, 'Pseudo déjà pris dans ce tournoi');
+        throw e;
+      }
+    } },
+  { name: 'faire_tirage', action: true, danger: true,
+    description: 'Lance le tirage au sort aléatoire du tournoi (clôture les inscriptions, passe en cours).',
+    parameters: { type: 'object', properties: { tournoi_id: { type: 'number' } } },
+    run(club, compte, args) {
+      const t = tournoiActifAgent240(club.id, args.tournoi_id);
+      if (t.statut !== 'inscription') throw err240(409, 'Tirage déjà effectué (tournoi en cours/terminé)');
+      db.prepare('UPDATE tournoi SET inscriptions_cloturees = 1 WHERE id = ?').run(t.id);
+      t.inscriptions_cloturees = 1;
+      const joueurs = db.prepare("SELECT * FROM joueur WHERE tournoi_id = ? AND statut = 'paye' ORDER BY id").all(t.id);
+      if (joueurs.length < 2) throw err240(400, `Au moins 2 joueurs payés requis (actuellement ${joueurs.length})`);
+      if (t.ajustement_auto) {
+        const tailleEff = bracket.tailleAuto(joueurs.length, t.taille);
+        if (tailleEff !== t.taille) {
+          db.prepare('UPDATE tournoi SET taille = ? WHERE id = ?').run(tailleEff, t.id);
+          db.prepare('DELETE FROM distance_round WHERE tournoi_id = ?').run(t.id);
+          const rounds = bracket.listeRounds(tailleEff, t.format, t.dko_tours);
+          const def = bracket.manchesDefaut(rounds, t.seuil_distance, t.distance_speciale);
+          const ins = db.prepare('INSERT INTO distance_round (tournoi_id, round, manches) VALUES (?, ?, ?)');
+          for (const rr of rounds) ins.run(t.id, rr.key, def[rr.key]);
+          t.taille = tailleEff;
+        }
+      }
+      const rngCrypto = () => crypto.randomInt(0, 2 ** 31) / 2 ** 31;
+      bracket.genererBracket(t, joueurs, distancesMap240(t.id), rngCrypto, null);
+      db.prepare("UPDATE tournoi SET statut = 'en_cours' WHERE id = ?").run(t.id);
+      logAudit('agent_tirage', `tournoi ${t.id}`, { nb_joueurs: joueurs.length }, null, club.id, compte ? compte.pseudo : null);
+      return `Tirage effectué pour le tournoi #${t.id} « ${t.nom} » : ${joueurs.length} joueurs, taille effective ${t.taille}, ${db.prepare('SELECT COUNT(*) c FROM match WHERE tournoi_id = ?').get(t.id).c} matchs générés. Le tournoi est en cours.`;
+    } },
+  { name: 'lancer_match', action: true, danger: false,
+    description: 'Lance un match prêt (attribution auto d’une table libre si table_id absent).',
+    parameters: { type: 'object', properties: { match_id: { type: 'number' }, table_id: { type: 'number' } }, required: ['match_id'] },
+    run(club, compte, args) {
+      const m0 = matchDuClubAgent240(club.id, args.match_id);
+      const m = M.lancerMatch(Number(args.match_id), args.table_id != null ? Number(args.table_id) : null);
+      logAudit('agent_lancer_match', `match ${m.id}`, null, { table: m.table_id }, club.id, compte ? compte.pseudo : null);
+      return `Match #${m.id} lancé (${M.pseudo(m.joueur1_id)} vs ${M.pseudo(m.joueur2_id)}${m.table_id ? ', table ' + M.tableNumero(m.table_id) : ', pas de table'}).`;
+    } },
+  { name: 'corriger_match', action: true, danger: true,
+    description: 'Corrige le score d’un match (et/ou inverse le vainqueur via gagnant_id). Motif OBLIGATOIRE si le match est terminé/forfait.',
+    parameters: { type: 'object', properties: {
+      match_id: { type: 'number' }, score1: { type: 'number' }, score2: { type: 'number' },
+      manches: { type: 'number' }, motif: { type: 'string' }, gagnant_id: { type: 'number', description: 'joueur gagnant explicite (inverser le vainqueur)' },
+    }, required: ['match_id', 'score1', 'score2'] },
+    run(club, compte, args) {
+      const m0 = matchDuClubAgent240(club.id, args.match_id);
+      const motif = String(args.motif || '').trim();
+      if ((m0.etat === 'termine' || m0.etat === 'forfait') && !motif) throw err240(400, 'Motif obligatoire pour corriger un match terminé');
+      const gid = args.gagnant_id != null && args.gagnant_id !== '' ? Number(args.gagnant_id) : null;
+      const m = M.corrigerScore(Number(args.match_id), Number(args.score1) || 0, Number(args.score2) || 0, Number(args.manches) || m0.manches, motif, compte ? compte.pseudo : null, gid);
+      logAudit('agent_corriger_match', `match ${m.id}`, { score: m0.score1 + '-' + m0.score2, etat: m0.etat }, { score: m.score1 + '-' + m.score2, etat: m.etat, gagnant: m.gagnant_id, motif }, club.id, compte ? compte.pseudo : null);
+      return `Match #${m.id} corrigé : ${m.score1}-${m.score2}, etat ${m.etat}, gagnant ${M.pseudo(m.gagnant_id) || m.gagnant_id}${motif ? ' (motif : ' + motif + ')' : ''}. L’aval a été recalculé.`;
+    } },
+  { name: 'forfait_match', action: true, danger: true,
+    description: 'Déclare un forfait : le joueur indiqué perd le match.',
+    parameters: { type: 'object', properties: { match_id: { type: 'number' }, joueur_id: { type: 'number' } }, required: ['match_id', 'joueur_id'] },
+    run(club, compte, args) {
+      const m0 = matchDuClubAgent240(club.id, args.match_id);
+      const jid = Number(args.joueur_id);
+      if (jid !== m0.joueur1_id && jid !== m0.joueur2_id) throw err240(400, 'joueur_id doit être l’un des 2 joueurs du match');
+      const m = M.declarerForfait(Number(args.match_id), jid, compte ? compte.pseudo : null);
+      logAudit('agent_forfait', `match ${m.id}`, null, { forfait: M.pseudo(jid), gagnant: M.pseudo(m.gagnant_id) }, club.id, compte ? compte.pseudo : null);
+      return `Forfait déclaré sur le match #${m.id} : ${M.pseudo(jid)} forfait, ${M.pseudo(m.gagnant_id)} gagne.`;
+    } },
+  { name: 'rouvrir_match', action: true, danger: true,
+    description: 'Rouvre un match terminé/forfait (annule le résultat, recalcule l’aval).',
+    parameters: { type: 'object', properties: { match_id: { type: 'number' } }, required: ['match_id'] },
+    run(club, compte, args) {
+      matchDuClubAgent240(club.id, args.match_id);
+      const m = M.rouvrirMatch(Number(args.match_id));
+      logAudit('agent_rouvrir_match', `match ${m.id}`, { etat: 'termine/forfait' }, { etat: m.etat }, club.id, compte ? compte.pseudo : null);
+      return `Match #${m.id} rouvert (etat ${m.etat}).`;
+    } },
+  { name: 'suspendre_match', action: true, danger: false,
+    description: 'Suspend un match lancé à 0 manche (repasse prêt, table libérée).',
+    parameters: { type: 'object', properties: { match_id: { type: 'number' } }, required: ['match_id'] },
+    run(club, compte, args) {
+      matchDuClubAgent240(club.id, args.match_id);
+      const m = M.suspendreMatch(Number(args.match_id));
+      logAudit('agent_suspendre_match', `match ${m.id}`, null, { etat: m.etat }, club.id, compte ? compte.pseudo : null);
+      return `Match #${m.id} suspendu (repasse prêt).`;
+    } },
+];
+
+function labelProp240(name, args) {
+  switch (name) {
+    case 'creer_tournoi': return `Créer le tournoi « ${args.nom || '…'} » (${args.taille || 16} joueurs, ${args.regle || 'blackball'}, ${args.format || 'simple'})`;
+    case 'inscrire_joueur': return `Inscrire « ${args.pseudo || '…'} »`;
+    case 'faire_tirage': return 'Lancer le tirage au sort';
+    case 'lancer_match': return `Lancer le match #${args.match_id}`;
+    case 'corriger_match': return `Corriger le match #${args.match_id} : ${args.score1}-${args.score2}` + (args.gagnant_id ? ' + 🔄 inverser le vainqueur' : '') + (args.motif ? ` (motif : ${String(args.motif).slice(0, 40)})` : '');
+    case 'forfait_match': return `Forfait du joueur #${args.joueur_id} sur le match #${args.match_id}`;
+    case 'rouvrir_match': return `🔓 Rouvrir le match #${args.match_id}`;
+    case 'suspendre_match': return `⏸ Suspendre le match #${args.match_id}`;
+    default: return name + ' ' + JSON.stringify(args).slice(0, 80);
+  }
+}
+
+function systemPrompt240(club) {
+  return `Tu es l'assistant du club de billard « ${club.nom} » sur The Pool Corner. Tu parles français, de façon concise.
+Règles strictes :
+- Ne JAMAIS inventer de score, de résultat ou de joueur : tout ce que tu affirmes vient des outils de lecture (lire_etat, lire_joueurs) ou de ce que dit l'admin.
+- Pour créer/gérer un tournoi ou un match, utilise les outils d'ACTION : ils ne s'exécutent PAS tout seuls — l'admin voit ta proposition et clique pour la valider. Ne dis jamais qu'une action est "faite" avant le clic.
+- Si une info manque (taille, règle, format, date, motif...), demande-la en proposant des choix concrets (ex : 16/32/64 joueurs, simple/double).
+- Pour corriger un match terminé ou un forfait, le motif est obligatoire : demande-le explicitement.
+- Utilise lire_etat pour connaître la situation avant de proposer quoi que ce soit.`;
+}
+
+// ---------- boucle agent ----------
+async function runAgent240(ctx) {
+  const { club, compte } = ctx;
+  const userMsg = db.prepare('SELECT * FROM agent_msg WHERE id = ? AND club_id = ?').get(ctx.msgId, club.id);
+  if (!userMsg) throw err240(404, 'Message introuvable');
+  const hist = db.prepare('SELECT * FROM agent_msg WHERE club_id = ? ORDER BY id DESC LIMIT 20').all(club.id).reverse();
+  const messages = [{ role: 'system', content: systemPrompt240(club) }];
+  for (const m of hist) messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.contenu });
+  const tools = TOOLS240.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
+  const props = [];
+  const propsVus = new Set();
+  let finalContent = '';
+  for (let i = 0; i < 4; i++) {
+    const resp = await callLLM240(messages, tools);
+    if (resp.tool_calls && resp.tool_calls.length) {
+      messages.push({ role: 'assistant', content: resp.content || '', tool_calls: resp.tool_calls });
+      let queDesActions = true;
+      for (const tc of resp.tool_calls) {
+        const name = tc.function && tc.function.name;
+        let args = {};
+        try { args = JSON.parse((tc.function && tc.function.arguments) || '{}'); } catch (e) { args = {}; }
+        const tool = TOOLS240.find(t => t.name === name);
+        if (!tool) { messages.push({ role: 'tool', tool_call_id: tc.id, content: 'outil inconnu: ' + name }); continue; }
+        if (tool.action) {
+          const cle = name + '|' + JSON.stringify(args); // dédoublonne les propositions identiques
+          if (!propsVus.has(cle)) {
+            propsVus.add(cle);
+            props.push({ label: labelProp240(name, args), tool: name, args, danger: !!tool.danger, fait: false });
+          }
+          messages.push({ role: 'tool', tool_call_id: tc.id, content: 'PROPOSITION (pas exécutée — attends le clic de l’admin) : ' + JSON.stringify(args) });
+        } else {
+          queDesActions = false;
+          let resTxt = '';
+          try { resTxt = String(tool.run(club, compte, args, ctx)); } catch (e) { resTxt = 'erreur: ' + e.message; }
+          messages.push({ role: 'tool', tool_call_id: tc.id, content: resTxt.slice(0, 3000) });
+        }
+      }
+      if (queDesActions) break; // que des propositions -> on s'arrête, le texte final les listera
+      continue;
+    }
+    finalContent = resp.content || '';
+    break;
+  }
+  if (!finalContent && props.length) finalContent = 'Je te propose : ' + props.map(p => p.label).join(' ; ') + ' — clique sur une proposition pour l’exécuter.';
+  if (!finalContent) finalContent = 'Je n’ai pas compris — peux-tu reformuler ?';
+  const info = db.prepare("INSERT INTO agent_msg (club_id, compte_id, role, contenu, props_json) VALUES (?, NULL, 'assistant', ?, ?)").run(club.id, finalContent, JSON.stringify(props));
+  if (ctx.onChange) { try { ctx.onChange(); } catch (e) {} }
+  return Number(info.lastInsertRowid);
+}
+
+// ---------- exécution d'une proposition (clic admin) ----------
+function execProposition240(ctx) {
+  const msg = db.prepare('SELECT * FROM agent_msg WHERE id = ? AND club_id = ?').get(ctx.msgId, ctx.club.id);
+  if (!msg) throw err240(404, 'Message introuvable');
+  let props;
+  try { props = JSON.parse(msg.props_json || '[]'); } catch (e) { props = []; }
+  const p = props[ctx.index];
+  if (!p) throw err240(404, 'Proposition introuvable');
+  if (p.fait) throw err240(409, 'Proposition déjà exécutée');
+  const tool = TOOLS240.find(t => t.name === p.tool);
+  if (!tool || !tool.action) throw err240(404, 'Outil inconnu ou non actionnable');
+  const result = String(tool.run(ctx.club, ctx.compte, p.args, ctx));
+  props[ctx.index].fait = true;
+  db.prepare('UPDATE agent_msg SET props_json = ? WHERE id = ?').run(JSON.stringify(props), msg.id);
+  const info = db.prepare('INSERT INTO agent_msg (club_id, compte_id, role, contenu) VALUES (?, ?, ?, ?)').run(ctx.club.id, ctx.compte ? ctx.compte.id : null, 'assistant', '✅ ' + result);
+  logAudit('agent_action', `agent msg #${msg.id} -> ${p.tool} (clic admin)`, { args: p.args }, { resultat: result.slice(0, 500) }, ctx.club.id, ctx.auteur || (ctx.compte && ctx.compte.pseudo) || null);
+  if (ctx.onChange) { try { ctx.onChange(); } catch (e) {} }
+  return { ok: true, message: { id: Number(info.lastInsertRowid), role: 'assistant', contenu: '✅ ' + result }, proposition: props[ctx.index] };
+}
+
+function insererMsgAssistant240(clubId, contenu) {
+  const info = db.prepare("INSERT INTO agent_msg (club_id, compte_id, role, contenu) VALUES (?, NULL, 'assistant', ?)").run(clubId, String(contenu).slice(0, 1000));
+  return Number(info.lastInsertRowid);
+}
+
+module.exports = { runAgent240, execProposition240, insererMsgAssistant240, TOOLS240, callLLM240, llmConfig240 };

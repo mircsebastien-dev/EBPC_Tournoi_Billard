@@ -910,4 +910,16 @@ function reloadAnnuaire237() { // 238: recharge l'annuaire importé depuis src/a
   return insererAnnuaire237(lireAnnuaireJson237());
 }
 
+// ---------- 240. Agent LLM du club : historique des messages (user = compte, assistant = agent) ----------
+db.exec(`CREATE TABLE IF NOT EXISTS agent_msg (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES club(id) ON DELETE CASCADE,
+  compte_id INTEGER REFERENCES compte(id) ON DELETE SET NULL,
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','assistant')),
+  contenu TEXT NOT NULL DEFAULT '',
+  props_json TEXT NOT NULL DEFAULT '[]', -- propositions cliquables de l'agent [{label, tool, args, danger, fait}]
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_agent_msg_club ON agent_msg(club_id, id)');
+
 module.exports = { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, QUOTAS_DEFAUT_37, seedAnnuaire237, reloadAnnuaire237 };

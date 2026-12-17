@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs'); // 115: lecture des pages .html pour injecter les <link> splash dans le <head> initial
 const crypto = require('crypto');
 const { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, reloadAnnuaire237 } = require('./db');
+const agent240 = require('./agent');
 const bracket = require('./bracket');
 const M = require('./matchs');
 const comptes = require('./comptes');
@@ -2546,6 +2547,55 @@ app.post('/api/admin/signalement/:id/traiter', requireAdmin, (req, res) => {
   if (s.auteur_compte_id && statut205 !== 'ouvert') { try { push.notifierSignalementTraite205(s.auteur_compte_id, s.tournoi_id, statut205, s.motif, req.club.id).catch(() => {}); } catch {} }
   majEtBroadcast();
   res.json({ ok: true, statut: statut205 });
+});
+
+// ---------- 240. Agent LLM du club (chatbot admin) : messages scopés au club, compte requis ; actions = propositions cliquables exécutées après clic admin ----------
+function agentPeutAgir240(req) { // action agent = session admin (club d'origine ou super_admin) OU rôle club OU PIN valide (club/global)
+  if (estAdminSession(req) && (req.compte.role === 'super_admin' || !req.club || req.compte.club_id === req.club.id)) return true;
+  if (roleClubSession(req)) return true;
+  return verifierPinAdmin(req, req.headers['x-admin-pin'] || (req.body && req.body.pin)).ok;
+}
+const agentRate240 = new Map(); // compteId -> [timestamps] (10 messages / 10 min)
+app.post('/api/agent/message', (req, res) => {
+  if (!req.compte) return res.status(401).json({ error: 'Compte requis pour parler à l’agent' });
+  const maintenant = Date.now();
+  const file = (agentRate240.get(req.compte.id) || []).filter(ts => maintenant - ts < 10 * 60 * 1000);
+  if (file.length >= 10) return res.status(429).json({ error: 'Trop de messages à l’agent, réessaie dans 10 min' });
+  file.push(maintenant);
+  agentRate240.set(req.compte.id, file);
+  if (agentRate240.size > 5000) agentRate240.clear();
+  const contenu = String((req.body && req.body.contenu) || '').trim().slice(0, 1000);
+  if (!contenu) return res.status(400).json({ error: 'Message vide' });
+  const info = db.prepare('INSERT INTO agent_msg (club_id, compte_id, role, contenu) VALUES (?, ?, ?, ?)').run(req.club.id, req.compte.id, 'user', contenu);
+  const msgId = Number(info.lastInsertRowid);
+  res.status(202).json({ ok: true, id: msgId });
+  agent240.runAgent240({ club: req.club, compte: req.compte, msgId, onChange: majEtBroadcast }).catch((e) => {
+    console.error('[AGENT]', e.message);
+    agent240.insererMsgAssistant240(req.club.id, '⚠ Agent indisponible : ' + (e.message || 'erreur'));
+    majEtBroadcast();
+  });
+});
+app.get('/api/agent/messages', (req, res) => {
+  if (!req.compte) return res.status(401).json({ error: 'Compte requis' });
+  const since = Number(req.query.since) || 0;
+  const rows = db.prepare(`SELECT m.*, c.pseudo AS auteur_pseudo FROM agent_msg m LEFT JOIN compte c ON c.id = m.compte_id
+    WHERE m.club_id = ? AND m.id > ? ORDER BY m.id LIMIT 100`).all(req.club.id, since);
+  res.json({ messages: rows.map(r => ({
+    id: r.id, role: r.role, contenu: r.contenu,
+    props: (() => { try { return JSON.parse(r.props_json || '[]'); } catch (e) { return []; } })(),
+    auteur: r.role === 'assistant' ? '🤖 Assistant' : (r.auteur_pseudo || 'compte #' + r.compte_id),
+    created_at: r.created_at,
+  })) });
+});
+app.post('/api/agent/exec', (req, res) => { // exécute UNE proposition cliquée — admin du club requis, audité, la prop passe à fait=true
+  if (!req.compte) return res.status(401).json({ error: 'Compte requis' });
+  if (!agentPeutAgir240(req)) return res.status(403).json({ error: 'Admin du club requis pour exécuter une action de l’agent' });
+  try {
+    const out = agent240.execProposition240({ club: req.club, compte: req.compte, msgId: Number(req.body.msg_id), index: Number(req.body.index), auteur: auteurAdmin(req), onChange: majEtBroadcast });
+    res.json(out);
+  } catch (e) {
+    res.status(e.status || 500).json({ error: e.message || 'Erreur agent' });
+  }
 });
 
 // 206 (ROADMAP 35). Chat live du tournoi, visible par tous (SSE via etat.chat_msgs) — anti-flood 10/10 min/IP + bannissements temporaires

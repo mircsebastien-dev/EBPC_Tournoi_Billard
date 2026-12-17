@@ -94,7 +94,8 @@ Pages :
 | `/classement.html` | Classement saison du club + ELO all-time de la plateforme |
 | `/mes-matchs.html` | Tes matchs (compte) |
 | `/defis.html` | Page « ⚔️ Défis » (plateforme) : rechercher un joueur à défier, accepter/refuser, lancer le match, historique |
-| `/annuaire.html` | Annuaire des salles de billard (plateforme, source billard-passion.fr) : recherche texte, géoloc « autour de moi », filtres discipline (blackball/américain/snooker/carambole) + flags FFB / salle commerciale, salles vivantes uniquement, lien Google Maps |
+| `/agent.html` | 🤖 Assistant du club (agent LLM) : chat avec propositions d'actions cliquables (créer un tournoi, tirage, lancer/corriger/rouvrir un match…), exécutées après validation admin et auditées |
+| `/annuaire.html` | Annuaire des salles de billard (plateforme) : recherche texte, géoloc « autour de moi », filtres discipline (blackball/américain/snooker/carambole) + flags FFB / salle commerciale, salles vivantes uniquement, lien Google Maps |
 | `/leclub.html` | Page publique du club (bannière, présentation, actus, calendrier) |
 | `/clubs.html` | Gestion des clubs (super-admin) |
 | `/embed.html#…` | Overlays embarquables OBS/Wirecast (`#live`, `#next`, `#bracket`, `#scoreboard`, `#flash`) |
