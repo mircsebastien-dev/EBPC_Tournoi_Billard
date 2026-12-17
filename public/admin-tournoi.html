@@ -52,7 +52,7 @@ function render() {
   main.innerHTML = '';
   if (agentMonte242) { agentMonte242.detruire(); agentMonte242 = null; } // 242: le panneau est re-monté proprement à chaque rendu SSE
   if (!adminPin && !adminCompte) { renderAdminLogin(main); return; }
-  main.append(el('div', { style: 'display:flex;justify-content:flex-end' }, el('button', { class: 'secondary', id: 'btn-agent-242', onclick: basculerAgent242 }, '🤖 ' + t('Assistant')))); // 242: agent LLM dans la table de marque
+  main.append(el('div', { style: 'display:flex;justify-content:flex-end' }, el('button', { class: 'secondary', id: 'btn-agent-242', onclick: basculerAgent242 }, '🤖 ' + globalThis.t('Assistant')))); // 242: agent LLM dans la table de marque ; 243: globalThis.t — un appel t() avant le « const t = adminTournoiActif(); » de render() lève ReferenceError (TDZ) -> page vide
   const t = adminTournoiActif();
   // 128: ?creer=1 (bouton « Nouveau tournoi » de la home table de marque) -> modale de création directe
   if (!window.__creer128 && new URLSearchParams(location.search).get('creer') === '1') { window.__creer128 = true; if (t) ouvrirCreation19c(t); else renderCreer(t); return; }

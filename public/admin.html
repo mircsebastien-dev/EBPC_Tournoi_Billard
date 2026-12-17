@@ -55,6 +55,7 @@ function render() {
     el('h2', {}, '📌 Accès rapide'),
     el('div', { class: 'row' },
       el('a', { href: '/admin-tournoi.html' }, el('button', {}, tn ? `Gérer le tournoi « ${tn.tournoi.nom} »` : 'Configurer / gérer le tournoi')),
+      el('a', { href: '/agent.html' }, el('button', { class: 'secondary' }, '🤖 ' + t('Assistant'))), // 243: raccourci agent LLM sur la page admin
       el('a', { href: '/admin-historique.html' }, el('button', { class: 'secondary' }, ['Historique', ` (${adminState.historique.length})`])),
       el('a', { href: '/admin-journal.html' }, el('button', { class: 'secondary' }, 'Journal d\'audit')),
       el('a', { href: '/admin-comptes.html' }, el('button', { class: 'secondary' }, 'Comptes joueurs')),

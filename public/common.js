@@ -4924,7 +4924,7 @@ function nav(active) {
       ['/classement.html', 'classement', 'Classement saison'], // 26a: points cumulés des tournois terminés du club
       ['/historique.html', 'hist', 'Historique'],
       ['/leclub.html', 'club', 'Le club'], // 17n: page publique du club (bannière, présentation, contact)
-      ['/agent.html', 'agent', '🤖 ' + t('Assistant')], // 240: agent LLM du club
+      // 243: le raccourci agent n'est plus dans le burger — bouton /agent.html sur la page admin (admin.html) + panneau dans la table de marque
     ]), // 100: « Table de marque » retiré de la liste statique (publique) -> ajouté conditionnellement ci-dessous, compte admin requis
     ['/aide.html', 'aide', 'Aide'],
     ['/confidentialite.html', '', 'Confidentialité'],
