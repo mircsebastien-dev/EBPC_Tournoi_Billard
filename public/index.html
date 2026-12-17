@@ -655,7 +655,29 @@ async function initHub20a() {
       }
       resGeo165.append(carte165);
     }
+    // 238: l'annuaire des salles externes est fusionné dans la même recherche géo (triées par distance)
+    if (pos165) {
+      const rayon238 = rayon165;
+      api('/api/annuaire?lat=' + pos165.lat + '&lon=' + pos165.lon + '&rayon=' + rayon238 + '&limit=20' + (filtreNom179 ? '&q=' + encodeURIComponent(filtreNom179) : '')).then((r238) => {
+        const salles238 = (r238 && r238.clubs) || [];
+        if (!salles238.length) return;
+        resGeo165.append(el('p', { class: 'muted small', style: 'margin-top:10px;font-weight:700' }, '🗺️ ' + t('Salles externes')));
+        for (const s of salles238) resGeo165.append(ligneSalle238(s));
+      }).catch(() => {});
+    }
   };
+  // 238: une ligne de salle externe (annuaire) dans les résultats du hub — lien Google Maps, badges flags, distance
+  function ligneSalle238(s) {
+    const flags = [];
+    if (s.ffb) flags.push(el('span', { class: 'badge' }, '🏛️ ' + t('Club FFB')));
+    if (s.salle_commerciale) flags.push(el('span', { class: 'badge' }, '🏢 ' + t('Salle commerciale')));
+    return el('a', { href: s.maps, target: '_blank', rel: 'noopener', style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 2px;text-decoration:none;color:inherit' },
+      el('span', { class: 'badge muted' }, '🗺️'),
+      s.distance_km != null ? el('span', { class: 'badge', style: 'font-weight:800' }, Math.round(s.distance_km) + ' km') : null,
+      el('b', {}, s.nom),
+      ...flags,
+      el('span', { class: 'muted small' }, [s.adresse, (s.cp + ' ' + s.ville).trim()].filter(Boolean).join(' · ')));
+  }
 
   const btnLoc165 = el('button', { class: 'secondary', onclick: () => {
     if (!navigator.geolocation) { resGeo165.innerHTML = ''; resGeo165.append(el('p', { class: 'muted' }, t('Géolocalisation indisponible sur ce navigateur.'))); return; }
@@ -693,6 +715,13 @@ async function initHub20a() {
         el('span', { class: 'muted small' }, c.adresse || ''));
       resRech214.append(lig214);
     }
+    // 238: autocomplétion aussi sur l'annuaire des salles externes
+    api('/api/annuaire?q=' + encodeURIComponent(q214) + (pos165 ? '&lat=' + pos165.lat + '&lon=' + pos165.lon + '&rayon=' + (Number(selRayon165.value) || 50) : '') + '&limit=8').then((r238b) => {
+      const ss = (r238b && r238b.clubs) || [];
+      if (!ss.length) return;
+      resRech214.append(el('p', { class: 'muted small', style: 'margin:6px 0 0;font-weight:700' }, '🗺️ ' + t('Salles externes')));
+      for (const s of ss) resRech214.append(ligneSalle238(s));
+    }).catch(() => {});
   } });
   pGeo165.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px' }, el('span', { class: 'muted' }, '🔍'), inpRech214));
   pGeo165.append(resRech214);
@@ -702,7 +731,7 @@ async function initHub20a() {
   const totalAnn237 = (await api('/api/plateforme')).annuaire_total;
   main.append(el('div', { class: 'panel', style: 'text-align:center' },
     el('a', { href: '/annuaire.html', style: 'font-weight:800' }, '🗺️ ' + t('Annuaire des salles de billard')) ,
-    el('p', { class: 'muted small', style: 'margin:6px 0 0' }, totalAnn237 ? t('{n} salles trouvées').replace('{n}', String(totalAnn237)) + ' — ' + t('Source : billard-passion.fr — annuaire public incluant les salles non affiliées FFB ; une salle peut avoir fermé, vérifie avant de te déplacer.') : t('Source : billard-passion.fr — annuaire public incluant les salles non affiliées FFB ; une salle peut avoir fermé, vérifie avant de te déplacer.'))));
+    el('p', { class: 'muted small', style: 'margin:6px 0 0' }, totalAnn237 ? t('{n} salles trouvées').replace('{n}', String(totalAnn237)) : '')));
   renderCalendrier172();
   renderFavoris172();
   renderClubs179();

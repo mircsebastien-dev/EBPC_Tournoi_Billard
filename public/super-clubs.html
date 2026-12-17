@@ -306,6 +306,91 @@ function render(clubs) {
     el('div', { class: 'hero-title' }, `${clubs.length} club(s)`),
     clubs.length === 0 ? el('p', { class: 'muted' }, 'Aucun club.') : table));
   main.append(panelPersonnalisation(clubs));
+  main.append(panelAnnuaire238());
+}
+
+// 238: gestion super-admin de l'annuaire des salles (ajout géocodé auto, suppression confirmée, refresh de l'import)
+function panelAnnuaire238() {
+  const p = el('div', { class: 'panel', style: 'margin-top:12px', id: 'panel-annuaire-238' });
+  p.append(el('h2', {}, '🗺️ ' + t('Annuaire des salles (ajout / suppression)')));
+  const res238 = el('div', {});
+  const inpQ238 = el('input', { placeholder: t('Rechercher une salle (nom, ville, CP)…'), maxlength: 80, style: 'max-width:240px', oninput: () => chargerSalles238() });
+  const btnRefresh238 = el('button', { class: 'secondary', onclick: async () => {
+    try { const r = await adminApi('/api/super/annuaire/refresh', { method: 'POST', body: '{}' }); alert(t("Recharger l'annuaire importé") + ' : ' + r.lignes + ' lignes'); chargerSalles238(); }
+    catch (e) { alert(e.message); }
+  } }, '🔄 ' + t("Recharger l'annuaire importé"));
+  p.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px' }, inpQ238, btnRefresh238));
+  // formulaire d'ajout
+  const nomA = el('input', { placeholder: t('Nom du club'), maxlength: 120, style: 'width:200px' });
+  const adrA = el('input', { placeholder: t('Adresse'), maxlength: 200, style: 'width:240px' });
+  const vilA = el('input', { placeholder: t('Ville'), maxlength: 80, style: 'width:140px' });
+  const cpA = el('input', { placeholder: 'CP', maxlength: 10, style: 'width:80px' });
+  const telA = el('input', { placeholder: t('Téléphone'), maxlength: 30, style: 'width:130px' });
+  const mailA = el('input', { placeholder: 'Email', maxlength: 120, style: 'width:180px' });
+  const typeA = el('input', { placeholder: t('Type de lieu (bar, bowling…)'), maxlength: 120, style: 'width:180px' });
+  const cbFfb = el('input', { type: 'checkbox', id: 'ann-ffb-238' });
+  const cbCom = el('input', { type: 'checkbox', id: 'ann-com-238' });
+  const dBlack = el('input', { type: 'number', min: 0, max: 99, value: '0', style: 'width:56px', title: 'Blackball' });
+  const dAm = el('input', { type: 'number', min: 0, max: 99, value: '0', style: 'width:56px', title: t('Billard américain') });
+  const dSn = el('input', { type: 'number', min: 0, max: 99, value: '0', style: 'width:56px', title: 'Snooker' });
+  const dCa = el('input', { type: 'number', min: 0, max: 99, value: '0', style: 'width:56px', title: t('Carambole (billard français)') });
+  const latA = el('input', { placeholder: 'lat', maxlength: 12, style: 'width:90px' });
+  const lonA = el('input', { placeholder: 'lon', maxlength: 12, style: 'width:90px' });
+  const btnAjout = el('button', { onclick: async () => {
+    const body = {
+      nom: nomA.value.trim(), adresse: adrA.value.trim(), ville: vilA.value.trim(), cp: cpA.value.trim(),
+      tel: telA.value.trim(), email: mailA.value.trim(), type_lieu: typeA.value.trim(),
+      ffb: cbFfb.checked, salle_commerciale: cbCom.checked,
+      disciplines: { blackball: Number(dBlack.value) || 0, americain: Number(dAm.value) || 0, snooker: Number(dSn.value) || 0, carambole: Number(dCa.value) || 0, autres: 0 },
+    };
+    if (latA.value.trim()) body.lat = Number(latA.value);
+    if (lonA.value.trim()) body.lon = Number(lonA.value);
+    btnAjout.disabled = true;
+    try {
+      await adminApi('/api/super/annuaire', { method: 'POST', body: JSON.stringify(body) });
+      alert(t('Salle ajoutée'));
+      nomA.value = adrA.value = vilA.value = cpA.value = telA.value = mailA.value = typeA.value = latA.value = lonA.value = '';
+      chargerSalles238();
+    } catch (e) { alert(e.message); }
+    finally { btnAjout.disabled = false; }
+  } }, '➕ ' + t('Ajouter une salle'));
+  p.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px' }, nomA, adrA, vilA, cpA, telA, mailA, typeA));
+  p.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px' },
+    el('label', { class: 'small', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' }, cbFfb, '🏛️ ' + t('Club FFB')),
+    el('label', { class: 'small', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' }, cbCom, '🏢 ' + t('Salle commerciale')),
+    el('span', { class: 'muted small' }, '🎱 Blackball'), dBlack, el('span', { class: 'muted small' }, t('Billard américain')), dAm, el('span', { class: 'muted small' }, 'Snooker'), dSn, el('span', { class: 'muted small' }, t('Carambole (billard français)')), dCa,
+    latA, lonA, btnAjout));
+  p.append(res238);
+  async function chargerSalles238() {
+    res238.innerHTML = '';
+    let data = null;
+    try { data = await adminApi('/api/super/annuaire' + (inpQ238.value.trim() ? '?q=' + encodeURIComponent(inpQ238.value.trim()) : '')); }
+    catch (e) { res238.append(el('p', { class: 'muted' }, e.message)); return; }
+    res238.append(el('p', { class: 'muted small' }, (data.vivants || 0) + ' / ' + (data.total || 0)));
+    for (const s of (data.salles || [])) {
+      const flags = [];
+      if (s.ffb) flags.push(el('span', { class: 'badge' }, '🏛️ FFB'));
+      if (s.salle_commerciale) flags.push(el('span', { class: 'badge' }, '🏢'));
+      if (s.source === 'manuel') flags.push(el('span', { class: 'badge' }, '✏️ manuel'));
+      if (!s.actif) flags.push(el('span', { class: 'badge muted' }, 'fermée'));
+      const discs = Object.entries(s.disciplines || {}).filter((kv) => kv[1] > 0).map((kv) => kv[0] + ' ×' + kv[1]).join(' · ');
+      res238.append(el('div', { style: 'border-top:1px solid var(--line);padding:8px 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center' },
+        el('b', {}, s.nom),
+        ...flags,
+        el('span', { class: 'muted small' }, [s.adresse, (s.cp + ' ' + s.ville).trim()].filter(Boolean).join(' · ') + (discs ? ' · 🎱 ' + discs : '')),
+        el('button', { class: 'danger', style: 'padding:2px 8px;font-size:12px;margin-left:auto', onclick: async () => {
+          if (!confirmer(t('Supprimer cette salle ?') + ' — ' + s.nom)) return;
+          try {
+            await adminApi('/api/super/annuaire/' + s.id, { method: 'DELETE', body: JSON.stringify({ confirm_pin: (typeof adminPin !== 'undefined' && adminPin) || '' }) });
+            alert(t('Salle supprimée'));
+            chargerSalles238();
+          } catch (e) { alert(e.message); }
+        } }, '🗑')));
+    }
+    if (!(data.salles || []).length) res238.append(el('p', { class: 'muted small' }, t('Aucune salle trouvée')));
+  }
+  chargerSalles238();
+  return p;
 }
 
 async function init() {

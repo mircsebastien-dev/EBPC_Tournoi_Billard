@@ -883,10 +883,7 @@ function lireAnnuaireJson237() {
     return (data && Array.isArray(data.clubs)) ? data.clubs : [];
   } catch (e) { return []; }
 }
-function seedAnnuaire237() { // seed au boot UNIQUEMENT si la table est vide (ne jamais écraser un refresh manuel)
-  const nb = db.prepare('SELECT COUNT(*) c FROM club_externe').get().c;
-  if (nb > 0) return 0;
-  const rows = lireAnnuaireJson237();
+function insererAnnuaire237(rows) {
   if (!rows.length) return 0;
   const ins = db.prepare('INSERT INTO club_externe (nom, adresse, ville, cp, departement, region, tel, email, lat, lon, ffb, salle_commerciale, type_lieu, disciplines_json, actif, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
   const tx = db.transaction((rs) => {
@@ -902,10 +899,15 @@ function seedAnnuaire237() { // seed au boot UNIQUEMENT si la table est vide (ne
   tx(rows);
   return rows.length;
 }
+function seedAnnuaire237() { // seed au boot UNIQUEMENT si la table est vide (ne jamais écraser un refresh manuel)
+  const nb = db.prepare('SELECT COUNT(*) c FROM club_externe').get().c;
+  if (nb > 0) return 0;
+  return insererAnnuaire237(lireAnnuaireJson237());
+}
 seedAnnuaire237();
-function reloadAnnuaire237() { // recharge depuis data/annuaire.json (console super-admin, POST /api/super/annuaire/refresh)
-  db.prepare('DELETE FROM club_externe').run();
-  return seedAnnuaire237();
+function reloadAnnuaire237() { // 238: recharge l'annuaire importé depuis src/annuaire.json — PRÉSERVE les salles ajoutées à la main (source='manuel')
+  db.prepare("DELETE FROM club_externe WHERE source = 'billard-passion.fr'").run();
+  return insererAnnuaire237(lireAnnuaireJson237());
 }
 
 module.exports = { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, QUOTAS_DEFAUT_37, seedAnnuaire237, reloadAnnuaire237 };
