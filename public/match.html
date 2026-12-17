@@ -126,6 +126,20 @@ function render() {
     !moi && m.etat !== 'termine' ? el('p', { class: 'muted small', style: 'text-align:center' }, 'Consultation seule — tu ne joues pas ce match.') : null);
   main.append(carte);
   if (REF199) main.append(panneauArbitre199(m)); // 199: panneau arbitre si ?ref= présent
+  // 234 (ROADMAP 156): stats du match (depuis match_event) quand terminé/forfait
+  if (m.etat === 'termine' || m.etat === 'forfait') {
+    api(`/api/match/${m.id}/stats`, { pin: null }).then((r234) => {
+      if (r234.status !== 200 || !r234.data) return;
+      const s234 = r234.data;
+      main.append(el('div', { class: 'panel', id: 'panel-stats-match-234', style: 'margin-top:12px' },
+        el('h3', {}, '📊 ' + t('Stats du match')),
+        ...s234.parJoueur.map(p => {
+          const j234 = (m.joueur1 && m.joueur1.id === p.joueur_id) ? m.joueur1 : m.joueur2;
+          return el('p', { class: 'muted small', style: 'margin:2px 0' }, (j234 ? j234.pseudo : '#' + p.joueur_id) + ' — ' + p.points + ' pts · 🎯 ' + p.runouts + ' run-outs (' + p.runouts_casse + ' casse / ' + p.runouts_reprise + ' reprise) · ' + t('Série max') + ' ' + p.serie_max);
+        }),
+        s234.tps_moyen_s != null ? el('p', { class: 'muted small', style: 'margin:6px 0 0' }, '⏱ ' + t('Temps moyen entre points') + ' : ' + fmtDuree(s234.tps_moyen_s)) : null));
+    }).catch(() => {});
+  }
 }
 
 function pseudoDe(targetId) {

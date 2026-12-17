@@ -1142,6 +1142,55 @@ app.get('/api/tournois/:id', (req, res) => {
   res.json({ tournoi: v });
 });
 
+// 234 (ROADMAP 156): stats du club — agrégats sur match/tournoi/joueur (données déjà publiques ailleurs)
+app.get('/api/club/stats', (req, res) => {
+  const clubId = req.club.id;
+  const resume = db.prepare(`SELECT COUNT(*) matchs,
+    SUM(CASE WHEN etat IN ('termine','forfait') THEN 1 ELSE 0 END) termines,
+    SUM(CASE WHEN etat = 'forfait' THEN 1 ELSE 0 END) forfaits,
+    COUNT(DISTINCT table_id) tables_utilisees
+    FROM match WHERE tournoi_id IN (SELECT id FROM tournoi WHERE club_id = ?)`).get(clubId) || {};
+  // durée moyenne d'un match terminé = dernier match_event - started_at (pas de colonne duree_s en base)
+  const durees234 = db.prepare(`SELECT m.started_at s, (SELECT MAX(created_at) FROM match_event e WHERE e.match_id = m.id) fin FROM match m
+    WHERE m.tournoi_id IN (SELECT id FROM tournoi WHERE club_id = ?) AND m.started_at IS NOT NULL AND m.etat IN ('termine','forfait')`).all(clubId);
+  resume.duree_moy = durees234.length ? Math.round(durees234.reduce((a, r) => a + Math.max(0, (Date.parse(String(r.fin).replace(' ', 'T') + 'Z') - Date.parse(String(r.s).replace(' ', 'T') + 'Z')) / 1000), 0) / durees234.length) : null;
+  const parJour = db.prepare(`SELECT substr(started_at, 1, 10) jour, COUNT(*) n FROM match
+    WHERE tournoi_id IN (SELECT id FROM tournoi WHERE club_id = ?) AND started_at IS NOT NULL AND started_at >= datetime('now', '-30 days')
+    GROUP BY jour ORDER BY jour`).all(clubId);
+  const parTable = db.prepare(`SELECT table_id, COUNT(*) n FROM match
+    WHERE tournoi_id IN (SELECT id FROM tournoi WHERE club_id = ?) AND table_id IS NOT NULL
+    GROUP BY table_id ORDER BY n DESC, table_id LIMIT 8`).all(clubId);
+  const topJoueur = db.prepare(`SELECT j.pseudo, COUNT(DISTINCT m.id) n FROM match m JOIN joueur j ON (j.id = m.joueur1_id OR j.id = m.joueur2_id)
+    WHERE m.tournoi_id IN (SELECT id FROM tournoi WHERE club_id = ?) AND m.etat IN ('termine','forfait') AND m.joueur1_id IS NOT NULL AND m.joueur2_id IS NOT NULL
+    GROUP BY LOWER(j.pseudo) ORDER BY n DESC, j.pseudo LIMIT 1`).get(clubId) || null;
+  const totaux = db.prepare(`SELECT (SELECT COUNT(*) FROM tournoi WHERE club_id = ?) tournois,
+    (SELECT COUNT(DISTINCT LOWER(pseudo)) FROM joueur j JOIN tournoi t ON t.id = j.tournoi_id WHERE t.club_id = ?) joueurs`).get(clubId, clubId);
+  res.json({ resume, parJour, parTable, topJoueur, tournois: totaux.tournois || 0, joueurs: totaux.joueurs || 0 });
+});
+
+// 234 (ROADMAP 156): stats détaillées d'un match, calculées depuis match_event (immuable)
+app.get('/api/match/:id/stats', (req, res) => {
+  const m = db.prepare('SELECT id, etat, score1, score2, manches FROM match WHERE id = ?').get(Number(req.params.id));
+  if (!m) return res.status(404).json({ error: 'Match introuvable' });
+  const evs = db.prepare('SELECT joueur_id, type, detail, created_at FROM match_event WHERE match_id = ? ORDER BY id').all(m.id);
+  const parJoueur = {};
+  for (const e of evs) {
+    if (!e.joueur_id) continue;
+    const p = parJoueur[e.joueur_id] || (parJoueur[e.joueur_id] = { joueur_id: e.joueur_id, points: 0, runouts: 0, runouts_casse: 0, runouts_reprise: 0, serie: 0, serie_max: 0 });
+    if (e.type === 'manche' || e.type === 'runout') {
+      p.points++;
+      if (e.type === 'runout') { p.runouts++; let kind = ''; try { kind = JSON.parse(e.detail || '{}').kind || ''; } catch {} if (kind === 'casse') p.runouts_casse++; else p.runouts_reprise++; }
+      p.serie++; if (p.serie > p.serie_max) p.serie_max = p.serie;
+    } else p.serie = 0; // correction/forfait/bye/tirage/bande -> la série repart à zéro
+  }
+  const pts = evs.filter(e => (e.type === 'manche' || e.type === 'runout') && e.created_at).map(e => Date.parse(e.created_at.replace(' ', 'T') + 'Z'));
+  const deltas = [];
+  for (let i = 1; i < pts.length; i++) if (pts[i] > pts[i - 1]) deltas.push((pts[i] - pts[i - 1]) / 1000);
+  const tpsMoyen = deltas.length ? Math.round(deltas.reduce((a, b) => a + b, 0) / deltas.length) : null;
+  res.json({ match_id: m.id, etat: m.etat, score: [m.score1, m.score2], manches: m.manches, parJoueur: Object.values(parJoueur), nb_events: evs.length, tps_moyen_s: tpsMoyen });
+});
+
+
 app.get('/api/stats-joueurs', (req, res) => {
   const rows = db.prepare(`
     SELECT MIN(j.id) id, j.pseudo,
