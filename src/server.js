@@ -3460,6 +3460,49 @@ app.delete('/api/super/annuaire/:id', requireSuperZone, requireConfirmGlobal, (r
   logAuditReq(req, 'annuaire_suppression', 'club_externe #' + row.id + ' — ' + row.nom, { nom: row.nom, ville: row.ville, source: row.source }, null);
   res.json({ ok: true });
 });
+app.put('/api/super/annuaire/:id', requireSuperZone, async (req, res) => { // 239: édition d'une salle — re-géocode si l'adresse a changé et qu'aucun lat/lon n'est fourni ; actif=0 la rend invisible publiquement
+  const row = db.prepare('SELECT * FROM club_externe WHERE id = ?').get(Number(req.params.id));
+  if (!row) return res.status(404).json({ error: 'Salle introuvable' });
+  const b = req.body || {};
+  const pick = (v, def, max) => String(v != null ? v : def).trim().slice(0, max);
+  const nom = pick(b.nom, row.nom, 120);
+  const adresse = pick(b.adresse, row.adresse, 200);
+  const ville = pick(b.ville, row.ville, 80);
+  const cp = pick(b.cp, row.cp, 10);
+  if (!nom || !adresse || !ville) return res.status(400).json({ error: 'nom, adresse et ville requis' });
+  const departement = pick(b.departement, row.departement, 60);
+  const region = pick(b.region, row.region, 60);
+  const tel = pick(b.tel, row.tel, 30);
+  const email = pick(b.email, row.email, 120);
+  const typeLieu = pick(b.type_lieu, row.type_lieu, 120);
+  const ffb = b.ffb != null ? (b.ffb ? 1 : 0) : row.ffb;
+  const com = b.salle_commerciale != null ? (b.salle_commerciale ? 1 : 0) : row.salle_commerciale;
+  const actif = b.actif != null ? (b.actif ? 1 : 0) : row.actif; // 239: actif=0 -> plus servie par /api/annuaire (salles vivantes uniquement)
+  let disc;
+  if (b.disciplines != null) {
+    disc = {};
+    for (const k of ['blackball', 'americain', 'snooker', 'carambole', 'autres']) {
+      const v = Math.floor(Number(b.disciplines[k]) || 0);
+      disc[k] = Math.max(0, Math.min(99, v));
+    }
+  } else { try { disc = JSON.parse(row.disciplines_json || '{}'); } catch (e) { disc = {}; } }
+  let lat, lon;
+  const adresseChangee = adresse.toLowerCase() !== String(row.adresse).toLowerCase() || ville.toLowerCase() !== String(row.ville).toLowerCase() || cp !== row.cp;
+  if (b.lat !== undefined || b.lon !== undefined) { // lat/lon fournis (ou vidés -> null)
+    lat = b.lat !== null && b.lat !== '' && !Number.isNaN(Number(b.lat)) ? Number(b.lat) : null;
+    lon = b.lon !== null && b.lon !== '' && !Number.isNaN(Number(b.lon)) ? Number(b.lon) : null;
+  } else if (adresseChangee) { // adresse modifiée sans lat/lon -> re-géocodage auto
+    const g = await geocoder165(adresse + (cp ? ', ' + cp + ' ' + ville : ', ' + ville) + ', France', providerGeocode165());
+    if (g.status !== 200 || typeof g.lat !== 'number') return res.status(400).json({ error: (g.error || 'Adresse introuvable') + ' — corrige l’adresse ou saisis lat/lon à la main' });
+    lat = g.lat; lon = g.lon;
+  } else { lat = row.lat; lon = row.lon; }
+  const existe = db.prepare('SELECT id FROM club_externe WHERE lower(nom) = ? AND lower(ville) = ? AND lower(adresse) = ? AND id != ?').get(nom.toLowerCase(), ville.toLowerCase(), adresse.toLowerCase(), row.id);
+  if (existe) return res.status(409).json({ error: 'Une autre salle identique existe déjà (id ' + existe.id + ')' });
+  db.prepare('UPDATE club_externe SET nom = ?, adresse = ?, ville = ?, cp = ?, departement = ?, region = ?, tel = ?, email = ?, lat = ?, lon = ?, ffb = ?, salle_commerciale = ?, type_lieu = ?, disciplines_json = ?, actif = ? WHERE id = ?')
+    .run(nom, adresse, ville, cp, departement, region, tel, email, lat, lon, ffb, com, typeLieu, JSON.stringify(disc), actif, row.id);
+  logAuditReq(req, 'annuaire_edition', 'club_externe #' + row.id, { nom: row.nom, adresse: row.adresse, ville: row.ville, actif: row.actif, lat: row.lat, lon: row.lon, ffb: row.ffb, salle_commerciale: row.salle_commerciale }, { nom, adresse, ville, actif, lat, lon, ffb, salle_commerciale: com });
+  res.json({ ok: true, salle: salleConsole238(db.prepare('SELECT * FROM club_externe WHERE id = ?').get(row.id)) });
+});
 app.get('/api/super/clubs', requireSuperZone, handlerListeClubs);
 app.post('/api/super/club', requireSuperZone, handlerCreateClub);
 app.put('/api/super/club', requireSuperZone, requireConfirmGlobal, handlerSuperModifClub);
