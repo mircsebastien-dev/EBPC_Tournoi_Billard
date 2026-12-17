@@ -5130,6 +5130,69 @@ function bip99() { // bip WebAudio optionnel, COUPÉ par défaut (pref locale eb
   } catch (e) {}
 }
 const vuAppelTable99 = new Set(); // une vibration/bip par match et par session de page
+
+// 241 (ROADMAP 99 slice 2) : empochage animé d'une boule par manche (TV + page match, thème blackball)
+let empochageActif99 = false; // activé uniquement par tv.html et match.html via activerEmpochage99()
+function activerEmpochage99() { empochageActif99 = true; }
+const dernierScores99 = new Map(); // `${tournoiId}:${matchId}` -> 's1:s2' au dernier état SSE vu
+let dernierTournoi99 = null;
+function majScores99(s) { // diff des scores entre 2 états -> manches gagnées [{match_id, cote, num, regle, matchPoint}]
+  const out = [];
+  const t = s && s.actif && s.actif.tournoi;
+  if (!t) return out;
+  if (dernierTournoi99 !== t.id) { dernierScores99.clear(); dernierTournoi99 = t.id; }
+  for (const m of (s.actif.matchs || [])) {
+    if (!m.joueur1 || !m.joueur2) continue;
+    const key = t.id + ':' + m.id;
+    const prev = dernierScores99.get(key);
+    if (prev) {
+      const p = prev.split(':').map(Number);
+      if (m.score1 > p[0]) out.push({ match_id: m.id, cote: 1, num: m.score1, regle: t.regle, matchPoint: m.score1 >= m.manches });
+      if (m.score2 > p[1]) out.push({ match_id: m.id, cote: 2, num: m.score2, regle: t.regle, matchPoint: m.score2 >= m.manches });
+    }
+    dernierScores99.set(key, m.score1 + ':' + m.score2);
+  }
+  return out;
+}
+function empochage99(ev) { // une boule roule jusqu'à une poche de coin et y tombe ; no-op si prefers-reduced-motion
+  if (!motionOK99()) return null;
+  const cv = document.createElement('canvas');
+  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9997';
+  document.body.append(cv);
+  const ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const gauche = Math.random() < 0.5;
+  const px = gauche ? 26 : cv.width - 26, py = cv.height - 26; // poche de coin en bas
+  const r0 = Math.max(18, Math.min(cv.width, cv.height) * 0.035);
+  const x0 = cv.width * (0.25 + Math.random() * 0.5), y0 = cv.height * 0.28;
+  const noir = ev.regle === 'blackball' && ev.matchPoint; // la noire (8) pour la manche décisive en blackball
+  let accent = '#d6336c';
+  try { const v = getComputedStyle(document.documentElement).getPropertyValue('--pink'); if (v && v.trim()) accent = v.trim(); } catch (e) {}
+  const couleur = noir ? '#15151a' : (ev.cote === 1 ? accent : '#f1f3f5');
+  const t0 = performance.now(), duree = 1300;
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / duree);
+    const e = k < 0.75 ? k / 0.75 : 1;
+    const x = x0 + (px - x0) * e, y = y0 + (py - y0) * e;
+    const r = r0 * (k < 0.8 ? 1 : Math.max(0.12, 1 - (k - 0.8) / 0.2)); // la boule rétrécit en tombant dans la poche
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#050508'; // poche
+    ctx.beginPath(); ctx.ellipse(px, py, r0 * 1.2, r0 * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = couleur; // boule
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; // reflet
+    ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = noir ? '#f8f9fa' : '#15151a'; // pastille numérotée
+    ctx.beginPath(); ctx.arc(x, y, r * 0.46, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = noir ? '#15151a' : couleur;
+    ctx.font = 'bold ' + Math.max(8, Math.round(r * 0.52)) + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(noir ? 8 : ev.num), x, y + r * 0.04);
+    if (k < 1) requestAnimationFrame(step); else cv.remove();
+  };
+  requestAnimationFrame(step);
+  return cv;
+}
 function connecterSSE(onUpdate) {
   const refetch = async () => {
     try {
@@ -5146,6 +5209,8 @@ function connecterSSE(onUpdate) {
           }
         }
       } catch (e) {}
+      // 241 (ROADMAP 99 slice 2): empochage animé d'une boule par manche (TV + page match)
+      try { if (empochageActif99 && s && s.actif) for (const ev99 of majScores99(s)) empochage99(ev99); } catch (e) {}
       onUpdate(s);
     } catch {}
   };

@@ -244,6 +244,7 @@ async function init() {
     catch (e) { refOk199 = false; }
   }
   render();
+  activerEmpochage99(); // 241 (ROADMAP 99 slice 2): empochage animé d'une boule par manche sur la page match
   connecterSSE((s) => { state = s; render(); });
   window.addEventListener('hl-synchro-175', () => location.reload()); // 175: la file hors ligne a été vidée -> on recharge l'état serveur
 }

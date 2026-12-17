@@ -342,6 +342,7 @@ async function init() {
   state = await api(urlEtat19a()); // 19a: suit le tournoi choisi (sélecteur du bandeau)
   if (state && state.actif) prevTermine = new Set(state.actif.matchs.filter(m => m.etat === 'termine' || m.etat === 'forfait').map(m => m.id));
   render();
+  activerEmpochage99(); // 241 (ROADMAP 99 slice 2): empochage animé d'une boule par manche sur la TV
   connecterSSE((s) => { const old = state; state = s; render(); if (state && state.actif) celebrateIfNew(state.actif); });
 }
 init();
