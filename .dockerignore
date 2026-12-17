@@ -3,6 +3,5 @@ node_modules
 *.db
 *.db-journal
 data/
-!data/annuaire.json  # 237: annuaire embarqué (seed club_externe au boot) — PAS la DB
 test/
 *.log

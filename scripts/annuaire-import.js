@@ -13,7 +13,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const SRC = process.argv[2] || path.join(ROOT, 'data', 'annuaire-source.csv');
-const OUT = path.join(ROOT, 'data', 'annuaire.json');
+const OUT = path.join(ROOT, 'src', 'annuaire.json'); // 237: dans src/ pour être embarqué dans l'image Docker (data/ est exclu de .dockerignore)
 const CACHE = path.join(ROOT, 'data', 'annuaire-cache.json');
 
 function parseCsv(txt) {

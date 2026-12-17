@@ -879,7 +879,7 @@ db.exec('CREATE INDEX IF NOT EXISTS idx_club_externe_actif ON club_externe(actif
 db.exec('CREATE INDEX IF NOT EXISTS idx_club_externe_geo ON club_externe(lat, lon)');
 function lireAnnuaireJson237() {
   try {
-    const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'annuaire.json'), 'utf8'));
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'annuaire.json'), 'utf8')); // 237: embarqué dans src/ (jamais exclu du build Docker, contrairement à data/)
     return (data && Array.isArray(data.clubs)) ? data.clubs : [];
   } catch (e) { return []; }
 }
