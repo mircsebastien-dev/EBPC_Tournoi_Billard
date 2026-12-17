@@ -53,7 +53,8 @@ async function callLLM240(messages, tools) {
       signal: ctl.signal,
     });
     clearTimeout(timer);
-    if (r.status === 429 || r.status === 402) throw err240(503, 'Quota LLM atteint (' + provider + ', HTTP ' + r.status + ') — réessaie plus tard');
+    if (r.status === 402) throw err240(503, 'Crédits LLM insuffisants (' + provider + ' / ' + model + ', HTTP 402) — active la facturation prépayée ou passe sur un provider gratuit (Groq, OpenRouter :free, Gemini), voir docs/GUIDE_LLM.md'); // 244
+    if (r.status === 429) throw err240(503, 'Limite de débit LLM atteinte (' + provider + ' / ' + model + ', HTTP 429) — réessaie dans quelques secondes'); // 244
     if (!r.ok) { const t = await r.text().catch(() => ''); throw err240(502, 'LLM indisponible (HTTP ' + r.status + ') ' + t.slice(0, 120)); }
     let j; try { j = await r.json(); } catch (e) { throw err240(502, 'Réponse LLM non JSON (HTTP ' + r.status + ')'); } // 242
     const msg = j && j.choices && j.choices[0] && j.choices[0].message;
