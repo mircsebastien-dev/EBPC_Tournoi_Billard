@@ -727,7 +727,7 @@ async function initHub20a() {
   pGeo165.append(resRech214);
   pGeo165.append(resGeo165);
   main.append(pGeo165);
-  // 237: lien vers l'annuaire complet des salles de billard (billard-passion.fr, géocodé)
+  // 237: lien vers l'annuaire complet des salles de billard (géocodé)
   const totalAnn237 = (await api('/api/plateforme')).annuaire_total;
   main.append(el('div', { class: 'panel', style: 'text-align:center' },
     el('a', { href: '/annuaire.html', style: 'font-weight:800' }, '🗺️ ' + t('Annuaire des salles de billard')) ,
