@@ -2230,9 +2230,14 @@ app.post('/api/admin/match/:id/table', requireAdminOuRef199, (req, res) => {
 });
 
 app.post('/api/admin/match/:id/correction', requireAdminOuRef199, (req, res) => {
-  if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
-  const { score1, score2, manches, motif } = req.body;
-  const m = M.corrigerScore(Number(req.params.id), Number(score1) || 0, Number(score2) || 0, Number(manches) || 3, motif || '', auteurAdmin(req));
+  const lc236 = matchDuClub(req, req.params.id);
+  if (!lc236) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  const { score1, score2, manches, motif, gagnant_id } = req.body;
+  // 236 (ROADMAP 98): motif OBLIGATOIRE pour corriger un match terminé/forfait ; gagnant_id optionnel = inverser le vainqueur
+  if ((lc236.etat === 'termine' || lc236.etat === 'forfait') && !String(motif || '').trim()) {
+    return res.status(400).json({ error: 'Motif obligatoire pour corriger un match terminé' });
+  }
+  const m = M.corrigerScore(Number(req.params.id), Number(score1) || 0, Number(score2) || 0, Number(manches) || 3, motif || '', auteurAdmin(req), gagnant_id != null && gagnant_id !== '' ? Number(gagnant_id) : null);
   majEtBroadcast();
   res.json({ ok: true, match: vueMatch(m) });
 });

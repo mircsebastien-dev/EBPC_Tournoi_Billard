@@ -437,10 +437,11 @@ function suspendreMatch(matchId) {
   return matchById(matchId);
 }
 
-function corrigerScore(matchId, score1, score2, manches, motif, auteur) {
+function corrigerScore(matchId, score1, score2, manches, motif, auteur, gagnantIdOverride) { // 236 (ROADMAP 98): gagnantIdOverride = inverser le vainqueur explicitement
   let m = matchById(matchId);
   if (!m) throw httpError(404, 'Match introuvable');
   const avant = { score1: m.score1, score2: m.score2, manches: m.manches, etat: m.etat, gagnant_id: m.gagnant_id };
+  if (gagnantIdOverride != null && m.joueur1_id !== gagnantIdOverride && m.joueur2_id !== gagnantIdOverride) throw httpError(400, "gagnant_id doit être l'un des 2 joueurs du match"); // 236
   if (avant.etat === 'termine' || avant.etat === 'forfait') annulerEnAval(matchId);
   const s1 = Math.max(0, Math.min(score1, manches));
   const s2 = Math.max(0, Math.min(score2, manches));
@@ -449,13 +450,15 @@ function corrigerScore(matchId, score1, score2, manches, motif, auteur) {
   let gagnant = m.gagnant_id;
   if (s1 >= manches || s2 >= manches) {
     etat = 'termine';
-    gagnant = s1 > s2 ? m.joueur1_id : m.joueur2_id;
+    gagnant = gagnantIdOverride != null ? gagnantIdOverride : (s1 > s2 ? m.joueur1_id : m.joueur2_id); // 236: override vainqueur prioritaire sur le score
+  } else if (gagnantIdOverride != null && (etat === 'termine' || etat === 'forfait')) {
+    gagnant = gagnantIdOverride; // 236: inverser le vainqueur d'un match terminé/forfait sans toucher au score
   }
   db.prepare(`UPDATE match SET score1 = ?, score2 = ?, manches = ?, etat = ?, gagnant_id = ?, ended_at = CASE WHEN ? = 'termine' THEN COALESCE(ended_at, datetime('now')) ELSE ended_at END, updated_at = datetime('now') WHERE id = ?`)
     .run(s1, s2, manches, etat, gagnant, etat, matchId);
   insererEvent(matchId, null, 'correction', { avant, apres: { score1: s1, score2: s2, manches, etat, gagnant_id: gagnant }, motif });
   logAuditTournoi('correction_score', `match ${matchId}`, avant, { score1: s1, score2: s2, manches, etat, gagnant_id: gagnant }, m.tournoi_id, auteur);
-  if (etat === 'termine' && gagnant != null) {
+  if ((etat === 'termine' || etat === 'forfait') && gagnant != null) { // 236: un forfait avec vainqueur corrigé se re-propage aussi
     const perdant = gagnant === m.joueur1_id ? m.joueur2_id : m.joueur1_id;
     propagerGagnant(matchId, gagnant);
     propagerPerdant(matchId, perdant);

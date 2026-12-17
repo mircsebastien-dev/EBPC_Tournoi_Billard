@@ -125,7 +125,13 @@ function render() {
     m.etat === 'pret' ? el('p', { class: 'muted', style: 'text-align:center' }, 'La table de marque va lancer le match…') : null,
     !moi && m.etat !== 'termine' ? el('p', { class: 'muted small', style: 'text-align:center' }, 'Consultation seule — tu ne joues pas ce match.') : null);
   main.append(carte);
-  if (REF199) main.append(panneauArbitre199(m)); // 199: panneau arbitre si ?ref= présent
+  if (REF199) main.append(panneauArbitre199(m)); // 199: panneau arbitre si ?ref= est présent
+  // 236 (ROADMAP 98): bouton éditer admin (PIN ou compte admin) — corriger/rouvrir un match terminé depuis sa page aussi
+  if (typeof estAdmin110 === 'function') estAdmin110().then((a236) => {
+    if (!a236 || typeof openMatchEditor !== 'function') return;
+    main.append(el('div', { style: 'text-align:center;margin-top:12px' },
+      el('button', { class: 'secondary', onclick: () => { const mm236 = ((state && state.actif && state.actif.matchs) || []).find(x => x.id === m.id) || m; openMatchEditor(mm236, () => location.reload()); } }, '⚙️ ' + t('Éditer le match (admin)'))));
+  });
   // 234 (ROADMAP 156): stats du match (depuis match_event) quand terminé/forfait
   if (m.etat === 'termine' || m.etat === 'forfait') {
     api(`/api/match/${m.id}/stats`, { pin: null }).then((r234) => {

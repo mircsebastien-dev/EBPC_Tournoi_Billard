@@ -646,6 +646,13 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Inverser le vainqueur": "Invert the winner",
+  "Motif obligatoire pour corriger un match terminé": "Reason required to correct a finished match",
+  "Correction d'un match terminé": "Correcting a finished match",
+  "l'aval sera recalculé": "downstream matches will be recalculated",
+  "aucun match en aval": "no downstream match",
+  "Éditer le match (admin)": "Edit match (admin)",
+  "Confirmer ?": "Confirm?",
   "Police du scoreboard": "Scoreboard font",
   "Stats du club": "Club stats", "Stats du match": "Match stats", "Joueur le plus actif": "Most active player", "Matchs (30 derniers jours)": "Matches (last 30 days)", "Par table": "Per table", "Tables utilisées": "Tables used", "Temps moyen entre points": "Avg time between points", "Série max": "Best streak", "Forfaits": "Walkovers",
   "Appel à la table": "Table call",
@@ -1646,6 +1653,13 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Inverser le vainqueur": "Invertir el ganador",
+  "Motif obligatoire pour corriger un match terminé": "Motivo obligatorio para corregir un partido terminado",
+  "Correction d'un match terminé": "Corrección de un partido terminado",
+  "l'aval sera recalculé": "los partidos posteriores se recalcularán",
+  "aucun match en aval": "ningún partido posterior",
+  "Éditer le match (admin)": "Editar el partido (admin)",
+  "Confirmer ?": "¿Confirmar?",
   "Police du scoreboard": "Fuente del marcador",
   "Stats du club": "Estadísticas del club", "Stats du match": "Estadísticas del partido", "Joueur le plus actif": "Jugador más activo", "Matchs (30 derniers jours)": "Partidos (últimos 30 días)", "Par table": "Por mesa", "Tables utilisées": "Mesas usadas", "Temps moyen entre points": "Tiempo medio entre puntos", "Série max": "Mejor racha", "Forfaits": "Abandonos",
   "Appel à la table": "Llamada a la mesa",
@@ -2646,6 +2660,13 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Inverser le vainqueur": "Invertire il vincitore",
+  "Motif obligatoire pour corriger un match terminé": "Motivo obbligatorio per correggere una partita terminata",
+  "Correction d'un match terminé": "Correzione di una partita terminata",
+  "l'aval sera recalculé": "le partite a valle saranno ricalcolate",
+  "aucun match en aval": "nessuna partita a valle",
+  "Éditer le match (admin)": "Modifica partita (admin)",
+  "Confirmer ?": "Confermare?",
   "Police du scoreboard": "Font del tabellone",
   "Stats du club": "Statistiche del club", "Stats du match": "Statistiche della partita", "Joueur le plus actif": "Giocatore più attivo", "Matchs (30 derniers jours)": "Partite (ultimi 30 giorni)", "Par table": "Per tavolo", "Tables utilisées": "Tavoli usati", "Temps moyen entre points": "Tempo medio tra i punti", "Série max": "Serie migliore", "Forfaits": "Forfait",
   "Appel à la table": "Chiamata al tavolo",
@@ -3646,6 +3667,13 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Inverser le vainqueur": "Sieger umkehren",
+  "Motif obligatoire pour corriger un match terminé": "Begründung Pflicht zum Korrigieren eines beendeten Spiels",
+  "Correction d'un match terminé": "Korrektur eines beendeten Spiels",
+  "l'aval sera recalculé": "die Folgespiele werden neu berechnet",
+  "aucun match en aval": "kein Folgespiel",
+  "Éditer le match (admin)": "Spiel bearbeiten (Admin)",
+  "Confirmer ?": "Bestätigen?",
   "Police du scoreboard": "Anzeigeschrift",
   "Stats du club": "Club-Statistiken", "Stats du match": "Spiel-Statistiken", "Joueur le plus actif": "Aktivster Spieler", "Matchs (30 derniers jours)": "Spiele (letzte 30 Tage)", "Par table": "Pro Tisch", "Tables utilisées": "Genutzte Tische", "Temps moyen entre points": "Ø Zeit zwischen Punkten", "Série max": "Beste Serie", "Forfaits": "Walkover",
   "Appel à la table": "Tischruf",
@@ -5096,15 +5124,15 @@ function renderBracket(container, t, opts = {}) {
           m.table != null ? el('span', { class: 'table-badge' }, '🎱 Table ' + m.table) : null,
           m.duree_s != null ? el('span', {}, '⏳ ' + fmtDuree(m.duree_s)) : null));
       if (!opts.readonly && !m.virtuel) {
-        node.addEventListener('click', () => {
-          if (opts.adminEdit !== false && typeof hasAdminPin === 'function' && hasAdminPin() && typeof openMatchEditor === 'function') {
+        node.addEventListener('click', async () => { // 236: même règle que matchCard — PIN mémo OU compte admin (estAdmin110), sinon navigation publique
+          if (opts.adminEdit !== false && typeof estAdmin110 === 'function' && await estAdmin110() && typeof openMatchEditor === 'function') {
             openMatchEditor(m, () => { if (opts.onAdminChange) opts.onAdminChange(); });
-          } else {
-            location.href = matchUrl(m);
+            return;
           }
+          location.href = matchUrl(m);
         });
         node.style.cursor = 'pointer';
-        if (opts.adminEdit !== false && typeof hasAdminPin === 'function' && hasAdminPin()) node.title = 'Clic = éditer (admin)';
+        if (opts.adminEdit !== false && typeof estAdmin110 === 'function') estAdmin110().then((a236) => { if (a236) node.title = 'Clic = éditer (admin)'; });
       }
       node.style.position = 'absolute';
       node.style.top = top + 'px';
@@ -5279,7 +5307,7 @@ async function adminCall(path, opts = {}) {
   const pin = localStorage.getItem('ebpc_admin_pin') || '';
   const res = await fetch(path, {
     ...opts, // 211: avant headers (meme bug que api(): opts.headers ecrasait X-Admin-Pin)
-    headers: { 'Content-Type': 'application/json', ...(typeof LANG !== 'undefined' && LANG && LANG !== 'fr' ? { 'X-Lang': LANG } : {}), ...(pin ? { 'X-Admin-Pin': pin } : {}), ...((opts && opts.headers) || {}) },
+    headers: { 'Content-Type': 'application/json', ...(typeof clubHeaders === 'function' ? clubHeaders() : {}), ...(typeof LANG !== 'undefined' && LANG && LANG !== 'fr' ? { 'X-Lang': LANG } : {}), ...(pin ? { 'X-Admin-Pin': pin } : {}), ...((opts && opts.headers) || {}) }, // 236: X-Club comme api()/adminApi() (211)
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) { localStorage.removeItem('ebpc_admin_pin'); throw new Error('PIN invalide — reconnecte-toi dans l\'admin'); }
@@ -5287,50 +5315,84 @@ async function adminCall(path, opts = {}) {
   return data;
 }
 
-function openMatchEditor(m, onDone) {
+// 236 (ROADMAP 98): éditeur admin UNIQUE d'un match (remplace l'ancienne doublure d'admin-common.js) :
+// score + manches préremplis, motif (obligatoire sur un match terminé), INVERSER LE VAINQUEUR (gagnant_id),
+// rouvrir, forfait, joueurs/table, et confirmation listant l'aval recalculé sur toute correction d'un match terminé.
+async function openMatchEditor(m, onChange, opts) { opts = opts || {};
+  let joueurs236 = opts.joueurs || (typeof state !== 'undefined' && state && state.actif && state.actif.joueurs) || null;
+  let tables236 = opts.tables || (typeof state !== 'undefined' && state && state.actif && state.actif.tables) || null;
+  if ((!tables236 || !joueurs236) && !opts.joueurs) { try { const s236 = await api(urlEtat19a()); tables236 = tables236 || (s236 && s236.actif && s236.actif.tables) || []; joueurs236 = joueurs236 || (s236 && s236.actif && s236.actif.joueurs) || []; } catch (e) { tables236 = tables236 || []; joueurs236 = joueurs236 || []; } }
   closeMatchEditor();
-  const overlay = el('div', { id: 'match-editor', style: 'position:fixed;inset:0;z-index:100;background:rgba(5,5,8,.8);display:flex;align-items:center;justify-content:center;padding:16px' });
+  const termine236 = m.etat === 'termine' || m.etat === 'forfait';
   const j1 = m.joueur1 ? m.joueur1.pseudo : '—';
   const j2 = m.joueur2 ? m.joueur2.pseudo : '—';
-  const s1 = el('input', { type: 'number', min: 0, max: m.manches, value: m.score1, style: 'width:70px;text-align:center;font-size:22px;font-weight:800' });
-  const s2 = el('input', { type: 'number', min: 0, max: m.manches, value: m.score2, style: 'width:70px;text-align:center;font-size:22px;font-weight:800' });
-  const man = el('select', { style: 'width:auto' }, [2, 3, 5, 7].map(n => el('option', { value: n, ...(n === m.manches ? { selected: '' } : {}) }, `race to ${n}`)));
-  const motif = el('input', { placeholder: 'Motif (optionnel)', maxlength: 80, style: 'width:100%' });
+  const overlay = el('div', { id: 'match-editor', style: 'position:fixed;inset:0;z-index:100;background:rgba(5,5,8,.8);display:flex;align-items:center;justify-content:center;padding:16px' });
+  const s1 = el('input', { id: 'ed-s1', type: 'number', min: 0, value: String(m.score1), style: 'width:64px;text-align:center;font-size:20px;font-weight:800' });
+  const s2 = el('input', { id: 'ed-s2', type: 'number', min: 0, value: String(m.score2), style: 'width:64px;text-align:center;font-size:20px;font-weight:800' });
+  const man = el('select', { id: 'ed-manches', style: 'width:auto' }, [2, 3, 5, 7].map(n => el('option', { value: n, ...(n === m.manches ? { selected: '' } : {}) }, 'race to ' + n)));
+  const motif = el('input', { id: 'ed-motif', placeholder: 'Motif' + (termine236 ? ' *' : ''), maxlength: 80, style: 'width:100%' });
   const msg = el('div', { class: 'msg err', style: 'display:none' });
-
+  // 236: l'aval (suivant + perdant, en cascade) recalculé par une correction de match terminé
+  const matchs236 = (opts.t && opts.t.matchs) || (typeof state !== 'undefined' && state && state.actif && state.actif.matchs) || [];
+  const aval236 = [];
+  { const vus236 = new Set(); const pile236 = [m.suivant_id, m.perdant_id]; while (pile236.length) { const id = pile236.shift(); if (id == null || vus236.has(id)) continue; vus236.add(id); const x = matchs236.find(mm => mm.id === id); if (!x) continue; aval236.push(x); pile236.push(x.suivant_id, x.perdant_id); } }
+  const txtAval236 = aval236.length ? aval236.map(x => x.bracket + x.tour + ' #' + x.position + ' (' + x.etat + ')').join(', ') : t('aucun match en aval');
+  const confirmerAval236 = () => confirmer(t("Correction d'un match terminé") + ' — ' + t("l'aval sera recalculé") + ' :\n' + txtAval236 + '\n\n' + t('Confirmer ?'));
+  const envoyer236 = async (body) => {
+    if (termine236 && !motif.value.trim()) { msg.textContent = t("Motif obligatoire pour corriger un match terminé"); msg.style.display = 'block'; return; }
+    if (termine236 && !confirmerAval236()) return;
+    await adminCall('/api/admin/match/' + m.id + '/correction', { method: 'POST', body: JSON.stringify(body) });
+  };
   const btn = (label, cls, fn) => el('button', { class: cls, onclick: async () => {
     msg.style.display = 'none';
-    try { await fn(); closeMatchEditor(); if (onDone) onDone(); }
+    try { await fn(); closeMatchEditor(); if (onChange) onChange(); }
     catch (e) { msg.textContent = e.message; msg.style.display = 'block'; }
   } }, label);
-
+  const j1sel = el('select', { id: 'ed-j1', style: 'flex:1 1 auto' },
+    el('option', { value: '' }, '— blanc —'),
+    ...(joueurs236 || []).map(j => el('option', { value: String(j.id), ...(m.joueur1 && m.joueur1.id === j.id ? { selected: '' } : {}) }, j.pseudo)));
+  const j2sel = el('select', { id: 'ed-j2', style: 'flex:1 1 auto' },
+    el('option', { value: '' }, '— blanc —'),
+    ...(joueurs236 || []).map(j => el('option', { value: String(j.id), ...(m.joueur2 && m.joueur2.id === j.id ? { selected: '' } : {}) }, j.pseudo)));
+  const tsel = el('select', { id: 'ed-table', style: 'flex:1 1 auto' },
+    el('option', { value: '' }, '— aucune —'),
+    ...(tables236 || []).map(tb => el('option', { value: String(tb.id), ...(m.table === tb.numero ? { selected: '' } : {}) }, 'Table ' + tb.numero)));
   const actions = [];
   if (m.etat === 'pret' || m.etat === 'prevu') {
-    actions.push(btn('▶ Lancer', '', () => adminCall(`/api/admin/match/${m.id}/lancer`, { method: 'POST', body: '{}' })));
+    actions.push(btn('▶ Lancer', '', () => adminCall('/api/admin/match/' + m.id + '/lancer', { method: 'POST', body: '{}' })));
   }
-  actions.push(btn('💾 Enregistrer le score', '', () => adminCall(`/api/admin/match/${m.id}/correction`, {
-    method: 'POST', body: JSON.stringify({ score1: Number(s1.value), score2: Number(s2.value), manches: Number(man.value), motif: motif.value })
-  })));
-  if (m.etat === 'termine' || m.etat === 'forfait') {
-    actions.push(btn('🔓 Rouvrir', 'secondary', () => adminCall(`/api/admin/match/${m.id}/rouvrir`, { method: 'POST', body: '{}' })));
+  actions.push(btn('💾 ' + t('Corriger le score'), '', () => envoyer236({ score1: Number(s1.value) || 0, score2: Number(s2.value) || 0, manches: Number(man.value), motif: motif.value })));
+  if (termine236 && m.joueur1 && m.joueur2) {
+    const autre236 = m.gagnant_id === m.joueur1.id ? m.joueur2.id : m.joueur1.id; // 236: inverser le vainqueur
+    actions.push(btn('🔄 ' + t('Inverser le vainqueur'), 'secondary', () => envoyer236({ score1: Number(s1.value) || 0, score2: Number(s2.value) || 0, manches: Number(man.value), motif: motif.value, gagnant_id: autre236 })));
+  }
+  if (termine236) {
+    actions.push(btn('🔓 ' + t('Rouvrir le match'), 'secondary', () => adminCall('/api/admin/match/' + m.id + '/rouvrir', { method: 'POST', body: '{}' })));
   } else if (m.joueur1 && m.joueur2) {
-    actions.push(btn(`${j1} forfait`, 'danger', () => adminCall(`/api/admin/match/${m.id}/forfait`, { method: 'POST', body: JSON.stringify({ joueur_id: m.joueur1.id }) })));
-    actions.push(btn(`${j2} forfait`, 'danger', () => adminCall(`/api/admin/match/${m.id}/forfait`, { method: 'POST', body: JSON.stringify({ joueur_id: m.joueur2.id }) })));
+    actions.push(btn(j1 + ' forfait', 'danger', () => adminCall('/api/admin/match/' + m.id + '/forfait', { method: 'POST', body: JSON.stringify({ joueur_id: m.joueur1.id }) })));
+    actions.push(btn(j2 + ' forfait', 'danger', () => adminCall('/api/admin/match/' + m.id + '/forfait', { method: 'POST', body: JSON.stringify({ joueur_id: m.joueur2.id }) })));
   }
-
-  overlay.append(el('div', { class: 'panel', style: 'max-width:460px;width:100%' },
-    el('h2', {}, `✏️ Match #${m.position}`),
-    el('p', { class: 'muted small' }, `${j1}  vs  ${j2} · ${badgeEtat(m.etat)}${m.table != null ? ' · 🎱 Table ' + m.table : ''}`),
+  overlay.append(el('div', { class: 'panel', style: 'max-width:460px;width:100%;max-height:92vh;overflow:auto' },
+    el('h2', {}, '✏️ Match #' + m.position),
+    el('p', { class: 'muted small' }, j1 + '  vs  ' + j2 + ' · ', badgeEtat(m.etat), m.table != null ? ' · 🎱 Table ' + m.table : null),
+    el('div', { style: 'margin:10px 0' },
+      el('label', { class: 'small muted' }, '👥 Joueurs du match'),
+      el('div', { class: 'row', style: 'margin-top:4px' }, j1sel, el('span', {}, ' vs '), j2sel,
+        el('button', { class: 'secondary', style: 'margin-left:8px', onclick: async () => { try { await adminCall('/api/admin/match/' + m.id + '/joueurs', { method: 'POST', body: JSON.stringify({ joueur1_id: j1sel.value || null, joueur2_id: j2sel.value || null }) }); closeMatchEditor(); if (onChange) onChange(); } catch (e) { msg.textContent = e.message; msg.style.display = 'block'; } } }, 'Appliquer'))),
+    el('div', { style: 'margin:10px 0' },
+      el('label', { class: 'small muted' }, '🎱 Table'),
+      el('div', { class: 'row', style: 'margin-top:4px' }, tsel,
+        el('button', { class: 'secondary', style: 'margin-left:8px', onclick: async () => { try { await adminCall('/api/admin/match/' + m.id + '/table', { method: 'POST', body: JSON.stringify({ table_id: tsel.value === '' ? null : Number(tsel.value) }) }); closeMatchEditor(); if (onChange) onChange(); } catch (e) { msg.textContent = e.message; msg.style.display = 'block'; } } }, 'Appliquer'))),
     el('div', { style: 'display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0' },
-      el('div', { style: 'font-weight:800;font-size:18px;max-width:130px;overflow:hidden;text-overflow:ellipsis' }, j1), s1,
+      el('div', { style: 'font-weight:800;font-size:18px;max-width:120px;overflow:hidden;text-overflow:ellipsis' }, j1), s1,
       el('span', { class: 'muted', style: 'font-weight:800' }, '–'), s2,
-      el('div', { style: 'font-weight:800;font-size:18px;max-width:130px;overflow:hidden;text-overflow:ellipsis' }, j2)),
+      el('div', { style: 'font-weight:800;font-size:18px;max-width:120px;overflow:hidden;text-overflow:ellipsis' }, j2)),
     el('div', { class: 'row', style: 'justify-content:center' }, man, motif),
     msg,
     el('div', { class: 'actions', style: 'display:flex;flex-direction:column;gap:8px;margin-top:12px' }, ...actions),
-    el('div', { class: 'row', style: 'gap:8px;margin-top:10px' }, // 109: lien vers la page publique du match (l'admin ouvre l'editeur depuis l'accueil aussi)
-      el('button', { class: 'secondary', style: 'flex:1', onclick: () => { location.href = matchUrl(m); } }, '\ud83d\udc41 Voir la page match'),
-      el('button', { class: 'secondary', style: 'flex:1', onclick: closeMatchEditor }, 'Fermer'))));
+    el('div', { class: 'row', style: 'gap:8px;margin-top:10px' },
+      el('button', { class: 'secondary', style: 'flex:1', onclick: () => { location.href = matchUrl(m); } }, '👁 Voir la page match'),
+      el('button', { class: 'secondary', style: 'flex:1', onclick: closeMatchEditor }, t('Fermer')))));
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeMatchEditor(); });
   document.body.append(overlay);
 }
