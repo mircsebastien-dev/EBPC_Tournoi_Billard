@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annuaire des salles — The Pool Corner</title>
+<meta name="theme-color" content="#d97b3f">
+<link rel="stylesheet" href="/style.css">
+<script>try{if(localStorage.getItem('ebpc_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/favicon-plateforme.svg">
+<link rel="apple-touch-icon" href="/icon-plateforme-192.png">
+</head>
+<body>
+<header class="top" id="nav"></header>
+<main id="main"></main>
+<script src="/common.js"></script>
+<script>
+// 237: annuaire public des salles de billard (source billard-passion.fr, géocodé API Adresse) — plateforme uniquement
+document.getElementById('nav').append(nav('annuaire'));
+const main237 = document.getElementById('main');
+const DISCIPLINES_237 = ['blackball', 'americain', 'snooker', 'carambole'];
+const LABELS_DISC_237 = () => ({ blackball: 'Blackball', americain: t('Billard américain'), snooker: 'Snooker', carambole: t('Carambole (billard français)') });
+let pos237 = null; // position du visiteur : variable locale uniquement (jamais envoyée sans clic sur un filtre géo)
+let etat237 = { q: '', discipline: '', ffb: false, commercial: false, rayon: 50 };
+
+// carte d'une salle (fonction de niveau haut pour être rejouée en vm par la batterie)
+function ficheAnnuaire237(c) {
+  const lab = LABELS_DISC_237();
+  const discs = Object.entries(c.disciplines || {}).filter((kv) => kv[1] > 0)
+    .map((kv) => (lab[kv[0]] || kv[0]) + ' ×' + kv[1]).join(' · ');
+  const flags = [];
+  if (c.ffb) flags.push(el('span', { class: 'badge', title: '🏛️ ' + t('Club FFB') }, '🏛️ ' + t('Club FFB')));
+  if (c.salle_commerciale) flags.push(el('span', { class: 'badge', title: '🏢 ' + t('Salle commerciale') }, '🏢 ' + t('Salle commerciale')));
+  if (!c.ffb && !c.salle_commerciale && c.type_lieu) flags.push(el('span', { class: 'badge muted' }, c.type_lieu));
+  return el('div', { class: 'panel', style: 'padding:12px 14px' },
+    el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center' },
+      el('b', {}, c.nom),
+      c.distance_km != null ? el('span', { class: 'badge', style: 'font-weight:800' }, Math.round(c.distance_km) + ' km') : null,
+      ...flags),
+    el('p', { class: 'muted small', style: 'margin:6px 0 0' }, [c.adresse, (c.cp + ' ' + c.ville).trim(), c.departement].filter(Boolean).join(' · ')),
+    discs ? el('p', { class: 'small', style: 'margin:4px 0 0' }, '🎱 ' + discs) : null,
+    el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center' },
+      c.tel ? el('span', { class: 'muted small' }, '📞 ' + c.tel) : null,
+      c.email ? el('span', { class: 'muted small' }, '✉️ ' + c.email) : null,
+      el('a', { class: 'secondary', style: 'padding:4px 10px;font-size:12px', href: c.maps, target: '_blank', rel: 'noopener' }, '🗺️ ' + t('Voir sur Google Maps'))));
+}
+
+async function chargerAnnuaire237() {
+  const p = new URLSearchParams();
+  if (etat237.q) p.set('q', etat237.q);
+  if (etat237.discipline) p.set('discipline', etat237.discipline);
+  if (etat237.ffb) p.set('ffb', '1');
+  if (etat237.commercial) p.set('commercial', '1');
+  if (pos237) { p.set('lat', String(pos237.lat)); p.set('lon', String(pos237.lon)); p.set('rayon', String(etat237.rayon)); }
+  p.set('limit', '200');
+  return api('/api/annuaire?' + p.toString());
+}
+
+async function render237() {
+  main237.innerHTML = '';
+  const res237 = el('div', { id: 'res-annuaire-237' });
+  const inpQ = el('input', { id: 'ann-q-237', placeholder: t('Rechercher une salle (nom, ville, CP)…'), maxlength: 80, style: 'max-width:260px', value: etat237.q,
+    oninput: () => { etat237.q = inpQ.value.trim(); recharger237(); } });
+  const inpVille = el('input', { id: 'ann-ville-237', placeholder: t('Ville ou code postal'), maxlength: 120, style: 'max-width:180px' });
+  const btnVille = el('button', { class: 'secondary', onclick: async () => {
+    const q = inpVille.value.trim();
+    if (!q) return;
+    btnVille.disabled = true;
+    try { const r = await api('/api/plateforme/geocode?q=' + encodeURIComponent(q)); pos237 = { lat: Number(r.lat), lon: Number(r.lon) }; recharger237(); }
+    catch (e) { res237.innerHTML = ''; res237.append(el('p', { class: 'muted' }, e.message || t('Ville introuvable'))); }
+    finally { btnVille.disabled = false; }
+  } }, '🔍 ' + t('Rechercher'));
+  inpVille.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnVille.click(); });
+  const btnLoc = el('button', { class: 'secondary', onclick: () => {
+    if (!navigator.geolocation) { res237.innerHTML = ''; res237.append(el('p', { class: 'muted' }, t('Géolocalisation indisponible sur ce navigateur.'))); return; }
+    btnLoc.disabled = true;
+    navigator.geolocation.getCurrentPosition((p) => { btnLoc.disabled = false; pos237 = { lat: p.coords.latitude, lon: p.coords.longitude }; recharger237(); },
+      () => { btnLoc.disabled = false; res237.innerHTML = ''; res237.append(el('p', { class: 'muted' }, t('Localisation refusée — active l\u2019accès à la position pour ce site dans ton navigateur.'))); },
+      { timeout: 10000, maximumAge: 300000 });
+  } }, '📍 ' + t('Autour de moi'));
+  const selRayon = el('select', { id: 'ann-rayon-237', onchange: () => { etat237.rayon = Number(selRayon.value) || 50; recharger237(); } },
+    ...[10, 25, 50, 100, 200].map((km) => el('option', { value: String(km), ...(km === etat237.rayon ? { selected: '' } : {}) }, km + ' km')));
+  const chipsDisc = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;align-items:center' },
+    el('span', { class: 'muted small' }, t('Discipline') + ' :'),
+    [['', t('Toutes')], ...DISCIPLINES_237.map(d => [d, (LABELS_DISC_237()[d] || d)])].map(([v, lbl]) =>
+      el('button', { class: etat237.discipline === v ? '' : 'secondary', style: 'padding:4px 10px;font-size:12px', onclick: () => { etat237.discipline = v; recharger237(); } }, lbl)));
+  const cbFfb = el('input', { id: 'ann-ffb-237', type: 'checkbox', ...(etat237.ffb ? { checked: '' } : {}), onchange: () => { etat237.ffb = cbFfb.checked; recharger237(); } });
+  const cbCom = el('input', { id: 'ann-com-237', type: 'checkbox', ...(etat237.commercial ? { checked: '' } : {}), onchange: () => { etat237.commercial = cbCom.checked; recharger237(); } });
+  const flagsRow = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:12px;align-items:center' },
+    el('label', { class: 'small', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' }, cbFfb, '🏛️ ' + t('Club FFB')),
+    el('label', { class: 'small', style: 'display:flex;gap:6px;align-items:center;cursor:pointer' }, cbCom, '🏢 ' + t('Salle commerciale')),
+    el('label', { class: 'small muted', style: 'display:flex;gap:6px;align-items:center' }, t('Rayon') + ' :', selRayon));
+
+  let timer237 = null;
+  async function recharger237() {
+    if (timer237) clearTimeout(timer237);
+    timer237 = setTimeout(async () => {
+      res237.innerHTML = '';
+      let data = null;
+      try { data = await chargerAnnuaire237(); } catch (e) { res237.append(el('p', { class: 'muted' }, e.message)); return; }
+      res237.append(el('p', { class: 'muted small' }, data.total ? t('{n} salles trouvées').replace('{n}', String(data.total)) : t('Aucune salle trouvée')));
+      for (const c of (data.clubs || [])) res237.append(ficheAnnuaire237(c));
+    }, 250);
+  }
+
+  main237.append(el('div', { class: 'panel' },
+    el('h2', {}, '🗺️ ' + t('Annuaire des salles de billard')),
+    el('p', { class: 'muted small' }, t('Source : billard-passion.fr — annuaire public incluant les salles non affiliées FFB ; une salle peut avoir fermé, vérifie avant de te déplacer.')),
+    el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px' }, inpQ, inpVille, btnVille, btnLoc),
+    chipsDisc,
+    flagsRow));
+  main237.append(res237);
+  recharger237();
+}
+render237();
+</script>
+</body>
+</html>

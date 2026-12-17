@@ -698,6 +698,11 @@ async function initHub20a() {
   pGeo165.append(resRech214);
   pGeo165.append(resGeo165);
   main.append(pGeo165);
+  // 237: lien vers l'annuaire complet des salles de billard (billard-passion.fr, géocodé)
+  const totalAnn237 = (await api('/api/plateforme')).annuaire_total;
+  main.append(el('div', { class: 'panel', style: 'text-align:center' },
+    el('a', { href: '/annuaire.html', style: 'font-weight:800' }, '🗺️ ' + t('Annuaire des salles de billard')) ,
+    el('p', { class: 'muted small', style: 'margin:6px 0 0' }, totalAnn237 ? t('{n} salles trouvées').replace('{n}', String(totalAnn237)) + ' — ' + t('Source : billard-passion.fr — annuaire public incluant les salles non affiliées FFB ; une salle peut avoir fermé, vérifie avant de te déplacer.') : t('Source : billard-passion.fr — annuaire public incluant les salles non affiliées FFB ; une salle peut avoir fermé, vérifie avant de te déplacer.'))));
   renderCalendrier172();
   renderFavoris172();
   renderClubs179();

@@ -1,5 +1,6 @@
 const Database = require('better-sqlite3');
 const path = require('path');
+const fs = require('fs');
 
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, '..', 'tournoi.db');
 const db = new Database(DB_PATH);
@@ -851,4 +852,60 @@ elargirCheck222('tournoi', 'distance_speciale IN (2, 3, 5, 7)', 'distance_specia
 elargirCheck222('distance_round', 'manches IN (2, 3, 5, 7)', 'manches IN (2, 3, 4, 5, 6, 7, 8)');
 elargirCheck222('defi', 'manches IN (3, 5, 7)', 'manches IN (3, 4, 5, 6, 7, 8)');
 
-module.exports = { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, QUOTAS_DEFAUT_37 };
+// ---------- 237. Annuaire public des salles de billard (source billard-passion.fr, géocodé API Adresse) ----------
+// Données publiques embarquées dans data/annuaire.json (voir scripts/annuaire-import.js) ; les salles
+// "plus en activité / définitivement fermées" sont importées avec actif = 0 et ne sont JAMAIS servies.
+db.exec(`CREATE TABLE IF NOT EXISTS club_externe (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nom TEXT NOT NULL,
+  adresse TEXT NOT NULL DEFAULT '',
+  ville TEXT NOT NULL DEFAULT '',
+  cp TEXT NOT NULL DEFAULT '',
+  departement TEXT NOT NULL DEFAULT '',
+  region TEXT NOT NULL DEFAULT '',
+  tel TEXT NOT NULL DEFAULT '',
+  email TEXT NOT NULL DEFAULT '',
+  lat REAL,
+  lon REAL,
+  ffb INTEGER NOT NULL DEFAULT 0,
+  salle_commerciale INTEGER NOT NULL DEFAULT 0,
+  type_lieu TEXT NOT NULL DEFAULT '',
+  disciplines_json TEXT NOT NULL DEFAULT '{}',
+  actif INTEGER NOT NULL DEFAULT 1,
+  source TEXT NOT NULL DEFAULT 'billard-passion.fr',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_club_externe_actif ON club_externe(actif)');
+db.exec('CREATE INDEX IF NOT EXISTS idx_club_externe_geo ON club_externe(lat, lon)');
+function lireAnnuaireJson237() {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'annuaire.json'), 'utf8'));
+    return (data && Array.isArray(data.clubs)) ? data.clubs : [];
+  } catch (e) { return []; }
+}
+function seedAnnuaire237() { // seed au boot UNIQUEMENT si la table est vide (ne jamais écraser un refresh manuel)
+  const nb = db.prepare('SELECT COUNT(*) c FROM club_externe').get().c;
+  if (nb > 0) return 0;
+  const rows = lireAnnuaireJson237();
+  if (!rows.length) return 0;
+  const ins = db.prepare('INSERT INTO club_externe (nom, adresse, ville, cp, departement, region, tel, email, lat, lon, ffb, salle_commerciale, type_lieu, disciplines_json, actif, source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+  const tx = db.transaction((rs) => {
+    for (const r of rs) ins.run(
+      String(r.nom || '').slice(0, 120), String(r.adresse || '').slice(0, 200), String(r.ville || '').slice(0, 80),
+      String(r.cp || '').slice(0, 10), String(r.departement || '').slice(0, 60), String(r.region || '').slice(0, 60),
+      String(r.tel || '').slice(0, 30), String(r.email || '').slice(0, 120),
+      r.lat != null && !Number.isNaN(Number(r.lat)) ? Number(r.lat) : null,
+      r.lon != null && !Number.isNaN(Number(r.lon)) ? Number(r.lon) : null,
+      r.ffb ? 1 : 0, r.salle_commerciale ? 1 : 0, String(r.type_lieu || '').slice(0, 120),
+      JSON.stringify(r.disciplines || {}), r.actif === 0 ? 0 : 1, String(r.source || 'billard-passion.fr').slice(0, 60));
+  });
+  tx(rows);
+  return rows.length;
+}
+seedAnnuaire237();
+function reloadAnnuaire237() { // recharge depuis data/annuaire.json (console super-admin, POST /api/super/annuaire/refresh)
+  db.prepare('DELETE FROM club_externe').run();
+  return seedAnnuaire237();
+}
+
+module.exports = { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, QUOTAS_DEFAUT_37, seedAnnuaire237, reloadAnnuaire237 };

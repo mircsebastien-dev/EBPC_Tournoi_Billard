@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs'); // 115: lecture des pages .html pour injecter les <link> splash dans le <head> initial
 const crypto = require('crypto');
-const { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37 } = require('./db');
+const { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, reloadAnnuaire237 } = require('./db');
 const bracket = require('./bracket');
 const M = require('./matchs');
 const comptes = require('./comptes');
@@ -898,6 +898,45 @@ app.get('/api/clubs', (req, res) => {
   }) });
 });
 
+// 237: annuaire public des salles de billard (billard-passion.fr, géocodé) — lecture seule, salles VIVANTES uniquement
+// ?q= (nom/ville/CP/dépt/région/adresse) &discipline=blackball|americain|snooker|carambole &ffb=1 &commercial=1
+// &lat=&lon=&rayon= (km, défaut 50, max 500) -> distance_km + tri distance ; sinon tri région/dépt/ville ; limit défaut 100 (max 200)
+app.get('/api/annuaire', (req, res) => {
+  const q237 = String(req.query.q || '').trim().toLowerCase().slice(0, 80);
+  const disc237 = String(req.query.discipline || '').trim().toLowerCase().slice(0, 30);
+  const ffb237 = req.query.ffb === '1';
+  const com237 = req.query.commercial === '1';
+  const lat237 = req.query.lat !== undefined && req.query.lat !== '' ? Number(req.query.lat) : null;
+  const lon237 = req.query.lon !== undefined && req.query.lon !== '' ? Number(req.query.lon) : null;
+  const rayon237 = Math.min(500, Math.max(1, Number(req.query.rayon) || 50));
+  const limit237 = Math.min(200, Math.max(1, Number(req.query.limit) || 100));
+  let rows = db.prepare('SELECT * FROM club_externe WHERE actif = 1').all(); // jamais les salles fermées
+  if (q237) rows = rows.filter(r => (r.nom + ' ' + r.ville + ' ' + r.cp + ' ' + r.departement + ' ' + r.region + ' ' + r.adresse).toLowerCase().includes(q237));
+  if (disc237) rows = rows.filter(r => { try { return (JSON.parse(r.disciplines_json || '{}')[disc237] || 0) > 0; } catch (e) { return false; } });
+  if (ffb237) rows = rows.filter(r => r.ffb === 1);
+  if (com237) rows = rows.filter(r => r.salle_commerciale === 1);
+  const avecPos237 = lat237 != null && !Number.isNaN(lat237) && lon237 != null && !Number.isNaN(lon237);
+  if (avecPos237) {
+    for (const r of rows) { const d = distanceKmServeur192({ lat: r.lat, lon: r.lon }, { lat: lat237, lon: lon237 }); r.distance_km = d != null ? Math.round(d * 10) / 10 : null; }
+    rows = rows.filter(r => r.distance_km != null && r.distance_km <= rayon237);
+    rows.sort((a, b) => (a.distance_km - b.distance_km) || String(a.nom).localeCompare(String(b.nom)));
+  } else {
+    rows.sort((a, b) => String(a.region + '|' + a.departement + '|' + a.ville + '|' + a.nom).localeCompare(String(b.region + '|' + b.departement + '|' + b.ville + '|' + b.nom)));
+  }
+  const total237 = rows.length;
+  res.json({
+    total: total237,
+    clubs: rows.slice(0, limit237).map(r => ({
+      id: r.id, nom: r.nom, adresse: r.adresse, ville: r.ville, cp: r.cp, departement: r.departement, region: r.region,
+      tel: r.tel, email: r.email, lat: r.lat, lon: r.lon,
+      ffb: !!r.ffb, salle_commerciale: !!r.salle_commerciale, type_lieu: r.type_lieu,
+      disciplines: (() => { try { return JSON.parse(r.disciplines_json || '{}'); } catch (e) { return {}; } })(),
+      distance_km: r.distance_km != null ? r.distance_km : null,
+      maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.adresse + ', ' + r.cp + ' ' + r.ville + ', France'),
+    })),
+  });
+});
+
 // 20a. Hub plateforme : la page d accueil globale n appartient à AUCUN club ; elle présente les clubs actifs
 // et TOUS les tournois en cours / inscriptions ouvertes, toutes clubs confondus (données déjà publiques par
 // club ; aucune authentification, le hub ne fait que lister, jamais de compte ni d email).
@@ -916,7 +955,7 @@ app.get('/api/plateforme', (req, res) => {
     FROM actu a JOIN club c ON c.id = a.club_id
     WHERE c.actif = 1 ORDER BY a.epingle DESC, a.id DESC LIMIT 12`).all(); // 168: actus des clubs actifs (épinglées d'abord) pour le hub
   // 228: jamais de null en JSON cote hub (categorie/evenement/lieu SQL NULL -> '') : plus de « nullnull » affiche a cote du nom
-  res.json({ clubs: clubs20a, tournois: t20a.map(tn => ({ ...tn, categorie: tn.categorie || '', evenement: tn.evenement || '', lieu: tn.lieu || '' })), actus: actus20a });
+  res.json({ clubs: clubs20a, tournois: t20a.map(tn => ({ ...tn, categorie: tn.categorie || '', evenement: tn.evenement || '', lieu: tn.lieu || '' })), actus: actus20a, annuaire_total: db.prepare('SELECT COUNT(*) c FROM club_externe WHERE actif = 1').get().c }); // 237: nb de salles vivantes pour le lien annuaire du hub
 });
 
 // 191: disponibilités « jouer maintenant » de TOUTE la plateforme (panneau hub + page joueurs) — annonces non expirées des clubs actifs
@@ -3361,6 +3400,11 @@ function handlerSuperModifClub(req, res) {
 
 // montée des routes super: aucune ne lit req.club, l audit y est rattaché à aucun club (superZone)
 app.get('/api/super/scan', requireSuperZone, (req, res) => res.json({ super_admin: true, via: req.superVia }));
+app.post('/api/super/annuaire/refresh', requireSuperZone, (req, res) => { // 237: recharge l'annuaire embarqué (data/annuaire.json) en base
+  const n = reloadAnnuaire237();
+  logAuditReq(req, 'annuaire_refresh', 'club_externe', null, { lignes: n });
+  res.json({ ok: true, lignes: n });
+});
 app.get('/api/super/clubs', requireSuperZone, handlerListeClubs);
 app.post('/api/super/club', requireSuperZone, handlerCreateClub);
 app.put('/api/super/club', requireSuperZone, requireConfirmGlobal, handlerSuperModifClub);
