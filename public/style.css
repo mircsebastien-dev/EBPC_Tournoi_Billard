@@ -5,6 +5,13 @@
   src: url('/fonts/bigshoulders-latin.woff2') format('woff2');
   font-weight: 100 900; font-style: normal; font-display: swap;
 }
+/* 235 (ROADMAP 159a): galerie de polices display scoreboard au choix (SIL OFL, auto-hébergées) — le club choisit dans Apparence, appliqué via html[data-font] sur --font-display (TV, scoreboard, embed) */
+@font-face { font-family: 'Orbitron'; src: url('/fonts/orbitron-latin.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rajdhani'; src: url('/fonts/rajdhani-latin-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Audiowide'; src: url('/fonts/audiowide-latin.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+html[data-font='orbitron'] { --font-display: 'Orbitron', 'Big Shoulders Display', 'Arial Narrow', sans-serif; }
+html[data-font='rajdhani'] { --font-display: 'Rajdhani', 'Big Shoulders Display', 'Arial Narrow', sans-serif; }
+html[data-font='audiowide'] { --font-display: 'Audiowide', 'Big Shoulders Display', 'Arial Narrow', sans-serif; }
 :root {
   --bg: #0b0c10;
   --bg2: #101218;

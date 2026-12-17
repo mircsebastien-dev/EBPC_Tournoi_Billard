@@ -799,6 +799,7 @@ function saisonDebutValide26b(sd) { // 26b: MM-JJ réelle (le 29/02 est accepté
   const m26b = Number(sd.slice(0, 2)), j26b = Number(sd.slice(3, 5));
   return new Date(Date.UTC(2024, m26b - 1, j26b)).getUTCDate() === j26b;
 }
+const POLICES_DISPLAY_235 = ['bigshoulders', 'orbitron', 'rajdhani', 'audiowide']; // 235 (ROADMAP 159a): galerie de polices scoreboard (OFL auto-hébergées), whitelist
 function themeDuClub(cible) {
   let p = {};
   try { p = cible && cible.theme_json ? (JSON.parse(cible.theme_json) || {}) : {}; } catch (e) { p = {}; }
@@ -806,6 +807,7 @@ function themeDuClub(cible) {
   const jour = Number.isInteger(p.defaut_jour) ? p.defaut_jour : null;
   return {
     accent: (typeof p.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(p.accent)) ? p.accent : '#d6336c',
+    font: POLICES_DISPLAY_235.includes(p.font) ? p.font : 'bigshoulders', // 235: police display du scoreboard/TV choisie par le club
     defaut_nom: typeof p.defaut_nom === 'string' ? p.defaut_nom : '',
     defaut_jour: (jour !== null && jour >= 0 && jour <= 6) ? jour : null, // 0 = dimanche (convention JS getDay)
     defaut_heure: (typeof p.defaut_heure === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.defaut_heure)) ? p.defaut_heure : '20:00',
@@ -840,7 +842,7 @@ function etatGlobal(req) {
     actif,
     amical: vueAmical216(), // 216: matchs amicaux du club (défis), exposés à part — jamais dans actif ni historique
     historique: vueTournoiListe(clubId).filter(t => t.statut === 'termine'),
-    club: req && req.club ? { id: req.club.id, slug: req.club.slug, nom: req.club.nom, accent: themeDuClub(req.club).accent, demo: !!req.club.demo } : null, // 84: mode démo exposé au front
+    club: req && req.club ? { id: req.club.id, slug: req.club.slug, nom: req.club.nom, accent: themeDuClub(req.club).accent, font: themeDuClub(req.club).font, demo: !!req.club.demo } : null, // 235: police display exposée dans /api/etat // 84: mode démo exposé au front
     actifs: clubId == null ? [] : db.prepare("SELECT id, nom, statut, inscriptions_cloturees, categorie, evenement, rating_officiel, rating_min FROM tournoi WHERE club_id = ? AND statut IN ('inscription', 'en_cours') ORDER BY id DESC").all(clubId), // 19a + 128: tournois ouverts du club (sélecteur du bandeau, liste accueil)
     auto: getSetting('auto_on') === '1',
     alertes: alertes82Seui(), // 82. alertes table de marque (push admins club)
@@ -1001,7 +1003,7 @@ app.get('/api/club-theme', (req, res) => {
   const th17k = themeDuClub(req.club);
   // 17n: textes courts de la page Le club servis ici (adresse/description/contact) ; les images lourdes (bannière, fond TV)
   // ne passent JAMAIS dans ce payload appelé à chaque page : routes dédiées ci-dessous avec cache navigateur
-  res.json({ slug: req.club.slug, nom: req.club.nom, accent: th17k.accent, logo: th17k.logo, logo_mode: th17k.logo_mode, adresse: th17k.adresse, description: th17k.description, contact: th17k.contact, demo: !!req.club.demo }); // 17k + 84: demo public (badge 🧪)
+  res.json({ slug: req.club.slug, nom: req.club.nom, accent: th17k.accent, font: th17k.font, logo: th17k.logo, logo_mode: th17k.logo_mode, adresse: th17k.adresse, description: th17k.description, contact: th17k.contact, demo: !!req.club.demo }); // 17k + 84: demo public (badge 🧪)
 });
 
 // 27a. Portail du club : les news rédigées par le club (page dédiée de la table de marque) et le calendrier
@@ -2975,6 +2977,7 @@ app.put('/api/admin/club/prefs', requireAdmin, (req, res) => {
     if (prefs.lon !== null && (!Number.isFinite(prefs.lon) || prefs.lon < -180 || prefs.lon > 180)) return res.status(400).json({ error: 'Longitude invalide (entre -180 et 180, ex 1.4442)' });
   }
   if ('partager_position' in req.body) prefs.partager_position = req.body.partager_position ? 1 : 0; // 165: opt-in — lat/lon ne sont publiées sur /api/clubs et /api/plateforme que si coché
+  if ('font' in req.body) prefs.font = POLICES_DISPLAY_235.includes(String(req.body.font)) ? String(req.body.font) : 'bigshoulders'; // 235: police scoreboard (whitelist, défaut bigshoulders)
   db.prepare('UPDATE club SET theme_json = ? WHERE id = ?').run(JSON.stringify(prefs), cible.id);
   logAuditReq(req, 'club_prefs', `club ${cible.slug}`, null, { changements: Object.keys(req.body).filter(k => k !== 'slug') }); // couleurs et défauts, jamais de secret
   res.json({ ok: true, slug: cible.slug, prefs });

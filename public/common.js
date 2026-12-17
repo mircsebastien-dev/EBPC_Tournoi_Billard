@@ -221,6 +221,9 @@ function accentVersHsl(r, g, b) {
   if (h < 0) h += 360;
   return [h, s, l];
 }
+function appliquerPoliceClub235(f) { // 235 (ROADMAP 159a): applique la police display du club via html[data-font] (--font-display) ; valeur hors whitelist -> défaut
+  try { if (['bigshoulders', 'orbitron', 'rajdhani', 'audiowide'].includes(f)) document.documentElement.dataset.font = f; else delete document.documentElement.dataset.font; } catch (e) {}
+}
 function appliquerAccentClub(hex) {
   if (!/^[#][0-9a-fA-F]{6}$/.test(hex)) return;
   try {
@@ -279,7 +282,7 @@ function appliquerThemePlateforme226() {
 function rafraichirThemeClub() {
   try {
     // 101: la TV recoit le theme du club comme les autres pages club
-    if (pageSansClub20a()) { appliquerThemePlateforme226(); return; } // 20a+226: hub = marque plateforme (cuivre), ni logo ni badge de club
+    if (pageSansClub20a()) { try { document.documentElement.dataset.font = 'bigshoulders'; } catch (e) {} appliquerThemePlateforme226(); return; } // 20a+226+235: hub = marque plateforme (cuivre + police par défaut), ni logo ni badge de club
     api('/api/club-theme').then((th) => {
       if (!th || !th.accent) return;
       const stocke = JSON.parse(localStorage.getItem(ACCENT_KEY) || '{}');
@@ -287,6 +290,7 @@ function rafraichirThemeClub() {
       if (!clubCourant20()) stocke._defaut = th.accent;
       localStorage.setItem(ACCENT_KEY, JSON.stringify(stocke));
       appliquerAccentClub(th.accent);
+      appliquerPoliceClub235(th.font || 'bigshoulders'); // 235: police display du club (TV/scoreboard)
       const stockeL = JSON.parse(localStorage.getItem(LOGO_KEY) || '{}'); // 17k: logo + mode d affichage, même pattern
       stockeL[th.slug] = { l: logoValide17k(th.logo) ? (th.logo || '') : '', m: logoModeValide(th.logo_mode) ? th.logo_mode : 'les-deux' };
       if (!clubCourant20()) stockeL._defaut = stockeL[th.slug];
@@ -642,6 +646,7 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Police du scoreboard": "Scoreboard font",
   "Stats du club": "Club stats", "Stats du match": "Match stats", "Joueur le plus actif": "Most active player", "Matchs (30 derniers jours)": "Matches (last 30 days)", "Par table": "Per table", "Tables utilisées": "Tables used", "Temps moyen entre points": "Avg time between points", "Série max": "Best streak", "Forfaits": "Walkovers",
   "Appel à la table": "Table call",
   "Va à la table n° {n} maintenant": "Go to table no. {n} now",
@@ -1641,6 +1646,7 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Police du scoreboard": "Fuente del marcador",
   "Stats du club": "Estadísticas del club", "Stats du match": "Estadísticas del partido", "Joueur le plus actif": "Jugador más activo", "Matchs (30 derniers jours)": "Partidos (últimos 30 días)", "Par table": "Por mesa", "Tables utilisées": "Mesas usadas", "Temps moyen entre points": "Tiempo medio entre puntos", "Série max": "Mejor racha", "Forfaits": "Abandonos",
   "Appel à la table": "Llamada a la mesa",
   "Va à la table n° {n} maintenant": "Ve a la mesa n.º {n} ahora",
@@ -2640,6 +2646,7 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Police du scoreboard": "Font del tabellone",
   "Stats du club": "Statistiche del club", "Stats du match": "Statistiche della partita", "Joueur le plus actif": "Giocatore più attivo", "Matchs (30 derniers jours)": "Partite (ultimi 30 giorni)", "Par table": "Per tavolo", "Tables utilisées": "Tavoli usati", "Temps moyen entre points": "Tempo medio tra i punti", "Série max": "Serie migliore", "Forfaits": "Forfait",
   "Appel à la table": "Chiamata al tavolo",
   "Va à la table n° {n} maintenant": "Vai al tavolo n. {n} ora",
@@ -3639,6 +3646,7 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Police du scoreboard": "Anzeigeschrift",
   "Stats du club": "Club-Statistiken", "Stats du match": "Spiel-Statistiken", "Joueur le plus actif": "Aktivster Spieler", "Matchs (30 derniers jours)": "Spiele (letzte 30 Tage)", "Par table": "Pro Tisch", "Tables utilisées": "Genutzte Tische", "Temps moyen entre points": "Ø Zeit zwischen Punkten", "Série max": "Beste Serie", "Forfaits": "Walkover",
   "Appel à la table": "Tischruf",
   "Va à la table n° {n} maintenant": "Geh jetzt zu Tisch Nr. {n}",

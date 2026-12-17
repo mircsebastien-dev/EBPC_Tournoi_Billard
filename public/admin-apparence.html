@@ -51,6 +51,7 @@ async function chargerPrefsApparence() {
     const rep = await adminApi('/api/admin/club/prefs');
     const p = rep && rep.prefs ? rep.prefs : {};
     document.getElementById('pref-accent').value = p.accent || '#d6336c';
+    document.getElementById('pref-police').value = p.font || 'bigshoulders'; // 235
     majApercuAccent146();
     document.getElementById('pref-nom').value = p.defaut_nom || '';
     document.getElementById('pref-jour').value = p.defaut_jour == null ? '' : String(p.defaut_jour);
@@ -203,6 +204,7 @@ async function enregPrefsApparence() {
     const icone17o = await genererIconeClub17o(logoChoisi17k || '', document.getElementById('pref-accent').value); // 17o: PNG 192 px du logo sur fond accent
     const rep = await adminApi('/api/admin/club/prefs', { method: 'PUT', body: JSON.stringify({
       accent: document.getElementById('pref-accent').value,
+      font: document.getElementById('pref-police').value, // 235: police display scoreboard (whitelist serveur)
       defaut_nom: document.getElementById('pref-nom').value.trim(),
       defaut_jour: document.getElementById('pref-jour').value === '' ? null : Number(document.getElementById('pref-jour').value),
       defaut_heure: document.getElementById('pref-heure').value || '20:00',
@@ -220,6 +222,7 @@ async function enregPrefsApparence() {
       icone: icone17o, // 17o: PNG 192 px pour l écran d accueil du téléphone ('' = repli logo raster puis icône générique)
     })});
     if (rep && rep.prefs && typeof appliquerAccentClub === 'function') appliquerAccentClub(rep.prefs.accent); // aperçu immédiat
+    if (rep && rep.prefs && typeof appliquerPoliceClub235 === 'function') appliquerPoliceClub235(rep.prefs.font); // 235
     if (rep && rep.prefs && typeof appliquerLogoClub === 'function') { logoChoisi17k = rep.prefs.logo || ''; logoMode17k = rep.prefs.logo_mode || 'les-deux'; appliquerLogoClub(logoChoisi17k, logoMode17k); }
     alert(t('Personnalisation enregistrée'));
   } catch (e) { alert(e.message); }
@@ -257,6 +260,11 @@ function render() {
     el('p', { class: 'muted' }, t('Visible par tous les visiteurs du club.')),
     el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px' },
       el('div', {}, el('label', {}, t('Couleur d accent')), el('input', { id: 'pref-accent', type: 'color', value: '#d6336c', style: 'width:74px;height:38px;padding:2px', oninput: () => majApercuAccent146() })),
+      el('div', {}, el('label', {}, t('Police du scoreboard') + ' (TV)'), el('select', { id: 'pref-police', onchange: () => { try { document.documentElement.dataset.font = document.getElementById('pref-police').value; } catch (e) {} } }, // 235: aperçu immédiat
+        el('option', { value: 'bigshoulders' }, 'Big Shoulders (défaut)'),
+        el('option', { value: 'orbitron' }, 'Orbitron'),
+        el('option', { value: 'rajdhani' }, 'Rajdhani'),
+        el('option', { value: 'audiowide' }, 'Audiowide'))),
       el('div', { class: 'row', id: 'presets-accent-146', style: 'gap:6px;align-items:center' },
         ...ACCENT_PRESETS_146.map(p => el('button', { class: 'secondary', title: p.nom, 'aria-label': p.nom, style: 'width:30px;height:30px;padding:0;border-radius:50%;background:' + p.hex + ';border:2px solid var(--line)', onclick: () => { document.getElementById('pref-accent').value = p.hex; majApercuAccent146(); } }))),
       el('div', { class: 'apercu-accent-146', id: 'apercu-accent-146' },
