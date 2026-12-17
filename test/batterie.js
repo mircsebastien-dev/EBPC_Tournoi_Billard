@@ -7090,6 +7090,7 @@ async function nouveauTournoi(body) {
     const rm237 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec237 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const readme237 = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+    const dk237 = fs.readFileSync(path.join(__dirname, '..', '.dockerignore'), 'utf8');
     let annJson237 = null;
     try { annJson237 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'annuaire.json'), 'utf8')); } catch (e) {}
     const vivants237 = annJson237 && Array.isArray(annJson237.clubs) ? annJson237.clubs.filter(c => c.actif !== 0).length : 0;
@@ -7099,7 +7100,7 @@ async function nouveauTournoi(body) {
     check('237-A statique : db.js table club_externe (lat/lon, ffb, salle_commerciale, disciplines_json, actif) + index + seedAnnuaire237 au boot (table vide uniquement) + reloadAnnuaire237 exporté ; data/annuaire.json embarqué (' + vivants237 + ' vivants, ' + morts237 + ' morts marqués, tous géocodés) + scripts/annuaire-import.js ; server.js GET /api/annuaire (actif=1 uniquement, filtres q/discipline/ffb/commercial, distanceKmServeur192 + tri) + annuaire_total dans /api/plateforme + POST /api/super/annuaire/refresh (requireSuperZone) ; annuaire.html (nav annuaire, ficheAnnuaire237, filtres, géoloc client-side) + PAGES_HUB20a + SHELL_175 + lien hub index.html + README `/annuaire.html` ; i18n 13 clés x4',
       db237.includes('CREATE TABLE IF NOT EXISTS club_externe') && db237.includes('function seedAnnuaire237()') && db237.includes('function reloadAnnuaire237()') && db237.includes('reloadAnnuaire237 };') && vivants237 >= 750 && morts237 >= 60 && annJson237.clubs.every(c => c.lat != null && c.lon != null) && fs.existsSync(path.join(__dirname, '..', 'scripts', 'annuaire-import.js')) && fs.existsSync(path.join(__dirname, '..', 'data', 'annuaire-source.csv')) &&
       srv237.includes("app.get('/api/annuaire'") && srv237.includes("SELECT * FROM club_externe WHERE actif = 1") && srv237.includes('distanceKmServeur192({ lat: r.lat, lon: r.lon }') && srv237.includes("annuaire_total: db.prepare('SELECT COUNT(*) c FROM club_externe WHERE actif = 1')") && srv237.includes("app.post('/api/super/annuaire/refresh', requireSuperZone") &&
-      ann237.includes("nav('annuaire')") && ann237.includes('function ficheAnnuaire237(c)') && cjs237.includes("'/annuaire.html'") && sw237.includes("'/annuaire.html'") && idx237.includes("href: '/annuaire.html'") && idx237.includes('annuaire_total') && readme237.includes('`/annuaire.html`') && nb237.every(n => n === 4),
+      ann237.includes("nav('annuaire')") && ann237.includes('function ficheAnnuaire237(c)') && cjs237.includes("'/annuaire.html'") && sw237.includes("'/annuaire.html'") && idx237.includes("href: '/annuaire.html'") && idx237.includes('annuaire_total') && readme237.includes('`/annuaire.html`') && dk237.includes('!data/annuaire.json') && nb237.every(n => n === 4),
       'vivants=' + vivants237 + ' morts=' + morts237 + ' i18n=' + JSON.stringify(nb237));
     // ----- API live (seed au boot : 823 salles dont 757 vivantes) -----
     let ra237 = await api('/api/annuaire', { pin: null });
