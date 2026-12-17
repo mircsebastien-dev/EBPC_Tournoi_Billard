@@ -11,6 +11,19 @@ const bracket = require('./bracket');
 
 function err240(status, message) { const e = new Error(message); e.status = status; return e; }
 
+function parseArgs240(raw) { // 242: parse robuste des arguments de tool_call — les LLM entourent parfois le JSON de texte ou de balises ```json
+  if (raw == null) return { args: {}, ok: true };
+  if (typeof raw === 'object') return { args: raw, ok: true };
+  let s = String(raw).trim();
+  if (!s) return { args: {}, ok: true };
+  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) s = fence[1].trim();
+  try { const v = JSON.parse(s); return { args: (v && typeof v === 'object') ? v : {}, ok: true }; } catch (e) {}
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a >= 0 && b > a) { try { const v = JSON.parse(s.slice(a, b + 1)); return { args: (v && typeof v === 'object') ? v : {}, ok: true }; } catch (e) {} }
+  return { args: {}, ok: false };
+}
+
 // ---------- provider LLM (OpenAI-compatible chat/completions + tools) ----------
 const PROVIDERS_240 = {
   mistral: { base: 'https://api.mistral.ai/v1', model: 'mistral-small-latest', keyEnv: ['LLM_API_KEY', 'MISTRAL_API_KEY'] },
@@ -42,7 +55,7 @@ async function callLLM240(messages, tools) {
     clearTimeout(timer);
     if (r.status === 429 || r.status === 402) throw err240(503, 'Quota LLM atteint (' + provider + ', HTTP ' + r.status + ') — réessaie plus tard');
     if (!r.ok) { const t = await r.text().catch(() => ''); throw err240(502, 'LLM indisponible (HTTP ' + r.status + ') ' + t.slice(0, 120)); }
-    const j = await r.json();
+    let j; try { j = await r.json(); } catch (e) { throw err240(502, 'Réponse LLM non JSON (HTTP ' + r.status + ')'); } // 242
     const msg = j && j.choices && j.choices[0] && j.choices[0].message;
     if (!msg) throw err240(502, 'Réponse LLM illisible');
     return { content: msg.content || '', tool_calls: msg.tool_calls || null };
@@ -330,10 +343,16 @@ async function runAgent240(ctx) {
       let queDesActions = true;
       for (const tc of resp.tool_calls) {
         const name = tc.function && tc.function.name;
-        let args = {};
-        try { args = JSON.parse((tc.function && tc.function.arguments) || '{}'); } catch (e) { args = {}; }
+        const rawArgs = tc.function && tc.function.arguments;
+        const pa = parseArgs240(rawArgs); // 242: JSON robuste (balises ```json / texte autour)
+        const args = pa.args;
         const tool = TOOLS240.find(t => t.name === name);
         if (!tool) { messages.push({ role: 'tool', tool_call_id: tc.id, content: 'outil inconnu: ' + name }); continue; }
+        if (!pa.ok && String(rawArgs || '').trim()) { // 242: arguments illisibles -> on redemande au LLM au lieu de proposer une action vide
+          queDesActions = false;
+          messages.push({ role: 'tool', tool_call_id: tc.id, content: 'ERREUR: arguments JSON illisibles — reformule ta demande avec des paramètres valides.' });
+          continue;
+        }
         if (tool.action) {
           const cle = name + '|' + JSON.stringify(args); // dédoublonne les propositions identiques
           if (!propsVus.has(cle)) {

@@ -4727,6 +4727,7 @@ async function api(path, opts = {}) {
   // tout le merge et X-Club partait -> mutations sans club -> 404 « Match introuvable » hors club par defaut
   const appel17h = () => fetch(API + path, {
     ...opts,
+    body: opts.body != null && typeof opts.body !== 'string' ? JSON.stringify(opts.body) : opts.body, // 242: body objet -> JSON (avant: fetch envoyait "[object Object]" -> 400 « JSON invalide »)
     headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...clubHeaders(), ...(opts.headers || {}) },
   });
   let res = await appel17h();
@@ -5193,6 +5194,78 @@ function empochage99(ev) { // une boule roule jusqu'à une poche de coin et y to
   requestAnimationFrame(step);
   return cv;
 }
+// 242: UI de l'agent LLM partagée — page /agent.html ET panneau dépliable de la table de marque (admin-tournoi.html, bouton 🤖 Assistant)
+function monterPanneauAgent240(container, opts = {}) {
+  let dernierId = 0, enCours = false, timer = null;
+  function bulle(m) {
+    const estMoi = m.role === 'user';
+    const b = el('div', { class: 'panel', style: 'margin-bottom:8px;padding:10px 12px;' + (estMoi ? 'background:var(--panel2, rgba(255,255,255,.04))' : '') },
+      el('p', { class: 'muted small', style: 'margin:0 0 4px' }, (estMoi ? (m.auteur || '') : '🤖 ' + t('Assistant du club')) + ' · ' + String(m.created_at || '').slice(11, 16)),
+      el('div', { style: 'white-space:pre-wrap' }, m.contenu));
+    if (m.props && m.props.length) {
+      const zoneP = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin-top:8px' });
+      m.props.forEach((p, i) => {
+        zoneP.append(el('button', {
+          class: p.danger ? 'danger' : 'secondary',
+          disabled: p.fait ? '' : null,
+          title: p.fait ? t('Proposition déjà exécutée') : t('Exécuter'),
+          onclick: async () => {
+            try {
+              const r = await adminCall('/api/agent/exec', { method: 'POST', body: JSON.stringify({ msg_id: m.id, index: i }) });
+              p.fait = true;
+              zoneP.children.forEach(c => { c.disabled = true; });
+              alert(t('Proposition exécutée ✅') + '\n' + (r.message && r.message.contenu || ''));
+              charger(true);
+            } catch (e) {
+              if (e.status === 403) alert(t('Admin du club requis pour exécuter cette action'));
+              else if (e.status === 409) alert(t('Proposition déjà exécutée'));
+              else alert(e.message);
+            }
+          },
+        }, (p.fait ? '✅ ' : '') + p.label));
+      });
+      b.append(zoneP);
+    }
+    return b;
+  }
+  async function charger(force) {
+    if (enCours && !force) return;
+    enCours = true;
+    try {
+      const r = await api('/api/agent/messages?since=' + dernierId, { pin: null });
+      const liste = r.messages || [];
+      if (liste.length) {
+        for (const m of liste) { dernierId = Math.max(dernierId, m.id); zone.append(bulle(m)); }
+        zone.scrollTop = zone.scrollHeight;
+      }
+    } catch (e) { /* 401 non connecté : le panneau invitera à se connecter */ }
+    enCours = false;
+  }
+  const panneau = el('div', { class: 'panel' },
+    el('h2', {}, '🤖 ' + t('Assistant du club')),
+    el('p', { class: 'muted small' }, 'Demande en langage naturel : créer un tournoi, lancer le tirage, corriger un match… L’agent propose des actions cliquables ; elles ne s’exécutent qu’avec ton clic (admin).'));
+  const zone = el('div', { class: 'zone-msgs-agent-242', style: 'max-height:45vh;overflow:auto;margin:10px 0;padding:4px' });
+  const inp = el('input', { class: 'inp-agent-242', placeholder: t('Écris un message à l’assistant…'), maxlength: 1000, style: 'flex:1 1 auto;min-width:200px' });
+  const btn = el('button', { onclick: envoyer }, '📨 ' + t('Envoyer'));
+  async function envoyer() {
+    const contenu = inp.value.trim();
+    if (!contenu) return;
+    btn.disabled = true; inp.value = '';
+    try {
+      await api('/api/agent/message', { method: 'POST', pin: null, body: { contenu } }); // 242: api() normalise le body objet en JSON
+      zone.append(el('p', { class: 'muted small' }, '🤖 ' + t('L’assistant réfléchit…')));
+      charger(true);
+    } catch (e) { alert(e.message); }
+    finally { btn.disabled = false; inp.focus(); }
+  }
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') envoyer(); });
+  panneau.append(zone, el('div', { class: 'row', style: 'gap:8px' }, inp, btn));
+  container.append(panneau);
+  charger(true).then(() => { if (!dernierId) zone.append(el('p', { class: 'muted small' }, t('Aucun message — demande-lui par exemple de créer un tournoi'))); });
+  timer = setInterval(() => charger(false), 1500);
+  return { charger, detruire() { if (timer) clearInterval(timer); panneau.remove(); } };
+}
+
 function connecterSSE(onUpdate) {
   const refetch = async () => {
     try {
@@ -5509,6 +5582,7 @@ async function adminCall(path, opts = {}) {
   const pin = localStorage.getItem('ebpc_admin_pin') || '';
   const res = await fetch(path, {
     ...opts, // 211: avant headers (meme bug que api(): opts.headers ecrasait X-Admin-Pin)
+    body: opts.body != null && typeof opts.body !== 'string' ? JSON.stringify(opts.body) : opts.body, // 242: body objet -> JSON (avant '[object Object]' -> 400 JSON invalide)
     headers: { 'Content-Type': 'application/json', ...(typeof clubHeaders === 'function' ? clubHeaders() : {}), ...(typeof LANG !== 'undefined' && LANG && LANG !== 'fr' ? { 'X-Lang': LANG } : {}), ...(pin ? { 'X-Admin-Pin': pin } : {}), ...((opts && opts.headers) || {}) }, // 236: X-Club comme api()/adminApi() (211)
   });
   const data = await res.json().catch(() => ({}));

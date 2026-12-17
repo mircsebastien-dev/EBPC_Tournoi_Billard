@@ -21,6 +21,16 @@ document.getElementById('nav').append(nav('admin'));
 const main = document.getElementById('main');
 const val = (id) => document.getElementById(id)?.value;
 
+// 242: agent LLM au niveau de la table de marque — bouton 🤖 qui déplie le panneau (UI partagée common.js)
+let agentOuvert242 = false, agentMonte242 = null;
+function basculerAgent242() {
+  agentOuvert242 = !agentOuvert242;
+  const p = document.getElementById('panel-agent-242');
+  if (!p) return;
+  p.style.display = agentOuvert242 ? '' : 'none';
+  if (agentOuvert242 && !agentMonte242) agentMonte242 = monterPanneauAgent240(p);
+}
+
 /* ---------- 145. Checklist « prêt pour le tournoi » (créer -> inscrire -> clôturer 128 -> tirer -> lancer) ---------- */
 function checklist146(t) {
   if (!t || !t.tournoi) return null;
@@ -40,7 +50,9 @@ function checklist146(t) {
 
 function render() {
   main.innerHTML = '';
+  if (agentMonte242) { agentMonte242.detruire(); agentMonte242 = null; } // 242: le panneau est re-monté proprement à chaque rendu SSE
   if (!adminPin && !adminCompte) { renderAdminLogin(main); return; }
+  main.append(el('div', { style: 'display:flex;justify-content:flex-end' }, el('button', { class: 'secondary', id: 'btn-agent-242', onclick: basculerAgent242 }, '🤖 ' + t('Assistant')))); // 242: agent LLM dans la table de marque
   const t = adminTournoiActif();
   // 128: ?creer=1 (bouton « Nouveau tournoi » de la home table de marque) -> modale de création directe
   if (!window.__creer128 && new URLSearchParams(location.search).get('creer') === '1') { window.__creer128 = true; if (t) ouvrirCreation19c(t); else renderCreer(t); return; }
@@ -60,6 +72,10 @@ function render() {
   const pChat206 = el('div', { id: 'panel-chat-206-admin' });
   main.append(pChat206);
   chargerChatAdmin206(pChat206); // 206: modération du chat (messages + bannissements actifs)
+  // 242: panneau de l'agent LLM dépliable depuis la table de marque
+  const pAgent242 = el('div', { id: 'panel-agent-242', style: agentOuvert242 ? '' : 'display:none' });
+  main.append(pAgent242);
+  if (agentOuvert242) agentMonte242 = monterPanneauAgent240(pAgent242);
   renderOverlays160(t); // 160: overlays embarquables OBS
   renderIo(t);
 }

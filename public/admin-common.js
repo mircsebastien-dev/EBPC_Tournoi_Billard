@@ -36,7 +36,7 @@ function adminHeaders(extra = {}) {
 }
 
 async function adminApi(path, opts = {}) {
-  const appel17h = () => fetch(path, { ...opts, headers: { ...adminHeaders(), ...(opts.headers || {}) } }); // 211: merge des headers (...opts d'abord, sinon X-Admin-Pin/X-Club perdaient)
+  const appel17h = () => fetch(path, { ...opts, body: opts.body != null && typeof opts.body !== 'string' ? JSON.stringify(opts.body) : opts.body, headers: { ...adminHeaders(), ...(opts.headers || {}) } }); // 211: merge des headers (...opts d'abord) ; 242: body objet -> JSON.stringify (avant "[object Object]" -> 400 JSON invalide)
   let res = await appel17h();
   if (res.status === 404) {
     const data404 = await res.json().catch(() => ({}));

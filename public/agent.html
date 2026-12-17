@@ -13,87 +13,10 @@
 <main id="main"></main>
 <script src="/common.js"></script>
 <script>
-// 240: page de l'agent LLM du club — messages scopés au club courant, polling, propositions cliquables
-// exécutées via POST /api/agent/exec (admin requis côté serveur), jamais seules.
+// 240 + 242: page de l'agent LLM du club — l'UI (messages, polling 1,5 s, propositions cliquables -> /api/agent/exec)
+// vit dans common.js (monterPanneauAgent240) et est aussi montée dans la table de marque (admin-tournoi.html, bouton 🤖 Assistant)
 document.getElementById('nav').append(nav('agent'));
-const main240 = document.getElementById('main');
-let dernierId240 = 0;
-let enCours240 = false;
-
-function bulle240(m) {
-  const estMoi = m.role === 'user';
-  const b = el('div', { class: 'panel', style: 'margin-bottom:8px;padding:10px 12px;' + (estMoi ? 'background:var(--panel2, rgba(255,255,255,.04))' : '') },
-    el('p', { class: 'muted small', style: 'margin:0 0 4px' }, (estMoi ? (m.auteur || '') : '🤖 ' + t('Assistant du club')) + ' · ' + String(m.created_at || '').slice(11, 16)),
-    el('div', { style: 'white-space:pre-wrap' }, m.contenu));
-  if (m.props && m.props.length) {
-    const zone = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin-top:8px' });
-    m.props.forEach((p, i) => {
-      zone.append(el('button', {
-        class: p.danger ? 'danger' : 'secondary',
-        disabled: p.fait ? '' : null,
-        title: p.fait ? t('Proposition déjà exécutée') : t('Exécuter'),
-        onclick: async () => {
-          try {
-            const r = await adminCall('/api/agent/exec', { method: 'POST', body: JSON.stringify({ msg_id: m.id, index: i }) });
-            p.fait = true;
-            zone.children.forEach(c => { c.disabled = true; });
-            alert(t('Proposition exécutée ✅') + '\n' + (r.message && r.message.contenu || ''));
-            charger240(true);
-          } catch (e) {
-            if (e.status === 403) alert(t('Admin du club requis pour exécuter cette action'));
-            else if (e.status === 409) alert(t('Proposition déjà exécutée'));
-            else alert(e.message);
-          }
-        },
-      }, (p.fait ? '✅ ' : '') + p.label));
-    });
-    b.append(zone);
-  }
-  return b;
-}
-
-async function charger240(force) {
-  if (enCours240 && !force) return;
-  enCours240 = true;
-  try {
-    const r = await api('/api/agent/messages?since=' + dernierId240, { pin: null });
-    const liste = r.messages || [];
-    if (liste.length) {
-      const zone = document.getElementById('messages-240');
-      for (const m of liste) { dernierId240 = Math.max(dernierId240, m.id); zone.append(bulle240(m)); }
-      zone.scrollTop = zone.scrollHeight;
-    }
-  } catch (e) { /* 401 non connecté : le panneau invitera à se connecter */ }
-  enCours240 = false;
-}
-
-async function init240() {
-  main240.innerHTML = '';
-  const panneau = el('div', { class: 'panel' },
-    el('h2', {}, '🤖 ' + t('Assistant du club')),
-    el('p', { class: 'muted small' }, 'Demande en langage naturel : créer un tournoi, lancer le tirage, corriger un match… L’agent propose des actions cliquables ; elles ne s’exécutent qu’avec ton clic (admin).'));
-  const zone = el('div', { id: 'messages-240', style: 'max-height:55vh;overflow:auto;margin:10px 0;padding:4px' });
-  const inp = el('input', { id: 'msg-240', placeholder: t('Écris un message à l’assistant…'), maxlength: 1000, style: 'flex:1 1 auto;min-width:200px' });
-  const btn = el('button', { onclick: envoyer240 }, '📨 ' + t('Envoyer'));
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') envoyer240(); });
-  async function envoyer240() {
-    const contenu = inp.value.trim();
-    if (!contenu) return;
-    btn.disabled = true; inp.value = '';
-    try {
-      await api('/api/agent/message', { method: 'POST', pin: null, body: { contenu } });
-      zone.append(el('p', { class: 'muted small' }, '🤖 ' + t('L’assistant réfléchit…')));
-      charger240(true);
-    } catch (e) { alert(e.message); }
-    finally { btn.disabled = false; inp.focus(); }
-  }
-  panneau.append(zone, el('div', { class: 'row', style: 'gap:8px' }, inp, btn));
-  main240.append(panneau);
-  await charger240(true);
-  if (!dernierId240) zone.append(el('p', { class: 'muted small' }, t('Aucun message — demande-lui par exemple de créer un tournoi')));
-  setInterval(() => charger240(false), 1500);
-}
-init240();
+monterPanneauAgent240(document.getElementById('main'));
 </script>
 </body>
 </html>
