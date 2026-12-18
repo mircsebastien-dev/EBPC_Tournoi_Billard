@@ -108,6 +108,18 @@ function ipClient(req) {
   const xf = req.headers['x-forwarded-for'];
   return (xf ? String(xf).split(',')[0].trim() : '') || req.ip || 'local';
 }
+// 256: rate limit en mémoire pour les routes PUBLIQUES mutantes (anti-flood), fenêtre 10 min, seuil surchargeable par env RATE_<NOM>_MAX
+const publicRate256 = new Map(); // cle -> [timestamps]
+function ratePublic256(cle, maxDefaut, envNom) {
+  const max = Math.max(1, Number(process.env['RATE_' + envNom + '_MAX']) || maxDefaut);
+  const maintenant = Date.now();
+  const file = (publicRate256.get(cle) || []).filter(ts => maintenant - ts < 10 * 60 * 1000);
+  if (file.length >= max) return false;
+  file.push(maintenant);
+  publicRate256.set(cle, file);
+  if (publicRate256.size > 5000) publicRate256.clear();
+  return true;
+}
 function pinBloque(ip) {
   const now = Date.now();
   const e = pinAttempts.get(ip);
@@ -1948,6 +1960,7 @@ app.post('/api/admin/joueurs/simulation', requireAdmin, (req, res) => {
 });
 
 app.post('/api/joueur', (req, res) => {
+  if (!ratePublic256('joueur:' + ipClient(req), 60, 'JOUEUR')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
   const t = tournoiCibleOuErreur19c(req, res, true); // 19c: l inscription rejoint le tournoi CHOISI (le sélecteur du bandeau l envoie), sinon l unique ouvert aux inscriptions
   if (!t) return;
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Inscriptions closes : le tournoi en cours n\'est pas terminé' });
@@ -2411,6 +2424,7 @@ app.post('/api/admin/tournoi/rappel-paiement', requireAdmin, async (req, res) =>
 
 // 203 (ROADMAP 102). RSVP « je participe / absent » : l'inscrit répond à la convocation (phase inscriptions uniquement)
 app.post('/api/tournoi/rsvp', (req, res) => {
+  if (!ratePublic256('rsvp:' + ipClient(req), 30, 'RSVP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
   const t = tournoiCibleOuErreur19c(req, res); // 19c: tournoi choisi (sélecteur du bandeau), sinon l'unique actif
   if (!t) return;
   if (t.statut !== 'inscription') return res.status(409).json({ error: 'Le RSVP se fait avant le tirage (tournoi lancé)' });
@@ -2640,7 +2654,8 @@ app.post('/api/chat', (req, res) => {
   res.status(201).json({ ok: true, msg: { id: Number(info.lastInsertRowid), auteur_pseudo: auteur206, texte: brut, created_at: db.prepare("SELECT datetime('now') n").get().n } });
 });
 
-app.delete('/api/chat/msg/:id', (req, res) => { // 206: l'auteur supprime SON message (compte OU pseudo anonyme), comme 197
+app.delete('/api/chat/msg/:id', (req, res) => {
+  if (!ratePublic256('chatdel:' + ipClient(req), 10, 'CHAT_DEL')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256 // 206: l'auteur supprime SON message (compte OU pseudo anonyme), comme 197
   const clubId206 = req.club ? req.club.id : clubParDefaut().id;
   const m = db.prepare('SELECT * FROM chat_msg WHERE id = ? AND club_id = ?').get(req.params.id, clubId206);
   if (!m) return res.status(404).json({ error: 'Message introuvable' });
@@ -3219,6 +3234,7 @@ app.post('/api/dispo', (req, res) => {
   res.status(201).json({ ok: true, dispo: { id: Number(r.lastInsertRowid), pseudo, message, debut, fin, statut: 'ouverte' } });
 });
 app.post('/api/dispo/:id/accept', (req, res) => {
+  if (!ratePublic256('dispoaccept:' + ipClient(req), 20, 'DISPO_ACCEPT')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
   const clubId190 = req.club ? req.club.id : clubParDefaut().id;
   const d = db.prepare('SELECT * FROM disponibilite WHERE id = ? AND club_id = ?').get(req.params.id, clubId190);
   if (!d) return res.status(404).json({ error: 'Annonce introuvable' });
@@ -3293,7 +3309,8 @@ app.post('/api/fil/encourager', (req, res) => {
   majEtBroadcast(); // 194: le fil est dans le payload etat -> SSE pousse aux TV / accueil / embed
   res.status(201).json({ ok: true, msg: row });
 });
-app.delete('/api/fil/msg/:id', (req, res) => { // 197: l auteur supprime SON encouragement (compte OU pseudo anonyme)
+app.delete('/api/fil/msg/:id', (req, res) => {
+  if (!ratePublic256('fildel:' + ipClient(req), 10, 'FIL_DEL')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256 // 197: l auteur supprime SON encouragement (compte OU pseudo anonyme)
   const clubId197 = req.club ? req.club.id : clubParDefaut().id;
   const m = db.prepare('SELECT * FROM fil_msg WHERE id = ? AND club_id = ?').get(req.params.id, clubId197);
   if (!m) return res.status(404).json({ error: 'Message introuvable' });
@@ -4281,7 +4298,8 @@ app.get('/api/defis', (req, res) => { // mes défis : reçus (cible = mon compte
   const envoyes = db.prepare('SELECT d.*, cj.pseudo AS cible_pseudo, cr.pseudo AS createur_pseudo, m.etat AS match_etat, m.score1 AS m_score1, m.score2 AS m_score2, m.gagnant_id AS m_gagnant_id, CASE WHEN m.gagnant_id IS NOT NULL AND m.gagnant_id IN (SELECT id FROM joueur WHERE compte_id = ?) THEN 1 WHEN m.gagnant_id IS NOT NULL THEN 0 ELSE NULL END AS victoire222 FROM defi d JOIN joueur cj ON cj.id = d.cible_joueur_id JOIN joueur cr ON cr.id = d.createur_joueur_id LEFT JOIN match m ON m.id = d.match_id WHERE d.createur_compte_id = ? ORDER BY d.id DESC').all(req.compte.id, req.compte.id); // 217: plateforme ; 221: + infos match ; 223: + victoire222
   res.json({ recus, envoyes });
 });
-app.post('/api/defi/:id/accepter', (req, res) => { // la cible accepte -> match amical créé (en_cours, tirage à la bande sur la card)
+app.post('/api/defi/:id/accepter', (req, res) => {
+  if (!ratePublic256('defi:' + ipClient(req), 30, 'DEFI')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256 // la cible accepte -> match amical créé (en_cours, tirage à la bande sur la card)
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
   const d = defiParId217(req.params.id);
   if (!d) return res.status(404).json({ error: 'Défi introuvable' });
@@ -4299,6 +4317,7 @@ app.post('/api/defi/:id/accepter', (req, res) => { // la cible accepte -> match 
   res.json({ ok: true, match: vueMatch(db.prepare('SELECT * FROM match WHERE id = ?').get(ins.lastInsertRowid)) });
 });
 app.post('/api/defi/:id/refuser', (req, res) => {
+  if (!ratePublic256('defi:' + ipClient(req), 30, 'DEFI')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
   const d = defiParId217(req.params.id);
   if (!d) return res.status(404).json({ error: 'Défi introuvable' });
@@ -4311,7 +4330,8 @@ app.post('/api/defi/:id/refuser', (req, res) => {
   if (createur && createur.compte_id) { try { push.notifierDefiStatut216(createur.compte_id, 'refuse', cible.pseudo, d.manches, d.id, null); } catch (e) { console.error('[PUSH]', e.message); } }
   res.json({ ok: true });
 });
-app.delete('/api/defi/:id', (req, res) => { // le créateur annule son défi en attente
+app.delete('/api/defi/:id', (req, res) => {
+  if (!ratePublic256('defi:' + ipClient(req), 30, 'DEFI')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256 // le créateur annule son défi en attente
   if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
   const d = defiParId217(req.params.id);
   if (!d) return res.status(404).json({ error: 'Défi introuvable' });
@@ -4341,6 +4361,7 @@ app.post('/api/match/:id/annuler216', (req, res) => { // 217: supprimer un match
 });
 // Tirage à la bande: déclare qui casse en premier (joueur du match ou admin)
 app.post('/api/match/:id/bande', (req, res, next) => {
+  if (!ratePublic256('matchop:' + req.params.id + ':' + ipClient(req), 60, 'MATCHOP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   try {
     const m = M.setBande(Number(req.params.id), Number(req.body.joueur_id));
@@ -4350,6 +4371,7 @@ app.post('/api/match/:id/bande', (req, res, next) => {
 });
 
 app.post('/api/match/:id/manche', (req, res) => {
+  if (!ratePublic256('matchop:' + req.params.id + ':' + ipClient(req), 60, 'MATCHOP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const joueurId = Number(req.body.joueur_id);
   if (!joueurId) return res.status(400).json({ error: 'joueur_id requis (gagnant de la manche)' });
@@ -4359,6 +4381,7 @@ app.post('/api/match/:id/manche', (req, res) => {
 });
 
 app.post('/api/match/:id/runout', (req, res) => {
+  if (!ratePublic256('matchop:' + req.params.id + ':' + ipClient(req), 60, 'MATCHOP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const joueurId = Number(req.body.joueur_id);
   if (!joueurId) return res.status(400).json({ error: 'joueur_id requis' });
@@ -4409,6 +4432,7 @@ app.get('/api/joueur/:id/stats', (req, res) => {
 });
 
 app.post('/api/match/:id/retirer', (req, res) => {
+  if (!ratePublic256('matchop:' + req.params.id + ':' + ipClient(req), 60, 'MATCHOP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
   if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
   const joueurId = Number(req.body.joueur_id);
   if (!joueurId) return res.status(400).json({ error: 'joueur_id requis (à qui retirer la manche)' });

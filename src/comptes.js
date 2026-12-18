@@ -165,6 +165,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   // déconnexion
   app.post('/api/compte/email', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
+    if (!rateLimit('email:' + ipClient(req), Number(process.env.RATE_EMAIL_MAX) || 5, 10 * 60 * 1000)) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
     const email = String(req.body.email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^\s@]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Email invalide' });
     const pris = db.prepare('SELECT id FROM compte WHERE email = ? AND id != ?').get(email, req.compte.id);
@@ -516,6 +517,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
 
   // réinitialisation via token
   app.post('/api/compte/reinit', (req, res) => {
+    if (!rateLimit('reinit:' + ipClient(req), Number(process.env.RATE_REINIT_MAX) || 10, 10 * 60 * 1000)) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256: anti bruteforce du token
     const token = String(req.body.token || '');
     const password = req.body.password;
     if (!token || token.length < 32) return res.status(400).json({ error: 'Lien invalide' });
