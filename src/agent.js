@@ -68,6 +68,13 @@ async function callLLM240(messages, tools) {
 }
 
 // ---------- stub déterministe (CI) ----------
+function matchStub240(ref) { // 245: résout id numérique ou code (wb1-002) — stub global (test/CI, sans scoping club)
+  const brut = String(ref || '').trim().replace(/^#/, '');
+  if (/^\d+$/.test(brut)) return M.matchById(Number(brut));
+  const cm = brut.match(/^([a-z]+)(\d+)-0*(\d+)$/i);
+  if (cm) return db.prepare('SELECT * FROM match WHERE UPPER(bracket) = ? AND tour = ? AND position = ? ORDER BY id DESC LIMIT 1').get(cm[1].toUpperCase(), Number(cm[2]), Number(cm[3]));
+  return null;
+}
 function callStub240(messages) {
   const last = [...messages].reverse().find(m => m.role === 'user');
   const raw = String((last && last.content) || '');
@@ -80,19 +87,19 @@ function callStub240(messages) {
   }
   if (/tirage/.test(txt)) return call('faire_tirage', {});
   if (/inscri[st]/.test(txt)) { const p = txt.match(/inscri[st].{0,20}?([a-z0-9_\-.]{2,30})/); return call('inscrire_joueur', { pseudo: p ? p[1] : '' }); }
-  const mm = txt.match(/match\s*#?\s*(\d+)/);
+  const mm = txt.match(/match\s*#?\s*([a-z0-9]+(?:-\d+)?)/i); // 245: id (12) ou code affiché (wb1-002)
   if (/corrig/.test(txt) && mm) {
-    const sc = txt.match(/(\d+)\s*[-–]\s*(\d+)/);
+    const sc = txt.slice(txt.indexOf(mm[0])).match(/(\d+)\s*[-–]\s*(\d+)/); // 245: score lu APRÈS la réf du match (sinon « wb1-002 » fausse le score)
     const mo = txt.match(/motif\s+["«]?\s*([^"»]+)/);
-    const args = { match_id: Number(mm[1]), score1: sc ? Number(sc[1]) : 0, score2: sc ? Number(sc[2]) : 0, motif: mo ? mo[1].trim() : '' };
-    const m = M.matchById(Number(mm[1]));
+    const args = { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1], score1: sc ? Number(sc[1]) : 0, score2: sc ? Number(sc[2]) : 0, motif: mo ? mo[1].trim() : '' }; // 245
+    const m = matchStub240(mm[1]); // 245
     if (m) { args.manches = m.manches; if (/invers/.test(txt)) args.gagnant_id = (m.gagnant_id === m.joueur1_id ? m.joueur2_id : m.joueur1_id); }
     return call('corriger_match', args);
   }
-  if (/forfait/.test(txt) && mm) { const m = M.matchById(Number(mm[1])); return call('forfait_match', { match_id: Number(mm[1]), joueur_id: m ? (m.joueur2_id || m.joueur1_id) : 0 }); }
-  if (/rouvrir/.test(txt) && mm) return call('rouvrir_match', { match_id: Number(mm[1]) });
-  if (/suspendre/.test(txt) && mm) return call('suspendre_match', { match_id: Number(mm[1]) });
-  if (/lancer/.test(txt) && mm) return call('lancer_match', { match_id: Number(mm[1]) });
+  if (/forfait/.test(txt) && mm) { const m = matchStub240(mm[1]); return call('forfait_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1], joueur_id: m ? (m.joueur2_id || m.joueur1_id) : 0 }); } // 245
+  if (/rouvrir/.test(txt) && mm) return call('rouvrir_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1] }); // 245
+  if (/suspendre/.test(txt) && mm) return call('suspendre_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1] }); // 245
+  if (/lancer/.test(txt) && mm) return call('lancer_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1] }); // 245
   // lecture par défaut : résumé de l'état du club
   return { content: resumeClub240(), tool_calls: null };
 }
@@ -117,9 +124,19 @@ function tournoiActifAgent240(clubId, tournoiId) {
   if (!t) throw err240(404, 'Aucun tournoi actif dans ce club');
   return t;
 }
-function matchDuClubAgent240(clubId, matchId) {
-  const m = db.prepare('SELECT m.*, t.club_id AS t_club_id, t.statut AS t_statut, t.id AS tournoi_id2 FROM match m JOIN tournoi t ON t.id = m.tournoi_id WHERE m.id = ?').get(Number(matchId));
-  if (!m || (m.t_club_id !== clubId && m.t_statut !== 'amical')) throw err240(404, 'Match introuvable dans ce club');
+function matchDuClubAgent240(clubId, ref) { // 245: accepte l'id numérique OU le code affiché (ex. wb1-002) ; tournoi actif préféré ; isolation club conservée
+  const brut = String(ref == null ? '' : ref).trim().replace(/^#/, '');
+  let m = null;
+  if (/^\d+$/.test(brut)) {
+    m = db.prepare('SELECT m.*, t.club_id AS t_club_id, t.statut AS t_statut, t.id AS tournoi_id2 FROM match m JOIN tournoi t ON t.id = m.tournoi_id WHERE m.id = ?').get(Number(brut));
+    if (m && m.t_club_id !== clubId && m.t_statut !== 'amical') m = null;
+  } else {
+    const cm = brut.match(/^([a-z]+)(\d+)-0*(\d+)$/i);
+    if (cm) m = db.prepare(`SELECT m.*, t.club_id AS t_club_id, t.statut AS t_statut, t.id AS tournoi_id2 FROM match m JOIN tournoi t ON t.id = m.tournoi_id
+      WHERE t.club_id = ? AND UPPER(m.bracket) = ? AND m.tour = ? AND m.position = ?
+      ORDER BY (t.statut = 'en_cours') DESC, (t.statut = 'inscription') DESC, t.id DESC, m.id LIMIT 1`).get(clubId, cm[1].toUpperCase(), Number(cm[2]), Number(cm[3]));
+  }
+  if (!m) throw err240(404, 'Match introuvable dans ce club — indique le code affiché (ex. wb1-002) ou l’id numérique');
   return m;
 }
 function distancesMap240(tournoiId) {
@@ -248,17 +265,17 @@ const TOOLS240 = [
     } },
   { name: 'lancer_match', action: true, danger: false,
     description: 'Lance un match prêt (attribution auto d’une table libre si table_id absent).',
-    parameters: { type: 'object', properties: { match_id: { type: 'number' }, table_id: { type: 'number' } }, required: ['match_id'] },
+    parameters: { type: 'object', properties: { match_id: { description: 'id numérique ou code affiché (ex. wb1-002)' }, table_id: { type: 'number' } }, required: ['match_id'] },
     run(club, compte, args) {
       const m0 = matchDuClubAgent240(club.id, args.match_id);
-      const m = M.lancerMatch(Number(args.match_id), args.table_id != null ? Number(args.table_id) : null);
+      const m = M.lancerMatch(m0.id, args.table_id != null ? Number(args.table_id) : null);
       logAudit('agent_lancer_match', `match ${m.id}`, null, { table: m.table_id }, club.id, compte ? compte.pseudo : null);
       return `Match #${m.id} lancé (${M.pseudo(m.joueur1_id)} vs ${M.pseudo(m.joueur2_id)}${m.table_id ? ', table ' + M.tableNumero(m.table_id) : ', pas de table'}).`;
     } },
   { name: 'corriger_match', action: true, danger: true,
     description: 'Corrige le score d’un match (et/ou inverse le vainqueur via gagnant_id). Motif OBLIGATOIRE si le match est terminé/forfait.',
     parameters: { type: 'object', properties: {
-      match_id: { type: 'number' }, score1: { type: 'number' }, score2: { type: 'number' },
+      match_id: { description: 'id numérique ou code affiché (ex. wb1-002)' }, score1: { type: 'number' }, score2: { type: 'number' },
       manches: { type: 'number' }, motif: { type: 'string' }, gagnant_id: { type: 'number', description: 'joueur gagnant explicite (inverser le vainqueur)' },
     }, required: ['match_id', 'score1', 'score2'] },
     run(club, compte, args) {
@@ -266,51 +283,52 @@ const TOOLS240 = [
       const motif = String(args.motif || '').trim();
       if ((m0.etat === 'termine' || m0.etat === 'forfait') && !motif) throw err240(400, 'Motif obligatoire pour corriger un match terminé');
       const gid = args.gagnant_id != null && args.gagnant_id !== '' ? Number(args.gagnant_id) : null;
-      const m = M.corrigerScore(Number(args.match_id), Number(args.score1) || 0, Number(args.score2) || 0, Number(args.manches) || m0.manches, motif, compte ? compte.pseudo : null, gid);
+      const m = M.corrigerScore(m0.id, Number(args.score1) || 0, Number(args.score2) || 0, Number(args.manches) || m0.manches, motif, compte ? compte.pseudo : null, gid);
       logAudit('agent_corriger_match', `match ${m.id}`, { score: m0.score1 + '-' + m0.score2, etat: m0.etat }, { score: m.score1 + '-' + m.score2, etat: m.etat, gagnant: m.gagnant_id, motif }, club.id, compte ? compte.pseudo : null);
       return `Match #${m.id} corrigé : ${m.score1}-${m.score2}, etat ${m.etat}, gagnant ${M.pseudo(m.gagnant_id) || m.gagnant_id}${motif ? ' (motif : ' + motif + ')' : ''}. L’aval a été recalculé.`;
     } },
   { name: 'forfait_match', action: true, danger: true,
     description: 'Déclare un forfait : le joueur indiqué perd le match.',
-    parameters: { type: 'object', properties: { match_id: { type: 'number' }, joueur_id: { type: 'number' } }, required: ['match_id', 'joueur_id'] },
+    parameters: { type: 'object', properties: { match_id: { description: 'id numérique ou code affiché (ex. wb1-002)' }, joueur_id: { type: 'number' } }, required: ['match_id', 'joueur_id'] },
     run(club, compte, args) {
       const m0 = matchDuClubAgent240(club.id, args.match_id);
       const jid = Number(args.joueur_id);
       if (jid !== m0.joueur1_id && jid !== m0.joueur2_id) throw err240(400, 'joueur_id doit être l’un des 2 joueurs du match');
-      const m = M.declarerForfait(Number(args.match_id), jid, compte ? compte.pseudo : null);
+      const m = M.declarerForfait(m0.id, jid, compte ? compte.pseudo : null);
       logAudit('agent_forfait', `match ${m.id}`, null, { forfait: M.pseudo(jid), gagnant: M.pseudo(m.gagnant_id) }, club.id, compte ? compte.pseudo : null);
       return `Forfait déclaré sur le match #${m.id} : ${M.pseudo(jid)} forfait, ${M.pseudo(m.gagnant_id)} gagne.`;
     } },
   { name: 'rouvrir_match', action: true, danger: true,
     description: 'Rouvre un match terminé/forfait (annule le résultat, recalcule l’aval).',
-    parameters: { type: 'object', properties: { match_id: { type: 'number' } }, required: ['match_id'] },
+    parameters: { type: 'object', properties: { match_id: { description: 'id numérique ou code affiché (ex. wb1-002)' } }, required: ['match_id'] },
     run(club, compte, args) {
-      matchDuClubAgent240(club.id, args.match_id);
-      const m = M.rouvrirMatch(Number(args.match_id));
+      const m0 = matchDuClubAgent240(club.id, args.match_id); // 245: id ou code
+      const m = M.rouvrirMatch(m0.id);
       logAudit('agent_rouvrir_match', `match ${m.id}`, { etat: 'termine/forfait' }, { etat: m.etat }, club.id, compte ? compte.pseudo : null);
       return `Match #${m.id} rouvert (etat ${m.etat}).`;
     } },
   { name: 'suspendre_match', action: true, danger: false,
     description: 'Suspend un match lancé à 0 manche (repasse prêt, table libérée).',
-    parameters: { type: 'object', properties: { match_id: { type: 'number' } }, required: ['match_id'] },
+    parameters: { type: 'object', properties: { match_id: { description: 'id numérique ou code affiché (ex. wb1-002)' } }, required: ['match_id'] },
     run(club, compte, args) {
-      matchDuClubAgent240(club.id, args.match_id);
-      const m = M.suspendreMatch(Number(args.match_id));
+      const m0 = matchDuClubAgent240(club.id, args.match_id); // 245: id ou code
+      const m = M.suspendreMatch(m0.id);
       logAudit('agent_suspendre_match', `match ${m.id}`, null, { etat: m.etat }, club.id, compte ? compte.pseudo : null);
       return `Match #${m.id} suspendu (repasse prêt).`;
     } },
 ];
 
 function labelProp240(name, args) {
+  const refM245 = (v) => (typeof v === 'number' ? '#' + v : String(v)); // 245: match_id peut être un code (wb1-002)
   switch (name) {
     case 'creer_tournoi': return `Créer le tournoi « ${args.nom || '…'} » (${args.taille || 16} joueurs, ${args.regle || 'blackball'}, ${args.format || 'simple'})`;
     case 'inscrire_joueur': return `Inscrire « ${args.pseudo || '…'} »`;
     case 'faire_tirage': return 'Lancer le tirage au sort';
-    case 'lancer_match': return `Lancer le match #${args.match_id}`;
-    case 'corriger_match': return `Corriger le match #${args.match_id} : ${args.score1}-${args.score2}` + (args.gagnant_id ? ' + 🔄 inverser le vainqueur' : '') + (args.motif ? ` (motif : ${String(args.motif).slice(0, 40)})` : '');
-    case 'forfait_match': return `Forfait du joueur #${args.joueur_id} sur le match #${args.match_id}`;
-    case 'rouvrir_match': return `🔓 Rouvrir le match #${args.match_id}`;
-    case 'suspendre_match': return `⏸ Suspendre le match #${args.match_id}`;
+    case 'lancer_match': return `Lancer le match ${refM245(args.match_id)}`;
+    case 'corriger_match': return `Corriger le match ${refM245(args.match_id)} : ${args.score1}-${args.score2}` + (args.gagnant_id ? ' + 🔄 inverser le vainqueur' : '') + (args.motif ? ` (motif : ${String(args.motif).slice(0, 40)})` : '');
+    case 'forfait_match': return `Forfait du joueur #${args.joueur_id} sur le match ${refM245(args.match_id)}`;
+    case 'rouvrir_match': return `🔓 Rouvrir le match ${refM245(args.match_id)}`;
+    case 'suspendre_match': return `⏸ Suspendre le match ${refM245(args.match_id)}`;
     default: return name + ' ' + JSON.stringify(args).slice(0, 80);
   }
 }
@@ -322,7 +340,8 @@ Règles strictes :
 - Pour créer/gérer un tournoi ou un match, utilise les outils d'ACTION : ils ne s'exécutent PAS tout seuls — l'admin voit ta proposition et clique pour la valider. Ne dis jamais qu'une action est "faite" avant le clic.
 - Si une info manque (taille, règle, format, date, motif...), demande-la en proposant des choix concrets (ex : 16/32/64 joueurs, simple/double).
 - Pour corriger un match terminé ou un forfait, le motif est obligatoire : demande-le explicitement.
-- Utilise lire_etat pour connaître la situation avant de proposer quoi que ce soit.`;
+- Utilise lire_etat pour connaître la situation avant de proposer quoi que ce soit.
+- Pour désigner un match, utilise de préférence son CODE affiché (ex. wb1-002, colonne code de lire_etat) plutôt que son id interne.`; // 245
 }
 
 // ---------- boucle agent ----------
