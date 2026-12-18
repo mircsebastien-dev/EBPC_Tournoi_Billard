@@ -38,10 +38,10 @@ function llmConfig240() {
   const key = (process.env.LLM_API_KEY || conf.keyEnv.map(e => process.env[e]).find(Boolean) || '').trim();
   return { provider, base: conf.base, model: String(process.env.LLM_MODEL || conf.model).trim(), key };
 }
-async function callLLM240(messages, tools) {
+async function callLLM240(messages, tools, ctx) { // 248: ctx transmis au stub (club courant)
   const { provider, base, model, key } = llmConfig240();
   if (provider === 'off') throw err240(503, 'LLM désactivé sur ce serveur (LLM_PROVIDER=off)');
-  if (provider === 'stub') return callStub240(messages);
+  if (provider === 'stub') return callStub240(messages, ctx); // 248
   if (!key) throw err240(503, 'Clé LLM absente (LLM_API_KEY / ' + provider + ') — agent indisponible');
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 45000);
@@ -75,7 +75,7 @@ function matchStub240(ref) { // 245: résout id numérique ou code (wb1-002) —
   if (cm) return db.prepare('SELECT * FROM match WHERE UPPER(bracket) = ? AND tour = ? AND position = ? ORDER BY id DESC LIMIT 1').get(cm[1].toUpperCase(), Number(cm[2]), Number(cm[3]));
   return null;
 }
-function callStub240(messages) {
+function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const last = [...messages].reverse().find(m => m.role === 'user');
   const raw = String((last && last.content) || '');
   const txt = raw.toLowerCase();
@@ -101,10 +101,11 @@ function callStub240(messages) {
   if (/suspendre/.test(txt) && mm) return call('suspendre_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1] }); // 245
   if (/lancer/.test(txt) && mm) return call('lancer_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1] }); // 245
   // lecture par défaut : résumé de l'état du club
-  return { content: resumeClub240(), tool_calls: null };
+  return { content: resumeClub240(ctx && ctx.club ? ctx.club.id : null), tool_calls: null }; // 248
 }
-function resumeClub240() {
-  const t = db.prepare("SELECT * FROM tournoi WHERE club_id = (SELECT MIN(id) FROM club) AND statut IN ('inscription','en_cours') ORDER BY id DESC LIMIT 1").get();
+function resumeClub240(clubId) { // 248: club courant passé par la boucle (avant: MIN(id) FROM club -> réponse du 1er club, faux « aucun tournoi actif » en multi-club)
+  const cid = clubId || db.prepare('SELECT MIN(id) c FROM club').get().c;
+  const t = db.prepare("SELECT * FROM tournoi WHERE club_id = ? AND statut IN ('inscription','en_cours') ORDER BY id DESC LIMIT 1").get(cid);
   if (!t) return 'Aucun tournoi actif pour le moment.';
   const nbJ = db.prepare('SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ?').get(t.id).c;
   const nbP = db.prepare("SELECT COUNT(*) c FROM joueur WHERE tournoi_id = ? AND statut = 'paye'").get(t.id).c;
@@ -341,7 +342,8 @@ Règles strictes :
 - Si une info manque (taille, règle, format, date, motif...), demande-la en proposant des choix concrets (ex : 16/32/64 joueurs, simple/double).
 - Pour corriger un match terminé ou un forfait, le motif est obligatoire : demande-le explicitement.
 - Utilise lire_etat pour connaître la situation avant de proposer quoi que ce soit.
-- Pour désigner un match, utilise de préférence son CODE affiché (ex. wb1-002, colonne code de lire_etat) plutôt que son id interne.`; // 245
+- Pour désigner un match, utilise de préférence son CODE affiché (ex. wb1-002, colonne code de lire_etat) plutôt que son id interne.
+- AVANT de répondre à toute question sur l'état (tournoi, matchs, joueurs, scores, « où en est le tournoi »…), appelle TOUJOURS d'abord lire_etat (et lire_joueurs si la question porte sur les joueurs) — ne JAMAIS affirmer qu'il n'y a « aucun tournoi actif » ou un score sans appel outil.`; // 245 + 248
 }
 
 // ---------- boucle agent ----------
@@ -357,7 +359,7 @@ async function runAgent240(ctx) {
   const propsVus = new Set();
   let finalContent = '';
   for (let i = 0; i < 4; i++) {
-    const resp = await callLLM240(messages, tools);
+    const resp = await callLLM240(messages, tools, ctx); // 248
     if (resp.tool_calls && resp.tool_calls.length) {
       messages.push({ role: 'assistant', content: resp.content || '', tool_calls: resp.tool_calls });
       let queDesActions = true;
