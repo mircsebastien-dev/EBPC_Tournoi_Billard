@@ -205,12 +205,14 @@ Le panneau « 📊 Rapport d usage du tournoi » en tête de `/admin-journal.htm
 
 ```bash
 # serveur frais sur DB temporaire, puis:
-BASE=http://127.0.0.1:PORT node test/batterie.js   # 871 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
+BASE=http://127.0.0.1:PORT node test/batterie.js   # 1033 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
 BASE=http://127.0.0.1:PORT [NO_MANUEL=1] [SEED=…] node test/simu-invariants.js   # simus randomisées 32j DKO k=1/2/3 + 32j simple + 16j, interventions admin aléatoires, invariant anti-rematch après chaque mutation
 BASE=http://127.0.0.1:PORT node test/e2e.js         # structure DKO, distances LB, SSE
 BASE=http://127.0.0.1:PORT node test/fullrun.js     # simulations complètes (16/32 joueurs, simple + DKO)
 node test/push-unit.js                              # push « inscriptions ouvertes » (web-push mocké) + cleanup 410/404
 node test/purge-unit.js                             # purge auto audit_log/audit_snapshot > 90 j au boot
+node test/repair-unit.js                            # réparation auto au boot 253 (matchs incohérents rouverts), sans serveur
+BASE=http://127.0.0.1:PORT node test/regression.js # non-régression read-only (API + pages + SW + parité i18n) ; aussi contre l’app déployée : BASE=https://ebpc-tournoi-billard-test.fly.dev node test/regression.js
 ```
 
 Fly.io : secrets `ADMIN_PIN`, `RESEND_API_KEY`, `MAIL_FROM`, `VAPID_*` (ne JAMAIS définir `BASE_URL`) ; volume `tournoi_data` sur `/data` ; snapshots dans Volumes → Snapshots pour restaurer.
@@ -236,3 +238,14 @@ Fly.io : secrets `ADMIN_PIN`, `RESEND_API_KEY`, `MAIL_FROM`, `VAPID_*` (ne JAMAI
 
 - **🚩 Signalements** (205, ROADMAP #135) : panneau « 🚨 Signalements (N ouverts) » en bas de la table de marque : cible (match `wb1-001` ou joueur), auteur, motif, statut ; **✅ Résoudre / ❌ Rejeter** (+ commentaire facultatif) ; l'auteur reçoit un push s'il a un compte. Les joueurs envoient depuis le bouton 🚩 de la card match / fiche joueur (anti-flood 3/10 min).
 - **💬 Modération du chat live** (206, ROADMAP #35) : panneau « 💬 Modération du chat » dans la table de marque : derniers messages du chat du tournoi actif (🗑 supprimer), bannissements actifs (« Lever le bannissement ») et **🔇 Bannir** un pseudo (durée en minutes + raison, upsert).
+
+## 14. 🤖 Assistant IA du club (agent LLM — 240 à 252)
+
+- **Où** : page dédiée `/agent.html` (Accès rapide depuis `/admin.html`) **et** bouton 🤖 « Assistant » dans la table de marque (`/admin-tournoi.html`) — le panneau s’ouvre en bas de la page.
+- **Qui** : compte avec rôle club/admin **ou** code PIN du club ; la conversation est **scopée au club** (table `agent_msg`) — 401 sans compte, 403 sans droit.
+- **11 outils** : lectures (`lire_etat`, `lire_joueurs`, `lire_matchs_joueur`) exécutées directement dans la boucle LLM ; actions (`creer_tournoi`, `inscrire_joueur`, `faire_tirage`, `lancer_match`, `corriger_match`, `forfait_match`, `rouvrir_match`, `suspendre_match`) **jamais exécutées automatiquement** : elles apparaissent en « propositions » cliquables sous le message de l’assistant ; chaque clic repasse par `POST /api/agent/exec`, qui **re-vérifie les droits admin**, exécute l’action et la journalise (audit `agent_action`). Une proposition refusée renvoie un message « ⚠ non exécutée » à l’agent pour qu’il reformule.
+- **Référencer un match** : par son **code affiché** (`wb1-002`, 245) ou son id numérique. `corriger_match` accepte **`inverser: true`** pour inverser le gagnant d’un match terminé (249) ; un motif court est obligatoire pour corriger un match terminé.
+- **Recherche** : par pseudo **insensible à la casse** (« cherche le joueur z25203 » trouve `Z25203`, 252) ; les matchs d’un joueur via `lire_matchs_joueur` (250) ; les tables sont désignées par leur **numéro** affiché, pas par l’id interne (252).
+- **🗑 Nouvelle conversation** (246) : vide tout l’historique du club (`DELETE /api/agent/messages`, admin uniquement, audit `agent_conversation_effacee`).
+- **Rate limit** : `AGENT_RATE_MAX` messages par compte et par fenêtre `AGENT_RATE_WINDOW_MS` (défaut 10 / 10 min → 429 au-delà).
+- **Configuration du LLM** (provider, clé, modèle ; fournisseurs gratuits déc. 2026 — le mode free de Mistral ne fait plus d’appels API → HTTP 402, alternatives Groq / OpenRouter `:free` / Gemini ; procédures secrets Fly test/prod) : voir **`docs/GUIDE_LLM.md`**.

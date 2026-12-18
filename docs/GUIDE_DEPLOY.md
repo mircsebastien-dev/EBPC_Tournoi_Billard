@@ -36,6 +36,26 @@ Chaque club peut avoir **son propre sous-domaine** : `dmo.tournoi.example.fr` ou
 
 Note : les sous-domaines de `*.fly.dev` ne sont PAS routables (Fly ne sert que `<app>.fly.dev`), d'où le domaine personnalisé wildcard. Sans domaine wildcard, `?club=<slug>` dans l'URL (ou le sélecteur de club du hub) reste le mécanisme nominal.
 
+## Variables d’environnement (référence)
+
+Secrets Fly : `fly secrets set -a <app> NOM=valeur` (test : `-a ebpc-tournoi-billard-test`, prod : `-a ebpc-tournoi-billard`). Aucune n’est obligatoire sauf mention.
+
+| Env | Rôle | Défaut |
+|---|---|---|
+| `ADMIN_PIN` | code PIN admin global (console super-admin) | — (obligatoire en prod) |
+| `RESEND_API_KEY` + `MAIL_FROM` | envoi des mails (lien de réinitialisation du mot de passe) | sans → mails désactivés (lien visible en dev/test uniquement) |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | notifications push | sans → push désactivé |
+| `GEOCODE_PROVIDER` | géocodage des adresses de clubs (`gouv` = API Adresse officielle, `google`, `nominatim`, `stub` = sans réseau) | `gouv` |
+| `LLM_PROVIDER` / `LLM_API_KEY` / `LLM_MODEL` | agent IA du club (240) — procédure complète dans `docs/GUIDE_LLM.md` | `mistral` / 503 « Clé LLM absente » sans clé |
+| `AGENT_RATE_MAX` / `AGENT_RATE_WINDOW_MS` | rate limit de l’agent : messages max par compte et par fenêtre (429 au-delà) — 250 | `10` / `600000` (10 min) |
+| `RATE_JOUEUR_MAX`, `RATE_RSVP_MAX`, `RATE_MATCHOP_MAX`, `RATE_DISPO_ACCEPT_MAX`, `RATE_FIL_DEL_MAX`, `RATE_CHAT_DEL_MAX`, `RATE_DEFI_MAX` | seuils des rate limits 10 min/IP des routes publiques mutantes (256, `ratePublic256` dans `src/server.js`) | 60 / 30 / 60 (par match+IP) / 20 / 10 / 10 / 30 |
+| `RATE_REINIT_MAX`, `RATE_EMAIL_MAX` | rate limits compte (`rateLimit` dans `src/comptes.js`) : réinitialisation mdp (anti bruteforce du token) et changement d’email — 256 | 10 / 5 |
+| `DB_PATH` / `PORT` | base SQLite et port d’écoute | `tournoi.db` à la racine / `3000` (8080 imposé par Fly.io ; `DB_PATH=/data/tournoi.db` dans les toml) |
+| `BASE_URL` | **ne JAMAIS la définir** (l’URL publique est déduite de chaque requête) | — |
+
+- **Réparation automatique au boot (253)** : au démarrage, `reparerMatchsIncoherents253()` (`src/matchs.js`) rouvre en `prevu` tout match `termine`/`forfait` dont le `gagnant_id` n’est plus l’un de ses 2 joueurs (possible après une correction/inversion en amont — 251) et journalise chaque réparation (audit `reparation_boot_253`, log `[boot 253] …`). Aucun réglage, aucune action manuelle.
+
+
 ## Routines
 
 - **Faire vivre l'app de test** : pousse n'importe quel commit sur `staging` → job `deploy-test` dans l'onglet Actions → l'app se met à jour en ~5 minutes après la CI.
@@ -46,6 +66,7 @@ Note : les sous-domaines de `*.fly.dev` ne sont PAS routables (Fly ne sert que `
 - **Réinitialiser la base de test** : `fly ssh console -a ebpc-tournoi-billard-test` puis `rm /data/tournoi.db*` et redémarrage de la machine ; ou détruire puis recréer le volume.
 - **Charger une copie des données prod sur le test** (jamais l'inverse) : `fly volumes snapshots list tournoi_data -a ebpc-tournoi-billard` pour lister les snapshots, puis créer le volume test depuis un snapshot (`fly volumes create tournoi_data --app ebpc-tournoi-billard-test --region cdg --size 1 --snapshot-id <id>`, voir `fly volumes create --help`), et recopier à la main les secrets nécessaires.
 - **Tant que `FLY_TEST_TOKEN` est absent** : le job `deploy-test` reste vert avec une notice « déploiement sauté », tout reste visible dans l'onglet Actions.
+- **Artefacts CI** : chaque run de la CI pousse les sorties des suites sur la branche **`ci-rapport`** : rapport de la batterie, `regression-out.txt` (suite de non-régression exécutée en local **et** post-déploiement contre l’URL Fly de test), `repair-unit-out.txt`, etc. — à consulter en cas de doute après un déploiement.
 
 ## Sécurité
 
@@ -53,6 +74,8 @@ Note : les sous-domaines de `*.fly.dev` ne sont PAS routables (Fly ne sert que `
 - Le mot de confirmation `PROD` du workflow manuel protège contre un déclenchement par erreur.
 - L'intégration GitHub de Fly a accès au repo en écriture (c'est son rôle) ; c'est le seul canal qui déploie la prod automatiquement, et il est auditable dans l'historique des releases (`fly releases -a ebpc-tournoi-billard`).
 - L'app de test est publique : utilise un PIN admin différent de la prod, et souviens-toi que ce qui s'y joue n'est pas critique (c'est son rôle).
+- **Anti-flood (256)** : toutes les routes publiques mutantes ont un rate limit 10 min/IP (`ratePublic256` dans `src/server.js`, seuils `RATE_*_MAX` ci-dessus) ; les routes compte (inscription / connexion / mot de passe oublié / réinitialisation / email) aussi (`rateLimit` dans `src/comptes.js`) ; le PIN admin a un **blocage progressif** (`pinBloque`). Headers de sécurité systématiques : `X-Content-Type-Options: nosniff`, CSP `default-src 'self'`, `X-Frame-Options: DENY` ; body JSON plafonné à 256 ko (413 au-delà — 25 Mo uniquement sur les routes d’import/export de base).
+- **Agent LLM (240-252)** : 401 sans compte, 403 sans droit admin/PIN ; rate limit `AGENT_RATE_MAX` / `AGENT_RATE_WINDOW_MS` ; chaque action exécutée via une proposition est **auditée** (`agent_action`) — configuration dans `docs/GUIDE_LLM.md`.
 
 ## Migration d'une prod existante (zéro perte de données) — checklist
 

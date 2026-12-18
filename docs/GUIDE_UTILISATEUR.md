@@ -26,6 +26,14 @@
 - **🏷️ Le club** : la page publique de ton club (bannière, adresse, présentation, contact), réglée par la table de marque ; depuis 27a elle affiche aussi les 📰 news du club (rédigées par la table de marque, les importantes épinglées en tête) et le 📅 calendrier des tournois (à venir et passés avec le champion)
 - **📱 Icône sur ton téléphone** : « Ajouter à l écran d accueil » installe l app de TON club, avec son nom, sa couleur et son logo comme icône (icône générique si le club n en a pas) ; au lancement, un écran d ouverture (splash) affiche les couleurs et le logo de ton club (Android : fond coloré + icône et nom ; iPhone : image de démarrage) ; le badge du club courant dans le bandeau te montre TOUJOURS le club que tu regardes, et les pages au titre « Pink City Billard » affichent même le nom du club comme titre du bandeau à la place de la marque de la plateforme (l icône en haut à gauche et le nom du club restent sur la même ligne, 24c ; le badge reste sur les pages au titre propre, ex Match en direct ; chaque club est étanche : ses joueurs, ses stats et ses tournois) ; un club mémorisé devenu inconnu ? L'app te l'annonce explicitement, elle ne bascule jamais en silence ; les notifications et tous les liens de l'app t'amènent TOUJOURS dans le bon club (tu peux installer une icône par club : chaque icône rouvre SON club ; sur iPhone, si une icône affiche le mauvais nom ou le mauvais club : supprime-la et recrée-la depuis la page du club ouverte, Safari ne relit le nom, l'icône ni l'écran d'ouverture qu'à la création de l'icône)
 
+## Comprendre le format du tournoi (double KO, consolante, tableau final)
+- **Élimination directe** : une défaite, et c’est terminé.
+- **Double KO partiel** : les perdants des premiers tours (1, 2 ou 3 selon le réglage du club à la création) tombent en **loser bracket (LB)** et gardent une chance ; ensuite tout le monde rejoint le **tableau final** en élimination directe, jusqu’au champion.
+- **Consolante** : si le club l’a cochée à la création (1 à 3 tours), les perdants du loser bracket jouent un **tournoi à part, lié au principal**, avec **leur propre champion** — ses matchs apparaissent dans un onglet dédié du tableau.
+- **Blanc (bye)** : quand le nombre de joueurs n’est pas une puissance de 2, certains matchs sont contre « blanc » : le joueur passe **automatiquement** au tour suivant (pas de match joué, rien dans les stats).
+- **Codes des matchs** : chaque match a un code affiché — `wb1-002` = winner bracket, 1er tour, match n°2 ; `lb3-010` = loser bracket ; `f1-001` = la finale. Pratique pour en parler à la table de marque.
+
+
 ## Jouer un match (saisie du score)
 1. Ouvre ta **card de match** (depuis « Joueur », le tableau, ou la notification)
 2. Au lancement : panneau **🎲 Tirage à la bande** → les 2 joueurs font rouler une bille, le plus proche de la bande gagne → clique sur **⚪ [pseudo] casse**. La ⚪ passe au casseur, et **alterne à chaque manche** ensuite.
