@@ -76,6 +76,16 @@ jobs:
           BASE=http://127.0.0.1:4106 node test/smoke-hub.js 2>&1 | tee smoke-hub-out.txt
           exit ${PIPESTATUS[0]}
 
+      - name: Régression read-only (serveur local)
+        if: always()
+        run: |
+          pkill -f 'src/server.js' || true
+          rm -f /tmp/r.db /tmp/r.db-wal /tmp/r.db-shm
+          DB_PATH=/tmp/r.db PORT=4107 ADMIN_PIN=0000 GEOCODE_PROVIDER=stub LLM_PROVIDER=stub node src/server.js > /tmp/server-regression.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4107/api/health >/dev/null && break; sleep 1; done
+          BASE=http://127.0.0.1:4107 node test/regression.js 2>&1 | tee regression-out.txt
+          exit ${PIPESTATUS[0]}
+
       - name: Échecs en annotations
         if: failure()
         run: grep 'FAIL' batterie-out.txt 2>/dev/null | head -25 | while IFS= read -r l; do echo "::error::${l:0:250}"; done || true
@@ -87,7 +97,7 @@ jobs:
         run: |
           mkdir -p out
           [ -f test/rapport.md ] && cp test/rapport.md out/rapport.md || true
-          for f in batterie-out.txt e2e-out.txt fullrun-out.txt simu-out.txt push-unit-out.txt purge-unit-out.txt smoke-hub-out.txt; do [ -f "$f" ] && cp "$f" out/ || true; done
+          for f in batterie-out.txt e2e-out.txt fullrun-out.txt simu-out.txt push-unit-out.txt purge-unit-out.txt smoke-hub-out.txt regression-out.txt; do [ -f "$f" ] && cp "$f" out/ || true; done
           cp /tmp/server-*.log out/ 2>/dev/null || true
           echo "run: ${{ github.run_id }} — commit ${{ github.sha }} — ${{ github.event_name }}" > out/INFO.txt
           cd out
@@ -121,3 +131,11 @@ jobs:
             exit 1
           fi
           flyctl deploy --config fly.test.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Régression read-only contre l'app déployée
+        run: |
+          for i in $(seq 1 30); do curl -sf https://ebpc-tournoi-billard-test.fly.dev/api/health >/dev/null && break; sleep 5; done
+          BASE=https://ebpc-tournoi-billard-test.fly.dev node test/regression.js 2>&1 | tee regression-out.txt
+          exit ${PIPESTATUS[0]}
