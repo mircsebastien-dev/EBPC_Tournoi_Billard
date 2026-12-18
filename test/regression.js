@@ -4,6 +4,8 @@
 // Aucun POST mutatif : seuls des GET + des appels qui échouent 401 AVANT toute écriture.
 // Objectif : attraper toute régression de contrat d'API, de page servie, de service worker ou de fuite de champ
 // (ex. « nullnull » -> wrapper 232, fuite du champ source de l'annuaire -> 238, agent sans compte -> 240).
+// 254 : sécurité read-only (injection SQL/XSS en query, id NaN, body > 256ko -> 413, headers sécu), routes agent 401,
+// isolation club (?club= et X-Club), parité i18n des 4 dictionnaires de common.js, PWA plateforme (manifest + icône).
 const BASE = (process.env.BASE || 'http://127.0.0.1:3000').replace(/\/$/, '');
 let ok = 0, ko = 0;
 function check(name, cond, detail) {
@@ -102,6 +104,66 @@ async function get(path, headers) {
   check('manifest hub (sans club) -> 200, name « The Pool Corner », start_url hub, icônes >= 2',
     man.status === 200 && man.data && man.data.name === 'The Pool Corner' && String(man.data.start_url).includes('hub=1') && Array.isArray(man.data.icons) && man.data.icons.length >= 2,
     man.status + ' ' + (man.data && man.data.name));
+
+
+  // ---------- 254. sécurité read-only : injection, ids NaN, gros payload, headers ----------
+  const inj = await get('/api/annuaire?q=' + encodeURIComponent("' OR 1=1 --"));
+  check('254 GET /api/annuaire?q=<injection SQL> -> 200 JSON tableau (requête paramétrée, jamais de 500)', inj.status === 200 && inj.data && Array.isArray(inj.data.clubs), inj.status);
+
+  const xssR = await fetch(BASE + '/api/annuaire?q=' + encodeURIComponent('<script>alert(1)</script>'));
+  const xssT = await xssR.text(); let xssD = null; try { xssD = JSON.parse(xssT); } catch (e) {}
+  check('254 GET /api/annuaire?q=<script> -> 200 + Content-Type application/json + body JSON (jamais du HTML rendu)',
+    xssR.status === 200 && xssD && Array.isArray(xssD.clubs) && String(xssR.headers.get('content-type') || '').includes('application/json'),
+    xssR.status + ' ct=' + xssR.headers.get('content-type'));
+
+  const bigQ = await get('/api/annuaire?q=' + 'a'.repeat(5000));
+  check('254 GET /api/annuaire?q=5000 cars -> < 500 (jamais de 500)', bigQ.status < 500, bigQ.status);
+
+  const nanMatch = await get('/api/match/abc/stats');
+  check('254 GET /api/match/abc/stats (id NaN) -> 404 JSON { error }, pas de 500', nanMatch.status === 404 && nanMatch.data && typeof nanMatch.data.error === 'string', nanMatch.status);
+
+  const nanEtat = await get('/api/etat?tournoi_id=abc');
+  check('254 GET /api/etat?tournoi_id=abc -> < 500 (repli sur le tournoi actif)', nanEtat.status < 500, nanEtat.status);
+
+  const bigPost = await fetch(BASE + '/api/joueur', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pseudo: 'x'.repeat(300 * 1024) }) });
+  await bigPost.text();
+  check('254 POST /api/joueur avec un body > 256ko -> 413 (refusé au parse, aucune écriture)', bigPost.status === 413, bigPost.status);
+
+  const hdrs = await fetch(BASE + '/api/health');
+  await hdrs.text();
+  check('254 headers de sécurité sur /api/health : nosniff + CSP default-src self + X-Frame-Options DENY',
+    hdrs.headers.get('x-content-type-options') === 'nosniff' && String(hdrs.headers.get('content-security-policy') || '').includes("default-src 'self'") && hdrs.headers.get('x-frame-options') === 'DENY',
+    'XCTO=' + hdrs.headers.get('x-content-type-options') + ' XFO=' + hdrs.headers.get('x-frame-options'));
+
+  const agExec = await fetch(BASE + '/api/agent/exec', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  await agExec.text();
+  check('254 POST /api/agent/exec sans compte -> 401 (avant toute exécution)', agExec.status === 401, agExec.status);
+
+  const agDel = await fetch(BASE + '/api/agent/messages', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  await agDel.text();
+  check('254 DELETE /api/agent/messages sans compte -> 401 (246)', agDel.status === 401, agDel.status);
+
+  const clubQ = await get('/api/etat?club=zz-bogus-254');
+  check('254 GET /api/etat?club=inconnu -> 404 Club inconnu (isolation)', clubQ.status === 404 && clubQ.data && /Club inconnu/.test(String(clubQ.data.error)), clubQ.status);
+
+  const clubOk = clubsRows[0] ? await get('/api/etat', { 'X-Club': clubsRows[0].slug }) : { status: 0 };
+  check('254 GET /api/etat avec X-Club valide (1er slug de /api/clubs) -> 200', clubOk.status === 200, clubOk.status);
+
+  // ---------- 254. i18n : parité des 4 dictionnaires de common.js ----------
+  function dictKeys254(src, name) {
+    const i = src.indexOf('const ' + name + ' = {');
+    if (i < 0) return -1;
+    const j = src.indexOf('\n};', i);
+    return (src.slice(i, j).match(/\n  "[^"]+"/g) || []).length;
+  }
+  const kEN = dictKeys254(cjs.text, 'I18N'), kES = dictKeys254(cjs.text, 'I18N_ES'), kIT = dictKeys254(cjs.text, 'I18N_IT'), kDE = dictKeys254(cjs.text, 'I18N_DE');
+  check('254 i18n common.js : I18N / I18N_ES / I18N_IT / I18N_DE présents et même nb de clés (> 100)', kEN > 100 && kEN === kES && kES === kIT && kIT === kDE, [kEN, kES, kIT, kDE].join('/'));
+
+  // ---------- 254. PWA plateforme (226) ----------
+  const manP = await get('/manifest-plateforme.webmanifest');
+  check('254 GET /manifest-plateforme.webmanifest -> 200 name The Pool Corner', manP.status === 200 && manP.data && manP.data.name === 'The Pool Corner', manP.status);
+  const icP = await get('/icon-plateforme-192.png');
+  check('254 GET /icon-plateforme-192.png -> 200', icP.status === 200, icP.status);
 
   console.log('\n=== ' + ok + ' OK / ' + ko + ' ÉCHEC — BASE=' + BASE + ' ===');
   process.exit(ko ? 1 : 0);
