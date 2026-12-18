@@ -107,6 +107,11 @@ function setJoueurDansSuivant(m, champ, toId, slot, joueurId) {
   const autreConnu17p = s[autre] != null && s[col] == null; // 17p: ce remplissage complète l appariement du match aval (prevu -> pret)
   db.prepare(`UPDATE match SET ${col} = ?, etat = CASE WHEN ${autre} IS NOT NULL AND etat = 'prevu' THEN 'pret' ELSE etat END, updated_at = datetime('now') WHERE id = ?`)
     .run(joueurId, s.id);
+  // 251: cible terminée dont le gagnant n'est plus l'un de ses 2 joueurs (slot écrasé par une correction amont) -> on rouvre en 'prevu', le bye sera re-joué par appliquerBye juste après
+  const sA251 = matchById(s.id);
+  if ((sA251.etat === 'termine' || sA251.etat === 'forfait') && sA251.gagnant_id != null && sA251.gagnant_id !== sA251.joueur1_id && sA251.gagnant_id !== sA251.joueur2_id) {
+    db.prepare(`UPDATE match SET etat = 'prevu', score1 = 0, score2 = 0, gagnant_id = NULL, ended_at = NULL, updated_at = datetime('now') WHERE id = ?`).run(s.id);
+  }
   if (s.bracket) {
     // sweep anti-rematch sur tout le tour (WB/LB/F): un swap peut devenir possible quand les autres matchs du tour se remplissent
     let garde = 0, swapped = true;
@@ -383,8 +388,11 @@ function retirerJoueurDuCible(m, champ, slot, joueurId) {
   if (val !== joueurId) return;
   db.prepare(`UPDATE match SET ${col} = NULL, updated_at = datetime('now') WHERE id = ?`).run(s.id);
   const cur = matchById(s.id);
-  if ((cur.joueur1_id == null || cur.joueur2_id == null) && cur.etat !== 'termine' && cur.etat !== 'forfait') {
-    db.prepare(`UPDATE match SET etat = 'prevu', score1 = 0, score2 = 0, gagnant_id = NULL, updated_at = datetime('now') WHERE id = ?`).run(s.id);
+  if (cur.etat === 'en_cours') return; // 251: un match en cours n'est jamais rouvert ici
+  const gStale251 = cur.gagnant_id != null && cur.gagnant_id !== cur.joueur1_id && cur.gagnant_id !== cur.joueur2_id;
+  // 251: on rouvre aussi un match terminé/forfait dont le gagnant n'est plus dans le match (slot vidé par une correction amont)
+  if (gStale251 || ((cur.joueur1_id == null || cur.joueur2_id == null) && cur.etat !== 'termine' && cur.etat !== 'forfait')) {
+    db.prepare(`UPDATE match SET etat = 'prevu', score1 = 0, score2 = 0, gagnant_id = NULL, ended_at = NULL, updated_at = datetime('now') WHERE id = ?`).run(s.id);
   }
 }
 
@@ -393,14 +401,15 @@ function annulerEnAval(matchId) {
   if (!m) return;
   // retire le gagnant/perdant de ce match des matchs suivants, en cascade
   if (m.gagnant_id != null && m.suivant_id) {
+    const sS = matchById(m.suivant_id); // 251: lu AVANT le retrait (le retrait peut rouvrir la cible en 'prevu')
     retirerJoueurDuCible(m, 'suivant', m.suivant_slot, m.gagnant_id);
-    const s = matchById(m.suivant_id);
-    if (s && (s.etat === 'termine' || s.etat === 'forfait' || s.etat === 'en_cours')) annulerEnAval(s.id);
+    if (sS && (sS.etat === 'termine' || sS.etat === 'forfait' || sS.etat === 'en_cours')) annulerEnAval(sS.id);
   }
   if (m.gagnant_id != null && m.perdant_id) {
-    retirerJoueurDuCible(m, 'perdant', m.perdant_slot, m.gagnant_id);
-    const s = matchById(m.perdant_id);
-    if (s && (s.etat === 'termine' || s.etat === 'forfait' || s.etat === 'en_cours')) annulerEnAval(s.id);
+    const sP = matchById(m.perdant_id); // 251: lu AVANT le retrait
+    const ancienPerdant = m.gagnant_id === m.joueur1_id ? m.joueur2_id : m.joueur1_id; // 251: c'est le perdant (pas le gagnant) qui siège dans la cible perdante
+    retirerJoueurDuCible(m, 'perdant', m.perdant_slot, ancienPerdant);
+    if (sP && (sP.etat === 'termine' || sP.etat === 'forfait' || sP.etat === 'en_cours')) annulerEnAval(sP.id);
   }
   // le perdant de ce match venait peut-être d'ailleurs: on annule aussi son ancien perdant si le match était joué
   // (le perdant de m reste, il est toujours valide; seul le gagnant change potentiellement)
@@ -423,6 +432,7 @@ function rouvrirMatch(matchId) {
   db.prepare(`UPDATE match SET etat = 'en_cours', gagnant_id = NULL, ended_at = NULL, updated_at = datetime('now') WHERE id = ?`).run(matchId);
   insererEvent(matchId, null, 'correction', { action: 'rouvrir' });
   syncElo200(matchId); // 201: rouvrir -> revert de l'ELO appliquée
+  rafraichirPrets(); // 251
   return matchById(matchId);
 }
 
@@ -465,6 +475,7 @@ function corrigerScore(matchId, score1, score2, manches, motif, auteur, gagnantI
     verifierFinTournoi(matchById(matchId));
   }
   syncElo200(matchId); // 201: revert si plus terminé, appliqué si terminé avec gagnant (correction changeant le gagnant)
+  rafraichirPrets(); // 251: re-déclenche les byes en cascade après une correction
   return matchById(matchId);
 }
 
@@ -481,6 +492,7 @@ function declarerForfait(matchId, forfaitJoueurId, auteur) {
   propagerPerdant(matchId, forfaitJoueurId);
   verifierFinTournoi(matchById(matchId));
   syncElo200(matchId); // 201: forfait = victoire ELO pour l'autre (les 2 comptes requis)
+  rafraichirPrets(); // 251
   return matchById(matchId);
 }
 
@@ -627,6 +639,7 @@ function setJoueursAdmin(matchId, j1, j2) {
   db.prepare('UPDATE match SET joueur1_id = ?, joueur2_id = ?, updated_at = datetime(\'now\') WHERE id = ?').run(j1, j2, matchId);
   // si un côté devient null et l'autre non -> bye auto (uniquement si le feeder du côté null est terminé)
   appliquerBye(matchId);
+  rafraichirPrets(); // 251
   return matchById(matchId);
 }
 
