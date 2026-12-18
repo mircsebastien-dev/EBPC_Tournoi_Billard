@@ -2555,12 +2555,14 @@ function agentPeutAgir240(req) { // action agent = session admin (club d'origine
   if (roleClubSession(req)) return true;
   return verifierPinAdmin(req, req.headers['x-admin-pin'] || (req.body && req.body.pin)).ok;
 }
-const agentRate240 = new Map(); // compteId -> [timestamps] (10 messages / 10 min)
+const agentRate240 = new Map(); // compteId -> [timestamps]
+const AGENT_RATE_MAX_250 = Math.max(1, Number(process.env.AGENT_RATE_MAX) || 10); // messages max par compte
+const AGENT_RATE_WINDOW_250 = Math.max(1000, Number(process.env.AGENT_RATE_WINDOW_MS) || 10 * 60 * 1000); // fenetre en ms
 app.post('/api/agent/message', (req, res) => {
   if (!req.compte) return res.status(401).json({ error: 'Compte requis pour parler à l’agent' });
   const maintenant = Date.now();
-  const file = (agentRate240.get(req.compte.id) || []).filter(ts => maintenant - ts < 10 * 60 * 1000);
-  if (file.length >= 10) return res.status(429).json({ error: 'Trop de messages à l’agent, réessaie dans 10 min' });
+  const file = (agentRate240.get(req.compte.id) || []).filter(ts => maintenant - ts < AGENT_RATE_WINDOW_250);
+  if (file.length >= AGENT_RATE_MAX_250) return res.status(429).json({ error: 'Trop de messages à l’agent, réessaie dans 10 min' });
   file.push(maintenant);
   agentRate240.set(req.compte.id, file);
   if (agentRate240.size > 5000) agentRate240.clear();

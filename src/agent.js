@@ -79,6 +79,8 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const last = [...messages].reverse().find(m => m.role === 'user');
   const raw = String((last && last.content) || '');
   const txt = raw.toLowerCase();
+  const lastTool = [...messages].reverse().find(m => m.role === 'tool'); // 250: après un outil de LECTURE, le stub répond avec le résultat (sinon la boucle ré-appelle l'outil en boucle)
+  if (lastTool && String(lastTool.content || '').length && !/^PROPOSITION/.test(String(lastTool.content))) return { content: 'Voici le résultat : ' + String(lastTool.content).slice(0, 900), tool_calls: null };
   const call = (name, args) => ({ content: '', tool_calls: [{ id: 'stub-' + name, type: 'function', function: { name, arguments: JSON.stringify(args) } }] });
   if (/cr[ée]e?r?\s+(un\s+)?tournoi/.test(txt) || /nouveau tournoi/.test(txt)) {
     const t = txt.match(/(\d+)\s*joueurs?/);
@@ -87,6 +89,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   }
   if (/tirage/.test(txt)) return call('faire_tirage', {});
   if (/inscri[st]/.test(txt)) { const p = txt.match(/inscri[st].{0,20}?([a-z0-9_\-.]{2,30})/); return call('inscrire_joueur', { pseudo: p ? p[1] : '' }); }
+  if (/cherche|matchs? (de|du|d'un) /.test(txt)) { const p = txt.match(/joueur\s+([a-z0-9_\-.]{2,30})/) || txt.match(/\bde\s+([a-z0-9_\-.]{2,30})/) || txt.match(/d'un\s+([a-z0-9_\-.]{2,30})/); return call('lire_matchs_joueur', { pseudo: p ? p[1] : '' }); } // 250
   const mm = txt.match(/match\s*#?\s*([a-z0-9]+(?:-\d+)?)/i); // 245: id (12) ou code affiché (wb1-002)
   if (/corrig/.test(txt) && mm) {
     const sc = txt.slice(txt.indexOf(mm[0])).match(/(\d+)\s*[-–]\s*(\d+)/); // 245: score lu APRÈS la réf du match (sinon « wb1-002 » fausse le score)
@@ -172,6 +175,19 @@ const TOOLS240 = [
     run(club, compte, args) {
       const t = tournoiActifAgent240(club.id, args.tournoi_id);
       return JSON.stringify(db.prepare('SELECT id, pseudo, statut FROM joueur WHERE tournoi_id = ? ORDER BY id').all(t.id));
+    } },
+  { name: 'lire_matchs_joueur', action: false, danger: false, // 250: chercher les matchs d'un joueur par pseudo (codes + pseudos, pas des ids)
+    description: 'Liste les matchs du tournoi actif, avec code (wb1-002), etat, score et PSEUDOS des 2 joueurs. Filtre par pseudo si fourni.',
+    parameters: { type: 'object', properties: { pseudo: { type: 'string', description: 'pseudo (partiel ok, insensible à la casse)' }, tournoi_id: { type: 'number' } } },
+    run(club, compte, args) {
+      const t = tournoiActifAgent240(club.id, args.tournoi_id);
+      const p = cleanPseudo240(args.pseudo);
+      let rows = db.prepare(`SELECT m.id, m.bracket, m.tour, m.position, m.etat, m.score1, m.score2, m.manches, m.table_id,
+          j1.id AS j1_id, j1.pseudo AS j1p, j2.id AS j2_id, j2.pseudo AS j2p
+        FROM match m LEFT JOIN joueur j1 ON j1.id = m.joueur1_id LEFT JOIN joueur j2 ON j2.id = m.joueur2_id
+        WHERE m.tournoi_id = ? ORDER BY m.tour, m.position`).all(t.id);
+      if (p) { const lp = p.toLowerCase(); rows = rows.filter(m => (m.j1p || '').toLowerCase().includes(lp) || (m.j2p || '').toLowerCase().includes(lp)); }
+      return JSON.stringify(rows.map(m => ({ code: (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0'), id: m.id, etat: m.etat, score: m.score1 + '-' + m.score2, j1: m.j1p, j2: m.j2p, table: m.table_id })));
     } },
   { name: 'creer_tournoi', action: true, danger: false,
     description: 'Crée un tournoi (inscriptions ouvertes). Demande taille/règle/format s’ils manquent.',
@@ -348,7 +364,8 @@ Règles strictes :
 - Pour désigner un match, utilise de préférence son CODE affiché (ex. wb1-002, colonne code de lire_etat) plutôt que son id interne.
 - AVANT de répondre à toute question sur l'état (tournoi, matchs, joueurs, scores, « où en est le tournoi »…), appelle TOUJOURS d'abord lire_etat (et lire_joueurs si la question porte sur les joueurs) — ne JAMAIS affirmer qu'il n'y a « aucun tournoi actif » ou un score sans appel outil.
 - Pour inverser le vainqueur d'un match, passe inverser: true dans corriger_match — ne calcule pas le gagnant_id toi-même.
-- Le motif d'une correction = la raison courte uniquement (ex. « erreur de saisie »), sans recopier « inverser le vainqueur ».`; // 245 + 248 + 249
+- Le motif d'une correction = la raison courte uniquement (ex. « erreur de saisie »), sans recopier « inverser le vainqueur ».
+- Pour chercher les matchs d'un joueur, appelle lire_matchs_joueur avec son pseudo (il renvoie codes + pseudos) — ne devine pas depuis les ids de lire_etat.`; // 245 + 248 + 249 + 250
 }
 
 // ---------- boucle agent ----------

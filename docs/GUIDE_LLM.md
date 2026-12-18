@@ -9,6 +9,8 @@ L'agent (`src/agent.js`, page `/agent.html`, panneau 🤖 de la table de marque)
 | `LLM_PROVIDER` | `mistral` \| `groq` \| `openrouter` \| `gemini` \| `ollama` \| `stub` \| `off` | `mistral` |
 | `LLM_API_KEY` | clé (ou clé spécifique du provider ci-dessous) | aucune → 503 « Clé LLM absente » |
 | `LLM_MODEL` | modèle | par provider (voir tableau) |
+| `AGENT_RATE_MAX` | nb max de messages agent par compte et par fenêtre (429 au-delà) | `10` |
+| `AGENT_RATE_WINDOW_MS` | fenêtre du rate limit agent, en ms | `600000` (10 min) |
 
 Clés spécifiques acceptées : `MISTRAL_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`/`GOOGLE_API_KEY`. `OLLAMA_BASE` pour Ollama (défaut `http://localhost:11434`). `stub` = provider déterministe sans réseau (utilisé en CI via `tests.yml`, aucun coût). `off` = agent désactivé (503 « LLM désactivé »).
 
