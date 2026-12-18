@@ -4532,6 +4532,13 @@ if (typeof comptes.purgerComptesInactifs === 'function') {
   setInterval(() => { verifierRappelsVeille203().catch(() => {}); }, 5 * 60 * 1000).unref(); // 203 (ROADMAP 102): scan du rappel « la veille » toutes les 5 min
 }
 
+// 253: réparation au boot — matchs terminés/forfaits dont le gagnant n'est plus l'un des 2 joueurs
+// (héritage de corrections anciennes, ex. bug 251) -> rouverts en 'prevu', byes re-joués en cascade
+try {
+  const n253 = M.reparerMatchsIncoherents253();
+  if (n253 > 0) { console.log(`[boot 253] ${n253} match(s) incohérent(s) rouvert(s)`); M.rafraichirPrets(); }
+} catch (e) { console.error('[boot 253]', e.message); }
+
 if (require.main === module) {
   const server = app.listen(PORT, '0.0.0.0', () => { // 0.0.0.0 obligatoire sur Fly/Render sinon 'instance refused connection'
     console.log(`EBPC Tournoi Billard démarré sur 0.0.0.0:${PORT}`);

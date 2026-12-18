@@ -740,7 +740,21 @@ function supprimerEventAdmin(matchId, eventId) {
   return matchById(matchId);
 }
 
-module.exports = { listerEvents, supprimerEventAdmin, eviterRematchF, eviterRematch, dejaJoues, paireExiste, setTableAdmin, setJoueursAdmin,
+// 253: réparation au boot — un match terminé/forfait dont le gagnant_id n'est plus l'un de ses 2 joueurs
+// (héritage de corrections anciennes, ex. bug 251 avant fix) est rouvert en 'prevu' (scores/gagnant/ended_at remis à zéro) ;
+// l'appelant re-joue ensuite les byes en cascade via rafraichirPrets(). Idempotent. Retourne le nb de matchs réparés.
+function reparerMatchsIncoherents253() {
+  const rows = db.prepare(`SELECT id, tournoi_id, etat, gagnant_id, score1, score2 FROM match
+    WHERE etat IN ('termine', 'forfait') AND gagnant_id IS NOT NULL
+      AND gagnant_id <> COALESCE(joueur1_id, -1) AND gagnant_id <> COALESCE(joueur2_id, -1)`).all();
+  for (const r of rows) {
+    logAuditTournoi('reparation_boot_253', `match ${r.id}`, { etat: r.etat, gagnant_id: r.gagnant_id, score1: r.score1, score2: r.score2 }, { etat: 'prevu', gagnant_id: null }, r.tournoi_id, null);
+    db.prepare(`UPDATE match SET etat = 'prevu', score1 = 0, score2 = 0, gagnant_id = NULL, ended_at = NULL, updated_at = datetime('now') WHERE id = ?`).run(r.id);
+  }
+  return rows.length;
+}
+
+module.exports = { reparerMatchsIncoherents253, listerEvents, supprimerEventAdmin, eviterRematchF, eviterRematch, dejaJoues, paireExiste, setTableAdmin, setJoueursAdmin,
   httpError,
   matchById,
   setBande,

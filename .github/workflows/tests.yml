@@ -66,6 +66,10 @@ jobs:
         if: always()
         run: node test/purge-unit.js 2>&1 | tee purge-unit-out.txt; exit ${PIPESTATUS[0]}
 
+      - name: Réparation unitaires (matchs incohérents, 253)
+        if: always()
+        run: node test/repair-unit.js 2>&1 | tee repair-unit-out.txt; exit ${PIPESTATUS[0]}
+
       - name: Smoke hub (rendu réel anti « null »)
         if: always()
         run: |
@@ -97,7 +101,7 @@ jobs:
         run: |
           mkdir -p out
           [ -f test/rapport.md ] && cp test/rapport.md out/rapport.md || true
-          for f in batterie-out.txt e2e-out.txt fullrun-out.txt simu-out.txt push-unit-out.txt purge-unit-out.txt smoke-hub-out.txt regression-out.txt; do [ -f "$f" ] && cp "$f" out/ || true; done
+          for f in batterie-out.txt e2e-out.txt fullrun-out.txt simu-out.txt push-unit-out.txt purge-unit-out.txt repair-unit-out.txt smoke-hub-out.txt regression-out.txt; do [ -f "$f" ] && cp "$f" out/ || true; done
           cp /tmp/server-*.log out/ 2>/dev/null || true
           echo "run: ${{ github.run_id }} — commit ${{ github.sha }} — ${{ github.event_name }}" > out/INFO.txt
           cd out
