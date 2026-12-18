@@ -88,8 +88,13 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
     return call('creer_tournoi', { nom: nom ? nom[1].trim() : '', regle: /ultimate/.test(txt) ? 'ultimate' : 'blackball', taille: t ? Number(t[1]) : 16, format: /double/.test(txt) ? 'double' : 'simple', nb_tables: 8 });
   }
   if (/tirage/.test(txt)) return call('faire_tirage', {});
-  if (/inscri[st]/.test(txt)) { const p = txt.match(/inscri[st].{0,20}?([a-z0-9_\-.]{2,30})/); return call('inscrire_joueur', { pseudo: p ? p[1] : '' }); }
-  if (/cherche|matchs? (de|du|d'un) /.test(txt)) { const p = txt.match(/joueur\s+([a-z0-9_\-.]{2,30})/) || txt.match(/\bde\s+([a-z0-9_\-.]{2,30})/) || txt.match(/d'un\s+([a-z0-9_\-.]{2,30})/); return call('lire_matchs_joueur', { pseudo: p ? p[1] : '' }); } // 250
+  if (/inscri[st]/.test(txt)) { const p = raw.match(/inscri[st].{0,20}?([A-Za-z0-9_\-.]{2,30})/); return call('inscrire_joueur', { pseudo: p ? p[1] : '' }); } // 252: extraction depuis raw -> casse conservée
+  if (/d[eé]tail|tous les matchs|liste des matchs/.test(txt)) return call('lire_etat', {}); // 252
+  if (/cherche|matchs? (de|du|d'un) /.test(txt)) { // 250 + 252: extraction depuis raw (casse conservée)
+    const p = raw.match(/joueur\s+([A-Za-z0-9_\-.]{2,30})/i) || raw.match(/\bde\s+([A-Za-z0-9_\-.]{2,30})/i) || raw.match(/d'un\s+([A-Za-z0-9_\-.]{2,30})/i);
+    if (/matchs? (de|du|d'un) /.test(txt)) return call('lire_matchs_joueur', { pseudo: p ? p[1] : '' }); // 250
+    return call('lire_joueurs', { pseudo: p ? p[1] : '' }); // 252: « cherche le joueur X » -> lire_joueurs avec filtre pseudo
+  }
   const mm = txt.match(/match\s*#?\s*([a-z0-9]+(?:-\d+)?)/i); // 245: id (12) ou code affiché (wb1-002)
   if (/corrig/.test(txt) && mm) {
     const sc = txt.slice(txt.indexOf(mm[0])).match(/(\d+)\s*[-–]\s*(\d+)/); // 245: score lu APRÈS la réf du match (sinon « wb1-002 » fausse le score)
@@ -159,22 +164,24 @@ const TOOLS240 = [
     run(club, compte, args) {
       const t = tournoiActifAgent240(club.id, args.tournoi_id);
       const joueurs = db.prepare('SELECT id, pseudo, statut FROM joueur WHERE tournoi_id = ? ORDER BY id').all(t.id);
-      const ms = db.prepare('SELECT id, bracket, tour, position, etat, score1, score2, manches, table_id, joueur1_id, joueur2_id FROM match WHERE tournoi_id = ? ORDER BY id').all(t.id);
+      const ms = db.prepare(`SELECT m.id, m.bracket, m.tour, m.position, m.etat, m.score1, m.score2, m.manches, m.table_id, m.joueur1_id, m.joueur2_id, j1.pseudo AS j1p, j2.pseudo AS j2p FROM match m LEFT JOIN joueur j1 ON j1.id = m.joueur1_id LEFT JOIN joueur j2 ON j2.id = m.joueur2_id WHERE m.tournoi_id = ? ORDER BY m.id`).all(t.id); // 252: pseudos joints
       const prochain = M.prochainMatchAuto(t.id);
       return JSON.stringify({
         tournoi: { id: t.id, nom: t.nom, regle: t.regle, taille: t.taille, format: t.format, statut: t.statut, date_heure: t.date_heure, lieu: t.lieu },
         inscrits: joueurs.length, payes: joueurs.filter(j => j.statut === 'paye').length,
         matchs: ms.reduce((a, m) => { a[m.etat] = (a[m.etat] || 0) + 1; return a; }, {}),
-        matchs_liste: ms.slice(0, 30).map(m => ({ id: m.id, code: (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0'), etat: m.etat, score: m.score1 + '-' + m.score2, j1: m.joueur1_id, j2: m.joueur2_id, table: m.table_id })),
+        matchs_liste: ms.slice(0, 30).map(m => ({ id: m.id, code: (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0'), etat: m.etat, score: m.score1 + '-' + m.score2, j1: m.j1p || m.joueur1_id, j2: m.j2p || m.joueur2_id, table: m.table_id != null ? M.tableNumero(m.table_id) : null })), // 252: pseudos + NUMÉRO de table (pas l'id interne)
         prochain_match_id: prochain ? prochain.id : null,
       });
     } },
   { name: 'lire_joueurs', action: false, danger: false,
-    description: 'Liste des joueurs inscrits au tournoi actif (id, pseudo, statut de paiement).',
-    parameters: { type: 'object', properties: { tournoi_id: { type: 'number' } } },
+    description: 'Liste des joueurs inscrits au tournoi actif (id, pseudo, statut de paiement). Filtre par pseudo si fourni (partiel, insensible à la casse).',
+    parameters: { type: 'object', properties: { pseudo: { type: 'string', description: 'pseudo partiel, insensible à la casse' }, tournoi_id: { type: 'number' } } },
     run(club, compte, args) {
       const t = tournoiActifAgent240(club.id, args.tournoi_id);
-      return JSON.stringify(db.prepare('SELECT id, pseudo, statut FROM joueur WHERE tournoi_id = ? ORDER BY id').all(t.id));
+      const rows = db.prepare('SELECT id, pseudo, statut FROM joueur WHERE tournoi_id = ? ORDER BY id').all(t.id);
+      const p = cleanPseudo240(args.pseudo); // 252: filtre pseudo insensible à la casse
+      return JSON.stringify(p ? rows.filter(j => (j.pseudo || '').toLowerCase().includes(p.toLowerCase())) : rows);
     } },
   { name: 'lire_matchs_joueur', action: false, danger: false, // 250: chercher les matchs d'un joueur par pseudo (codes + pseudos, pas des ids)
     description: 'Liste les matchs du tournoi actif, avec code (wb1-002), etat, score et PSEUDOS des 2 joueurs. Filtre par pseudo si fourni.',
@@ -187,7 +194,7 @@ const TOOLS240 = [
         FROM match m LEFT JOIN joueur j1 ON j1.id = m.joueur1_id LEFT JOIN joueur j2 ON j2.id = m.joueur2_id
         WHERE m.tournoi_id = ? ORDER BY m.tour, m.position`).all(t.id);
       if (p) { const lp = p.toLowerCase(); rows = rows.filter(m => (m.j1p || '').toLowerCase().includes(lp) || (m.j2p || '').toLowerCase().includes(lp)); }
-      return JSON.stringify(rows.map(m => ({ code: (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0'), id: m.id, etat: m.etat, score: m.score1 + '-' + m.score2, j1: m.j1p, j2: m.j2p, table: m.table_id })));
+      return JSON.stringify(rows.map(m => ({ code: (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0'), id: m.id, etat: m.etat, score: m.score1 + '-' + m.score2, j1: m.j1p, j2: m.j2p, table: m.table_id != null ? M.tableNumero(m.table_id) : null }))); // 252: NUMÉRO de table
     } },
   { name: 'creer_tournoi', action: true, danger: false,
     description: 'Crée un tournoi (inscriptions ouvertes). Demande taille/règle/format s’ils manquent.',
@@ -366,6 +373,7 @@ Règles strictes :
 - Pour inverser le vainqueur d'un match, passe inverser: true dans corriger_match — ne calcule pas le gagnant_id toi-même.
 - Le motif d'une correction = la raison courte uniquement (ex. « erreur de saisie »), sans recopier « inverser le vainqueur ».
 - Pour chercher les matchs d'un joueur, appelle lire_matchs_joueur avec son pseudo (il renvoie codes + pseudos) — ne devine pas depuis les ids de lire_etat.`; // 245 + 248 + 249 + 250
+// 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
 }
 
 // ---------- boucle agent ----------
