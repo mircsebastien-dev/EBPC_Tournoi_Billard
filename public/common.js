@@ -646,6 +646,9 @@ const I18N = {
   "🔒 Clôturer les inscriptions": "🔒 Close entries",
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
+  "Nouvelle conversation": "New conversation",
+  "Vider toute la conversation de l’agent pour ce club ?": "Clear the whole agent conversation for this club?",
+  "Conversation vidée ✅": "Conversation cleared ✅",
   "Assistant": "Assistant",
   "Assistant du club": "Club assistant",
   "Écris un message à l’assistant…": "Write a message to the assistant…",
@@ -1687,6 +1690,9 @@ const I18N_ES = {
   "🔒 Clôturer les inscriptions": "🔒 Cerrar inscripciones",
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
+  "Nouvelle conversation": "Nueva conversación",
+  "Vider toute la conversation de l’agent pour ce club ?": "¿Vaciar toda la conversación del agente para este club?",
+  "Conversation vidée ✅": "Conversación vaciada ✅",
   "Assistant": "Asistente",
   "Assistant du club": "Asistente del club",
   "Écris un message à l’assistant…": "Escribe un mensaje al asistente…",
@@ -2728,6 +2734,9 @@ const I18N_IT = {
   "🔒 Clôturer les inscriptions": "🔒 Chiudi iscrizioni",
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
+  "Nouvelle conversation": "Nuova conversazione",
+  "Vider toute la conversation de l’agent pour ce club ?": "Svuotare l’intera conversazione dell’agente per questo club?",
+  "Conversation vidée ✅": "Conversazione svuotata ✅",
   "Assistant": "Assistente",
   "Assistant du club": "Assistente del club",
   "Écris un message à l’assistant…": "Scrivi un messaggio all’assistente…",
@@ -3769,6 +3778,9 @@ const I18N_DE = {
   "🔒 Clôturer les inscriptions": "🔒 Anmeldungen schließen",
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
+  "Nouvelle conversation": "Neue Unterhaltung",
+  "Vider toute la conversation de l’agent pour ce club ?": "Gesamte Agenten-Unterhaltung für diesen Club löschen?",
+  "Conversation vidée ✅": "Unterhaltung geleert ✅",
   "Assistant": "Assistent",
   "Assistant du club": "Club-Assistent",
   "Écris un message à l’assistant…": "Schreib dem Assistenten…",
@@ -5242,7 +5254,16 @@ function monterPanneauAgent240(container, opts = {}) {
     enCours = false;
   }
   const panneau = el('div', { class: 'panel' },
-    el('h2', {}, '🤖 ' + t('Assistant du club')),
+    el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' },
+      el('h2', { style: 'margin:0' }, '🤖 ' + t('Assistant du club')),
+      el('button', { class: 'secondary', id: 'btn-vider-agent-246', title: t('Nouvelle conversation'), onclick: async () => { // 246: vider la conversation du club pour en redémarrer une autre
+        if (!confirmer(t('Vider toute la conversation de l’agent pour ce club ?'))) return;
+        try {
+          await adminCall('/api/agent/messages', { method: 'DELETE' }); // admin requis côté serveur, audit agent_conversation_effacee
+          zone.innerHTML = ''; dernierId = 0;
+          zone.append(el('p', { class: 'muted small' }, t('Conversation vidée ✅') + ' — ' + t('Aucun message — demande-lui par exemple de créer un tournoi')));
+        } catch (e) { alert(e.message); }
+      } }, '🗑 ' + t('Nouvelle conversation'))),
     el('p', { class: 'muted small' }, 'Demande en langage naturel : créer un tournoi, lancer le tirage, corriger un match… L’agent propose des actions cliquables ; elles ne s’exécutent qu’avec ton clic (admin).'));
   const zone = el('div', { class: 'zone-msgs-agent-242', style: 'max-height:45vh;overflow:auto;margin:10px 0;padding:4px' });
   const inp = el('input', { class: 'inp-agent-242', placeholder: t('Écris un message à l’assistant…'), maxlength: 1000, style: 'flex:1 1 auto;min-width:200px' });

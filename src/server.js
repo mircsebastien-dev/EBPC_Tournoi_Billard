@@ -2597,6 +2597,14 @@ app.post('/api/agent/exec', (req, res) => { // exécute UNE proposition cliquée
     res.status(e.status || 500).json({ error: e.message || 'Erreur agent' });
   }
 });
+app.delete('/api/agent/messages', (req, res) => { // 246: vider la conversation de l'agent du club (admin requis, auditée) pour en redémarrer une autre
+  if (!req.compte) return res.status(401).json({ error: 'Compte requis' });
+  if (!agentPeutAgir240(req)) return res.status(403).json({ error: 'Admin du club requis pour vider la conversation' });
+  const info = db.prepare('DELETE FROM agent_msg WHERE club_id = ?').run(req.club.id);
+  logAudit('agent_conversation_effacee', 'conversation agent', null, { supprimes: info.changes }, req.club.id, auteurAdmin(req));
+  majEtBroadcast();
+  res.json({ ok: true, supprimes: info.changes });
+});
 
 // 206 (ROADMAP 35). Chat live du tournoi, visible par tous (SSE via etat.chat_msgs) — anti-flood 10/10 min/IP + bannissements temporaires
 const chatRate206 = new Map(); // ip -> [timestamps]
