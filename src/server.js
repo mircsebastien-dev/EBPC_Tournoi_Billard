@@ -2594,6 +2594,7 @@ app.post('/api/agent/exec', (req, res) => { // exécute UNE proposition cliquée
     const out = agent240.execProposition240({ club: req.club, compte: req.compte, msgId: Number(req.body.msg_id), index: Number(req.body.index), auteur: auteurAdmin(req), onChange: majEtBroadcast });
     res.json(out);
   } catch (e) {
+    if (e.status !== 409) { try { agent240.insererMsgAssistant240(req.club.id, '⚠️ Proposition non exécutée : ' + (e.message || 'erreur') + ' — reformule ta demande.'); majEtBroadcast(); } catch (e2) {} } // 249: le LLM voit l'échec au prochain tour et peut re-proposer
     res.status(e.status || 500).json({ error: e.message || 'Erreur agent' });
   }
 });

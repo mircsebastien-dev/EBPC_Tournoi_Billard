@@ -93,7 +93,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
     const mo = txt.match(/motif\s+["«]?\s*([^"»]+)/);
     const args = { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1], score1: sc ? Number(sc[1]) : 0, score2: sc ? Number(sc[2]) : 0, motif: mo ? mo[1].trim() : '' }; // 245
     const m = matchStub240(mm[1]); // 245
-    if (m) { args.manches = m.manches; if (/invers/.test(txt)) args.gagnant_id = (m.gagnant_id === m.joueur1_id ? m.joueur2_id : m.joueur1_id); }
+    if (m) { args.manches = m.manches; if (/invers/.test(txt)) { args.inverser = true; args.gagnant_id = (m.gagnant_id === m.joueur1_id ? m.joueur2_id : m.joueur1_id); } } // 249
     return call('corriger_match', args);
   }
   if (/forfait/.test(txt) && mm) { const m = matchStub240(mm[1]); return call('forfait_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1], joueur_id: m ? (m.joueur2_id || m.joueur1_id) : 0 }); } // 245
@@ -274,16 +274,19 @@ const TOOLS240 = [
       return `Match #${m.id} lancé (${M.pseudo(m.joueur1_id)} vs ${M.pseudo(m.joueur2_id)}${m.table_id ? ', table ' + M.tableNumero(m.table_id) : ', pas de table'}).`;
     } },
   { name: 'corriger_match', action: true, danger: true,
-    description: 'Corrige le score d’un match (et/ou inverse le vainqueur via gagnant_id). Motif OBLIGATOIRE si le match est terminé/forfait.',
+    description: 'Corrige le score d’un match. Pour inverser le vainqueur, passe inverser: true (le serveur calcule le gagnant). Motif OBLIGATOIRE si terminé/forfait.', // 249
     parameters: { type: 'object', properties: {
       match_id: { description: 'id numérique ou code affiché (ex. wb1-002)' }, score1: { type: 'number' }, score2: { type: 'number' },
-      manches: { type: 'number' }, motif: { type: 'string' }, gagnant_id: { type: 'number', description: 'joueur gagnant explicite (inverser le vainqueur)' },
+      manches: { type: 'number' }, motif: { type: 'string' }, gagnant_id: { type: 'number', description: 'joueur gagnant explicite (joueur1 ou joueur2 du match)' }, inverser: { type: 'boolean', description: 'true = inverser le vainqueur (gagnant_id calculé serveur = l’autre joueur)' }, // 249
     }, required: ['match_id', 'score1', 'score2'] },
     run(club, compte, args) {
       const m0 = matchDuClubAgent240(club.id, args.match_id);
-      const motif = String(args.motif || '').trim();
+      let motif = String(args.motif || '').trim();
+      motif = motif.replace(/^inverser( le vainqueur)?\s*[(:,:-]?\s*/i, '').replace(/^\((.*)\)$/, '$1').trim(); // 249: nettoie « inverser le vainqueur (…) » tombé dans le motif
       if ((m0.etat === 'termine' || m0.etat === 'forfait') && !motif) throw err240(400, 'Motif obligatoire pour corriger un match terminé');
-      const gid = args.gagnant_id != null && args.gagnant_id !== '' ? Number(args.gagnant_id) : null;
+      let gid = args.gagnant_id != null && args.gagnant_id !== '' ? Number(args.gagnant_id) : null;
+      if (args.inverser) gid = m0.gagnant_id === m0.joueur1_id ? m0.joueur2_id : m0.joueur1_id; // 249: inverser calculé serveur, jamais par le LLM
+      if (gid != null && gid !== m0.joueur1_id && gid !== m0.joueur2_id) throw err240(400, `gagnant_id invalide (${gid}) — joueurs du match : #${m0.joueur1_id} et #${m0.joueur2_id} ; pour inverser, passe inverser: true`); // 249
       const m = M.corrigerScore(m0.id, Number(args.score1) || 0, Number(args.score2) || 0, Number(args.manches) || m0.manches, motif, compte ? compte.pseudo : null, gid);
       logAudit('agent_corriger_match', `match ${m.id}`, { score: m0.score1 + '-' + m0.score2, etat: m0.etat }, { score: m.score1 + '-' + m.score2, etat: m.etat, gagnant: m.gagnant_id, motif }, club.id, compte ? compte.pseudo : null);
       return `Match #${m.id} corrigé : ${m.score1}-${m.score2}, etat ${m.etat}, gagnant ${M.pseudo(m.gagnant_id) || m.gagnant_id}${motif ? ' (motif : ' + motif + ')' : ''}. L’aval a été recalculé.`;
@@ -326,7 +329,7 @@ function labelProp240(name, args) {
     case 'inscrire_joueur': return `Inscrire « ${args.pseudo || '…'} »`;
     case 'faire_tirage': return 'Lancer le tirage au sort';
     case 'lancer_match': return `Lancer le match ${refM245(args.match_id)}`;
-    case 'corriger_match': return `Corriger le match ${refM245(args.match_id)} : ${args.score1}-${args.score2}` + (args.gagnant_id ? ' + 🔄 inverser le vainqueur' : '') + (args.motif ? ` (motif : ${String(args.motif).slice(0, 40)})` : '');
+    case 'corriger_match': return `Corriger le match ${refM245(args.match_id)} : ${args.score1}-${args.score2}` + (args.gagnant_id || args.inverser ? ' + 🔄 inverser le vainqueur' : '') // 249 + (args.motif ? ` (motif : ${String(args.motif).slice(0, 40)})` : '');
     case 'forfait_match': return `Forfait du joueur #${args.joueur_id} sur le match ${refM245(args.match_id)}`;
     case 'rouvrir_match': return `🔓 Rouvrir le match ${refM245(args.match_id)}`;
     case 'suspendre_match': return `⏸ Suspendre le match ${refM245(args.match_id)}`;
@@ -343,7 +346,9 @@ Règles strictes :
 - Pour corriger un match terminé ou un forfait, le motif est obligatoire : demande-le explicitement.
 - Utilise lire_etat pour connaître la situation avant de proposer quoi que ce soit.
 - Pour désigner un match, utilise de préférence son CODE affiché (ex. wb1-002, colonne code de lire_etat) plutôt que son id interne.
-- AVANT de répondre à toute question sur l'état (tournoi, matchs, joueurs, scores, « où en est le tournoi »…), appelle TOUJOURS d'abord lire_etat (et lire_joueurs si la question porte sur les joueurs) — ne JAMAIS affirmer qu'il n'y a « aucun tournoi actif » ou un score sans appel outil.`; // 245 + 248
+- AVANT de répondre à toute question sur l'état (tournoi, matchs, joueurs, scores, « où en est le tournoi »…), appelle TOUJOURS d'abord lire_etat (et lire_joueurs si la question porte sur les joueurs) — ne JAMAIS affirmer qu'il n'y a « aucun tournoi actif » ou un score sans appel outil.
+- Pour inverser le vainqueur d'un match, passe inverser: true dans corriger_match — ne calcule pas le gagnant_id toi-même.
+- Le motif d'une correction = la raison courte uniquement (ex. « erreur de saisie »), sans recopier « inverser le vainqueur ».`; // 245 + 248 + 249
 }
 
 // ---------- boucle agent ----------
