@@ -85,6 +85,7 @@ async function init() {
   try {
     const data = await api(`/api/tournois/${tournoiId}`);
     const t = data.tournoi;
+    metaOG266({ title: `Tournoi « ${t.tournoi.nom} » — The Pool Corner`, description: `${t.tournoi.regle} · ${t.tournoi.taille} joueurs · ${t.matchs.length} matchs${t.champion ? ' · 🏆 ' + t.champion.pseudo : ''}`, image: '/api/og/tournoi.png?id=' + tournoiId + (qsClub17n() ? qsClub17n().replace('?', '&') : ''), url: location.href }); // 266
     main.append(el('div', { class: 'panel' },
       el('div', { class: 'hero-title' }, `${t.tournoi.nom}`),
       el('p', { class: 'hero-sub' },

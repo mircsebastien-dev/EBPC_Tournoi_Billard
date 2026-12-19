@@ -37,6 +37,7 @@ Design **« Eight Ball Pink City »** : thème sombre noir profond avec accents 
 - **Byes exclus du classement** : un match contre blanc ne compte ni gagné ni perdu dans les stats
 - **Email masqué** sur la page compte du joueur
 - **Spectateurs** : accueil public + **page TV** (`/tv.html`) rafraîchie en temps réel (SSE), castable sur TV + overlays embarquables OBS (`/embed.html#live/#bracket/#scoreboard…`)
+- **Partage social (266/267)** : meta Open Graph/Twitter sur toutes les pages publiques + images `/api/og/*.png` (rendu PNG maison), boutons **Partager** natifs (Web Share) sur match/tournoi/club, carte match et affiche Story téléchargeables en PNG, liens UTM mesurés dans le rapport d’usage
 - **Hub plateforme** (accueil sans `?club=`) : clubs, tournois en cours/à venir de tous les clubs, recherche de joueur (`/joueurs.html`), actus des clubs, géolocalisation des clubs ayant partagé leur position
 - **« Disponible pour jouer »** : page dédiée **`/dispos.html`** (lien 🎯 depuis la page Compte, 🙋 « Je suis dispo aussi » depuis la recherche de joueur) — publie un créneau + message, vois toutes les dispos de la plateforme, accepte en un clic, « près de chez toi » (géoloc), 🗑 pour supprimer ta propre annonce (190–193, 210, 212)
 - **Chat live du tournoi** sur l'accueil (280 car, anti-flood, 🗑 ses messages, modération par le club : bannissements temporaires depuis la table de marque) — 206 (ROADMAP #35)
@@ -120,7 +121,7 @@ Pages :
 
 ```bash
 PORT=4100 DB_PATH=/tmp/t.db ADMIN_PIN=0000 node src/server.js &   # serveur frais
-BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1060 checks → test/rapport.md
+BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1065 checks → test/rapport.md
 BASE=http://127.0.0.1:4100 node test/e2e.js                        # structure DKO, SSE…
 BASE=http://127.0.0.1:4100 node test/fullrun.js                    # simulations complètes 16/32 joueurs
 node test/push-unit.js                                             # push (web-push mocké), sans serveur

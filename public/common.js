@@ -648,6 +648,12 @@ const I18N = {
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
   "Nouvelle conversation": "New conversation",
   "Dictée vocale": "Voice dictation",
+  "Partager": "Share",
+  "Lien copié dans le presse-papiers ✅": "Link copied to the clipboard ✅",
+  "Carte du match (PNG)": "Match card (PNG)",
+  "Partager le tournoi": "Share the tournament",
+  "Affiche Story 1080×1920 (PNG)": "Story poster 1080×1920 (PNG)",
+  "Partager le club": "Share the club",
   "Vider toute la conversation de l’agent pour ce club ?": "Clear the whole agent conversation for this club?",
   "Conversation vidée ✅": "Conversation cleared ✅",
   "Assistant": "Assistant",
@@ -1693,6 +1699,12 @@ const I18N_ES = {
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
   "Nouvelle conversation": "Nueva conversación",
   "Dictée vocale": "Dictado por voz",
+  "Partager": "Compartir",
+  "Lien copié dans le presse-papiers ✅": "Enlace copiado al portapapeles ✅",
+  "Carte du match (PNG)": "Tarjeta del partido (PNG)",
+  "Partager le tournoi": "Compartir el torneo",
+  "Affiche Story 1080×1920 (PNG)": "Póster Story 1080×1920 (PNG)",
+  "Partager le club": "Compartir el club",
   "Vider toute la conversation de l’agent pour ce club ?": "¿Vaciar toda la conversación del agente para este club?",
   "Conversation vidée ✅": "Conversación vaciada ✅",
   "Assistant": "Asistente",
@@ -2738,6 +2750,12 @@ const I18N_IT = {
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
   "Nouvelle conversation": "Nuova conversazione",
   "Dictée vocale": "Dictato vocale",
+  "Partager": "Condividi",
+  "Lien copié dans le presse-papiers ✅": "Link copiato negli appunti ✅",
+  "Carte du match (PNG)": "Scheda partita (PNG)",
+  "Partager le tournoi": "Condividi il torneo",
+  "Affiche Story 1080×1920 (PNG)": "Poster Story 1080×1920 (PNG)",
+  "Partager le club": "Condividi il club",
   "Vider toute la conversation de l’agent pour ce club ?": "Svuotare l’intera conversazione dell’agente per questo club?",
   "Conversation vidée ✅": "Conversazione svuotata ✅",
   "Assistant": "Assistente",
@@ -3783,6 +3801,12 @@ const I18N_DE = {
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
   "Nouvelle conversation": "Neue Unterhaltung",
   "Dictée vocale": "Spracheingabe",
+  "Partager": "Teilen",
+  "Lien copié dans le presse-papiers ✅": "Link in die Zwischenablage kopiert ✅",
+  "Carte du match (PNG)": "Match-Karte (PNG)",
+  "Partager le tournoi": "Turnier teilen",
+  "Affiche Story 1080×1920 (PNG)": "Story-Poster 1080×1920 (PNG)",
+  "Partager le club": "Club teilen",
   "Vider toute la conversation de l’agent pour ce club ?": "Gesamte Agenten-Unterhaltung für diesen Club löschen?",
   "Conversation vidée ✅": "Unterhaltung geleert ✅",
   "Assistant": "Assistent",
@@ -5956,9 +5980,80 @@ try {
 // marque (adoption, pages consultées, persistance, réactivité, santé), sans cookie ni tracker.
 function envoyerUsage31() {
   try {
-    const brut31 = location.pathname.replace(/\.html$/, '').replace(/^\//, '').toLowerCase().trim();
-    const p31 = (brut31 === '' || brut31 === 'index' ? 'accueil' : brut31).slice(0, 40) || 'accueil';
+    const brut31 = (location.pathname + (location.search || '')).replace(/\.html(?=\?|$)/, '').replace(/^\//, '').toLowerCase().trim(); // 267: query (UTM) incluse pour mesurer les réseaux
+    const p31 = (brut31 === '' || brut31 === 'index' ? 'accueil' : brut31).slice(0, 80) || 'accueil'; // 267: UTM conservés (slice 80)
     fetch('/api/usage', { method: 'POST', headers: { 'Content-Type': 'application/json', ...clubHeaders() }, body: JSON.stringify({ page: p31 }), keepalive: true }).catch(() => {});
   } catch {}
 }
 envoyerUsage31();
+// 266: meta Open Graph / Twitter — aperçu riche quand on colle le lien (Insta, FB, WhatsApp, X…)
+function metaOG266(o) {
+  try {
+    o = o || {};
+    const set = (prop, val, isName) => {
+      if (val == null || val === '') return;
+      const sel = (isName ? 'meta[name="' : 'meta[property="') + prop + '"]';
+      let m = document.head.querySelector(sel);
+      if (!m) { m = document.createElement('meta'); m.setAttribute(isName ? 'name' : 'property', prop); document.head.appendChild(m); }
+      m.setAttribute('content', String(val));
+    };
+    const abs = (u) => { try { return new URL(u, location.origin).href; } catch (e) { return String(u); } };
+    const title = o.title || document.title || 'The Pool Corner — Tournois de billard';
+    const desc = o.description || 'Tournois de billard en club : tableaux en direct, scores live, écran TV.';
+    const img = abs(o.image || '/api/og/defaut.png');
+    const url = abs(typeof o.url === 'function' ? o.url() : (o.url || location.href));
+    set('og:site_name', 'The Pool Corner');
+    set('og:type', o.type || 'website');
+    set('og:title', title); set('og:description', desc); set('og:image', img); set('og:url', url);
+    set('twitter:card', 'summary_large_image', true); set('twitter:title', title, true); set('twitter:description', desc, true); set('twitter:image', img, true);
+    if (o.title) document.title = title;
+    let canon = document.head.querySelector('link[rel="canonical"]');
+    if (!canon) { canon = document.createElement('link'); canon.setAttribute('rel', 'canonical'); document.head.appendChild(canon); }
+    canon.setAttribute('href', url);
+  } catch (e) {}
+}
+
+// 267: partage natif (Web Share API -> share sheet du téléphone) avec UTM, repli copie presse-papiers ; carte PNG en canvas
+function lienPartage267(url, source) {
+  try { const u = new URL(typeof url === 'function' ? url() : url, location.origin); u.searchParams.set('utm_source', source || 'partage'); u.searchParams.set('utm_medium', 'share'); return u.href; } catch (e) { return String(url); }
+}
+async function partager267(o) { // renvoie 'share' | 'copie' | 'annule'
+  const url = lienPartage267(o.url || location.href, o.source);
+  const text = typeof o.text === 'function' ? o.text() : (o.text || '');
+  const data = { title: o.title || document.title || 'The Pool Corner', text, url };
+  if (o.fichier && navigator.share && navigator.canShare) { try { if (navigator.canShare({ files: [o.fichier] })) { await navigator.share({ title: data.title, text: data.text, url, files: [o.fichier] }); return 'share'; } } catch (e) {} }
+  if (navigator.share) { try { await navigator.share(data); return 'share'; } catch (e) { if (e && e.name === 'AbortError') return 'annule'; } }
+  try { await navigator.clipboard.writeText(url + (text ? '\n' + text : '')); } catch (e) {}
+  return 'copie';
+}
+function boutonPartager267(o, label) {
+  return el('button', { class: (o && o.class) || 'secondary', onclick: async () => { const r = await partager267(o || {}); if (r === 'copie') alert(t('Lien copié dans le presse-papiers ✅')); } }, label || ('📤 ' + t('Partager')));
+}
+function telecharger267(blob, nom) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function cartePNG267(o) { // carte image partageable rendue en canvas (polices côté navigateur) -> Promise<Blob>
+  return new Promise((res, rej) => {
+    try {
+      const cv = document.createElement('canvas'); cv.width = o.w; cv.height = o.h;
+      const c = cv.getContext('2d');
+      c.fillStyle = o.fond || '#0b0c10'; c.fillRect(0, 0, o.w, o.h);
+      const img = (url, cx, cy, size) => new Promise((ok) => { const im = new Image(); im.onload = () => { try { c.drawImage(im, cx - size / 2, cy - size / 2, size, size); } catch (e) {} ok(); }; im.onerror = () => ok(); im.src = url; });
+      (async () => {
+        if (o.logoUrl) await img(o.logoUrl, o.w / 2, o.h * 0.30, Math.round(Math.min(o.w, o.h) * 0.30));
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        let y = o.h * (o.logoUrl ? 0.50 : 0.18);
+        for (const l of (o.lignes || [])) {
+          const sz = l.size || Math.round(o.w / 14);
+          c.fillStyle = l.couleur || '#ffffff';
+          c.font = (l.poids || 800) + ' ' + sz + 'px ' + (l.police || 'Arial, sans-serif');
+          c.fillText(String(l.txt), o.w / 2, y);
+          y += sz * 1.5;
+        }
+        if (o.qrUrl) { const qs = Math.round(o.h * 0.20); await img(o.qrUrl, o.w / 2, o.h - qs / 2 - Math.round(o.h * 0.05), qs); }
+        cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png');
+      })();
+    } catch (e) { rej(e); }
+  });
+}
+
+metaOG266({}); // 266: OG par défaut au boot (affiné par page ensuite)
+

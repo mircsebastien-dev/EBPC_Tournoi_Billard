@@ -40,16 +40,43 @@ const REF199 = params.get('ref') || ''; // 199: lien arbitre du match (token sec
 let refOk199 = false;
 const joueurId = Number(params.get('joueur')) || Number(localStorage.getItem('ebpc_joueur_id') || 0);
 let state = null;
+// 267: partage natif du match (Web Share + UTM) + carte PNG téléchargeable
+document.getElementById('nav').append(
+  boutonPartager267({ source: 'match', title: () => document.title, text: () => { const m = monMatch(); return m ? `🎱 ${(m.joueur1 && m.joueur1.pseudo) || '…'} ${m.score1}-${m.score2} ${(m.joueur2 && m.joueur2.pseudo) || '…'} — viens voir le match en direct !` : 'Match en direct — The Pool Corner'; }, url: () => location.href }, '📤 ' + t('Partager')),
+  el('button', { class: 'secondary', id: 'btn-carte-match-267', onclick: async () => {
+    const m = monMatch(); if (!m) return;
+    const th = await api('/api/club-theme', { pin: null }).catch(() => ({}));
+    const code = (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0');
+    const blob = await cartePNG267({ w: 1200, h: 630, fond: (th && th.accent) || '#0b0c10', logoUrl: '/api/club-icone' + qsClub17n(), qrUrl: '/api/qrcode.svg?text=' + encodeURIComponent(location.origin + '/match.html?id=' + matchId + (qsClub17n() ? qsClub17n().replace('?', '&') : '')), lignes: [
+      { txt: (state && state.actif && state.actif.tournoi ? state.actif.tournoi.nom : 'Tournoi'), size: 40, couleur: '#ffd166' },
+      { txt: `${(m.joueur1 && m.joueur1.pseudo) || '…'}  ${m.score1}-${m.score2}  ${(m.joueur2 && m.joueur2.pseudo) || '…'}`, size: 92 },
+      { txt: `Match ${code}${m.table != null ? ' — table ' + m.table : ''} · The Pool Corner`, size: 38, couleur: '#cfd2dc' },
+    ] });
+    telecharger267(blob, 'match-' + code + '.png');
+  } }, '🖼 ' + t('Carte du match (PNG)')));
 const vuVictoire99 = new Set(); const vuAppel99 = new Set(); // 233: une fois par match
 const main = document.getElementById('main');
 
 function monMatch() {
   const t = state && state.actif;
-  if (t) { const m = t.matchs.find(m => m.id === matchId); if (m) { if (m.acces) globalThis.__matchK259 = m.acces; return m; } }
+  if (t) { const m = t.matchs.find(m => m.id === matchId); if (m) { if (m.acces) globalThis.__matchK259 = m.acces; majMetaMatch266(m); return m; } }
   const a = state && state.amical; // 216: match amical (défi accepté)
   const mA = a && a.matchs.find(m => m.id === matchId);
   if (mA && mA.acces) globalThis.__matchK259 = mA.acces;
+  majMetaMatch266(mA);
   return mA || null;
+}
+
+function majMetaMatch266(m) { // 266: OG du match (titre = score + code affiché)
+  if (!m) return;
+  const code = (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0');
+  const qs267 = qsClub17n();
+  metaOG266({
+    title: `${(m.joueur1 && m.joueur1.pseudo) || '…'} ${m.score1}-${m.score2} ${(m.joueur2 && m.joueur2.pseudo) || '…'} — ${code}`,
+    description: `Match ${code}${m.table != null ? ' — table ' + m.table : ''}${state && state.actif && state.actif.tournoi ? ' · tournoi « ' + state.actif.tournoi.nom + ' »' : ''} · The Pool Corner`,
+    image: '/api/og/match.png?id=' + m.id + (qs267 ? qs267.replace('?', '&') : ''),
+    url: location.href,
+  });
 }
 function majBadgeCode259() { // 259: badge fixe avec le code d'accès du match (saisie protégée)
   const m = monMatch();

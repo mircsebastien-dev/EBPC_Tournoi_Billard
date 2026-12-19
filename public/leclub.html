@@ -24,6 +24,7 @@ const main17n = document.getElementById('main');
 api('/api/club-theme').then((th) => {
   if (!th) { main17n.append(el('div', { class: 'panel' }, 'Club introuvable')); return; }
   document.title = th.nom + ' — Le club';
+  metaOG266({ title: th.nom + ' — Le club — The Pool Corner', description: (th.adresse ? '📍 ' + th.adresse + ' · ' : '') + (th.description ? String(th.description).slice(0, 120) : 'Club de billard sur The Pool Corner'), image: '/api/og/club.png' + qsClub17n(), url: location.href }); // 266
   const h1c = document.querySelector('header.top h1');
   if (h1c) h1c.textContent = th.nom; // le nom du club remplace le titre générique une fois la réponse reçue
   const panneau17n = el('div', { class: 'panel', id: 'club-panneau-17n', style: 'padding:0;overflow:hidden' },
@@ -34,7 +35,7 @@ api('/api/club-theme').then((th) => {
       th.description ? el('p', { id: 'club-desc-17n', style: 'white-space:pre-wrap;margin:10px 0 0' }, th.description) : null,
       th.contact ? el('p', { id: 'club-contact-17n', style: 'margin:10px 0 0;color:var(--muted)' }, '✉️ ' + th.contact) : null,
       (!th.adresse && !th.description && !th.contact) ? el('p', { class: 'muted', style: 'margin:10px 0 0' }, 'Le club n a pas encore rédigé sa présentation (table de marque : Apparence du club).') : null,
-      el('p', { style: 'margin:16px 0 0' }, el('a', { href: '/' }, '← Accueil'))));
+      el('p', { style: 'margin:16px 0 0;display:flex;gap:8px;align-items:center' }, el('a', { href: '/' }, '← Accueil'), boutonPartager267({ source: 'club', title: () => document.title, text: () => (th.nom + ' — club de billard — The Pool Corner'), url: () => location.href }, '📤 ' + t('Partager le club'))))); // 267
   const img17n = document.getElementById('club-banniere-17n');
   img17n.onload = () => { img17n.style.display = 'block'; };
   img17n.src = '/api/club-banniere' + qsClub17n(); // 17n: aucune bannière configurée -> rien ne s affiche

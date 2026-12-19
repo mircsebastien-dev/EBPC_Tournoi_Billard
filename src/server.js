@@ -394,7 +394,10 @@ app.use((req, res, next) => {
       return `<link rel="apple-touch-startup-image" media="${media}" href="${href}">`;
     }).join('\n');
     let body = data.toString('utf8');
-    if (body.includes('</head>')) body = body.replace('</head>', liens115 + '\n</head>');
+    const proto115 = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() || 'https';
+    const hote115 = String(req.headers.host || 'localhost');
+    const ogDefaut266 = '<meta property="og:site_name" content="The Pool Corner"><meta property="og:type" content="website"><meta property="og:title" content="The Pool Corner — Tournois de billard"><meta property="og:description" content="Tournois de billard en club : tableaux en direct, scores live, écran TV."><meta property="og:image" content="' + proto115 + '://' + hote115 + '/api/og/defaut.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Pool Corner — Tournois de billard"><meta name="twitter:description" content="Tournois de billard en club : tableaux en direct, scores live, écran TV."><meta name="twitter:image" content="' + proto115 + '://' + hote115 + '/api/og/defaut.png">';
+    if (body.includes('</head>')) body = body.replace('</head>', liens115 + '\n' + ogDefaut266 + '\n</head>'); // 266: OG/Twitter par défaut dans TOUTES les pages (metaOG266 côté client affine par entité)
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store, must-revalidate');
     res.send(body);
@@ -892,7 +895,7 @@ app.get('/api/etat', (req, res) => res.json(etatGlobal(req)));
 const usageBeacons31 = new Map();
 app.post('/api/usage', (req, res) => {
   try {
-    const page31 = String((req.body && req.body.page) || '').trim().slice(0, 40) || 'accueil';
+    const page31 = String((req.body && req.body.page) || '').trim().slice(0, 80) || 'accueil'; // 267: query incluse (UTM des liens partagés)
     const cle31 = ipClient(req) + '\u0001' + req.club.id + '\u0001' + (req.compte ? req.compte.id : '-') + '\u0001' + page31;
     const maintenant31 = Date.now();
     if (maintenant31 - (usageBeacons31.get(cle31) || 0) < 30000) return res.status(204).end();
@@ -1163,6 +1166,14 @@ app.get('/api/club-splash', (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.send(encoderPng17q(w17q, h17q, rgba17q));
 });
+
+
+// 266: images Open Graph / partage social — redirection vers le rendu PNG 17q (fond accent + logo) : 1200x630 (OG) et 1080x1920 (Story, dans les bornes 320-3000 x 480-3500 du codec)
+app.get('/api/og/defaut.png', (req, res) => res.redirect(302, '/api/club-splash?w=1200&h=630&club=plateforme'));
+app.get('/api/og/club.png', (req, res) => res.redirect(302, '/api/club-splash?w=1200&h=630' + (String(req.query.club || '').trim() ? '&club=' + encodeURIComponent(String(req.query.club).trim()) : '')));
+app.get('/api/og/match.png', (req, res) => res.redirect(302, '/api/og/club.png' + (req.query.club ? '?club=' + encodeURIComponent(String(req.query.club)) : ''))); // visuel du club ; og:title/description portent le score
+app.get('/api/og/tournoi.png', (req, res) => res.redirect(302, '/api/og/club.png' + (req.query.club ? '?club=' + encodeURIComponent(String(req.query.club)) : '')));
+app.get('/api/og/story.png', (req, res) => res.redirect(302, '/api/club-splash?w=1080&h=1920' + (String(req.query.club || '').trim() ? '&club=' + encodeURIComponent(String(req.query.club).trim()) : '')));
 
 // 17t. Splash par CHEMIN : /splash/<slug>/<w>x<h>.png = /api/club-splash?club=&w=&h= (Safari/iOS retire la query
 // des liens d installation : apple-touch-startup-image du front pointe ici) ; mêmes bornes 400 hors bornes, même

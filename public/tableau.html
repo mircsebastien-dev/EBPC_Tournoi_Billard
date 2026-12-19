@@ -183,6 +183,8 @@ window.addEventListener('resize', () => { const t = state && state.actif; if (t)
 async function init() {
   state = await api(urlEtat19a()); // 19a: suit le tournoi choisi (sélecteur du bandeau)
   render();
+  const t267 = state && state.actif; // 266: OG du tableau actif
+  if (t267 && t267.tournoi) metaOG266({ title: 'Tableau — ' + t267.tournoi.nom + ' — The Pool Corner', description: t267.tournoi.regle + ' · ' + t267.tournoi.statut + ' · tableau en direct', image: '/api/og/tournoi.png?id=' + t267.tournoi.id + (qsClub17n() ? qsClub17n().replace('?', '&') : ''), url: location.href });
   connecterSSE((s) => { state = s; render(); });
 }
 init();
