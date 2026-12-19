@@ -669,6 +669,25 @@ db.exec("DELETE FROM chat_ban WHERE jusqua <= datetime('now')"); // purge des ba
 // 199. Lien arbitre du match (ROADMAP 6) : token secret par match, jamais exposé dans les payloads publics
 if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'ref_token'))
   db.exec('ALTER TABLE match ADD COLUMN ref_token TEXT');
+// 259. Code d'accès par match (saisie des scores protégée) + protection par tournoi + token anti-spoof des messages anonymes
+if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'code_acces'))
+  db.exec('ALTER TABLE match ADD COLUMN code_acces TEXT');
+{
+  const crypto259 = require('crypto');
+  const alpha259 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans 0/O/1/I (lisible à voix haute)
+  const manquants259 = db.prepare("SELECT id FROM match WHERE code_acces IS NULL OR code_acces = ''").all();
+  const upd259 = db.prepare('UPDATE match SET code_acces = ? WHERE id = ?');
+  for (const r of manquants259) {
+    const b259 = crypto259.randomBytes(6);
+    upd259.run(Array.from(b259).map(x => alpha259[x % alpha259.length]).join(''), r.id);
+  }
+}
+if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'score_protege'))
+  db.exec('ALTER TABLE tournoi ADD COLUMN score_protege INTEGER NOT NULL DEFAULT 0'); // 259: 0 = ouvert (historique, défaut API), 1 = code requis ; case cochée par défaut dans le formulaire admin
+if (!db.prepare("PRAGMA table_info(chat_msg)").all().some(c => c.name === 'token_hash'))
+  db.exec('ALTER TABLE chat_msg ADD COLUMN token_hash TEXT'); // 259: hash sha256 du token remis une fois à l'auteur
+if (!db.prepare("PRAGMA table_info(fil_msg)").all().some(c => c.name === 'token_hash'))
+  db.exec('ALTER TABLE fil_msg ADD COLUMN token_hash TEXT');
 if (!db.prepare("PRAGMA table_info(compte)").all().some(c => c.name === 'elo'))
   db.exec('ALTER TABLE compte ADD COLUMN elo INTEGER NOT NULL DEFAULT 1200'); // 201 (ROADMAP 9): ELO all-time par compte (base 1200, K=32)
 if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'elo_json'))

@@ -760,6 +760,7 @@ async function envoyerEncouragement194(tv, cible, texte, emoji, replyTo) { // 19
   if (!auteur) return;
   try {
     const r197 = await api('/api/fil/encourager?tournoi_id=' + tv.tournoi.id, { method: 'POST', body: JSON.stringify({ auteur, cible_pseudo: cible, texte, emoji, reply_to: replyTo || '' }) });
+    if (r197 && r197.msg && r197.token) { try { localStorage.setItem('tpc_msgtok_' + r197.msg.id, r197.token); } catch {} } // 259: token de suppression mémorisé
     try { // 197: on mémorise son propre message pour pouvoir le supprimer (bouton 🗑)
       if (r197 && r197.msg && r197.msg.id != null) {
         const ids197 = mesIdsMsg197();
@@ -793,21 +794,25 @@ function basculerChoix194(btn, tv, pseudo, cleLigne) { // 195/196: « ⋯ » -> 
 }
 
 function mesIdsMsg197() { try { return JSON.parse(localStorage.getItem('ebpc_mes_msgs') || '[]'); } catch { return []; } } // 197: ids des encouragements publiés depuis ce navigateur
-function estMoiMsg197(l) { // 197/198: flag mine (compte) OU même pseudo mémorisé (198: aussi les messages publiés avant 197 ; le serveur vérifie l auteur -> 403 si ce n est pas lui)
-  return !!(l && l.auteur && (l.mine || (localStorage.getItem('ebpc_msg_pseudo') || '') === l.auteur));
+function estMoiMsg197(l) { // 197/198 + 259: flag mine (compte) OU même pseudo mémorisé ET token 259 présent (anti-spoof : sans token, suppression réservée à un admin)
+  if (!l || !l.auteur) return false;
+  if (l.mine) return true;
+  if ((localStorage.getItem('ebpc_msg_pseudo') || '') !== l.auteur) return false;
+  return !!localStorage.getItem('tpc_msgtok_' + l.id);
 }
 async function supprimerMsg197(tv, id) { // 197: l auteur supprime SON encouragement (DELETE /api/fil/msg/:id, pseudo pour les anonymes)
   if (!confirm(t('Supprimer ce message ?'))) return;
   try {
-    await api('/api/fil/msg/' + id, { method: 'DELETE', body: JSON.stringify({ pseudo: localStorage.getItem('ebpc_msg_pseudo') || '' }) });
+    await api('/api/fil/msg/' + id, { method: 'DELETE', body: JSON.stringify({ token: localStorage.getItem('tpc_msgtok_' + id) || '' }) }); // 259: token anti-spoof
     try { localStorage.setItem('ebpc_mes_msgs', JSON.stringify(mesIdsMsg197().filter(x => x !== id))); } catch {}
     render();
   } catch (e) { alert(e.message); }
 }
-function estMoiChat206(m) { // 206: mine (etat) ou pseudo mémo, comme estMoiMsg197
+function estMoiChat206(m) { // 206 + 259: mine (etat) ou pseudo mémo ET token 259 présent (anti-spoof)
   if (m.mine) return true;
   let p = ''; try { p = localStorage.getItem('ebpc_msg_pseudo') || ''; } catch {}
-  return !!p && p.toLowerCase() === String(m.auteur_pseudo || '').toLowerCase();
+  if (!p || p.toLowerCase() !== String(m.auteur_pseudo || '').toLowerCase()) return false;
+  return !!localStorage.getItem('tpc_msgtok_' + m.id);
 }
 async function envoyerChat206() { // 206 (ROADMAP 35): envoi d'un message du chat live
   const inp = document.getElementById('chat-texte-206');
@@ -819,7 +824,8 @@ async function envoyerChat206() { // 206 (ROADMAP 35): envoi d'un message du cha
     if (!c206) { pseudo = prompt(globalThis.t('Pseudo') + ' ?') || ''; if (pseudo) { try { localStorage.setItem('ebpc_msg_pseudo', pseudo); } catch {} } }
   }
   try {
-    await apiTournoi19c('/api/chat', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ texte, pseudo })) });
+    const rC206 = await apiTournoi19c('/api/chat', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ texte, pseudo })) });
+    if (rC206 && rC206.msg && rC206.token) { try { localStorage.setItem('tpc_msgtok_' + rC206.msg.id, rC206.token); } catch {} } // 259: token de suppression mémorisé
     window.__chatBrouillon206 = '';
     if (inp) inp.value = '';
   } catch (e) { alert(e.message); }
@@ -827,7 +833,7 @@ async function envoyerChat206() { // 206 (ROADMAP 35): envoi d'un message du cha
 async function supprimerChat206(id) { // 206: l'auteur supprime son message (compte ou pseudo)
   if (!confirm(globalThis.t('Supprimer') + ' ?')) return;
   let pseudo = ''; try { pseudo = localStorage.getItem('ebpc_msg_pseudo') || ''; } catch {}
-  try { await apiTournoi19c(`/api/chat/msg/${id}`, { method: 'DELETE', body: JSON.stringify({ pseudo }) }); } catch (e) { alert(e.message); }
+  try { await apiTournoi19c(`/api/chat/msg/${id}`, { method: 'DELETE', body: JSON.stringify({ token: localStorage.getItem('tpc_msgtok_' + id) || '' }) }); } catch (e) { alert(e.message); } // 259: token anti-spoof
 }
 async function supprimerChatAdmin206(id) { // 206: modération admin depuis l'accueil (session admin forte, PIN non requis)
   try { await api(`/api/admin/chat/msg/${id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); }

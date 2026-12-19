@@ -23,6 +23,7 @@ Design **« Eight Ball Pink City »** : thème sombre noir profond avec accents 
 - **Inscriptions strictement liées à un tournoi** : on ne peut s'inscrire (public ou admin) qu'à un tournoi en statut « inscription » ; tant qu'un tournoi est « en cours » ou « terminé » sans successeur, l'inscription renvoie 409/404 explicite, et un nouveau tournoi ne peut être créé que lorsque le précédent est « terminé »
 - **Élimination directe** ou **double KO partiel** (N = 1/2/3 tours) : les perdants des N premiers tours passent en loser bracket, puis **tableau final à élimination directe** entre tous les survivants, finale en 1 match
 - **Consolante automatique** : case à la création du tournoi (1 à 3 tours) — les perdants du loser bracket jouent un **tournoi lié avec leur propre champion**, supprimé en cascade avec le tournoi principal
+- **Saisie des scores protégée par code** (259) : case à la création (par défaut) — chaque match a un code de 6 caractères (badge card, lien, push, QR) exigé par l'API de saisie ; chat/fil : token anti-spoof sur la suppression des messages anonymes
 - **Distances paramétrables par round** : 3, 5 ou 7 manches gagnantes (défaut : 3 / 5 / 7 vers la fin)
 - **Tirage aléatoire** ou avec **têtes de série**
 - **Saisie live** des manches par les 2 joueurs (écran dédié par match), validation serveur (race to N)
@@ -119,7 +120,7 @@ Pages :
 
 ```bash
 PORT=4100 DB_PATH=/tmp/t.db ADMIN_PIN=0000 node src/server.js &   # serveur frais
-BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1036 checks → test/rapport.md
+BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1040 checks → test/rapport.md
 BASE=http://127.0.0.1:4100 node test/e2e.js                        # structure DKO, SSE…
 BASE=http://127.0.0.1:4100 node test/fullrun.js                    # simulations complètes 16/32 joueurs
 node test/push-unit.js                                             # push (web-push mocké), sans serveur

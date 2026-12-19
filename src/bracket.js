@@ -83,11 +83,15 @@ function appariementPremierTour(ids, taille, graines, rng) {
 }
 
 function creerMatch(tournoiId, bracket, tour, position, manches, j1, j2) {
-  const refToken199 = require('crypto').randomBytes(18).toString('base64url'); // 199: lien arbitre du match (24 car URL-safe, secret)
+  const cryptoB = require('crypto');
+  const refToken199 = cryptoB.randomBytes(18).toString('base64url'); // 199: lien arbitre du match (24 car URL-safe, secret)
+  const alpha259 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 259: code d'accès lisible (sans 0/O/1/I)
+  const b259 = cryptoB.randomBytes(6);
+  const code259 = Array.from(b259).map(x => alpha259[x % alpha259.length]).join('');
   const info = db.prepare(`
-    INSERT INTO match (tournoi_id, bracket, tour, position, joueur1_id, joueur2_id, manches, etat, ref_token)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 'prevu', ?)
-  `).run(tournoiId, bracket, tour, position, j1, j2, manches, refToken199);
+    INSERT INTO match (tournoi_id, bracket, tour, position, joueur1_id, joueur2_id, manches, etat, ref_token, code_acces)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'prevu', ?, ?)
+  `).run(tournoiId, bracket, tour, position, j1, j2, manches, refToken199, code259);
   return Number(info.lastInsertRowid);
 }
 

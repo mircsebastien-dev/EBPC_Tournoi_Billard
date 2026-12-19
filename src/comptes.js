@@ -517,7 +517,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
 
   // réinitialisation via token
   app.post('/api/compte/reinit', (req, res) => {
-    if (!rateLimit('reinit:' + ipClient(req), Number(process.env.RATE_REINIT_MAX) || 10, 10 * 60 * 1000)) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256: anti bruteforce du token
+    if (!rateLimit('reinit:' + ipClient(req), Number(process.env.RATE_REINIT_MAX) || 10, 10 * 60 * 1000)) { logAuditC(req, 'reinit_429', 'ip ' + ipClient(req), null, { path: '/api/compte/reinit' }); return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); } // 256 + 259: anti bruteforce du token, 429 audité
     const token = String(req.body.token || '');
     const password = req.body.password;
     if (!token || token.length < 32) return res.status(400).json({ error: 'Lien invalide' });

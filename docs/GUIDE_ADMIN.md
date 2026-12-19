@@ -205,7 +205,7 @@ Le panneau « 📊 Rapport d usage du tournoi » en tête de `/admin-journal.htm
 
 ```bash
 # serveur frais sur DB temporaire, puis:
-BASE=http://127.0.0.1:PORT node test/batterie.js   # 1036 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
+BASE=http://127.0.0.1:PORT node test/batterie.js   # 1040 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
 BASE=http://127.0.0.1:PORT [NO_MANUEL=1] [SEED=…] node test/simu-invariants.js   # simus randomisées 32j DKO k=1/2/3 + 32j simple + 16j, interventions admin aléatoires, invariant anti-rematch après chaque mutation
 BASE=http://127.0.0.1:PORT node test/e2e.js         # structure DKO, distances LB, SSE
 BASE=http://127.0.0.1:PORT node test/fullrun.js     # simulations complètes (16/32 joueurs, simple + DKO)
@@ -250,3 +250,10 @@ Fly.io : secrets `ADMIN_PIN`, `RESEND_API_KEY`, `MAIL_FROM`, `VAPID_*` (ne JAMAI
 - **🗑 Nouvelle conversation** (246) : vide tout l’historique du club (`DELETE /api/agent/messages`, admin uniquement, audit `agent_conversation_effacee`).
 - **Rate limit** : `AGENT_RATE_MAX` messages par compte et par fenêtre `AGENT_RATE_WINDOW_MS` (défaut 10 / 10 min → 429 au-delà).
 - **Configuration du LLM** (provider, clé, modèle ; fournisseurs gratuits déc. 2026 — le mode free de Mistral ne fait plus d’appels API → HTTP 402, alternatives Groq / OpenRouter `:free` / Gemini ; procédures secrets Fly test/prod) : voir **`docs/GUIDE_LLM.md`**.
+
+## 15. 🔒 Saisie des scores protégée par code (259)
+
+- **Case à la création** : « Saisie des scores protégée par code » (cochée par défaut) -> `tournoi.score_protege = 1`. Modifiable à tout moment dans la fiche du tournoi (édition).
+- **Fonctionnement** : chaque match a un code lisible de 6 caractères (`code_acces`), affiché en badge sur la card match et porté par tous les liens (tableau, push « à toi de jouer », QR). Tant que le tournoi est protégé, les saisies publiques (bande / manche / runout / retirer) exigent ce code -> **403** sans code ; l'admin (PIN/session) et le compte d'un des 2 joueurs passent sans code.
+- **Défaut API** : `score_protege` absent = 0 (comportement historique ouvert) pour compatibilité ; le formulaire envoie 1 par défaut.
+- **Anti-spoof (messages anonymes)** : chat et fil remettent un **token secret une seule fois** à l'auteur (stocké hashé en sha256) ; la suppression vérifie ce token, plus le pseudo (spoofable) -> les messages anonymes anciens (sans token) ne sont supprimables que par un admin. Les 429 sur `/api/compte/reinit` sont journalisés (`reinit_429`).

@@ -76,6 +76,7 @@ Secrets Fly : `fly secrets set -a <app> NOM=valeur` (test : `-a ebpc-tournoi-bil
 - L'app de test est publique : utilise un PIN admin différent de la prod, et souviens-toi que ce qui s'y joue n'est pas critique (c'est son rôle).
 - **Anti-flood (256)** : toutes les routes publiques mutantes ont un rate limit 10 min/IP (`ratePublic256` dans `src/server.js`, seuils `RATE_*_MAX` ci-dessus) ; les routes compte (inscription / connexion / mot de passe oublié / réinitialisation / email) aussi (`rateLimit` dans `src/comptes.js`) ; le PIN admin a un **blocage progressif** (`pinBloque`). Headers de sécurité systématiques : `X-Content-Type-Options: nosniff`, CSP `default-src 'self'`, `X-Frame-Options: DENY` ; body JSON plafonné à 256 ko (413 au-delà — 25 Mo uniquement sur les routes d’import/export de base).
 - **Agent LLM (240-252)** : 401 sans compte, 403 sans droit admin/PIN ; rate limit `AGENT_RATE_MAX` / `AGENT_RATE_WINDOW_MS` ; chaque action exécutée via une proposition est **auditée** (`agent_action`) — configuration dans `docs/GUIDE_LLM.md`.
+- **Audit anti-flood (259)** : les 429 sur `/api/compte/reinit` (bruteforce du token de réinitialisation) sont journalisés dans l'audit (`reinit_429`, cible = IP).
 
 ## Migration d'une prod existante (zéro perte de données) — checklist
 

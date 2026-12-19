@@ -4740,7 +4740,7 @@ async function api(path, opts = {}) {
   const appel17h = () => fetch(API + path, {
     ...opts,
     body: opts.body != null && typeof opts.body !== 'string' ? JSON.stringify(opts.body) : opts.body, // 242: body objet -> JSON (avant: fetch envoyait "[object Object]" -> 400 « JSON invalide »)
-    headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...clubHeaders(), ...(opts.headers || {}) },
+    headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...clubHeaders(), ...(globalThis.__matchK259 ? { 'X-Match-Acces': globalThis.__matchK259 } : {}), ...(opts.headers || {}) }, // 259: code d'accès du match courant
   });
   let res = await appel17h();
   if (res.status === 404) {
@@ -5581,7 +5581,8 @@ function distanceKm165(a, b) {
 function matchUrl(m, extra = '') {
   const ret = encodeURIComponent(location.pathname + location.search);
   const param17s = clubParam17s(); // 17s: le club courant dans l URL de la card
-  return `/match.html?id=${m.id}${extra ? '&' + extra : ''}${param17s ? '&' + param17s : ''}&retour=${ret}`;
+  const k259 = m && m.acces ? '&k=' + encodeURIComponent(m.acces) : ''; // 259: code d'accès du match dans le lien
+  return `/match.html?id=${m.id}${k259}${extra ? '&' + extra : ''}${param17s ? '&' + param17s : ''}&retour=${ret}`;
 }
 
 function hasAdminPin() {

@@ -134,7 +134,7 @@ async function notifierMatchLance(m, pseudo1, pseudo2, tableNumero, codeMatch) {
     // payloads par langue du destinataire (compte.lang, defaut fr) : "Table" est identique fr/en
     // 17s: le club du tournoi (joueur -> tournoi -> club) dans l URL de la card
     // 173: clubIdMatch116 est calculé plus haut, avant les requêtes (filtre push_mute)
-    const urlMatch17s = urlClub17s(`/match.html?id=${m.id}`, clubIdMatch116);
+    const urlMatch17s = urlClub17s(`/match.html?id=${m.id}${m.code_acces ? '&k=' + encodeURIComponent(m.code_acces) : ''}`, clubIdMatch116); // 259: code d'accès dans le lien push
     const payloadMatch = {
       fr: JSON.stringify({
         title: '🎱 À toi de jouer !',

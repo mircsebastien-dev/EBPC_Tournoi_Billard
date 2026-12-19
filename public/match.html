@@ -35,6 +35,7 @@ const params = new URLSearchParams(location.search);
   document.getElementById('nav').append(nav(''));
 })();
 const matchId = Number(params.get('id'));
+globalThis.__matchK259 = params.get('k') || ''; // 259: code d'accès du match (?k= / push / QR)
 const REF199 = params.get('ref') || ''; // 199: lien arbitre du match (token secret dans l'URL)
 let refOk199 = false;
 const joueurId = Number(params.get('joueur')) || Number(localStorage.getItem('ebpc_joueur_id') || 0);
@@ -44,10 +45,20 @@ const main = document.getElementById('main');
 
 function monMatch() {
   const t = state && state.actif;
-  if (t) { const m = t.matchs.find(m => m.id === matchId); if (m) return m; }
+  if (t) { const m = t.matchs.find(m => m.id === matchId); if (m) { if (m.acces) globalThis.__matchK259 = m.acces; return m; } }
   const a = state && state.amical; // 216: match amical (défi accepté)
-  return (a && a.matchs.find(m => m.id === matchId)) || null;
+  const mA = a && a.matchs.find(m => m.id === matchId);
+  if (mA && mA.acces) globalThis.__matchK259 = mA.acces;
+  return mA || null;
 }
+function majBadgeCode259() { // 259: badge fixe avec le code d'accès du match (saisie protégée)
+  const m = monMatch();
+  let b = document.getElementById('badge-code-259');
+  if (!m || !m.acces) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'badge-code-259'; b.style.cssText = 'position:fixed;bottom:8px;right:8px;background:var(--card,#fff);border:1px solid var(--border,#ccc);border-radius:8px;padding:4px 10px;font-size:13px;z-index:50'; document.body.appendChild(b); }
+  b.textContent = '🔒 Code du match : ' + m.acces;
+}
+if (typeof setInterval === 'function') setInterval(majBadgeCode259, 2000); // 259
 
 function render() {
   main.innerHTML = '';

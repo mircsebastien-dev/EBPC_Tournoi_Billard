@@ -508,6 +508,20 @@ function clubIdOf(t) { return t && t.club_id != null ? t.club_id : clubParDefaut
 function tournoiDuClub(req, id) { const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(id)); return (t && t.statut !== 'amical' && clubIdOf(t) === req.club.id) ? t : null; } // 217: le tournoi amical (plateforme, club_id NULL) n est géré par aucun club
 function matchDuClub(req, id) { return db.prepare("SELECT m.* FROM match m JOIN tournoi t ON t.id = m.tournoi_id WHERE m.id = ? AND (t.club_id = ? OR t.statut = 'amical')").get(Number(id), req.club.id) || null; }
 function joueurDuClub(req, id) { return db.prepare('SELECT j.* FROM joueur j JOIN tournoi t ON t.id = j.tournoi_id WHERE j.id = ? AND t.club_id = ?').get(Number(id), req.club.id) || null; }
+function accesMatch259(req, m) { // 259: true si la requête peut saisir le score du match (bande/manche/runout/retirer)
+  const t259 = db.prepare('SELECT score_protege FROM tournoi WHERE id = ?').get(m.tournoi_id);
+  if (!t259 || !t259.score_protege) return true; // tournoi non protégé : comportement historique (ouvert au club)
+  if (verifierPinAdmin(req, req.headers['x-admin-pin']).ok || estAdminSession(req) || roleClubSession(req)) return true; // admin / PIN
+  if (req.compte) { // compte d'un des 2 joueurs du match
+    for (const jid of [m.joueur1_id, m.joueur2_id]) {
+      if (jid == null) continue;
+      const j = db.prepare('SELECT compte_id FROM joueur WHERE id = ?').get(jid);
+      if (j && j.compte_id === req.compte.id) return true;
+    }
+  }
+  const k259 = String(req.query.k || (req.body && req.body.acces) || req.headers['x-match-acces'] || '');
+  return !!m.code_acces && k259 === m.code_acces;
+}
 // audit toujours rattaché au club de la requête
 // pseudo du compte admin à l'origine d'une action (session admin), null si auth par code PIN ou action auto
 function auteurAdmin(req) { return (req && req.compte && (estAdminSession(req) || roleClubSession(req))) ? req.compte.pseudo : null; }
@@ -561,6 +575,7 @@ function vueMatch(m) {
     gagnant: m.gagnant_id ? M.pseudo(m.gagnant_id) : null,
     etat: m.etat,
     table: m.table_id ? M.tableNumero(m.table_id) : null,
+    acces: m.code_acces || null, // 259: code d'accès du match (badge card / lien / push / TV)
     suivant_id: m.suivant_id,
     suivant_slot: m.suivant_slot,
     perdant_id: m.perdant_id,
@@ -1536,7 +1551,7 @@ function normTxt187(v, max) { // 187: normalise un champ texte libre — jamais 
   return (s === 'null' || s === 'undefined') ? '' : s;
 }
 function insererTournoi176(club, body) { // 176/177: cœur de création d'un tournoi (POST /api/admin/tournoi = 1 tournoi ; POST /api/admin/evenement = 1 tournoi PAR catégorie)
-  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min, validation_requise } = body;
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege } = body; // 259: score_protege (défaut 0 = ouvert)
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
   const ev176 = normTxt187(evenement, 80); // 187
   const cat176 = normTxt187(categorie, 40);
@@ -1587,9 +1602,9 @@ function insererTournoi176(club, body) { // 176/177: cœur de création d'un tou
   const th17j = themeDuClub(club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
   const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
   const info = db.prepare(`
-    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
-  `).run(club.id, nom || ('Tournoi ' + club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202, valReq204);
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(club.id, nom || ('Tournoi ' + club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202, valReq204, score_protege ? 1 : 0);
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
   for (let i = 1; i <= t.nb_tables; i++) {
     db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
@@ -1645,7 +1660,7 @@ app.post('/api/admin/evenement', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
-  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min, validation_requise } = req.body;
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege } = req.body; // 259: score_protege (défaut API 0 = ouvert ; le formulaire envoie 1 par défaut)
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
   const ev176 = normTxt187(evenement, 80); // 187
   const cat176 = normTxt187(categorie, 40);
@@ -1696,9 +1711,9 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   const th17j = themeDuClub(req.club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
   const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
   const info = db.prepare(`
-    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
-  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202, valReq204);
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202, valReq204, score_protege ? 1 : 0); // 259
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
   for (let i = 1; i <= t.nb_tables; i++) {
     db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
@@ -1798,7 +1813,7 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   if (!t) return;
   const enCours = t.statut === 'en_cours';
   if (t.statut !== 'inscription' && !enCours) return res.status(409).json({ error: 'Tournoi terminé, config verrouillée' });
-  const { nom, tetes_de_serie, nb_tables, ajustement_auto, date_heure, lieu, rating_officiel, rating_min, validation_requise } = req.body;
+  const { nom, tetes_de_serie, nb_tables, ajustement_auto, date_heure, lieu, rating_officiel, rating_min, validation_requise, score_protege } = req.body; // 259: score_protege modifiable à tout moment (pas verrouillé)
   const setDate = (typeof date_heure === 'string' && date_heure.trim()) ? date_heure.trim().slice(0, 16) : t.date_heure;
   const setLieu = (typeof lieu === 'string') ? (lieu.trim() ? lieu.trim().slice(0, 200) : t.lieu) : t.lieu;
   // En cours : nom/têtes/ajustement verrouillés, mais nb_tables modifiable (ajout ou retrait de tables LIBRES)
@@ -1856,8 +1871,9 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   const rOffEdit202 = enCours ? t.rating_officiel : ('rating_officiel' in req.body ? (rating_officiel === false ? 0 : 1) : t.rating_officiel);
   const rMinEdit202 = enCours ? t.rating_min : ('rating_min' in req.body ? Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0))) : t.rating_min);
   const valEdit204 = enCours ? t.validation_requise : ('validation_requise' in req.body ? (validation_requise === true ? 1 : 0) : t.validation_requise);
-  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ?, rating_officiel = ?, rating_min = ?, validation_requise = ? WHERE id = ?')
-    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, rOffEdit202, rMinEdit202, valEdit204, t.id);
+  const spEdit259 = 'score_protege' in req.body ? (req.body.score_protege ? 1 : 0) : t.score_protege; // 259: bascule à tout moment
+  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ?, rating_officiel = ?, rating_min = ?, validation_requise = ?, score_protege = ? WHERE id = ?')
+    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, rOffEdit202, rMinEdit202, valEdit204, spEdit259, t.id);
   const t2 = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(t.id);
   const existantes2 = db.prepare('SELECT numero FROM table_billard WHERE tournoi_id = ?').all(t.id).map(r => r.numero);
   // ne recréer des tables que si on a AUGMENTÉ (en phase inscriptions ou ajout en cours) — jamais après une réduction
@@ -2182,9 +2198,9 @@ app.post('/api/admin/tirage', requireAdmin, (req, res) => {
     const k81 = Math.min(t.consolante_tours, bracket.log2int(t.taille) - 1); // la taille auto peut avoir réduit
     if (k81 >= 1) {
       const infoC = db.prepare(`
-        INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, statut, est_consolante)
-        VALUES (?, ?, ?, ?, 'double', ?, 0, ?, 0, 'jamais', 3, ?, ?, 'en_cours', 1)
-      `).run(req.club.id, `${t.nom} — Consolante`, t.regle, t.taille, k81, t.nb_tables, t.date_heure, t.lieu);
+        INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, statut, est_consolante, score_protege)
+        VALUES (?, ?, ?, ?, 'double', ?, 0, ?, 0, 'jamais', 3, ?, ?, 'en_cours', 1, ?)
+      `).run(req.club.id, `${t.nom} — Consolante`, t.regle, t.taille, k81, t.nb_tables, t.date_heure, t.lieu, t.score_protege || 0); // 259: la consolante hérite de la protection
       const tC = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(infoC.lastInsertRowid));
       for (let i = 1; i <= tC.nb_tables; i++) db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(tC.id, i);
       const roundsC = bracket.listeRoundsConsolante(tC.taille, k81); // LB + F redimensionné (pas de WB)
@@ -2648,10 +2664,11 @@ app.post('/api/chat', (req, res) => {
   const ban206 = db.prepare(`SELECT * FROM chat_ban WHERE club_id = ? AND (compte_id = ? OR (? IS NOT NULL AND LOWER(pseudo) = LOWER(?))) AND jusqua > datetime('now') ORDER BY jusqua DESC LIMIT 1`)
     .get(clubId206, compteId206, auteur206, auteur206);
   if (ban206) return res.status(403).json({ error: `Tu es temporairement exclu du chat (jusqu’à ${ban206.jusqua.replace(' ', ' à ')})${ban206.raison ? ' — ' + ban206.raison : ''}` });
-  const info = db.prepare('INSERT INTO chat_msg (club_id, tournoi_id, auteur_pseudo, compte_id, texte) VALUES (?, ?, ?, ?, ?)').run(clubId206, t206.id, auteur206, compteId206, brut);
+  const tok259 = crypto.randomBytes(24).toString('base64url'); // 259: token secret remis UNE FOIS à l'auteur (anti-spoof suppression)
+  const info = db.prepare('INSERT INTO chat_msg (club_id, tournoi_id, auteur_pseudo, compte_id, texte, token_hash) VALUES (?, ?, ?, ?, ?, ?)').run(clubId206, t206.id, auteur206, compteId206, brut, crypto.createHash('sha256').update(tok259).digest('hex'));
   logAuditReq(req, 'chat_msg', `chat_msg ${info.lastInsertRowid}`, null, { auteur: auteur206, tournoi: t206.id, len: brut.length });
   majEtBroadcast();
-  res.status(201).json({ ok: true, msg: { id: Number(info.lastInsertRowid), auteur_pseudo: auteur206, texte: brut, created_at: db.prepare("SELECT datetime('now') n").get().n } });
+  res.status(201).json({ ok: true, token: tok259, msg: { id: Number(info.lastInsertRowid), auteur_pseudo: auteur206, texte: brut, created_at: db.prepare("SELECT datetime('now') n").get().n } });
 });
 
 app.delete('/api/chat/msg/:id', (req, res) => {
@@ -2659,9 +2676,11 @@ app.delete('/api/chat/msg/:id', (req, res) => {
   const clubId206 = req.club ? req.club.id : clubParDefaut().id;
   const m = db.prepare('SELECT * FROM chat_msg WHERE id = ? AND club_id = ?').get(req.params.id, clubId206);
   if (!m) return res.status(404).json({ error: 'Message introuvable' });
-  const pseudoBody = String((req.body && req.body.pseudo) || '').trim().toLowerCase();
-  const estAuteur = req.compte ? (m.compte_id === req.compte.id) : (m.compte_id == null && m.auteur_pseudo.toLowerCase() === pseudoBody);
-  if (!estAuteur) return res.status(403).json({ error: 'Seul l’auteur peut supprimer son message' });
+  const tokBody259 = String((req.body && req.body.token) || '');
+  const hashBody259 = tokBody259 ? crypto.createHash('sha256').update(tokBody259).digest('hex') : '';
+  // 259: plus de vérification par pseudo (spoofable) — token secret remis à la création, hashé en base
+  const estAuteur = req.compte ? (m.compte_id === req.compte.id) : (m.compte_id == null && !!m.token_hash && m.token_hash === hashBody259);
+  if (!estAuteur) return res.status(403).json({ error: 'Seul l’auteur peut supprimer son message (token requis pour un message anonyme ; sinon suppression par un admin)' });
   db.prepare('DELETE FROM chat_msg WHERE id = ?').run(m.id);
   logAuditReq(req, 'chat_supprime', 'chat_msg ' + m.id, null, { auteur: m.auteur_pseudo });
   majEtBroadcast();
@@ -3301,22 +3320,25 @@ app.post('/api/fil/encourager', (req, res) => {
   if (emoji) texte += ' ' + emoji;
   const replyTo196 = String(req.body.reply_to || '').trim(); // 196: réponse à une ligne du fil (clé client champion/m<id>/f<id>/s83-*, jamais une FK)
   if (replyTo196 && !/^[A-Za-z0-9_-]{1,40}$/.test(replyTo196)) return res.status(400).json({ error: 'reply_to invalide' });
-  const r = db.prepare('INSERT INTO fil_msg (club_id, tournoi_id, auteur_pseudo, compte_id, cible_pseudo, texte, reply_to) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(clubId194, t194.id, auteur, compteId194, cible, texte, replyTo196 || null);
+  const tok259 = crypto.randomBytes(24).toString('base64url'); // 259: token remis UNE FOIS à l'auteur (anti-spoof)
+  const r = db.prepare('INSERT INTO fil_msg (club_id, tournoi_id, auteur_pseudo, compte_id, cible_pseudo, texte, reply_to, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(clubId194, t194.id, auteur, compteId194, cible, texte, replyTo196 || null, crypto.createHash('sha256').update(tok259).digest('hex'));
   const row = db.prepare('SELECT id, auteur_pseudo, cible_pseudo, texte, created_at, reply_to FROM fil_msg WHERE id = ?').get(Number(r.lastInsertRowid));
   logAuditReq(req, 'fil_encourage', 'fil_msg ' + r.lastInsertRowid, null, { auteur, cible, texte: texte.slice(0, 80) });
   if (inscrit194.compte_id) push.notifierEncourage194(inscrit194.compte_id, auteur, texte, clubId194).catch(() => {}); // push au joueur encouragé
   majEtBroadcast(); // 194: le fil est dans le payload etat -> SSE pousse aux TV / accueil / embed
-  res.status(201).json({ ok: true, msg: row });
+  res.status(201).json({ ok: true, token: tok259, msg: row }); // 259: token remis une seule fois à l'auteur
 });
 app.delete('/api/fil/msg/:id', (req, res) => {
   if (!ratePublic256('fildel:' + ipClient(req), 10, 'FIL_DEL')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256 // 197: l auteur supprime SON encouragement (compte OU pseudo anonyme)
   const clubId197 = req.club ? req.club.id : clubParDefaut().id;
   const m = db.prepare('SELECT * FROM fil_msg WHERE id = ? AND club_id = ?').get(req.params.id, clubId197);
   if (!m) return res.status(404).json({ error: 'Message introuvable' });
-  const pseudoBody = String((req.body && req.body.pseudo) || '').trim().toLowerCase();
-  const estAuteur = req.compte ? (m.compte_id === req.compte.id) : (m.compte_id == null && m.auteur_pseudo.toLowerCase() === pseudoBody);
-  if (!estAuteur) return res.status(403).json({ error: 'Seul l auteur peut supprimer son message' });
+  const tokBody259 = String((req.body && req.body.token) || '');
+  const hashBody259 = tokBody259 ? crypto.createHash('sha256').update(tokBody259).digest('hex') : '';
+  // 259: plus de vérification par pseudo (spoofable) — token secret remis à la création, hashé en base
+  const estAuteur = req.compte ? (m.compte_id === req.compte.id) : (m.compte_id == null && !!m.token_hash && m.token_hash === hashBody259);
+  if (!estAuteur) return res.status(403).json({ error: 'Seul l’auteur peut supprimer son message (token requis pour un message anonyme ; sinon suppression par un admin)' });
   db.prepare('DELETE FROM fil_msg WHERE id = ?').run(m.id);
   logAuditReq(req, 'fil_supprime', 'fil_msg ' + m.id, null, { auteur: m.auteur_pseudo });
   majEtBroadcast(); // 197: le fil est dans le payload etat -> SSE pousse la suppression
@@ -4362,7 +4384,9 @@ app.post('/api/match/:id/annuler216', (req, res) => { // 217: supprimer un match
 // Tirage à la bande: déclare qui casse en premier (joueur du match ou admin)
 app.post('/api/match/:id/bande', (req, res, next) => {
   if (!ratePublic256('matchop:' + req.params.id + ':' + ipClient(req), 60, 'MATCHOP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
-  if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  const mBande259 = matchDuClub(req, req.params.id);
+  if (!mBande259) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  if (!accesMatch259(req, mBande259)) return res.status(403).json({ error: 'Code d’accès du match requis (affiché sur la card / TV)' }); // 259
   try {
     const m = M.setBande(Number(req.params.id), Number(req.body.joueur_id));
     majEtBroadcast();
@@ -4372,7 +4396,9 @@ app.post('/api/match/:id/bande', (req, res, next) => {
 
 app.post('/api/match/:id/manche', (req, res) => {
   if (!ratePublic256('matchop:' + req.params.id + ':' + ipClient(req), 60, 'MATCHOP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
-  if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  const mManche259 = matchDuClub(req, req.params.id);
+  if (!mManche259) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  if (!accesMatch259(req, mManche259)) return res.status(403).json({ error: 'Code d’accès du match requis (affiché sur la card / TV)' }); // 259
   const joueurId = Number(req.body.joueur_id);
   if (!joueurId) return res.status(400).json({ error: 'joueur_id requis (gagnant de la manche)' });
   const m = M.declarerManche(Number(req.params.id), joueurId);
@@ -4382,7 +4408,9 @@ app.post('/api/match/:id/manche', (req, res) => {
 
 app.post('/api/match/:id/runout', (req, res) => {
   if (!ratePublic256('matchop:' + req.params.id + ':' + ipClient(req), 60, 'MATCHOP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
-  if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  const mRunout259 = matchDuClub(req, req.params.id);
+  if (!mRunout259) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  if (!accesMatch259(req, mRunout259)) return res.status(403).json({ error: 'Code d’accès du match requis (affiché sur la card / TV)' }); // 259
   const joueurId = Number(req.body.joueur_id);
   if (!joueurId) return res.status(400).json({ error: 'joueur_id requis' });
   const kind = req.body.kind === 'casse' ? 'casse' : 'reprise';
@@ -4433,7 +4461,9 @@ app.get('/api/joueur/:id/stats', (req, res) => {
 
 app.post('/api/match/:id/retirer', (req, res) => {
   if (!ratePublic256('matchop:' + req.params.id + ':' + ipClient(req), 60, 'MATCHOP')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
-  if (!matchDuClub(req, req.params.id)) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  const mRetirer259 = matchDuClub(req, req.params.id);
+  if (!mRetirer259) return res.status(404).json({ error: "Match introuvable" }); // isolation club
+  if (!accesMatch259(req, mRetirer259)) return res.status(403).json({ error: 'Code d’accès du match requis (affiché sur la card / TV)' }); // 259
   const joueurId = Number(req.body.joueur_id);
   if (!joueurId) return res.status(400).json({ error: 'joueur_id requis (à qui retirer la manche)' });
   const m = M.retirerManche(Number(req.params.id), joueurId);

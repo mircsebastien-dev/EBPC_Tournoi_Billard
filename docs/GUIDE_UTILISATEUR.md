@@ -34,6 +34,9 @@
 - **Codes des matchs** : chaque match a un code affiché — `wb1-002` = winner bracket, 1er tour, match n°2 ; `lb3-010` = loser bracket ; `f1-001` = la finale. Pratique pour en parler à la table de marque.
 
 
+> **🔒 Code du match** : si le club a protégé la saisie (case à la création), chaque match a un code de 6 caractères, affiché sur la card du match — le lien partagé (tableau, notification, QR) le contient déjà ; il part automatiquement avec tes saisies de manches.
+
+
 ## Jouer un match (saisie du score)
 1. Ouvre ta **card de match** (depuis « Joueur », le tableau, ou la notification)
 2. Au lancement : panneau **🎲 Tirage à la bande** → les 2 joueurs font rouler une bille, le plus proche de la bande gagne → clique sur **⚪ [pseudo] casse**. La ⚪ passe au casseur, et **alterne à chaque manche** ensuite.
