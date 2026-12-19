@@ -647,6 +647,7 @@ const I18N = {
   "🔓 Réouvrir les inscriptions": "🔓 Reopen entries",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Reopen entries for this tournament? New players will be able to register again before the draw.",
   "Nouvelle conversation": "New conversation",
+  "Dictée vocale": "Voice dictation",
   "Vider toute la conversation de l’agent pour ce club ?": "Clear the whole agent conversation for this club?",
   "Conversation vidée ✅": "Conversation cleared ✅",
   "Assistant": "Assistant",
@@ -1691,6 +1692,7 @@ const I18N_ES = {
   "🔓 Réouvrir les inscriptions": "🔓 Reabrir inscripciones",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "¿Reabrir las inscripciones de este torneo? Los nuevos jugadores podrán inscribirse de nuevo antes del sorteo.",
   "Nouvelle conversation": "Nueva conversación",
+  "Dictée vocale": "Dictado por voz",
   "Vider toute la conversation de l’agent pour ce club ?": "¿Vaciar toda la conversación del agente para este club?",
   "Conversation vidée ✅": "Conversación vaciada ✅",
   "Assistant": "Asistente",
@@ -2735,6 +2737,7 @@ const I18N_IT = {
   "🔓 Réouvrir les inscriptions": "🔓 Riapri iscrizioni",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Riaprire le iscrizioni di questo torneo? Nuovi giocatori potranno iscriversi di nuovo prima del sorteggio.",
   "Nouvelle conversation": "Nuova conversazione",
+  "Dictée vocale": "Dictato vocale",
   "Vider toute la conversation de l’agent pour ce club ?": "Svuotare l’intera conversazione dell’agente per questo club?",
   "Conversation vidée ✅": "Conversazione svuotata ✅",
   "Assistant": "Assistente",
@@ -3779,6 +3782,7 @@ const I18N_DE = {
   "🔓 Réouvrir les inscriptions": "🔓 Anmeldungen wieder öffnen",
   "Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s'inscrire à nouveau avant le tirage.": "Anmeldungen für dieses Turnier wieder öffnen? Neue Spieler können sich vor der Auslosung wieder anmelden.",
   "Nouvelle conversation": "Neue Unterhaltung",
+  "Dictée vocale": "Spracheingabe",
   "Vider toute la conversation de l’agent pour ce club ?": "Gesamte Agenten-Unterhaltung für diesen Club löschen?",
   "Conversation vidée ✅": "Unterhaltung geleert ✅",
   "Assistant": "Assistent",
@@ -5288,7 +5292,30 @@ function monterPanneauAgent240(container, opts = {}) {
     finally { btn.disabled = false; inp.focus(); }
   }
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') envoyer(); });
-  panneau.append(zone, el('div', { class: 'row', style: 'gap:8px' }, inp, btn));
+  // 261: entrée vocale (Web Speech API) — bouton 🎤 entre le champ et Envoyer, masqué si le navigateur ne supporte pas SpeechRecognition
+  const SR261 = (typeof globalThis !== 'undefined') ? (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition) : null;
+  let reco261 = null, ecoute261 = false;
+  const btnMic261 = el('button', {
+    class: 'secondary', id: 'btn-micro-agent-261', title: t('Dictée vocale'), style: 'flex:0 0 auto',
+    onclick: () => {
+      if (!SR261) return;
+      if (ecoute261) { try { reco261 && reco261.stop(); } catch (e) {} return; }
+      reco261 = new SR261();
+      reco261.lang = (typeof navigator !== 'undefined' && navigator.language) || 'fr-FR';
+      reco261.interimResults = true;
+      reco261.continuous = false;
+      reco261.onresult = (ev261) => {
+        let txt261 = '';
+        for (let i261 = 0; i261 < ev261.results.length; i261++) txt261 += ev261.results[i261][0].transcript;
+        inp.value = txt261.trim();
+      };
+      reco261.onend = () => { ecoute261 = false; btnMic261.textContent = '🎤'; btnMic261.classList.remove('danger'); inp.focus(); };
+      reco261.onerror = () => { ecoute261 = false; btnMic261.textContent = '🎤'; btnMic261.classList.remove('danger'); };
+      try { reco261.start(); ecoute261 = true; btnMic261.textContent = '⏹'; btnMic261.classList.add('danger'); } catch (e) {}
+    }
+  }, '🎤');
+  if (!SR261) btnMic261.style.display = 'none'; // 261: navigateur sans SpeechRecognition -> bouton caché
+  panneau.append(zone, el('div', { class: 'row', style: 'gap:8px' }, inp, btnMic261, btn));
   container.append(panneau);
   charger(true).then(() => { if (!dernierId) zone.append(el('p', { class: 'muted small' }, t('Aucun message — demande-lui par exemple de créer un tournoi'))); });
   majQuota260(); // 260
@@ -5300,7 +5327,7 @@ function monterPanneauAgent240(container, opts = {}) {
     } catch (e) { es260 = null; }
   }
   if (!es260) timer = setInterval(() => charger(false), 1500);
-  return { charger, detruire() { if (timer) clearInterval(timer); if (es260) { try { es260.close(); } catch {} } panneau.remove(); } }; // 260: ferme aussi la SSE
+  return { charger, detruire() { if (timer) clearInterval(timer); if (es260) { try { es260.close(); } catch {} } if (reco261) { try { reco261.stop(); } catch {} } panneau.remove(); } }; // 260 + 261: ferme aussi la SSE et le micro
 }
 
 function connecterSSE(onUpdate) {

@@ -97,6 +97,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
     return call('creer_tournoi', { nom: nom ? nom[1].trim() : '', regle: /ultimate/.test(txt) ? 'ultimate' : 'blackball', taille: t ? Number(t[1]) : 16, format: /double/.test(txt) ? 'double' : 'simple', nb_tables: 8 });
   }
   if (/tirage/.test(txt)) return call('faire_tirage', {});
+  if (/d[eé]sinscri|supprime(r)? le joueur|retire le joueur|enl[eè]ve le joueur/.test(txt)) { const p261d = raw.match(/(?:joueur|par)\s+([A-Za-z0-9_\-.]{2,30})/i) || raw.match(/\b([A-Za-z][A-Za-z0-9_\-.]{2,30})\s*$/); return call('desinscrire_joueur', { joueur: p261d ? p261d[1] : '' }); } // 261: AVANT /inscri/ (« désinscris » contient « inscris »)
   if (/inscri[st]/.test(txt)) { const p = raw.match(/inscri[st].{0,20}?([A-Za-z0-9_\-.]{2,30})/); return call('inscrire_joueur', { pseudo: p ? p[1] : '' }); } // 252: extraction depuis raw -> casse conservée
   if (/d[eé]tail|tous les matchs|liste des matchs/.test(txt)) return call('lire_etat', {}); // 252
   if (/cherche|matchs? (de|du|d'un) /.test(txt)) { // 250 + 252: extraction depuis raw (casse conservée)
@@ -105,6 +106,17 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
     return call('lire_joueurs', { pseudo: p ? p[1] : '' }); // 252: « cherche le joueur X » -> lire_joueurs avec filtre pseudo
   }
   const mm = txt.match(/match\s*#?\s*([a-z0-9]+(?:-\d+)?)/i); // 245: id (12) ou code affiché (wb1-002)
+  // 261: saisie live + gestion joueurs avancée
+  const mmRef261 = mm ? (/^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1]) : null;
+  const joueurDeMatchStub261 = (txtRaw, m) => { if (!m) return ''; for (const jid of [m.joueur1_id, m.joueur2_id]) { if (jid == null) continue; const p = (M.pseudo(jid) || ''); if (p && txtRaw.toLowerCase().includes(p.toLowerCase())) return String(jid); } const hid = txtRaw.match(/#(\d+)/); return hid ? hid[1] : ''; };
+  if (/remplac/.test(txt)) { const a = raw.match(/remplac\w*\s+([A-Za-z0-9_\-.]{2,30})\s+par\s+([A-Za-z0-9_\-.]{2,30})/i); return call('remplacer_joueur', { joueur: a ? a[1] : '', nouveau_pseudo: a ? a[2] : '' }); }
+  if (/renomm/.test(txt)) { const a = raw.match(/renomm\w*\s+([A-Za-z0-9_\-.]{2,30})\s+(?:en|vers)\s+([A-Za-z0-9_\-.]{2,30})/i); return call('renommer_joueur', { joueur: a ? a[1] : '', nouveau_pseudo: a ? a[2] : '' }); }
+  if (/(paye|payé|paiement|statut)/.test(txt) && !/match/.test(txt)) { const p = raw.match(/joueur\s+([A-Za-z0-9_\-.]{2,30})/i) || raw.match(/\b(?:de|du)\s+([A-Za-z0-9_\-.]{2,30})/i) || raw.match(/^([A-Za-z0-9_\-.]{2,30})\s+(?:est\s+)?(?:paye|payé|en attente|inscrit|absent)/i); return call('statut_joueur', { joueur: p ? p[1] : '', statut: /paye|payé/.test(txt) ? 'paye' : (/inscrit/.test(txt) ? 'inscrit' : (/absent/.test(txt) ? 'absent' : 'en_attente')) }); }
+  if (/bande/.test(txt) && mm) { const m = matchStub240(mm[1]); return call('saisir_bande', { match_id: mmRef261, joueur: joueurDeMatchStub261(raw, m) }); }
+  if (/retir|enl[eè]ve une manche|annule une manche/.test(txt) && mm) { const m = matchStub240(mm[1]); return call('retirer_manche', { match_id: mmRef261, joueur: joueurDeMatchStub261(raw, m) }); }
+  if (/run\s?out|casse ferme|reprise ferme/.test(txt) && mm) { const m = matchStub240(mm[1]); return call('saisir_runout', { match_id: mmRef261, joueur: joueurDeMatchStub261(raw, m), kind: /casse/.test(txt) && !/reprise/.test(txt) ? 'casse' : 'reprise' }); }
+  if (/manche/.test(txt) && mm) { const m = matchStub240(mm[1]); return call('saisir_manche', { match_id: mmRef261, joueur: joueurDeMatchStub261(raw, m) }); }
+
   if (/corrig/.test(txt) && mm) {
     const sc = txt.slice(txt.indexOf(mm[0])).match(/(\d+)\s*[-–]\s*(\d+)/); // 245: score lu APRÈS la réf du match (sinon « wb1-002 » fausse le score)
     const mo = txt.match(/motif\s+["«]?\s*([^"»]+)/);
@@ -163,6 +175,28 @@ function distancesMap240(tournoiId) {
   return map;
 }
 function cleanPseudo240(v) { return String(v || '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 40); }
+// ---------- 261: helpers saisie live + gestion joueurs ----------
+function joueurClubAgent261(clubId, ref) { // 261: joueur d’un tournoi DU CLUB, par id (#12) ou pseudo (insensible à la casse)
+  const brut = String(ref == null ? '' : ref).trim();
+  let j = null;
+  if (/^\d+$/.test(brut)) j = db.prepare('SELECT j.* FROM joueur j JOIN tournoi t ON t.id = j.tournoi_id WHERE j.id = ? AND t.club_id = ?').get(Number(brut), clubId);
+  else if (brut) j = db.prepare('SELECT j.* FROM joueur j JOIN tournoi t ON t.id = j.tournoi_id WHERE t.club_id = ? AND j.pseudo = ? COLLATE NOCASE ORDER BY j.id DESC LIMIT 1').get(clubId, brut);
+  if (!j) throw err240(404, 'Joueur introuvable dans ce club — id (#12) ou pseudo attendu');
+  return j;
+}
+function joueurDuMatchAgent261(m, ref) { // 261: joueur DU MATCH par id (#12) ou pseudo (partiel, insensible à la casse)
+  const brut = String(ref == null ? '' : ref).trim();
+  if (/^\d+$/.test(brut)) return Number(brut);
+  const lp = brut.toLowerCase();
+  for (const jid of [m.joueur1_id, m.joueur2_id]) {
+    if (jid == null) continue;
+    const p = (M.pseudo(jid) || '').toLowerCase();
+    if (p && (p === lp || p.includes(lp))) return jid;
+  }
+  throw err240(400, 'Joueur « ' + brut + ' » introuvable dans ce match (' + (M.pseudo(m.joueur1_id) || 'blanc') + ' vs ' + (M.pseudo(m.joueur2_id) || 'blanc') + ')');
+}
+function tournoiDeJoueur261(j) { return db.prepare('SELECT * FROM tournoi WHERE id = ?').get(j.tournoi_id); }
+
 
 // ---------- tools ----------
 // action: true = JAMAIS exécuté dans la boucle -> proposition cliquable (exec via /api/agent/exec, admin requis)
@@ -385,6 +419,111 @@ const TOOLS240 = [
       logAudit('agent_suspendre_match', `match ${m.id}`, null, { etat: m.etat }, club.id, compte ? compte.pseudo : null);
       return `Match #${m.id} suspendu (repasse prêt).`;
     } },
+
+  // ---------- 261: saisie live des scores (match lancé) ----------
+  { name: 'saisir_bande', action: true, danger: false,
+    description: 'Saisie live : tirage à la bande du match (déclare qui casse en premier). À faire UNE FOIS avant les manches/runout.',
+    parameters: { type: 'object', properties: { match_id: { description: 'id ou code (wb1-002)' }, joueur: { description: 'joueur qui gagne la bande : id (#12) ou pseudo — doit être l’un des 2 joueurs du match' } }, required: ['match_id', 'joueur'] },
+    run(club, compte, args) {
+      const m0 = matchDuClubAgent240(club.id, args.match_id);
+      const jid = joueurDuMatchAgent261(m0, args.joueur);
+      const m = M.setBande(m0.id, jid);
+      logAudit('agent_saisir_bande_261', `match ${m.id}`, null, { casseur: M.pseudo(jid) }, club.id, compte ? compte.pseudo : null);
+      return `Bande du match ${m.id} (${M.pseudo(m.joueur1_id)} vs ${M.pseudo(m.joueur2_id)}) : ${M.pseudo(jid)} casse en premier.`;
+    } },
+  { name: 'saisir_manche', action: true, danger: false,
+    description: 'Saisie live : une manche gagnée par le joueur indiqué sur le match en cours (score +1, alternance de la casse). Termine le match si la distance de manches est atteinte.',
+    parameters: { type: 'object', properties: { match_id: { description: 'id ou code (wb1-002)' }, joueur: { description: 'gagnant de la manche : id (#12) ou pseudo' } }, required: ['match_id', 'joueur'] },
+    run(club, compte, args) {
+      const m0 = matchDuClubAgent240(club.id, args.match_id);
+      const jid = joueurDuMatchAgent261(m0, args.joueur);
+      const m = M.declarerManche(m0.id, jid);
+      logAudit('agent_saisir_manche_261', `match ${m.id}`, { score: m0.score1 + '-' + m0.score2 }, { score: m.score1 + '-' + m.score2, etat: m.etat }, club.id, compte ? compte.pseudo : null);
+      return `Manche pour ${M.pseudo(jid)} — match ${m.id} : ${m.score1}-${m.score2}${m.etat === 'termine' || m.etat === 'forfait' ? `, TERMINÉ, gagnant ${M.pseudo(m.gagnant_id)}` : ''}.`;
+    } },
+  { name: 'saisir_runout', action: true, danger: false,
+    description: 'Saisie live : runout (reprise ferme ou casse ferme) par le joueur indiqué. kind = casse (uniquement si ce joueur a la casse) ou reprise (défaut).',
+    parameters: { type: 'object', properties: { match_id: { description: 'id ou code (wb1-002)' }, joueur: { description: 'joueur du runout : id (#12) ou pseudo' }, kind: { type: 'string', enum: ['casse', 'reprise'], description: 'casse ferme (casseur uniquement) ou reprise ferme (défaut)' } }, required: ['match_id', 'joueur'] },
+    run(club, compte, args) {
+      const m0 = matchDuClubAgent240(club.id, args.match_id);
+      const jid = joueurDuMatchAgent261(m0, args.joueur);
+      const kind = args.kind === 'casse' ? 'casse' : 'reprise';
+      const m = M.declarerRunout(m0.id, jid, kind);
+      logAudit('agent_saisir_runout_261', `match ${m.id}`, { score: m0.score1 + '-' + m0.score2 }, { score: m.score1 + '-' + m.score2, kind, etat: m.etat }, club.id, compte ? compte.pseudo : null);
+      return `Runout ${kind} pour ${M.pseudo(jid)} — match ${m.id} : ${m.score1}-${m.score2}${m.etat === 'termine' || m.etat === 'forfait' ? `, TERMINÉ, gagnant ${M.pseudo(m.gagnant_id)}` : ''}.`;
+    } },
+  { name: 'retirer_manche', action: true, danger: false,
+    description: 'Saisie live : annule la dernière manche du joueur indiqué (score -1) sur le match en cours.',
+    parameters: { type: 'object', properties: { match_id: { description: 'id ou code (wb1-002)' }, joueur: { description: 'joueur à qui retirer la manche : id (#12) ou pseudo' } }, required: ['match_id', 'joueur'] },
+    run(club, compte, args) {
+      const m0 = matchDuClubAgent240(club.id, args.match_id);
+      const jid = joueurDuMatchAgent261(m0, args.joueur);
+      const m = M.retirerManche(m0.id, jid);
+      logAudit('agent_retirer_manche_261', `match ${m.id}`, { score: m0.score1 + '-' + m0.score2 }, { score: m.score1 + '-' + m.score2 }, club.id, compte ? compte.pseudo : null);
+      return `Manche retirée à ${M.pseudo(jid)} — match ${m.id} : ${m.score1}-${m.score2}.`;
+    } },
+  // ---------- 261: gestion joueurs avancée ----------
+  { name: 'statut_joueur', action: true, danger: false,
+    description: 'Change le statut d’un joueur du tournoi encore en phase inscriptions (paye / en_attente / inscrit / absent) — ex. enregistrer un paiement.',
+    parameters: { type: 'object', properties: { joueur: { description: 'joueur : id (#12) ou pseudo' }, statut: { type: 'string', enum: ['paye', 'en_attente', 'inscrit', 'absent'] } }, required: ['joueur', 'statut'] },
+    run(club, compte, args) {
+      const j = joueurClubAgent261(club.id, args.joueur);
+      const t = tournoiDeJoueur261(j);
+      if (!t || t.statut !== 'inscription') throw err240(409, 'Tournoi lancé — plus de changement de statut (utilise remplacer_joueur si aucun match joué)');
+      const st = ['paye', 'en_attente', 'inscrit', 'absent'].includes(args.statut) ? args.statut : null;
+      if (!st) throw err240(400, 'statut invalide (paye/en_attente/inscrit/absent)');
+      db.prepare('UPDATE joueur SET statut = ? WHERE id = ?').run(st, j.id);
+      logAudit('agent_statut_joueur_261', `joueur ${j.id}`, { statut: j.statut }, { statut: st, pseudo: j.pseudo }, club.id, compte ? compte.pseudo : null);
+      return `Joueur « ${j.pseudo} » (#${j.id}) passé en « ${st} » (tournoi #${t.id}).`;
+    } },
+  { name: 'desinscrire_joueur', action: true, danger: true,
+    description: 'Désinscrit un joueur du tournoi encore en phase inscriptions (la liste d’attente est promue automatiquement).',
+    parameters: { type: 'object', properties: { joueur: { description: 'joueur à désinscrire : id (#12) ou pseudo' } }, required: ['joueur'] },
+    run(club, compte, args) {
+      const j = joueurClubAgent261(club.id, args.joueur);
+      const t = tournoiDeJoueur261(j);
+      if (!t || t.statut === 'termine') throw err240(404, 'Joueur introuvable');
+      if (t.statut !== 'inscription') throw err240(409, 'Tournoi lancé — désinscription impossible');
+      db.prepare('DELETE FROM joueur WHERE id = ?').run(j.id);
+      M.promouvoirListeAttente204(t.id);
+      logAudit('agent_desinscrire_joueur_261', `joueur ${j.id}`, { pseudo: j.pseudo }, null, club.id, compte ? compte.pseudo : null);
+      return `Joueur « ${j.pseudo} » (#${j.id}) désinscrit du tournoi #${t.id} « ${t.nom} ».`;
+    } },
+  { name: 'remplacer_joueur', action: true, danger: true,
+    description: 'Remplace un joueur APRÈS le tirage par un nouveau pseudo (le remplaçant prend sa place, matchs inchangés) — uniquement si le joueur n’a aucun match lancé/terminé.',
+    parameters: { type: 'object', properties: { joueur: { description: 'joueur à remplacer : id (#12) ou pseudo' }, nouveau_pseudo: { type: 'string' }, confirme: { type: 'boolean', description: 'true si le nouveau pseudo appartient à un compte (rattachement)' } }, required: ['joueur', 'nouveau_pseudo'] },
+    run(club, compte, args) {
+      const j = joueurClubAgent261(club.id, args.joueur);
+      const t = tournoiDeJoueur261(j);
+      if (!t || t.statut === 'termine') throw err240(404, 'Joueur introuvable');
+      if (t.statut !== 'en_cours') throw err240(409, 'Phase inscriptions : désinscris le joueur et inscris le remplaçant à la place');
+      const joue = db.prepare("SELECT COUNT(*) c FROM match WHERE tournoi_id = ? AND (joueur1_id = ? OR joueur2_id = ?) AND joueur1_id IS NOT NULL AND joueur2_id IS NOT NULL AND etat IN ('en_cours','termine','forfait')").get(t.id, j.id, j.id).c;
+      if (joue > 0) throw err240(409, `${j.pseudo} a déjà un match lancé ou terminé : impossible de remplacer`);
+      const pseudo = cleanPseudo240(args.nouveau_pseudo);
+      if (!pseudo) throw err240(400, 'nouveau_pseudo requis');
+      const pris = db.prepare('SELECT id FROM joueur WHERE tournoi_id = ? AND pseudo = ? COLLATE NOCASE AND id != ?').get(t.id, pseudo, j.id);
+      if (pris) throw err240(409, 'Pseudo déjà pris dans ce tournoi');
+      const cRes = db.prepare('SELECT id FROM compte WHERE pseudo = ? COLLATE NOCASE').get(pseudo);
+      if (cRes && cRes.id !== j.compte_id && !args.confirme) throw err240(409, `Le pseudo « ${pseudo} » appartient à un compte — passe confirme: true pour rattacher le remplaçant`);
+      db.prepare('UPDATE joueur SET pseudo = ?, compte_id = ? WHERE id = ?').run(pseudo, cRes ? cRes.id : null, j.id);
+      logAudit('agent_remplacer_joueur_261', `joueur ${j.id}`, { pseudo: j.pseudo }, { pseudo, compte_id: cRes ? cRes.id : null }, club.id, compte ? compte.pseudo : null);
+      return `Joueur #${j.id} remplacé : « ${j.pseudo} » devient « ${pseudo} » dans le tournoi #${t.id}.`;
+    } },
+  { name: 'renommer_joueur', action: true, danger: false,
+    description: 'Renomme un joueur (change son pseudo) dans son tournoi.',
+    parameters: { type: 'object', properties: { joueur: { description: 'joueur : id (#12) ou pseudo actuel' }, nouveau_pseudo: { type: 'string' } }, required: ['joueur', 'nouveau_pseudo'] },
+    run(club, compte, args) {
+      const j = joueurClubAgent261(club.id, args.joueur);
+      const pseudo = cleanPseudo240(args.nouveau_pseudo);
+      if (pseudo.length < 2) throw err240(400, 'nouveau_pseudo trop court (2 car min)');
+      const pris = db.prepare('SELECT id FROM joueur WHERE tournoi_id = ? AND pseudo = ? COLLATE NOCASE AND id != ?').get(j.tournoi_id, pseudo, j.id);
+      if (pris) throw err240(409, 'Pseudo déjà pris dans ce tournoi');
+      const cRes = db.prepare('SELECT id FROM compte WHERE pseudo = ? COLLATE NOCASE').get(pseudo);
+      if (cRes && cRes.id !== j.compte_id) throw err240(409, `Le pseudo « ${pseudo} » appartient à un compte (réservé)`);
+      db.prepare('UPDATE joueur SET pseudo = ? WHERE id = ?').run(pseudo, j.id);
+      logAudit('agent_renommer_joueur_261', `joueur ${j.id}`, { pseudo: j.pseudo }, { pseudo }, club.id, compte ? compte.pseudo : null);
+      return `Joueur #${j.id} renommé : « ${j.pseudo} » → « ${pseudo} ».`;
+    } },
 ];
 
 function labelProp240(name, args) {
@@ -398,6 +537,14 @@ function labelProp240(name, args) {
     case 'forfait_match': return `Forfait du joueur #${args.joueur_id} sur le match ${refM245(args.match_id)}`;
     case 'rouvrir_match': return `🔓 Rouvrir le match ${refM245(args.match_id)}`;
     case 'suspendre_match': return `⏸ Suspendre le match ${refM245(args.match_id)}`;
+    case 'saisir_bande': return '🎱 Bande du match ' + refM245(args.match_id) + ' : ' + args.joueur + ' casse';
+    case 'saisir_manche': return 'Manche pour ' + args.joueur + ' — match ' + refM245(args.match_id);
+    case 'saisir_runout': return 'Runout ' + (args.kind || 'reprise') + ' de ' + args.joueur + ' — match ' + refM245(args.match_id);
+    case 'retirer_manche': return 'Retirer une manche à ' + args.joueur + ' — match ' + refM245(args.match_id);
+    case 'statut_joueur': return 'Statut « ' + args.statut + ' » pour ' + args.joueur;
+    case 'desinscrire_joueur': return '🗑 Désinscrire ' + args.joueur;
+    case 'remplacer_joueur': return '🔁 Remplacer ' + args.joueur + ' par « ' + args.nouveau_pseudo + ' »';
+    case 'renommer_joueur': return '✏️ Renommer ' + args.joueur + ' en « ' + args.nouveau_pseudo + ' »';
     default: return name + ' ' + JSON.stringify(args).slice(0, 80);
   }
 }
@@ -414,7 +561,9 @@ Règles strictes :
 - AVANT de répondre à toute question sur l'état (tournoi, matchs, joueurs, scores, « où en est le tournoi »…), appelle TOUJOURS d'abord lire_etat (et lire_joueurs si la question porte sur les joueurs) — ne JAMAIS affirmer qu'il n'y a « aucun tournoi actif » ou un score sans appel outil.
 - Pour inverser le vainqueur d'un match, passe inverser: true dans corriger_match — ne calcule pas le gagnant_id toi-même.
 - Le motif d'une correction = la raison courte uniquement (ex. « erreur de saisie »), sans recopier « inverser le vainqueur ».
-- Pour chercher les matchs d'un joueur, appelle lire_matchs_joueur avec son pseudo (il renvoie codes + pseudos) — ne devine pas depuis les ids de lire_etat.`; // 245 + 248 + 249 + 250
+- Pour chercher les matchs d'un joueur, appelle lire_matchs_joueur avec son pseudo (il renvoie codes + pseudos) — ne devine pas depuis les ids de lire_etat.
+- Saisie live d’un match lancé : saisir_bande d’abord (qui casse), puis saisir_manche / saisir_runout (joueur = id #N ou pseudo du match), retirer_manche pour annuler une manche. Ne JAMAIS inventer un score.
+- Gestion des joueurs : statut_joueur (paiement/statut, phase inscriptions), desinscrire_joueur (phase inscriptions), remplacer_joueur (après le tirage, si aucun match joué), renommer_joueur (pseudo).`; // 245 + 248 + 249 + 250 + 261
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
 }
