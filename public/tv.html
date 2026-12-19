@@ -8,9 +8,9 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
 body.tv { background: #050508; overflow: hidden; }
-body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; } /* 86 v3 + 119: 184px reserves en bas = .tv-bottom (bottom:44px + QR 130px = 174px + marge) -> les cards ne passent JAMAIS sous le QR/le flash */
-@media (max-width: 900px) { body.tv main { padding: 0 0 124px; } } /* 119: petit ecran = QR 64px -> 124px suffisent */
-.slide { display: none; width: 100%; text-align: center; padding: 20px; animation: fadein 0.5s; }
+body.tv main { max-width:none; padding:0 0 calc(184px * var(--tvres, 1)); box-sizing: border-box; height:calc(100vh - calc(64px * var(--tvres, 1))); display: flex; align-items: center; justify-content: center; } /* 86 v3 + 119: 184px reserves en bas = .tv-bottom (bottom:44px + QR 130px = 174px + marge) -> les cards ne passent JAMAIS sous le QR/le flash */
+@media (max-width: 900px) { body.tv main { padding: 0 0 calc(124px * var(--tvres, 1)); } } /* 119: petit ecran = QR 64px -> 124px suffisent */
+.slide { display: none; width:100%; text-align: center; padding:calc(20px * var(--tvres, 1)); animation: fadein 0.5s; }
 .slide.on { display: block; }
 @keyframes fadein { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
 /* 119: animation "aeroport" (split-flap) au changement de page TV : les cartes du slide actif se retournent en cascade */
@@ -29,66 +29,72 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
   .slide.flap .tv-live-cell:nth-child(11) { animation-delay: 0.450s; }
   .slide.flap .tv-live-cell:nth-child(12) { animation-delay: 0.495s; }
 @keyframes tvflap { 0% { transform: rotateX(90deg); opacity: 0; } 55% { transform: rotateX(-14deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } }
-.tv-big { font-size: clamp(28px, 6vw, 56px); font-weight: 800; margin: 10px 0; }
-.tv-vs { display: flex; justify-content: center; align-items: center; gap: 5vw; margin: 20px 0; }
-.tv-vs .p { font-size: clamp(26px, 5.5vw, 64px); font-weight: 800; }
-.tv-vs .s { font-size: clamp(60px, 12vw, 150px); font-weight: 800; color: var(--pink); font-variant-numeric: tabular-nums; }
-.tv-table { display: inline-block; margin-top: 14px; font-size: clamp(18px, 3.5vw, 30px); font-weight: 800; color: var(--gold); background: rgba(255,209,102,.1); border: 1px solid rgba(255,209,102,.5); border-radius: 14px; padding: 8px 22px; }
-.tv-live-badge { display: inline-block; background: var(--pink); color: #fff; font-weight: 800; font-size: clamp(14px, 2.5vw, 24px); border-radius: 999px; padding: 6px 22px; animation: blink 1s infinite; }
-.tv-next-title { font-size: clamp(20px, 4vw, 36px); color: var(--pink-soft); font-weight: 800; margin-bottom: 16px; }
-.tv-next-list-wrap { max-height: 55vh; overflow: hidden; position: relative; }
-.tv-next-list { display: inline-flex; flex-direction: column; gap: 10px; text-align: left; transition: transform 0.8s ease; }
+.tv-big { font-size: calc(clamp(28px, 6vw, 56px) * var(--tvres, 1)); font-weight: 800; margin:calc(10px * var(--tvres, 1)) 0; }
+.tv-vs { display: flex; justify-content: center; align-items: center; gap:5vw; margin:calc(20px * var(--tvres, 1)) 0; }
+.tv-vs .p { font-size: calc(clamp(26px, 5.5vw, 64px) * var(--tvres, 1)); font-weight: 800; }
+.tv-vs .s { font-size: calc(clamp(60px, 12vw, 150px) * var(--tvres, 1)); font-weight: 800; color: var(--pink); font-variant-numeric: tabular-nums; }
+.tv-table { display: inline-block; margin-top:calc(14px * var(--tvres, 1)); font-size: calc(clamp(18px, 3.5vw, 30px) * var(--tvres, 1)); font-weight: 800; color: var(--gold); background: rgba(255,209,102,.1); border: 1px solid rgba(255,209,102,.5); border-radius:calc(14px * var(--tvres, 1)); padding:calc(8px * var(--tvres, 1)) calc(22px * var(--tvres, 1)); }
+.tv-live-badge { display: inline-block; background: var(--pink); color: #fff; font-weight: 800; font-size: calc(clamp(14px, 2.5vw, 24px) * var(--tvres, 1)); border-radius:calc(999px * var(--tvres, 1)); padding:calc(6px * var(--tvres, 1)) calc(22px * var(--tvres, 1)); animation: blink 1s infinite; }
+.tv-next-title { font-size: calc(clamp(20px, 4vw, 36px) * var(--tvres, 1)); color: var(--pink-soft); font-weight: 800; margin-bottom:calc(16px * var(--tvres, 1)); }
+.tv-next-list-wrap { max-height:55vh; overflow: hidden; position: relative; }
+.tv-next-list { display: inline-flex; flex-direction: column; gap:calc(10px * var(--tvres, 1)); text-align: left; transition: transform 0.8s ease; }
 .tv-next-list.scrolling { animation: tvscroll 12s linear infinite; }
 @keyframes tvscroll { 0% { transform: translateY(0); } 80% { transform: translateY(calc(-100% + 45vh)); } 100% { transform: translateY(calc(-100% + 45vh)); } }
-#tv-clock { position: fixed; top: 74px; right: 18px; z-index: 50; color: var(--text); font-size: clamp(20px, 3vw, 34px); font-weight: 700; font-variant-numeric: tabular-nums; opacity: .9; pointer-events: none; }
-#tv-page { position: fixed; top: 74px; left: 18px; z-index: 50; color: var(--pink-soft); background: rgba(11,11,16,.75); border: 1px solid var(--line); border-radius: 999px; padding: 5px 16px; font-size: clamp(16px, 2.4vw, 28px); font-weight: 800; pointer-events: none; } /* 121: « Page X/Y » bien visible pour rendre la rotation explicite */
-#rotate-overlay { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(5,5,8,0.96); color: var(--text); flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 20px; }
-#rotate-overlay .big { font-size: clamp(40px, 10vw, 90px); }
-#rotate-overlay .small { color: var(--muted); font-size: clamp(16px, 3vw, 26px); }
+#tv-clock { position: fixed; top:calc(74px * var(--tvres, 1)); right:calc(18px * var(--tvres, 1)); z-index: 50; color: var(--text); font-size: calc(clamp(20px, 3vw, 34px) * var(--tvres, 1)); font-weight: 700; font-variant-numeric: tabular-nums; opacity: .9; pointer-events: none; }
+#tv-page { position: fixed; top:calc(74px * var(--tvres, 1)); left:calc(18px * var(--tvres, 1)); z-index: 50; color: var(--pink-soft); background: rgba(11,11,16,.75); border: 1px solid var(--line); border-radius:calc(999px * var(--tvres, 1)); padding:calc(5px * var(--tvres, 1)) calc(16px * var(--tvres, 1)); font-size: calc(clamp(16px, 2.4vw, 28px) * var(--tvres, 1)); font-weight: 800; pointer-events: none; } /* 121: « Page X/Y » bien visible pour rendre la rotation explicite */
+#rotate-overlay { display: none; position: fixed; inset: 0; z-index: 99; background: rgba(5,5,8,0.96); color: var(--text); flex-direction: column; align-items: center; justify-content: center; gap:calc(18px * var(--tvres, 1)); text-align: center; padding:calc(20px * var(--tvres, 1)); }
+#rotate-overlay .big { font-size: calc(clamp(40px, 10vw, 90px) * var(--tvres, 1)); }
+#rotate-overlay .small { color: var(--muted); font-size: calc(clamp(16px, 3vw, 26px) * var(--tvres, 1)); }
 /* TV (grand écran) : overlay plein écran en portrait. Smartphone : juste un bandeau discret non bloquant */
 @media (orientation: portrait) and (min-width: 900px) { #rotate-overlay { display: flex; } }
 @media (orientation: portrait) and (max-width: 899px) {
-  #rotate-overlay { display: flex; position: fixed; top: 0; left: 0; right: 0; bottom: auto; inset: auto; z-index: 99; flex-direction: row; gap: 10px; padding: 8px 12px; background: rgba(201,161,95,.92); font-size: 13px; font-weight: 700; justify-content: center; }
-  #rotate-overlay .big { font-size: 18px; }
-  #rotate-overlay .big[style] { font-size: 13px !important; }
-  #rotate-overlay .small { font-size: 12px; }
+  #rotate-overlay { display: flex; position: fixed; top:0; left:0; right:0; bottom:auto; inset: auto; z-index: 99; flex-direction: row; gap:calc(10px * var(--tvres, 1)); padding:calc(8px * var(--tvres, 1)) calc(12px * var(--tvres, 1)); background: rgba(201,161,95,.92); font-size: calc(13px * var(--tvres, 1)); font-weight: 700; justify-content: center; }
+  #rotate-overlay .big { font-size: calc(18px * var(--tvres, 1)); }
+  #rotate-overlay .big[style] { font-size: calc(13px * var(--tvres, 1)) !important; }
+  #rotate-overlay .small { font-size: calc(12px * var(--tvres, 1)); }
 }
-.tv-next-item { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 20px; font-size: clamp(16px, 3vw, 28px); font-weight: 600; display: flex; justify-content: space-between; gap: 30px; }
+.tv-next-item { background: var(--panel2); border: 1px solid var(--line); border-radius:calc(12px * var(--tvres, 1)); padding:calc(10px * var(--tvres, 1)) calc(20px * var(--tvres, 1)); font-size: calc(clamp(16px, 3vw, 28px) * var(--tvres, 1)); font-weight: 600; display: flex; justify-content: space-between; gap:calc(30px * var(--tvres, 1)); }
 .tv-next-item .meta { color: var(--muted); font-size: 0.75em; font-weight: 600; }
-.tv-dots { position: fixed; bottom: 18px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
-.tv-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.tv-dots { position: fixed; bottom:calc(18px * var(--tvres, 1)); left:0; right:0; display: flex; justify-content: center; gap:calc(10px * var(--tvres, 1)); }
+.tv-dots span { width:calc(10px * var(--tvres, 1)); height:calc(10px * var(--tvres, 1)); border-radius:50%; background: var(--line); }
 .tv-dots span.on { background: var(--pink); box-shadow: 0 0 10px var(--pink-glow); }
-#tv-ver { position: fixed; right: 10px; bottom: 4px; z-index: 50; color: var(--muted); opacity: .55; font-size: 10px; font-family: ui-monospace, Menlo, monospace; pointer-events: none; }
-#celebration { display: none; position: fixed; inset: 0; z-index: 200; background: #050508; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; animation: popin .4s; overflow: hidden; }
+#tv-ver { position: fixed; right:calc(10px * var(--tvres, 1)); bottom:calc(4px * var(--tvres, 1)); z-index: 50; color: var(--muted); opacity: .55; font-size: calc(10px * var(--tvres, 1)); font-family: ui-monospace, Menlo, monospace; pointer-events: none; }
+#celebration { display: none; position: fixed; inset: 0; z-index: 200; background: #050508; align-items: center; justify-content: center; flex-direction: column; gap:calc(14px * var(--tvres, 1)); text-align: center; animation: popin .4s; overflow: hidden; }
 #celebration::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(214,51,108,.15), transparent 60%); pointer-events: none; }
 #celebration.on { display: flex; }
 @keyframes popin { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 #celebration > div { position: relative; z-index: 1; }
-#celebration .felicitations { font-size: clamp(26px, 5vw, 52px); font-weight: 800; color: var(--pink-soft); }
-#celebration .winner { font-size: clamp(44px, 10vw, 110px); font-weight: 900; background: linear-gradient(90deg, var(--gold), #fff, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#celebration .score-line { font-size: clamp(20px, 4vw, 40px); color: var(--text); font-weight: 700; }
-.sparkle { position: absolute; font-size: 22px; animation: fall linear forwards; pointer-events: none; }
+#celebration .felicitations { font-size: calc(clamp(26px, 5vw, 52px) * var(--tvres, 1)); font-weight: 800; color: var(--pink-soft); }
+#celebration .winner { font-size: calc(clamp(44px, 10vw, 110px) * var(--tvres, 1)); font-weight: 900; background: linear-gradient(90deg, var(--gold), #fff, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#celebration .score-line { font-size: calc(clamp(20px, 4vw, 40px) * var(--tvres, 1)); color: var(--text); font-weight: 700; }
+.sparkle { position: absolute; font-size: calc(22px * var(--tvres, 1)); animation: fall linear forwards; pointer-events: none; }
 @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
-.tv-champion { font-size: clamp(40px, 9vw, 110px); font-weight: 800; background: linear-gradient(90deg, var(--gold), #fff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.tv-qr-big { display:flex; flex-direction:column; align-items:center; gap:14px; margin-top:18px; text-align:center; }
-.tv-qr-big img { width:min(520px,60vh,92vw); height:auto; background:#fff; padding:10px; border-radius:14px; }
+.tv-champion { font-size: calc(clamp(40px, 9vw, 110px) * var(--tvres, 1)); font-weight: 800; background: linear-gradient(90deg, var(--gold), #fff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tv-qr-big { display:flex; flex-direction:column; align-items:center; gap:calc(14px * var(--tvres, 1)); margin-top:calc(18px * var(--tvres, 1)); text-align:center; }
+.tv-qr-big img { width:min(calc(520px * var(--tvres, 1)),60vh,92vw); height:auto; background:#fff; padding:calc(10px * var(--tvres, 1)); border-radius:calc(14px * var(--tvres, 1)); }
 /* 86. Bandeau breaking news + QR dans un conteneur bas commun : jamais de chevauchement (le texte est tronque par son propre viewport, pas cache sous le QR) */
-.tv-bottom { position: fixed; left: 16px; right: 16px; bottom: 44px; z-index: 50; display: flex; align-items: flex-end; gap: 12px; pointer-events: none; }
+.tv-bottom { position: fixed; left:calc(16px * var(--tvres, 1)); right:calc(16px * var(--tvres, 1)); bottom:calc(44px * var(--tvres, 1)); z-index: 50; display: flex; align-items: flex-end; gap:calc(12px * var(--tvres, 1)); pointer-events: none; }
 .tv-bottom .tv-qr { position: static; pointer-events: auto; }
-.tv-flash { display: none; position: static; flex: 1 1 auto; min-width: 0; height: 64px; container-type: size; align-items: center; background: #c1121f; /* 125: container de taille fixe (64px) -> le texte se taille en cqh PAR RAPPORT AU BANDEAU ; 101: breaking news TOUJOURS rouge #c1121f + blanc, jamais la couleur d accent du club (couleurs fixees ici, hors variables thematiques) */ border-radius: 12px; overflow: hidden; box-shadow: 0 6px 28px rgba(193,18,31,.5); }
+.tv-flash { display: none; position: static; flex: 1 1 auto; min-width:0; height:calc(64px * var(--tvres, 1)); container-type: size; align-items: center; background: #c1121f; /* 125: container de taille fixe (64px) -> le texte se taille en cqh PAR RAPPORT AU BANDEAU ; 101: breaking news TOUJOURS rouge #c1121f + blanc, jamais la couleur d accent du club (couleurs fixees ici, hors variables thematiques) */ border-radius:calc(12px * var(--tvres, 1)); overflow: hidden; box-shadow: 0 6px 28px rgba(193,18,31,.5); }
 .tv-flash.on { display: flex; }
-.tv-flash-label { flex: 0 0 auto; height: 100%; display: flex; align-items: center; padding: 0 16px; background: #fff; color: #c1121f; font-weight: 900; font-size: 18px; font-size: 28cqh; letter-spacing: .08em; } /* 125 + 127: px fixe en repli, cqh (28% du bandeau, -25%) sinon */
-.tv-flash-viewport { flex: 1 1 auto; height: 100%; overflow: hidden; display: flex; align-items: center; } /* 123: la perspective est sur .tv-flash-track (parent des spans), pas ici */
-.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: 33px; font-size: 51cqh; line-height: 1.15; perspective: 500px; } /* 125 + 127: 33px fixe en repli, 51cqh = 51% de la HAUTEUR DU BANDEAU (frame ; -25% vs les 68% de 125) -> le texte suit toujours le bandeau // 124: taille FIXE dans un bandeau FIXE 64px + perspective sur la piste = vrai relief 3D */
+.tv-flash-label { flex: 0 0 auto; height:100%; display: flex; align-items: center; padding:0 calc(16px * var(--tvres, 1)); background: #fff; color: #c1121f; font-weight: 900; font-size: calc(18px * var(--tvres, 1)); font-size: 28cqh; letter-spacing: .08em; } /* 125 + 127: px fixe en repli, cqh (28% du bandeau, -25%) sinon */
+.tv-flash-viewport { flex: 1 1 auto; height:100%; overflow: hidden; display: flex; align-items: center; } /* 123: la perspective est sur .tv-flash-track (parent des spans), pas ici */
+.tv-flash-track { white-space: nowrap; color: #fff; font-weight: 800; font-size: calc(33px * var(--tvres, 1)); font-size: 51cqh; line-height:1.15; perspective: 500px; } /* 125 + 127: 33px fixe en repli, 51cqh = 51% de la HAUTEUR DU BANDEAU (frame ; -25% vs les 68% de 125) -> le texte suit toujours le bandeau // 124: taille FIXE dans un bandeau FIXE 64px + perspective sur la piste = vrai relief 3D */
 .tv-flash-track.scroll { animation: tvflash 40s linear infinite; } /* 86 v2: défilement lent, seulement si le texte déborde */
 @keyframes tvflash { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* 122: effet "aéroport" au changement de message du bandeau flash : chaque caractère se retourne en cascade (split-flap) */
-.tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 0; animation: tvflapchar .5s cubic-bezier(.3,.7,.4,1) backwards; background: linear-gradient(180deg, rgba(255,255,255,.12) 0 50%, rgba(0,0,0,.22) 50% 100%); border-radius: 3px; } /* 124: carte split-flap, ligne de partage 50%, anim 0.5s */
+.tv-flash-track .flapchar { display: inline-block; transform-origin: 50% 0; animation: tvflapchar .5s cubic-bezier(.3,.7,.4,1) backwards; background: linear-gradient(180deg, rgba(255,255,255,.12) 0 50%, rgba(0,0,0,.22) 50% 100%); border-radius:calc(3px * var(--tvres, 1)); } /* 124: carte split-flap, ligne de partage 50%, anim 0.5s */
 .tv-flash-track .flapchar.dup { animation: none; } /* copie pour la boucle horizontale : pas d anim */
 @keyframes tvflapchar { 0% { transform: rotateX(-90deg); opacity: 0; } 55% { transform: rotateX(12deg); opacity: 1; } 100% { transform: rotateX(0deg); opacity: 1; } } /* 124: rabat qui tombe du haut (-90°) avec overshoot */
-@media (max-width: 900px) { .tv-flash { height: 52px; } .tv-flash-track { font-size: 22px; font-size: 49cqh; } } /* 125 + 127: -25% */
+@media (max-width: 900px) { .tv-flash { height: calc(52px * var(--tvres, 1)); } .tv-flash-track { font-size: calc(22px * var(--tvres, 1)); font-size: 49cqh; } } /* 125 + 127: -25% */
 /* 140: chiffres et bandeau en police display Big Shoulders (scoreboard signage) */
 .tv-vs .s, .tv-live-cell .cell-score, #tv-page, #tv-clock, .tv-flash-track, .tv-big, #celebration .score-line { font-family: var(--font-display, 'Arial Narrow', sans-serif); letter-spacing: .01em; }
+/* 264: échelle globale selon la résolution de l’écran TV — --tvres posé par JS (design 1920x1080, min(vw/1920, vh/1080), borné 0.5..4) */
+#qr { width: calc(110px * var(--tvres, 1)); height: calc(110px * var(--tvres, 1)); }
+body.tv header.top { padding: calc(14px * var(--tvres, 1)) calc(18px * var(--tvres, 1)); }
+body.tv header.top h1 { font-size: calc(26px * var(--tvres, 1)); }
+.tv-qr { padding: calc(10px * var(--tvres, 1)) calc(12px * var(--tvres, 1)); gap: calc(10px * var(--tvres, 1)); border-radius: calc(14px * var(--tvres, 1)); }
+.tv-qr-label { font-size: calc(13px * var(--tvres, 1)); max-width: calc(180px * var(--tvres, 1)); }
 </style>
 </head>
 <body class="tv">
@@ -101,7 +107,7 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
 <div id="tv-page"></div>
 <main id="slides"></main>
 <div class="tv-dots" id="dots"></div>
-<div id="tv-ver">v126</div>
+<div id="tv-ver">v264</div>
 <div class="tv-bottom">
 <div class="tv-flash" id="tv-flash"><div class="tv-flash-label">⚡ FLASH</div><div class="tv-flash-viewport"><div class="tv-flash-track" id="tv-flash-track"></div></div></div>
 <div class="tv-qr" title="Scanner pour ouvrir le site sur ton téléphone">
@@ -114,9 +120,19 @@ body.tv main { max-width: none; padding: 0 0 184px; box-sizing: border-box; heig
   const siteUrl = location.origin;
   document.getElementById('qr').src = '/api/qrcode.svg?text=' + encodeURIComponent(siteUrl);
   document.getElementById('qr-url').textContent = siteUrl.replace(/^https?:\/\//, '');
+  // 264: échelle globale de la TV selon la résolution de l’écran (design 1920x1080) : --tvres alimente tous les calc(... * var(--tvres, 1))
+  function majEchelleTV264() {
+    try {
+      const s = Math.min(Math.max(Math.min(window.innerWidth / 1920, window.innerHeight / 1080), 0.5), 4);
+      document.documentElement.style.setProperty('--tvres', String(s));
+    } catch (e) {}
+  }
+  window.addEventListener('resize', majEchelleTV264);
+  majEchelleTV264();
+
 </script>
 <div id="celebration"><div class="felicitations">🎉 Félicitations ! 🎉</div><div class="winner" id="cel-winner"></div><div class="score-line" id="cel-score"></div></div>
-<div id="rotate-overlay"><div class="big">🔄</div><div class="big" style="font-size:clamp(24px,5vw,44px);font-weight:800">Tourne l'écran en paysage</div><div class="small">La TV The Pool Corner est pensée pour le mode paysage</div></div>
+<div id="rotate-overlay"><div class="big">🔄</div><div class="big" style="font-size:calc(clamp(24px,5vw,44px) * var(--tvres, 1));font-weight:800">Tourne l'écran en paysage</div><div class="small">La TV The Pool Corner est pensée pour le mode paysage</div></div>
 <script src="/common.js"></script>
 <script>
 document.getElementById('nav').append(nav('tv'));
