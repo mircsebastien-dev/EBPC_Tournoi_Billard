@@ -664,6 +664,14 @@ db.exec(`CREATE TABLE IF NOT EXISTS chat_ban (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`);
 db.exec('CREATE INDEX IF NOT EXISTS idx_chat_ban_club_206 ON chat_ban(club_id)');
+// 260. Usage LLM de l'agent par club et par mois (quota mensuel AGENT_QUOTA_MSGS / quotas_json.agent_msgs)
+db.exec(`CREATE TABLE IF NOT EXISTS agent_usage (
+  club_id INTEGER NOT NULL,
+  mois TEXT NOT NULL,
+  msgs INTEGER NOT NULL DEFAULT 0,
+  tokens INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (club_id, mois)
+)`);
 db.exec("DELETE FROM chat_ban WHERE jusqua <= datetime('now')"); // purge des bannissements expirés au boot
 
 // 199. Lien arbitre du match (ROADMAP 6) : token secret par match, jamais exposé dans les payloads publics
@@ -847,6 +855,7 @@ function validerQuotas37(q) {
   if (!q || typeof q !== 'object' || Array.isArray(q)) return 'quotas invalide (objet {tournois_actifs, joueurs} attendu)';
   if (!Number.isInteger(q.tournois_actifs) || q.tournois_actifs < 0 || q.tournois_actifs > 50) return 'quotas.tournois_actifs invalide (entier 0-50, 0 = illimité)';
   if (!Number.isInteger(q.joueurs) || q.joueurs < 0 || q.joueurs > 100000) return 'quotas.joueurs invalide (entier 0-100000, 0 = illimité)';
+  if (q.agent_msgs !== undefined && (!Number.isInteger(q.agent_msgs) || q.agent_msgs < 0 || q.agent_msgs > 1000000)) return 'quotas.agent_msgs invalide (entier 0-1000000, 0 = illimité)'; // 260: quota LLM mensuel de l'agent
   return null;
 }
 

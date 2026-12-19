@@ -11,6 +11,7 @@ L'agent (`src/agent.js`, page `/agent.html`, panneau 🤖 de la table de marque)
 | `LLM_MODEL` | modèle | par provider (voir tableau) |
 | `AGENT_RATE_MAX` | nb max de messages agent par compte et par fenêtre (429 au-delà) | `10` |
 | `AGENT_RATE_WINDOW_MS` | fenêtre du rate limit agent, en ms | `600000` (10 min) |
+| `AGENT_QUOTA_MSGS` | plafond mensuel de **messages** LLM par club (429 « Quota LLM du club atteint » au-delà, audit `agent_quota_260`) ; `0` = illimité ; override par club via `quotas_json.agent_msgs` | `5000` |
 
 Clés spécifiques acceptées : `MISTRAL_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`/`GOOGLE_API_KEY`. `OLLAMA_BASE` pour Ollama (défaut `http://localhost:11434`). `stub` = provider déterministe sans réseau (utilisé en CI via `tests.yml`, aucun coût). `off` = agent désactivé (503 « LLM désactivé »).
 

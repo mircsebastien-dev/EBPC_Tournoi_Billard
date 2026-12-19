@@ -205,7 +205,7 @@ Le panneau « 📊 Rapport d usage du tournoi » en tête de `/admin-journal.htm
 
 ```bash
 # serveur frais sur DB temporaire, puis:
-BASE=http://127.0.0.1:PORT node test/batterie.js   # 1040 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
+BASE=http://127.0.0.1:PORT node test/batterie.js   # 1045 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
 BASE=http://127.0.0.1:PORT [NO_MANUEL=1] [SEED=…] node test/simu-invariants.js   # simus randomisées 32j DKO k=1/2/3 + 32j simple + 16j, interventions admin aléatoires, invariant anti-rematch après chaque mutation
 BASE=http://127.0.0.1:PORT node test/e2e.js         # structure DKO, distances LB, SSE
 BASE=http://127.0.0.1:PORT node test/fullrun.js     # simulations complètes (16/32 joueurs, simple + DKO)
@@ -250,6 +250,8 @@ Fly.io : secrets `ADMIN_PIN`, `RESEND_API_KEY`, `MAIL_FROM`, `VAPID_*` (ne JAMAI
 - **🗑 Nouvelle conversation** (246) : vide tout l’historique du club (`DELETE /api/agent/messages`, admin uniquement, audit `agent_conversation_effacee`).
 - **Rate limit** : `AGENT_RATE_MAX` messages par compte et par fenêtre `AGENT_RATE_WINDOW_MS` (défaut 10 / 10 min → 429 au-delà).
 - **Configuration du LLM** (provider, clé, modèle ; fournisseurs gratuits déc. 2026 — le mode free de Mistral ne fait plus d’appels API → HTTP 402, alternatives Groq / OpenRouter `:free` / Gemini ; procédures secrets Fly test/prod) : voir **`docs/GUIDE_LLM.md`**.
+- **Temps réel + quota (260)** : le panneau reçoit les nouveaux messages en **SSE** (`GET /api/agent/sse`, event `agent` ; repli polling 1,5 s si EventSource indisponible) et affiche le **quota LLM du club** (mois courant : `msgs/max`, provider/modèle — `GET /api/agent/usage`). Plafond `AGENT_QUOTA_MSGS` (défaut 5000/mois/club, 0 = illimité, override par club via `quotas_json.agent_msgs`) ; au-delà -> 429 + audit `agent_quota_260`. Les tokens consommés sont remontés dans `agent_usage`.
+- **4 nouveaux outils (260)** : `lire_dispos`, `lire_actus` (lecture) ; `publier_actu` (news du club) et `terminer_tournoi` (coupe nette avec champion optionnel) = **actions** -> propositions cliquables comme les autres.
 
 ## 15. 🔒 Saisie des scores protégée par code (259)
 

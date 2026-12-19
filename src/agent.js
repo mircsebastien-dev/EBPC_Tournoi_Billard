@@ -59,7 +59,7 @@ async function callLLM240(messages, tools, ctx) { // 248: ctx transmis au stub (
     let j; try { j = await r.json(); } catch (e) { throw err240(502, 'Réponse LLM non JSON (HTTP ' + r.status + ')'); } // 242
     const msg = j && j.choices && j.choices[0] && j.choices[0].message;
     if (!msg) throw err240(502, 'Réponse LLM illisible');
-    return { content: msg.content || '', tool_calls: msg.tool_calls || null };
+    return { content: msg.content || '', tool_calls: msg.tool_calls || null, usage: (j.usage && Number.isFinite(j.usage.prompt_tokens)) ? (j.usage.prompt_tokens || 0) + (j.usage.completion_tokens || 0) : 0 }; // 260: tokens consommés
   } catch (e) {
     clearTimeout(timer);
     if (e.status) throw e;
@@ -82,6 +82,15 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const lastTool = [...messages].reverse().find(m => m.role === 'tool'); // 250: après un outil de LECTURE, le stub répond avec le résultat (sinon la boucle ré-appelle l'outil en boucle)
   if (lastTool && String(lastTool.content || '').length && !/^PROPOSITION/.test(String(lastTool.content))) return { content: 'Voici le résultat : ' + String(lastTool.content).slice(0, 900), tool_calls: null };
   const call = (name, args) => ({ content: '', tool_calls: [{ id: 'stub-' + name, type: 'function', function: { name, arguments: JSON.stringify(args) } }] });
+  if (/dispo/.test(txt)) return call('lire_dispos', {}); // 260
+  if (/actus?|news/.test(txt)) { // 260
+    if (/publie|ajoute|cr[ée]e?r? une actu/.test(txt)) {
+      const a = raw.match(/«\s*([^»]+)\s*»/) || raw.match(/actu\s+(.+)/i);
+      return call('publier_actu', { texte: a ? a[1].trim().slice(0, 500) : '' });
+    }
+    return call('lire_actus', {});
+  }
+  if (/termin(e|er)/.test(txt) && /tournoi/.test(txt)) { const c260 = txt.match(/champion\s*#?(\d+)/); return call('terminer_tournoi', c260 ? { champion_id: Number(c260[1]) } : {}); } // 260
   if (/cr[ée]e?r?\s+(un\s+)?tournoi/.test(txt) || /nouveau tournoi/.test(txt)) {
     const t = txt.match(/(\d+)\s*joueurs?/);
     const nom = raw.match(/«\s*([^»]+)\s*»/) || raw.match(/"\s*([^"]+)\s*"/) || txt.match(/tournoi\s+([a-z0-9\- ]{3,40})/);
@@ -195,6 +204,39 @@ const TOOLS240 = [
         WHERE m.tournoi_id = ? ORDER BY m.tour, m.position`).all(t.id);
       if (p) { const lp = p.toLowerCase(); rows = rows.filter(m => (m.j1p || '').toLowerCase().includes(lp) || (m.j2p || '').toLowerCase().includes(lp)); }
       return JSON.stringify(rows.map(m => ({ code: (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0'), id: m.id, etat: m.etat, score: m.score1 + '-' + m.score2, j1: m.j1p, j2: m.j2p, table: m.table_id != null ? M.tableNumero(m.table_id) : null }))); // 252: NUMÉRO de table
+    } },
+  { name: 'lire_dispos', action: false, danger: false, // 260
+    description: 'Liste les annonces « disponible pour jouer » non expirées du club (pseudo, créneau, message).',
+    parameters: { type: 'object', properties: {} },
+    run(club) {
+      return JSON.stringify(db.prepare(`SELECT id, pseudo, message, debut, fin FROM disponibilite WHERE club_id = ? AND expire_at > datetime('now') ORDER BY debut LIMIT 20`).all(club.id));
+    } },
+  { name: 'lire_actus', action: false, danger: false, // 260
+    description: 'Dernières actus (news) publiées par le club (texte, épinglée ou non).',
+    parameters: { type: 'object', properties: {} },
+    run(club) {
+      return JSON.stringify(db.prepare('SELECT id, texte, epingle, created_at FROM actu WHERE club_id = ? ORDER BY id DESC LIMIT 10').all(club.id));
+    } },
+  { name: 'publier_actu', action: true, danger: false, // 260: action -> proposition cliquable
+    description: 'Publie une actu (news) sur la page publique du club. Demande le texte si absent.',
+    parameters: { type: 'object', properties: { texte: { type: 'string', description: 'texte de l’actu (500 car max)' }, epingle: { type: 'boolean', description: 'épingler en tête' } } },
+    run(club, compte, args) {
+      const texte = String(args.texte || '').trim().slice(0, 500);
+      if (!texte) throw err240(400, 'texte requis');
+      const r = db.prepare('INSERT INTO actu (club_id, texte, epingle) VALUES (?, ?, ?)').run(club.id, texte, args.epingle ? 1 : 0);
+      logAudit('agent_action', `agent -> publier_actu club ${club.id}`, { texte: texte.slice(0, 80) }, { id: Number(r.lastInsertRowid), epingle: !!args.epingle }, club.id, compte ? compte.pseudo : null);
+      return `Actu publiée (#${r.lastInsertRowid})${args.epingle ? ' 📌 épinglée' : ''} : ${texte.slice(0, 120)}`;
+    } },
+  { name: 'terminer_tournoi', action: true, danger: true, // 260: coupe nette (comme POST /api/admin/terminer), proposition cliquable
+    description: 'Termine le tournoi actif (ou désigné) maintenant : matchs non décidés -> terminés, champion = champion_id si fourni. À n’utiliser que si l’admin le demande explicitement.',
+    parameters: { type: 'object', properties: { tournoi_id: { type: 'number' }, champion_id: { type: 'number', description: 'joueur désigné champion (optionnel)' } } },
+    run(club, compte, args) {
+      const t = tournoiActifAgent240(club.id, args.tournoi_id);
+      if (!t || t.statut === 'termine') throw err240(409, 'Aucun tournoi actif à terminer');
+      if (t.statut !== 'en_cours') throw err240(409, 'Le tournoi est encore en phase inscriptions — fais le tirage d’abord');
+      const { couperTournoiNet } = require('./server'); // lazy : server.js a déjà chargé agent.js au démarrage
+      couperTournoiNet({ club, compte, superZone: false }, t, args.champion_id ? Number(args.champion_id) : null, 'agent_terminer_tournoi_260');
+      return `Tournoi #${t.id} « ${t.nom} » terminé${args.champion_id ? ' — champion désigné #' + args.champion_id : ''}.`;
     } },
   { name: 'creer_tournoi', action: true, danger: false,
     description: 'Crée un tournoi (inscriptions ouvertes). Demande taille/règle/format s’ils manquent.',
@@ -373,10 +415,17 @@ Règles strictes :
 - Pour inverser le vainqueur d'un match, passe inverser: true dans corriger_match — ne calcule pas le gagnant_id toi-même.
 - Le motif d'une correction = la raison courte uniquement (ex. « erreur de saisie »), sans recopier « inverser le vainqueur ».
 - Pour chercher les matchs d'un joueur, appelle lire_matchs_joueur avec son pseudo (il renvoie codes + pseudos) — ne devine pas depuis les ids de lire_etat.`; // 245 + 248 + 249 + 250
+// 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
 }
 
 // ---------- boucle agent ----------
+function bumpAgentTokens260(clubId, tokens) { // 260: cumule les tokens LLM du mois courant
+  if (!clubId || !tokens) return;
+  const mois = new Date().toISOString().slice(0, 7);
+  db.prepare(`INSERT INTO agent_usage (club_id, mois, msgs, tokens) VALUES (?, ?, 0, ?)
+    ON CONFLICT(club_id, mois) DO UPDATE SET tokens = tokens + ?`).run(clubId, mois, tokens, tokens);
+}
 async function runAgent240(ctx) {
   const { club, compte } = ctx;
   const userMsg = db.prepare('SELECT * FROM agent_msg WHERE id = ? AND club_id = ?').get(ctx.msgId, club.id);
@@ -388,8 +437,10 @@ async function runAgent240(ctx) {
   const props = [];
   const propsVus = new Set();
   let finalContent = '';
+  let tokens260 = 0; // 260
   for (let i = 0; i < 4; i++) {
     const resp = await callLLM240(messages, tools, ctx); // 248
+    tokens260 += Number(resp.usage) || 0; // 260
     if (resp.tool_calls && resp.tool_calls.length) {
       messages.push({ role: 'assistant', content: resp.content || '', tool_calls: resp.tool_calls });
       let queDesActions = true;
@@ -427,6 +478,7 @@ async function runAgent240(ctx) {
   }
   if (!finalContent && props.length) finalContent = 'Je te propose : ' + props.map(p => p.label).join(' ; ') + ' — clique sur une proposition pour l’exécuter.';
   if (!finalContent) finalContent = 'Je n’ai pas compris — peux-tu reformuler ?';
+  if (tokens260) bumpAgentTokens260(club.id, tokens260); // 260: tokens du mois
   const info = db.prepare("INSERT INTO agent_msg (club_id, compte_id, role, contenu, props_json) VALUES (?, NULL, 'assistant', ?, ?)").run(club.id, finalContent, JSON.stringify(props));
   if (ctx.onChange) { try { ctx.onChange(); } catch (e) {} }
   return Number(info.lastInsertRowid);

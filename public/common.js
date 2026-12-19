@@ -5253,9 +5253,17 @@ function monterPanneauAgent240(container, opts = {}) {
     } catch (e) { /* 401 non connecté : le panneau invitera à se connecter */ }
     enCours = false;
   }
+  const qEl260 = el('span', { class: 'muted small' }, '');
+  async function majQuota260() { // 260: affiche le quota LLM consommé du club (mois courant) + provider
+    try {
+      const u = await api('/api/agent/usage', { pin: null });
+      if (u && u.provider) qEl260.textContent = '🤖 ' + u.provider + (u.model ? ' · ' + u.model : '') + (u.max > 0 ? ' — ' + u.msgs + '/' + u.max + ' msgs ' + u.mois : ' — illimité');
+    } catch (e) {}
+  }
   const panneau = el('div', { class: 'panel' },
     el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' },
       el('h2', { style: 'margin:0' }, '🤖 ' + t('Assistant du club')),
+      qEl260, // 260: quota LLM du club
       el('button', { class: 'secondary', id: 'btn-vider-agent-246', title: t('Nouvelle conversation'), onclick: async () => { // 246: vider la conversation du club pour en redémarrer une autre
         if (!confirmer(t('Vider toute la conversation de l’agent pour ce club ?'))) return;
         try {
@@ -5275,7 +5283,7 @@ function monterPanneauAgent240(container, opts = {}) {
     try {
       await api('/api/agent/message', { method: 'POST', pin: null, body: { contenu } }); // 242: api() normalise le body objet en JSON
       zone.append(el('p', { class: 'muted small' }, '🤖 ' + t('L’assistant réfléchit…')));
-      charger(true);
+      charger(true); majQuota260(); // 260
     } catch (e) { alert(e.message); }
     finally { btn.disabled = false; inp.focus(); }
   }
@@ -5283,8 +5291,16 @@ function monterPanneauAgent240(container, opts = {}) {
   panneau.append(zone, el('div', { class: 'row', style: 'gap:8px' }, inp, btn));
   container.append(panneau);
   charger(true).then(() => { if (!dernierId) zone.append(el('p', { class: 'muted small' }, t('Aucun message — demande-lui par exemple de créer un tournoi'))); });
-  timer = setInterval(() => charger(false), 1500);
-  return { charger, detruire() { if (timer) clearInterval(timer); panneau.remove(); } };
+  majQuota260(); // 260
+  let es260 = null; // 260: SSE au lieu du polling (fallback polling si EventSource indisponible)
+  if (typeof EventSource !== 'undefined') {
+    try {
+      es260 = new EventSource('/api/agent/sse');
+      es260.addEventListener('agent', () => charger(false));
+    } catch (e) { es260 = null; }
+  }
+  if (!es260) timer = setInterval(() => charger(false), 1500);
+  return { charger, detruire() { if (timer) clearInterval(timer); if (es260) { try { es260.close(); } catch {} } panneau.remove(); } }; // 260: ferme aussi la SSE
 }
 
 function connecterSSE(onUpdate) {
