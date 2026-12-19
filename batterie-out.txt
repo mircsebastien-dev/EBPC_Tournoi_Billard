@@ -1,0 +1,1049 @@
+=== BATTERIE DE TESTS EBPC Tournoi Billard ===
+
+  OK  sans PIN -> 401
+  OK  mauvais PIN -> 401
+  OK  bon PIN -> 200
+  OK  règle invalide -> 400
+  OK  taille 8 refusée (min 16) -> 400
+  OK  création OK
+  OK  2e tournoi actif désormais permis (19c) -> 200
+  OK  rappel inscriptions sans PIN -> 401
+  OK  rappel inscriptions en phase inscription -> 200 + envoyes=0 (aucun abonné en CI)
+  OK  /api/etat OK + tables = 4
+  OK  /api/etat expose auto/table_pref/compte
+  OK  bracket virtuel avant tirage : 15 matchs (16j simple)
+  OK  virtuel : wb1-001 -> wb2-001 slot 1
+  OK  virtuel : aucun joueur, tout prevu, ids v*, pas de perdant (simple)
+  OK  ajout Alice
+  OK  doublon pseudo (casse) -> 409
+  OK  simulation 15 joueurs
+  OK  16 inscrits au total
+  OK  paiement Alice
+  OK  annulation paiement
+  OK  suppression joueur
+  OK  inscription compte 201 + cookie
+  OK  GET moi -> Seb
+  OK  doublon pseudo -> 409
+  OK  email invalide -> 400
+  OK  mdp trop court -> 400
+  OK  mauvais mdp -> 401
+  OK  connexion OK + cookie
+  OK  self-enroll tournoi -> 201 (Seb)
+  OK  double enroll -> 409
+  OK  self-désinscription sans compte -> 401
+  OK  Seb marqué payé (setup)
+  OK  self-désinscription déjà payé -> 409 (deja_paye)
+  OK  paiement Seb annulé (setup)
+  OK  self-désinscription -> 200 (Seb)
+  OK  désinscrit : Seb absent du tournoi
+  OK  double désinscription -> 404
+  OK  ré-inscription après désinscription -> 201
+  OK  inscription anonyme avec compte connecté -> 409 (compte_connecte)
+  OK  enroll sans compte -> 401
+  OK  oubli mdp -> 200 + message générique
+  OK  dev_reset_link présent (pas de RESEND_API_KEY)
+  OK  oubli email inconnu -> même réponse (anti-énumération)
+  OK  reinit avec token -> 200 + reconnecté
+  OK  token réutilisé -> 400
+  OK  connexion avec nouveau mdp -> 200
+  OK  déconnexion
+  OK  tirage OK
+  OK  8 matchs WB1
+  OK  byes/vides auto-terminés : 6 blancs répartis, byes avec gagnant, vides sans gagnant
+  OK  gagnants byes propagés au tour 2
+  OK  2 tirages -> appariements différents (crypto)
+  OK  lancer sur table 1
+  OK  manche par externe -> 403
+  OK  +1 manche J1
+  OK  −1 manche J1
+  OK  runout reprise ferme J2 (+1)
+  OK  forfait J2 -> match terminé, gagnant J1
+  OK  forfait joueur hors match -> 400 (pas de 500 FK)
+  OK  forfait sans joueur_id -> 400
+  OK  stats J2: runouts=1, reprise=1, casse=0
+  OK  historique J2: 1 ligne, défaite, score présent
+  OK  auto ON + table_pref enregistrés
+  OK  etat.auto=true persistant + table_pref
+  OK  8 matchs lancés auto sur 8 tables
+  OK  tour 2 lancé sur T3,T4,T5,T6 (ordre pref 3,4,5,6...)
+  OK  manche provoquant un auto-lancement -> 200 (régression req is not defined)
+  OK  auto_lancement bien logué (avec club_id)
+  OK  auto OFF persistant
+  OK  8 -> 10 tables en cours
+  OK  10 -> 2 avec tables occupées -> 409
+  OK  après libérations, réduction à 4 OK
+  OK  nom verrouillé en cours
+  OK  virtuel DKO32: 55 matchs, tous virtuels prevu sans joueur
+  OK  virtuel DKO32: lb2-001 -> f1-005 slot 2 (croisement demi-moitié)
+  OK  virtuel DKO32: perdant wb1-001 -> lb1-001 slot 1
+  OK  DKO32: WB1=16, WB2=8, LB1=8, LB2=8, F=15 (8+4+2+1)
+  OK  DKO32: 32 joueurs inscrits
+  OK  tournoi DKO terminé
+  OK  0 re-match hors finale (croisement LB OK)
+  OK  champion renseigné
+  OK  DKO32: max points = 6 (finale F4, k=2)
+  OK  DKO32: 2 finalistes à 6 pts (ex-aequo)
+  OK  stats-joueurs 200 + joueurs avec id/manches/runouts
+  OK  titres = 1 par tournoi gagné (pas par match)
+  OK  fiche joueur: h2h par adversaire (joues = victoires + defaites, dernier renseigné)
+  OK  fiche joueur: totaux h2h = totaux historique (matchs decides et victoires)
+  OK  QR svg 200 + svg valide
+  OK  journal audit lisible
+  OK  création tournoi RB (notif_push=false accepté)
+  OK  tirage RB
+  OK  rappel inscriptions après tirage -> 404, plus d inscriptions ouvertes (19c)
+  OK  slots exposés dans /api/etat (suivant_slot/perdant_slot)
+  OK  classement: byes exclus (joues=0 juste après tirage)
+  OK  match joué 3-0 avant rollback
+  OK  changer joueurs vers paire déjà jouée -> 409 rematch (hors finale)
+  OK  changer joueurs vers paire inédite -> 200
+  OK  audit: événement tirage a un snapshot (has_snapshot)
+  OK  audit: lancement lisible (code match + "vs")
+  OK  DELETE tournoi sans confirm_pin -> 401
+  OK  DELETE tournoi mauvais code -> 401
+  OK  rollback sans confirm_pin -> 401
+  OK  rollback audit_id inconnu -> 404
+  OK  rollback avec bon code -> 200
+  OK  après rollback: match revenu à pret 0-0
+  OK  rollback logué dans l'audit
+  OK  match en cours 1-0 sur table avant rollback
+  OK  rollback avec match en cours -> 200
+  OK  après rollback (match en cours): pret 0-0, table libérée
+  OK  DELETE tournoi avec bon code -> 200
+  OK  désinscription joueur SANS confirm_pin -> 200 (exempté)
+  OK  création tournoi Robust
+  OK  /api/health -> 200 ok + db ok
+  OK  route API inconnue -> 404 JSON
+  OK  JSON malformé -> 400 JSON (pas HTML)
+  OK  id non numérique -> pas de 500
+  OK  pseudo 500 chars -> tronqué à 40
+  OK  pseudo injection SQL -> 200 (paramétré), pas d'erreur
+  OK  table joueur intacte après tentative d'injection
+  OK  pseudo avec caractères de contrôle -> nettoyé
+  OK  body > 256ko -> 413 JSON
+  OK  20 manches en parallèle -> aucune 500
+  OK  concurrence: score == nb events manche (pas de double comptage)
+  OK  concurrence: match terminé proprement à la distance
+  OK  10 mauvaises connexions XFF 9.9.9.9 -> 401, la 11e -> 429
+  OK  sans XFF (IP réelle 127.0.0.1) -> pas locké par le bucket 9.9.9.9 (401)
+  OK  front: expiration session admin 8h (ADMIN_SESSION_MS + ebpc_admin_pin_since)
+  OK  front: bouton Verrouiller + effacement du PIN mémorisé
+  OK  création tournoi ExpImp
+  OK  tirage ExpImp
+  OK  export -> 200, payload complet (tournoi+16 joueurs+matchs+events)
+  OK  diff rollback -> 200 avec resume
+  OK  diff: le match joué apparaît modifié
+  OK  audit?action=tirage -> uniquement des tirages
+  OK  audit?q=ExpImp -> au moins la création, tout filtré côté serveur
+  OK  import sans confirm_pin -> 401
+  OK  import mauvais confirm_pin -> 401
+  OK  import JSON invalide -> 400
+  OK  import valide -> 200, tournoi recréé (FK remappées, validées au COMMIT)
+  OK  import: 16 joueurs et tous les matchs présents
+  OK  import: match en cours conservé (score 1-0)
+  OK  import: lien suivant_id valide
+  OK  import avec actif sans replace -> 409
+  OK  export?id= -> 200
+  OK  création Batterie2
+  OK  simulation 15 joueurs
+  OK  inscription anonyme avec pseudo libre -> 200
+  OK  suppression du joueur anonyme InviteBT
+  OK  inscription anonyme avec pseudo d'un compte -> 409 (réservé)
+  OK  ajout admin pseudo d'un compte sans confirmation -> 409
+  OK  ajout admin avec confirmation -> 200
+  OK  16 joueurs inscrits
+  OK  16 joueurs payés
+  OK  inscription AliceBT
+  OK  recherche compte par pseudo
+  OK  ajout ami
+  OK  ami doublon -> 409
+  OK  ami inconnu -> 404
+  OK  s'ajouter soi-même -> 400
+  OK  tirage OK
+  OK  self-désinscription tournoi lancé -> 409
+  OK  liste amis = 1 (Seb)
+  OK  ami a un statut de tournoi
+  OK  ami inscrit expose joueur_id (lien fiche joueur)
+  OK  front: panneau amis page tournoi -> clic nom renvoie /joueur.html?id=
+  OK  joueur Seb rattaché au compte
+  OK  retrait ami
+  OK  suivi pseudo sans compte -> 200
+  OK  suivi pseudo doublon (casse ignorée) -> 409
+  OK  suivi du pseudo d'un compte -> 409
+  OK  suivre son propre pseudo -> 400
+  OK  suivi pseudo vide -> 400
+  OK  liste amis = 1 suivi pseudo (Ghost)
+  OK  suivi pseudo jamais inscrit -> hors_tournoi + joueur_id null
+  OK  re-ajout ami Seb (pour test admin)
+  OK  push: abonnement enregistré (session compte)
+  OK  admin comptes: amis_comptes (Seb) + amis_pseudos (Ghost) exposés
+  OK  admin comptes: push_abonnements exposé (1 appareil pour le compte abonné)
+  OK  front: colonne Amis dans admin-comptes (comptes + sans compte)
+  OK  front: colonne Push (abonnements notifs) + total notifiables dans admin-comptes
+  OK  front: bouton « Me désinscrire » (accueil + page mes matchs)
+  OK  front: self-désinscription masquée si déjà payé
+  OK  front: panneau Face-à-face (h2h) sur la fiche joueur, tableau plié à 5 + bouton Tout voir, adversaire cliquable + historique des matchs REPLIÉ aux 5 derniers (17m) puis paginé par pages de 20 en mode déplié (Tout voir (N) / Réduire, Précédent / Suivant, Page X / Y, bornes boutons désactivés)
+  OK  front: bouton Rappel inscriptions ouvertes (admin-tournoi, phase inscription)
+  OK  front: affiche tournoi à venir (poster) : eyebrow + jauge inscrits, sans QR ni emojis
+  OK  front: SSE re-sync au retour sur la page (visibilitychange) et à la reconnexion (open) + 19a sélecteur de tournoi du bandeau (urlEtat19a, bouton si plusieurs actifs)
+  OK  front: styles poster accueil (or/sombre + boule 8 filigrane)
+  OK  retrait suivi pseudo
+  OK  saisie bloquée sans tirage à la bande
+  OK  bande -> casseau = gagnant
+  OK  casseur fait reprise -> 403
+  OK  non-casseur fait casse -> 403
+  OK  alternance après manche (casseur a changé)
+  OK  retirer une manche -> ⚪ casseur revient à l'état précédent
+  OK  changer table -> 200
+  OK  table inconnue -> 400
+  OK  rouvrir avec aval propagé -> 409
+  OK  changer joueur1 -> 200
+  OK  même joueur x2 -> 400
+  OK  points présents dans le classement
+  OK  joueurs avec points >= 1
+  OK  stats globales ont points
+  OK  PUT joueur pseudo -> 200
+  OK  PUT joueur pseudo pris -> 409
+  OK  PUT pseudo d'un compte (sans joueur homonyme) -> 409 (réservé)
+  OK  delete event recalcule le score (diminue)
+  OK  delete event sans PIN -> 401
+  OK  clôture -> 200
+  OK  clôture coupe net -> champion null
+  OK  login Seb (user) -> 200 + cookie
+  OK  session user sans PIN -> 401 sur /api/admin/*
+  OK  compte AliceBT retrouvé (role=user)
+  OK  session AliceBT (role=user) -> 401
+  OK  POST role=admin (PIN) -> 200
+  OK  role invalide -> 400
+  OK  session AliceBT (role=admin) sans PIN -> 200
+  OK  création RoleT (PIN)
+  OK  DELETE tournoi avec session admin, SANS confirm_pin -> 200
+  OK  DELETE tournoi avec PIN seul (pas de confirm_pin, pas de session admin) -> 401
+  OK  session user + confirm_pin sans PIN -> 401 (PIN ou session admin requis)
+  OK  DELETE tournoi avec PIN + confirm_pin correct -> 200
+  OK  front: modale confirmation par mot court (SUPPRIMER) pour session admin sur actions destructives
+  OK  GET /api/clubs -> club par défaut ebpc
+  OK  etat expose le club courant
+  OK  création tournoi ClubA (club défaut)
+  OK  tournoi ClubA rattaché au club par défaut (club_id=1)
+  OK  POST /api/admin/club clubb -> 200
+  OK  club slug doublon -> 409
+  OK  club slug invalide -> 400
+  OK  club inconnu (X-Club) -> 404
+  OK  club inconnu (?club=) -> 404
+  OK  création tournoi ClubB-T dans clubb (X-Club)
+  OK  etat clubb: actif = ClubB-T, club.slug=clubb
+  OK  etat club défaut: actif reste ClubA (pas ClubB-T)
+  OK  tournoi du club A invisible depuis clubb -> 404
+  OK  suppression tournoi club A depuis clubb -> 404
+  OK  tournoi A existe toujours après la tentative cross-club
+  OK  tirage ClubA
+  OK  events match A depuis club défaut -> 200
+  OK  events match A depuis clubb -> 404 (isolation)
+  OK  saisie manche match A depuis clubb -> 404 (isolation)
+  OK  homonyme du joueur A inscrit dans clubb (ClubB-T) -> 200 (+id)
+  OK  fiche de l homonyme vue depuis clubb: 0 match joué (le club par défaut ne fuit pas)
+  OK  matchs de l homonyme depuis clubb: aucune ligne du club par défaut
+  OK  historique de l homonyme depuis clubb: vide, face-à-face vide aussi
+  OK  fiche du joueur du club par défaut: son match ClubA reste compté (1 joué / 1 gagné)
+  OK  audit clubb: toutes les entrées appartiennent à clubb
+  OK  audit club défaut: toutes les entrées club_id=1
+  OK  clubc créé avec son PIN propre -> 200
+  OK  tournoi ClubC-T créé dans clubc via son PIN seul, club bien clubc
+  OK  PIN de clubc refusé sur le club par défaut -> 401
+  OK  PIN global ouvre les routes admin de clubc (super-admin) -> 200
+  OK  PUT club: renommage par l admin du club, sans re-confirmation -> 200
+  OK  PUT club: pin trop court -> 400
+  OK  PUT club: nouveau PIN sans confirm_pin -> 401
+  OK  PUT club: nouveau PIN confirmé par le code actuel -> 200 + pin_propre
+  OK  le nouveau PIN de clubc ouvre les routes admin -> 200
+  OK  ancien PIN de clubc révoqué -> 401
+  OK  admin de clubc ne peut pas modifier le club par défaut -> 403
+  OK  super-admin (code global): change le PIN et désactive clubc à distance -> 200
+  OK  club désactivé absent de la liste publique des clubs actifs
+  OK  club désactivé -> 404 à la résolution (X-Club)
+  OK  réactivation de clubc à distance par le super-admin -> 200
+  OK  clubc de retour dans la liste publique des clubs actifs
+  OK  GET /api/admin/clubs: clubc pin_propre+actif, défaut pin_propre=false
+  OK  le club par défaut ne peut pas être désactivé -> 400
+  OK  PUT club slug inconnu -> 404
+  OK  audit (club défaut): club_cree et club_modifie journalisés
+  OK  login Seb (17c): session fraîche -> 200 + cookie
+  OK  attribution du rôle admin de clubc à Seb par le code global -> 200
+  OK  rôle inconnu (chef) -> 400
+  OK  GET rôles du club: Seb listé admin (pseudo + role, jamais de hash)
+  OK  session Seb (admin de clubc) ouvre les routes admin de clubc sans PIN -> 200
+  OK  session Seb sans rôle sur le club par défaut -> 401
+  OK  Seb crée un tournoi dans clubc par sa session (session_club) -> 200
+  OK  Seb renomme clubc par session, sans confirm_pin -> 200
+  OK  Seb (admin de club) change le PIN de clubc sans confirm_pin -> 200
+  OK  Seb ne peut pas modifier le club par défaut (garde super-admin) -> 403
+  OK  admin de club: liste des comptes limitée à son club (Seb présent, AliceBT absente)
+  OK  admin de club: promotion au rôle GLOBAL refusée (super-admin uniquement) -> 403
+  OK  admin de club: renommage d un compte hors de son club -> 404
+  OK  admin de club: reset du mot de passe d un compte hors de son club -> 404
+  OK  admin de club: suppression d un compte hors de son club -> 404
+  OK  super-admin dans le club par défaut: SES comptes visibles (AliceBT et Seb), la liste reste scopée au club du contexte (17h)
+  OK  admin de club: liste des clubs interdite (super-admin uniquement) -> 403
+  OK  admin de club: création d un club interdite -> 403
+  OK  GET /api/admin/super: session de club -> super_admin false (menu Clubs masqué)
+  OK  GET /api/admin/super: code global -> super_admin true
+  OK  GET /api/admin/super: code PIN du club -> super_admin false
+  OK  downgrade de Seb en operateur de clubc -> 200
+  OK  session operateur ouvre toujours les routes admin de clubc -> 200
+  OK  operateur: suppression du tournoi refusée sans code (confirm non levée) -> 401
+  OK  operateur: gestion des rôles du club interdite -> 403
+  OK  retrait du rôle de Seb (super-admin + confirm_pin) -> 200
+  OK  session Seb révoquée: plus aucune route admin de clubc -> 401
+  OK  (admin) liste des clubs: nb_comptes retombe à 0 pour clubc après le retrait
+  OK  audit de clubc: club_role et club_role_retire journalisés
+  OK  front: pages dédiées de la console (17i v3): /super-clubs.html (création, réglages club par slug cible, X-Club par appel, table-wrap, rôles admin/operateur) + hub console vers les pages + lien Console depuis l accueil admin (17i)
+  OK  front: menu Console réservé au super-admin (/api/admin/super conditionne le bouton, console affiche un message si 403)
+  OK  front: bouton 👑 (rôle global) masqué aux sessions de club sur la page Comptes joueurs
+  OK  suppression clubc refusée: un tournoi est encore rattaché -> 409
+  OK  suppression clubc sans confirm_pin -> 401
+  OK  le club par défaut ne peut pas être supprimé -> 400
+  OK  suppression d un club inconnu -> 404
+  OK  suppression du clubc par le super-admin (confirm_pin) -> 200
+  OK  clubc absent de la liste des clubs après suppression
+  OK  rôle admin de Seb sur clubb (la suppression du club devra purger ce rattachement)
+  OK  suppression de clubb avec un compte rattaché -> 200 (rôles purgés)
+  OK  clubb absent de la liste des clubs après suppression
+  OK  audit: club_supprime journalisé (clubc et clubb)
+  OK  front: bouton Supprimer sur chaque ligne sauf le club par défaut (confirmation destructive, routes super 17i)
+  OK  export base: 200 + format complet (marqueur ebpc-tournoi-billard, genere_le, tables)
+  OK  export base: toutes les tables du schéma présentes (16, compte_club inclus)
+  OK  export base: téléchargeable (Content-Disposition attachment)
+  OK  export base: contenu non vide (clubs, tournois, joueurs, audit)
+  OK  export base: fk_violations expose les orphelins hérités (clubs supprimés en 17c -> journal orphelin déclaré, clé fk_violations)
+  OK  vidage du journal du club défaut (confirm_pin) -> 200, supprimées >= 1
+  OK  journal vidé: il ne reste que le log du vidage (audit_purge)
+  OK  import base: 200 + ok (base restaurée) + sauvegarde ANCIENNE (avant 17f, comptes sans club_id) acceptée pareil
+  OK  import base: chaque table retrouve exactement ses lignes (identique à l export)
+  OK  import base: les ids sont préservés (club ebpc garde son id)
+  OK  import base: journal du club défaut restauré (entrées de retour)
+  OK  export base avec un code de club -> 403 (réservé au super-admin)
+  OK  import base avec un code de club -> 403 (aucune écriture)
+  OK  import base: payload sans marqueur de sauvegarde -> 400 (aucune écriture)
+  OK  import base: table inconnue -> 400 (aucune écriture)
+  OK  import base: référence cassée NON déclarée -> 400 (falsification refusée, aucun écriture)
+  OK  front: 💾 sauvegarde base dans la page dédiée /super-base.html (17i v3: export téléchargeant, import fichier avec confirmation destructible, 17i) + lien depuis le hub console
+  OK  doc: SPEC 17d + GUIDE_ADMIN dédié + serveur (requireSuperAdmin sur export/import, limite 25mb sur l import UNIQUEMENT) + compat sauvegardes anciennes pre-17f
+  OK  export club: 200 + format club (marqueur ebpc-tournoi-billard-club, club ebpc, genere_le, tables)
+  OK  export club: périmètre club uniquement (8 tables de données, JAMAIS compte/session/email/club)
+  OK  export club: téléchargeable (Content-Disposition attachment, nom club-ebpc…)
+  OK  export club: contenu du club uniquement (tournois/joueurs/matchs du club, aucune ligne d un autre club)
+  OK  export club avec un code de club -> 200 (le club sauvegarde SES données: club clubsb vide)
+  OK  export club sans code admin -> 401
+  OK  vidage du journal du club (confirm_pin) -> 200, supprimées >= 1
+  OK  import club: 200 + ok (données du club restaurées)
+  OK  import club: chaque table du club retrouve exactement ses lignes (identique à l export)
+  OK  import club: ids préservés (le 1er tournoi du club garde son id)
+  OK  import club: journal du club restauré (entrées de retour)
+  OK  import club: état du club cohérent après restauration (actif null ou tableau de matchs)
+  OK  import club sans confirm_pin (code de club) -> 401 (confirmation destructive exigée)
+  OK  import club: sauvegarde d un AUTRE club -> 400 (clubsb ne peut pas importer le fichier d ebpc)
+  OK  import club: marqueur de sauvegarde absent -> 400 (aucune écriture)
+  OK  import club: table hors périmètre club (compte) -> 400 (emails/mots de passe jamais importables par un club)
+  OK  import club: ligne d un autre club (tournoi club_id 999) -> 400 (aucune écriture)
+  OK  import club: référence interne cassée (match_event.match_id 999999) -> 400 (falsification refusée)
+  OK  front: panneau 💾 données du club dans admin-data.html (export club téléchargeant + import fichier avec confirmation destructible)
+  OK  doc: SPEC 17e + GUIDE_ADMIN club + serveur (export-club/import-club SANS requireSuperAdmin: un code de club sauvegarde/restaure SON club, limite 25mb)
+  OK  clubvm créé avec son PIN (2e club avec PIN pour tester le compte plateforme)
+  OK  compte créé DEPUIS le contexte du club clubsb -> 201 (club d origine figé a la creation)
+  OK  le compte est VISIBLE dans la liste des comptes de SON club d origine (table de marque, code PIN du club)
+  OK  le compte reste INVISIBLE dans la liste d un autre club (club d origine conservé, aucune liaison implicite)
+  OK  super-admin (code global): vue tous clubs EXPLICITE (?tous=1) -> MembreSb (clubsb) visible
+  OK  inscription du même pseudo depuis un AUTRE club -> 409 « déjà utilisé sur la plateforme » (pseudo réservé TOUTE la plateforme)
+  OK  inscription avec l email d un compte d un autre club -> 409 (email réservé TOUTE la plateforme)
+  OK  inscription depuis clubvm avec pseudo + email inedits -> 201 (nouveau compte, club d origine = clubvm)
+  OK  connexion depuis SON club d origine -> 200 + session
+  OK  connexion du MÊME compte depuis un AUTRE club -> 200 + session distincte (compte plateforme, plus de jumeaux par club)
+  OK  oubli DEPUIS un autre club que le club d origine -> compte trouvé (recherche GLOBALE via email, dev_reset_link en dev)
+  OK  oubli pour un email SANS compte -> réponse générique sans lien (anti-énumération conservée)
+  OK  connexion d un compte du club défaut depuis clubvm -> 200 (compte plateforme utilisable depuis tous les clubs)
+  OK  aucune liaison implicite: Seb reste absent de la marque de clubvm (club d origine inchangé)
+  OK  tournoi ClubVM-T créé dans clubvm (pour l inscription cross-club au tournoi)
+  OK  inscription au tournoi d un AUTRE club avec sa session (MembreSb, origine clubsb) -> 201 (compte plateforme, plus de refus club d origine) + 17x joueur_id de moi scopé au club OUVERT (clubvm -> le joueur inscrit au tournoi ClubVM-T, clubsb sans joueur du compte -> null, plus de joueur d un autre club pointé) + 19b: le club organisateur voit son inscrit (table de marque clubvm) et lui accorde un rôle local (promotion opérateur par le code du club puis retrait 200) + session d un compte admin GLOBAL (AliceBT, club d origine défaut) sur les routes admin de clubvm -> 401 (privilèges scopés au club)
+  OK  pseudo MembreSb réservé en anonyme depuis clubvm -> 409 compte_pseudo (réservation GLOBALE)
+  OK  pseudo AutreSb (compte d origine clubvm) réservé en anonyme depuis clubsb -> 409 compte_pseudo (réservation GLOBALE, plus d anonyme cross-club) + 19a /api/etat?tournoi_id= scopé au club OUVERT (tournoi de clubsb ciblé depuis clubvm -> repli sur le tournoi actif de clubvm, actifs du club seul, aucune fuite d un autre club)
+  OK  doc: SPEC 17u (bullet compte plateforme + entrée tests 17f/17u) + GUIDE_ADMIN 9.1 + GUIDE UTILISATEUR + ROADMAP (un seul compte partout)
+  OK  doc: db compte plateforme (index uniques pseudo/email sur TOUTE la plateforme + fusion automatique des jumeaux)
+  OK  doc: serveur + comptes plateforme (compteAvecPseudo global, inscription/connexion/oubli globaux, inscription tournoi cross-club)
+  OK  compte ChefVm créé dans clubvm (future cible de la promotion) -> 201
+  OK  LE PIN DU CLUB promeut ChefVm en admin de clubvm -> 200 (autonomie du club: plus besoin du code global)
+  OK  table de marque clubvm (PIN du club): ChefVm listé avec role_club admin + peut_gerer_roles true + club.slug (sélecteur du front)
+  OK  rôle inconnu (chef) refusé via le PIN du club -> 400
+  OK  GET rôles du club ouvert au PIN du club: ChefVm listé admin
+  OK  isolation 17f étendue: le PIN de clubvm ne promeut qu un compte DU club (MembreSb est d origine clubsb, pas clubvm) -> 404 introuvable dans ce club
+  OK  compte DeuxVm créé dans clubvm -> 201
+  OK  connexion de ChefVm depuis SON club -> 200 + session
+  OK  la SESSION de ChefVm (admin de clubvm, sans aucun PIN) promeut DeuxVm -> 200
+  OK  changement de rôle: DeuxVm passé en OPERATEUR via le PIN du club -> 200
+  OK  connexion de DeuxVm (operateur) -> 200 + session
+  OK  session OPERATEUR: gestion des rôles toujours interdite -> 403
+  OK  retrait du rôle par une session ADMIN du club, sans confirm_pin (exemption confirm) -> 200
+  OK  re-promotion de DeuxVm en admin via le PIN du club -> 200 (pour tester le retrait par code)
+  OK  retrait du rôle DEPUIS le PIN du club avec confirm_pin = le code du club -> 200
+  OK  table de marque clubvm: DeuxVm sans rôle club, ChefVm toujours admin
+  OK  super-admin: attachement cross-club conservé (Seb, compte du club par défaut, promu admin de clubvm) -> 200
+  OK  retrait du rôle cross-club par le super-admin + confirm_pin global -> 200 (nettoyage)
+  OK  nettoyage: retrait du rôle de ChefVm par le super-admin -> 200
+  OK  clubvm sans aucun rôle résiduel -> liste vide (état propre pour les sections suivantes)
+  OK  doc: SPEC 17g + GUIDE_ADMIN + serveur (PIN du club suffit: adminViaPin club, cible DU club, peut_gerer_roles) + front (chips + sélecteur rôle club + 19b: badge plateforme explicite, sélecteur étendu aux comptes présents)
+  OK  17h: super-admin (code global) dans le tenant principal -> MembreSb (compte de clubsb) ABSENT
+  OK  17h: ChefVm et DeuxVm (comptes de clubvm) absents du tenant principal
+  OK  17h: le tenant principal garde SES comptes (Seb, club par défaut, visible)
+  OK  17h: réponse avec tous=false (vue cloisonnée par défaut)
+  OK  ?tous=1 (super-admin): restriction levée -> MembreSb (clubsb), ChefVm (clubvm) ET Seb visibles
+  OK  ?tous=1: club_slug dévoile le club d origine de chaque compte (MembreSb -> clubsb)
+  OK  ?tous=1: compte sans aucun rôle club -> roles_clubs vide
+  OK  setup: Seb staff admin de clubvm (cross-club par le super-admin) -> 200
+  OK  ?tous=1: rôles club agrégés -> Seb porte « clubvm:admin » dans roles_clubs
+  OK  nettoyage: retrait du rôle staff de Seb sur clubvm -> 200
+  OK  un code de club NE PEUT PAS forcer la vue tous-clubs (?tous=1 ignoré): liste = clubvm uniquement (DeuxVm présent, AliceBT (club par défaut) absente)
+  OK  doc: SPEC 17h + serveur (scoping inconditionnel + ?tous=1 super-admin) + front (panneau tous comptes de la plateforme dans la console, 17i + page dédiée /super-comptes.html 17i v2 : filtres club d attachement / rôle / recherche + fiche complète)
+  OK  17i: GET /api/super/scan avec le code global -> 200, super_admin via global
+  OK  17i: le PIN de clubvm sur /api/super/scan -> 401 (un code de club n ouvre JAMAIS la zone super)
+  OK  17i: la SESSION admin du club (ChefVm, sans PIN) sur /api/super/scan -> 403
+  OK  17i: GET /api/super/clubs (code global) -> 200, tous les clubs (ebpc, clubvm, clubsb) sans contexte de club
+  OK  17i: GET /api/super/comptes -> 200, vue plateforme: MembreSb (clubsb) ET ChefVm (clubvm) d origines distinctes + Seb, tous=true
+  OK  17i: GET /api/super/base/export (code global) -> 200, payload complet (table club + comptes multi-clubs)
+  OK  17i: POST /api/super/club crée clubsi depuis la zone super -> 200
+  OK  17i: PUT /api/super/club désactive clubsi avec confirm_pin (code global) -> 200 actif=false
+  OK  17i: PUT /api/super/club SANS confirm_pin -> 401 (geste sensible: code global exigé)
+  OK  17i: DELETE /api/super/club supprime clubsi (confirm_pin global) -> 200
+  OK  17i: clubsi bien absent de la liste après suppression (état propre)
+  OK  17i: setup AliceBT retrouvée dans la vue plateforme (rôle admin hérité)
+  OK  17i: promotion du rôle plateforme super_admin via /api/super (code global) -> 200
+  OK  17i: la SESSION du compte super_admin ouvre la zone super (via session) -> 200
+  OK  17i: accès support conservé: la session super_admin ouvre l admin D un autre club (X-Club clubvm -> comptes de clubvm, DeuxVm visible, tous=false)
+  OK  17i: démotion en user -> 200 puis la même session est immédiatement refusée (scan 403)
+  OK  17i: le PIN de club ne promeut ni ne rétrograde en zone super -> 401
+  OK  doc: SPEC 17i + serveur (zone /api/super/* sans club, rôle super_admin) + console.html (panneaux clubs/comptes/base) + clubs.html redirigé + menus (Console) + admin-data épuré (base partie dans la console) + GUIDE
+  OK  17j: GET /api/admin/club/prefs (PIN du club) -> 200, réglages par défaut jamais configurés
+  OK  17j: PUT prefs couleur non hexadécimale -> 400 (format #rrggbb exigé)
+  OK  17j: PUT prefs jour/heure hors bornes -> 400 (jour 7, heure 25:00, jamais écrits)
+  OK  17j: PUT prefs SANS confirm_pin (geste non sensible) -> 200: accent + nom + jour + heure enregistrés
+  OK  17j: GET /api/club-theme public (visiteur sans aucun code) -> 200, accent du club servi à tous
+  OK  17j: /api/etat expose club.accent (publique, contexte club résolu sans code)
+  OK  17j: isolation: le tenant principal garde l accent d origine (clubvm ne fuit pas sur ebpc)
+  OK  17j: le PIN de clubvm ne peut pas modifier la personnalisation d un AUTRE club (body.slug clubsb) -> 403
+  OK  17j: le super-admin règle la personnalisation d un autre club à distance (body.slug, code global) -> 200
+  OK  17j: GET /api/club-theme clubsb -> accent personnalisé servi publiquement (chaque club a le sien)
+  OK  17j: la SESSION admin du club (ChefVm, sans PIN) lit la personnalisation -> 200 (panneau Apparence de l accueil admin)
+  OK  17j: PUT prefs par la SESSION admin du club -> 200 (accent changé sans code, défauts conservés)
+  OK  17j: réinitialisation clubvm -> 200, /api/club-theme redescendu au rose d origine (état propre)
+  OK  17j: réinitialisation clubsb par le super-admin -> 200 + retrait du rôle de ChefVm (nettoyage)
+  OK  17j: front — common.js applique l accent du club aux variables CSS (--pink/-fort/soft/glow, --pink-soft recalculée en HSL LISIBLE quel que soit l accent et le thème, --pink-fort (fonds de boutons à texte blanc) plafonnée à 45 % de luminosité sinon un accent blanc rend les libellés invisibles: scores/liens/boutons jamais invisibles), cache anti-flash ebpc_accent_club, rafraîchi par /api/club-theme APPELÉ après const LANG (régression TDZ: LANG inaccessible sinon), page TV incluse en 101 (accent+logo sur la TV)
+  OK  17j/17l: front — 🎨 Apparence du club dans SA PAGE DÉDIÉE /admin-apparence.html (color picker + nom + jour + heure + adresse, adminApi sans confirmation, même écran de code que les pages admin), bouton d accès conservé sur l accueil admin
+  OK  17j: front — création de tournoi prérenseignée par les réglages du club (nom/jour/heure via /api/admin/club/prefs, replis d origine)
+  OK  17j: front — page dédiée 🏛️ Clubs de la plateforme (17i v3): panneau 🎨 Personnalisation avec sélecteur de club (réglage à distance body.slug)
+  OK  17j: i18n — panneau Apparence et jours traduits dans les 4 langues (EN/ES/IT/DE)
+  OK  doc: SPEC 17j + GUIDE_ADMIN (Apparence du club + prérenseignement de tournoi) + ROADMAP #44
+  OK  17k: PUT prefs logo prédéfini (whitelist) -> 200 et /api/club-theme sert le logo à TOUS les visiteurs
+  OK  17k: bibliothèque statique publique /logos/bille-8.svg -> 200 image/svg+xml (prédéfinis servis à tous)
+  OK  17k: PUT prefs logo importé data:image/png;base64 -> 200 (petit logo accepté, stocké dans theme_json)
+  OK  17k: PUT prefs logo importé data:image/svg+xml;base64 -> 200 (logo vectoriel accepté)
+  OK  17k: PUT logo hors whitelist (/logos/intrus.svg), data:text/html et https:// -> 400 (seuls prédéfinis + data:image png/jpeg/svg)
+  OK  17k: PUT logo data:image trop volumineux (> 200 000 caractères) -> 400 (garde-fou stockage)
+  OK  17k: super-admin règle le logo d un autre club (body.slug) -> 200, PIN du club refusé (403), isolation par club
+  OK  17k: PUT prefs logo_mode invalide -> 400 (switch: entete / filigrane / les-deux)
+  OK  17k: PUT prefs logo_mode filigrane -> 200 (switch logo d en-tête / filigrane / les deux) et /api/club-theme sert le mode
+  OK  17k: réinitialisation (logo vide, mode les-deux -> défaut, état propre) + front (filigrane filigrane-logo AU-DESSUS du contenu + logo d en-tête + switch logo_mode entete/filigrane/les-deux + cache ebpc_logo_club + galerie page dédiée /admin-apparence.html (17l) + import tolérant 17k v4 (8 Mo, HEIC iPhone et MIME absent acceptés, repli JPEG si PNG trop lourd) + refus explicite 17k v5 (fichier reçu vs attendu + cause probable, cause réelle dans le 400 serveur) + CSP img-src blob: 17k v6 corrigeant le refus de TOUT import via URL.createObjectURL + aperçu 17k v7 du logo retenu avant Enregistrer + vignette importée sélectionnable 17k v8 dans la galerie + repli api() sur club par défaut 17h v2 si le club mémorisé a disparu (404 Club inconnu effacé et appel rejoué, ex: restauration d une base) + regex front base64 corrigée 17k v9 (le + manquait : un logo importé en contenant un n apparaissait ni en filigrane ni en en-tête) + adresse par défaut du club 17j v2 (prérenseigne le lieu de création de tournoi) + console) + docs (SPEC 17k, GUIDE, ROADMAP #45 + #46 page dédiée 17l, 1045 checks) + identité visuelle 17n (favicon de l onglet = logo du club, bannière de l accueil (1600 px) + page publique « Le club » (description 500/contact 200, lien du menu), photo de fond TV (1280 px) assombrie, images décodées servies par /api/club-banniere|/api/club-tv-fond avec ?club= (jamais dans le payload club-theme), plafond photo 400 000 caractères, répondants 204 sans image, isolation PIN autre club 403) + icône du club sur l écran du téléphone 17o (manifeste dynamique GET /manifest.webmanifest?club= : nom du club, couleur d accent, start_url conservant le club, Content-Type application/manifest+json ; GET /api/club-icone?club= : préférence au champ icone, repli logo raster, sinon redirection 302 vers /icon-192.png ; champ pref icone png/jpeg base64 plafonné 200 000 caractères, SVG refusé (Android n affiche pas le vectoriel), refus 400 cause réelle, isolation 403 autre club ; conversion AUTOMATIQUE du logo en PNG 192 px côté front à l Enregistrement (canvas, fond couleur d accent, échec -> repli) ; liens manifest et apple-touch-icon + meta theme-color par club côté front) + notification du prochain match 17p (push aux 2 joueurs d un match devenu pret : adversaire + code du match + table si attribuée, 5 langues serveur, fire-and-forget jamais bloquant) + splash screen 17q (manifeste background_color accent pour Android + route /api/club-splash?club=&w=&h= : PNG maison codec serveur sans dépendance, fond accent + icône centrée, 400 dimensions hors bornes + apple-touch-startup-image par taille d écran iPhone côté front) + étanchéité 17r du contexte du club (bannière « Club inconnu ici, tu regardes le club par défaut » sur repli club par défaut : plus jamais de bascule silencieuse, front public ET pages admin, i18n 4 langues + badge du club courant dans le bandeau hors TV/console) + urls du club 17s (payloads push avec ?club=<slug> : match, prochain match, ami, tournoi, rappel, test, repli silencieux si club introuvable ; service worker ne navigue QUE la fenêtre du club du payload, jamais celle d un autre club en multi-PWA ; tous les liens internes portent le club dans l URL (interception au clic, matchUrl comprise) ; sélecteur de la console explicite /admin.html?club=) + chemins du club 17t (Safari/iOS RETIRE la query string des liens d installation et ne lit que le PREMIER manifeste posé sur la page : manifeste, icône et splash servis par CHEMIN par club, /manifest-<slug>.webmanifest, /icone-<slug>.png et /splash/<slug>/<w>x<h>.png, mêmes contenus et mêmes replis que les routes ?club= conservées, slug inconnu -> club par défaut) + accueil multi-clubs 17v (sélecteur discret du club dans le bandeau si PLUSIEURS clubs actifs : nom du club courant, menu des clubs actifs, sélection mémorisée puis rechargement dans le contexte du club, masqués en mono-club et sur la console ; cartes de suggestion des clubs au premier écran de l accueil pour un visiteur sans club mémorisé, masquées en mono-club ; page compte : un seul compte pour toute la plateforme) + tournois en parallèle 17w (création et tirage simultanés un club chacun : les matchs des DEUX clubs sont pret et lançables en MÊME temps, le passage prevu -> pret ne se limite plus à un seul tournoi global au plus grand id) + hub plateforme 20a (accueil global sans ?club= : clubs + tournois en cours/à venir tous clubs + recherche joueur plateforme + pages neutres + manifestes toujours /?club=<slug>, même le club par défaut) + retour au hub 20b (bouton « 🏠 Plateforme » du bandeau des pages de club vers /?hub=1, lien jamais retouché par l intercepteur 17s, hub prioritaire sur le club mémorisé + ouvrir un club retire le retour hub (20b v2: ouvrirClub17v supprime ?hub de l URL, jamais de ?hub=1&club= coincé sur le hub) + TV adaptative 21a (jusqu à 12 matchs par page, cartes redimensionnées selon leur nombre, 10 s entre chaque défilement (119) + 21a v2: textes réellement agrandis et centrés dans les grandes cartes, plus de gros vide à droite) + bandeau allégé 22a (sélecteur de club retiré du bandeau : le hub liste les clubs et le badge du club courant suffit ; gros bouton « Plateforme » remplacé par un petit logo bille 8 en haut à gauche du bandeau vers /?hub=1, visible partout sauf console super-admin ; sélecteur de tournoi 19a inchangé) + swap player post-tirage 23a (remplacement d un joueur après le tirage : le remplaçant prend la place dans le tableau, paiement et tête de série conservés, refus si match réel joué (byes exclus), isolation club 404, pseudo d un compte avec confirmation, fiche joueur et panneau Joueurs affichés pendant le tournoi dans admin-tournoi) + suspension de match 23b (un match lancé à 0 manche jouée repasse pret, table libérée, relançable plus tard, et le remplacement du joueur absent redevient possible) + matchs par modale 24a (les boutons de gestion des matchs quittent les panneaux de la table de marque : un seul bouton ⚙️ Gérer par match ouvre la modale d actions, table et Lancer pour un prêt, Corriger, Suspendre et forfaits pour un en cours) + bouton 🔗 Partager copiant le lien public du match /match.html?id=..&club=.. consultable par tout le monde sans session ni compte, vérifié par un état du club lu en anonyme (header X-Club seul, 24b) + bandeau club côte à côte 24b (titre du bandeau restauré : le dégradé linear-gradient(90deg, var(--pink), var(--pink-soft)) peint par background-clip: text avait été perdu dans la réécriture cosmétique du 13/11, texte color: transparent sans fond et titre invisible sur toutes les pages + badge du club courant (17r) posé DANS le titre en fin de ligne, côte à côte du logo (icône à gauche, nom du club à droite), jamais empilé dessous en colonne mobile, ellipse si trop long) + club à la place de la marque 24c (les pages au titre générique « Pink City Billard » affichent le NOM DU CLUB comme titre du bandeau, icône en haut à gauche et nom du club sur la même ligne, badge retiré car il ne doublerait que le titre, logo du club conservé dans le titre ; pages au titre descriptif, hub de la plateforme et console super-admin inchangés + rapport d usage du tournoi 31 (beacon public POST /api/usage envoyé par le front à chaque chargement de page, sans cookie ni tracker, anti-flood 30 s en mémoire ; relevé serveur agrégé par tournoi dans usage_page et usage_api SANS clés étrangères : un tournoi supprimé n est jamais bloqué, purge 90 jours au boot ; rapport admin GET /api/admin/tournoi/usage (?tournoi_id= isolé au club sinon 404, 401 sans PIN) : adoption des inscrits (comptes ayant consulté), répartition des pages consultées (top 10), persistance après élimination (dernier match perdu), réactivité post-saisie (délai médian manche -> prochaine consultation), santé des API (échantillon 1/10 + toutes les erreurs, latence médiane ms), panneau illustré en tête du journal d audit + classement saison du club 26a (page publique /classement.html au menu après Stats, route GET /api/classement-saison : points de profondeur cumulés sur les tournois TERMINÉS du club, identité par compte sinon pseudo, ?annee= et liste des années disponibles, rang par points puis titres puis tournois, podium, lien vers la fiche joueur, i18n 4 langues) + saisons du club paramétrables 26b (le classement saison ne découpe plus à l année civile : préf admin saison_debut MM-JJ, défaut 09-01, 01-01 = année civile ; la saison 2026-2027 court du 1er septembre 2026 au 31 août 2027, les tournois de juillet et d août comptent dans la saison d avant ; réponse /api/classement-saison avec saisons {annee, label} et sélecteur « Saison 2026-2027 ») + portail du club 27a (news du club rédigées depuis la page dédiée /admin-actu.html de la table de marque + calendrier des tournois à venir et passés avec champion, routes publiques GET /api/club-actu et GET /api/club-calendrier, isolation par club, actualité de 1 à 500 caractères épinglable en tête) + écriture multi-tournois 19c (création permise pendant un tournoi actif via le bouton ➕ Nouveau tournoi de la table de marque, actions de la table de marque ciblées par tournoi_id via le sélecteur du bandeau, sans cible 409 explicite jamais le plus grand id par accident, désinscription paiement et remplacement résolus depuis le joueur, tables partagées, un numéro occupé par un autre tournoi du club n est jamais réattribué, auto-lancement sur tous les tournois actifs du club, suppression ciblée avec confirm_pin, courses d inscription des comptes ciblées + zone de tables par tournoi 19d (champ 🎯 Zone de tables à la création, dans la modale ➕ Nouveau tournoi et dans le panneau des infos du tournoi, ex 1-4 pour l Open et 5-8 pour la consolande : attribution automatique ET choix manuel ne proposant QUE les tables de la zone, refus 400 explicite hors zone, zone normalisée 1,2,3,4 à l enregistrement, vide = toutes les tables + saisie rapide des scores 28a (champ UNIQUE prérempli 3-2 et distance dans la modale 24a remplaçant les prompts de score et de distance, ENTRÉE ou ✔ Valider, motif conservé, i18n 4 langues + statuts du sélecteur de tournoi 28b (Inscriptions ou En cours traduits à côté du nom de chaque tournoi actif du menu 19a) + wiring accessibilité 28c (labels cliquables via for=, Échap ferme les 3 modales, autofocus sur le premier champ, la langue de la page suit la langue choisie))))
+  OK  création tournoi Retro1
+  OK  tirage Retro1
+  OK  Retro1 terminé automatiquement (Legende champion), plus de tournoi actif
+  OK  compte Legende créé après le tournoi (sans tournoi actif)
+  OK  joueur anonyme du tournoi archivé rattaché au compte (joueurs=1)
+  OK  fiche joueur: stats du tournoi passé comptées via le compte (1 joué, 1 gagné)
+  OK  classement: Legende garde ses stats après rattachement (1 joué, 1 titre)
+  OK  match.html: lien retour dynamique (?retour= > referrer > /suivi.html) + menu nav()
+  OK  common.js: matchUrl propage ?retour= depuis les cards
+  OK  common.js: garde-fou onglet dans drawBracketLinks (fix lignes parasites du bracket complet apres resize)
+  OK  style.css: theme clair (variables + header + liens bracket) + gros score lisible des 2 themes (17j v4: degrade ancre sur var(--text), JAMAIS d override shorthand background: seul sur .scoreboard .s: il reset background-clip -> zone bleue sans chiffres en theme clair)
+  OK  parametres: interrupteurs 0-1 alignes dans le panneau Parametres (page dediee parametres.html + vue partagee compte-vues.js, basculerTheme + .pref-row + sous-sections, sans texte d aide)
+  OK  script anti-flash theme present sur toutes les pages sauf TV
+  OK  i18n: erreur API traduite avec X-Lang: en (Route inconnue -> Unknown route)
+  OK  i18n: sans X-Lang, erreur API en francais (defaut inchange)
+  OK  i18n: erreurs API traduites avec X-Lang es/it/de (Route inconnue -> Ruta desconocida / Percorso sconosciuto / Unbekannte Route)
+  OK  i18n: serveur traduit les erreurs (src/i18n.js + middleware X-Lang dans server.js)
+  OK  i18n: front traduit (LANG + t() + X-Lang + dictionnaire common.js, selecteur de langue FR/EN dans le bandeau)
+  OK  front: selecteur de langue dans le bandeau (liste deroulante FR/EN avec drapeaux via menuDeroulant, entree active marquee, bouton = langue courante, ancienne rangee Langue retiree du panneau Parametres)
+  OK  front: selecteur langue colle a l extremite droite du bandeau (burgers groupes a gauche: #nav flex, justify-content flex-start, margin-left auto) + entree menu principal Tournoi renommee Accueil (traduite Home en EN)
+  OK  front: selecteur langue detache au bord droit de l ecran aussi sur mobile (<=560px: #nav pleine largeur en colonne, sinon le bouton reste colle au burger Compte) + liste deroulante alignee sur le bord droit du bouton (largeur reelle mesuree via offsetWidth)
+  OK  push: notifications traduites par destinataire (compte.lang persiste par le selecteur, payloads fr/en: match lance, ami, inscription, test, creation/rappel tournoi; repli hint X-Lang pour le test manuel; position du selecteur a l extremite opposee du menu principal)
+  OK  i18n: push etendus es/it/de + dictionnaires 5 langues (payloads Te toca jugar / Notifica di prova / Testbenachrichtigung / Spiel eines Freundes läuft, creation tournoi traduite, STATIQUES_ES serveur, I18N_ES front, test unitaire i18n etendu)
+  OK  front: selecteur de langue 5 entrees dans le bandeau (FR/EN/ES/IT/DE data-driven via LANGUES, drapeaux + libelles natifs, bouton = code langue courante)
+  OK  i18n: couverture complete (~490 entrees + regles dynamiques dans common.js)
+  OK  i18n: appels admin traduits aussi (X-Lang dans adminHeaders de admin-common.js + adminCall)
+  OK  front: burger compte a entrees dynamiques vers des pages dediees (login/register/parametres hors connexion, parametres/amis/mes matchs/ma fiche/deconnexion connecte, table de marque seule si role admin) + checkboxes toggle-mini + append filtre null
+  OK  front: pages dediees parametres/amis/mes matchs (vues partagees compte-vues.js, garde connexion vers compte.html#connexion sur amis et mes matchs, push-client sur parametres, titres traduits)
+  OK  fil: création tournoi FilT
+  OK  fil: /api/tournois/:id public expose gagnant + perdant + scores + table + ended_at (contrat du fil)
+  OK  fil: forfait exposé (etat forfait + gagnant + ended_at pour la ligne dédiée)
+  OK  fil: front accueil (lignesFil + panneauFil + 3 lignes + Voir tout/Replier + chargerFilDernier)
+  OK  fil: phrases des lignes (victoire + table + forfait + champion + belle)
+  OK  fil: élimination définitive uniquement en double KO (LB/F), fusionnée dans la ligne de victoire
+  OK  fil: horodatage relatif (à l'instant / il y a N min/h/j) + tri par ended_at décroissant
+  OK  fil: sans tournoi actif, fil du dernier tournoi terminé via /api/tournois/:id (public, champion visible)
+  OK  fil: i18n EN — règles dyn du fil dans I18N_DYN (beats / table / tournament over / forfeits / wins the tournament / one frame from victory / ago)
+  OK  fil: i18n ES/IT/DE — remplacements du fil présents (vence/batte/schlägt + champion + hace/fa/vor)
+  OK  fil: i18n — 4 tableaux dynamiques alignés (I18N_DYN = REPS_DYN_ES = REPS_DYN_IT = REPS_DYN_DE)
+  OK  fil: i18n — clés statiques du fil dans les 4 dictionnaires (Fil du tournoi + Replier + en direct)
+  OK  fil: styles du panneau (.fil-ligne, live en rose, colonne sur mobile)
+  OK  revanche: création RevA (2 joueurs, duel garanti dans le tableau)
+  OK  revanche: /api/etat expose actif.h2h pour les matchs pas terminés (première rencontre: n=0, v1=v2=0, dernier null)
+  OK  revanche: duel de RevA archivé avec sa durée (gagnant + duree_s numérique dans /api/tournois/:id) + h2h du duel FINI exposé dans le payload (première rencontre du club : n=0, v1=v2=0, le match lui-même exclu)
+  OK  revanche: création RevB (mêmes pseudos, autre tournoi du même club)
+  OK  revanche: RevB retrouve la paire dans l historique du club (n=1, victoire du bon côté, dernier = gagnant + score + tournoi RevA)
+  OK  fil: variantes déterministes (filHash/filPick) - victoires, forfaits, champion, belles avec table/sans table 7/4, revanches underdog 7, égalités 6 (complément : +2 par catégorie)
+  OK  fil: durées des matchs finis composées dans les lignes (dureeFil + duree_s du payload)
+  OK  fil: lignes revanche (déjà rencontrés via actif.h2h, underdog « une revanche à prendre », égalité, mène X-Y, pas de double si à la belle)
+  OK  fil: i18n EN - les 43 règles du fil (variantes victoire/forfait/champion/belle, revanche, mène, durée)
+  OK  fil: i18n ES/IT/DE - variantes et revanche traduites (se impone/ha la meglio/setzt sich durch, domine/tira la toalla/getta la spugna/wirft das Handtuch, revanche adoucie, durées, conduce/führt)
+  OK  fil: i18n - 4 tableaux toujours alignés après les 47 règles du fil (dont 4 séries 83) + règle Reçu du refus logo 17k v5 (cDyn = 140, 127: +15 formulations)
+  OK  fil: traces après fin : h2h aussi pour les matchs terminés/forfaits (rencontres STRICTEMENT antérieures, jamais le match lui-même ni un duel postérieur) + h2h servi sur le payload public /api/tournois/:id (fil du dernier tournoi terminé) + suffixes « · après la belle » (score manches-(manches-1)) et « · revanche prise ! » / « · revanche manquée » selon le vainqueur (h2h avant le match), traduits dans les 4 langues
+  OK  menu: liens Tableau/TV/Mon tournoi marqués « tournoi seul », retirés du burger tant qu aucun tournoi actif (ré-évalué à chaque ouverture, affichés par défaut avant réponse)
+  OK  menu: lien suivi.html renommé « Mon tournoi » (ex-« Joueur ») et traduit dans les 4 langues cibles (« Joueur » conservé pour l en-tête stats)
+  OK  audit: création du compte de test JRNaudit (201)
+  OK  audit: JRNaudit promu admin (PIN)
+  OK  audit: connexion JRNaudit (session admin)
+  OK  audit: création du tournoi JourA en session admin -> 200
+  OK  audit: auteur = JRNaudit dans le journal (colonne auteur sur creation_tournoi en session admin)
+  OK  audit: création du tournoi JourB via code PIN -> 200
+  OK  audit: auteur null quand l action vient du code PIN (aucun pseudo)
+  OK  audit: préférences du compte modifiables (lang + notif amis -> 200)
+  OK  audit: les modifications de préférences du compte ne sont plus loggées (0 entrée)
+  OK  audit: sources cohérentes (colonne « Par » dans admin-journal.html, auteurAdmin(req) sur les routes et corrections/forfaits, colonne auteur en base, aucune trace compte_preferences, burger Compte sans emojis traduit)
+  OK  tableaux: règle .table-wrap dans style.css (overflow-x: auto, défilement fluide mobile) + table des stats enveloppée
+  OK  tableaux: fiche joueur (face-à-face + historique), journal d'audit, classement du compte et comptes admin tous enveloppés .table-wrap
+  OK  i18n: menu principal — label « Confidentialitè » corrigé en « Confidentialité » et les nouveaux clés ☰ Menu / Menu traduites dans les 4 langues
+  OK  i18n: en-têtes des stats traduits (Perdus, % victoires, 🏆 Titres, ⭐ Pts, 💥 Run-outs ×4) + table de marque (Guide admin, Historique public, 🔗 Liens publics ×4, bouton Historique (N) segmenté)
+  OK  i18n: tournoi admin (Sauvegarde, 📍 Lieu, historique dédié, Inscrire, Corriger, Jamais (3 partout), Tableau final, Tour, Mode auto ACTIF/inactif ×4) + segmentations + window.prompt patché (Distance, Motif, correction table de marque)
+  OK  i18n: boutons « 🗑 Supprimer » segmentés (historique public, historique de la table de marque, comptes admin) pour matcher la clé « Supprimer » ×4 langues + alerte du journal « 🗑 N entrées supprimées » traduite via t()
+  OK  81: consolante refusee en double KO -> 400
+  OK  81: consolante_tours hors 1..3 -> 400
+  OK  81: creation avec consolante 2 tours -> 200, consolante_tours=2 stocke
+  OK  81: PUT consolante_tours=1 en phase inscription -> 200
+  OK  81: PUT consolante_tours=7 -> 400
+  OK  81: tirage du principal -> 200
+  OK  81: actif par defaut = principal (est_consolante=0), consolante liee
+  OK  81: 2 tournois actifs listes (principal + consolante)
+  OK  81: consolante creee au tirage (en_cours, est_consolante=1, LB+F sans WB)
+  OK  81: perdants WB1 du principal cables vers la consolante (perdant_id renseigne)
+  OK  81: perdant du WB1 propage dans un slot LB1 de la consolante
+  OK  81: principal et consolante termines, chacun avec son champion
+  OK  81: suppression du principal -> consolante supprimee aussi (cascade)
+  OK  81: front (case consolante + champ tours dans les 2 formulaires + chip liee) + serveur (validation 400, tirage auto, cascade) + bracket (structureConsolante LB+F redimensionne)
+  OK  82: POST /api/admin/alertes sans PIN -> 401
+  OK  82: etat expose alertes par defaut (on, 60/30)
+  OK  82: on invalide -> 400
+  OK  82: match_min > 240 -> 400
+  OK  82: POST alertes {on:true, 0, 0} -> 200 + etat relu + audit alerte_modifiee
+  OK  82: match en cours + seuil 0 -> alerte_match_long auditee (cible wb1, match_id, SANS snapshot)
+  OK  82: pas de doublon alerte_match_long apres plusieurs broadcasts (une fois par match)
+  OK  82: table libre avec match en attente -> alerte_table_libre (table 2, en_attente >= 1)
+  OK  82: seuils revenus a 60/30 -> aucune nouvelle alerte malgre match en cours + table libre
+  OK  82: serveur (route alertes 400/200, verifierAlertes82 hook majEtBroadcast + interval 60s, etat.alertes, audit sans snapshot, nettoyage a la terminaison) + push (envoyerAdminsClub cible admins du club) + front (panneau al-on/al-match/al-table)
+  OK  83: tournoi joué -> au moins un joueur en série >= 2 (contrat du fil: matchs finis avec gagnant/ended_at)
+  OK  83: front lignesFil calcule les séries (serie83, dernier83, n >= 2, ligne live filPick s83)
+  OK  83: i18n — 4 variantes de ligne série dans I18N_DYN + REPS_DYN_ES/IT/DE (cDyn 140 alignés, 127: +15)
+  OK  84: /api/clubs expose demo (defaut false)
+  OK  84: PUT demo invalide -> 400
+  OK  84: PUT demo=1 (code global = super-admin) -> 200 + club.demo=true
+  OK  84: demo exposé partout (/api/clubs, /api/club-theme, etat.club)
+  OK  84: reset sans confirm_pin -> 401
+  OK  84: reset demo (confirm_pin) -> 200, tournoi parti, aucun actif, historique vide
+  OK  84: reset audité (demo_reset, club vidé puis relogué) et comptes plateforme conservés
+  OK  84: le club démo reste listé après le reset
+  OK  84: demo remis à 0 -> reset refusé 409 (réservé aux clubs démo)
+  OK  84 v2: apres reset demo + nouveau tournoi : tournoi_id perime -> 404 « pas actif ici » (contrat 19c conserve), id actif -> 200, sans cible -> 200 (unique ouvert aux inscriptions)
+  OK  84: serveur (PUT demo 400 + super-admin, POST demo/reset 401/409/200, demo exposé clubs/theme/etat) + front (badge demo-badge-84 + i18n 4 langues, toggle+reset super-clubs, bannière admin.html, 🧪 hub)
+  OK  84 v2: front — choix de tournoi périmé oublié (actifsIds19a, validation dans tournoiChoisi19a, nettoyage même en mono-tournoi) + apiTournoi19c réessaie sans cible sur 404 tournoi_id ; index.html inscrire/désinscrire passent par apiTournoi19c
+  OK  86: helpers du fil partages dans common.js (lignesFil/filHash/filPick/dureeFil) et plus redefinis dans index.html
+  OK  86: TV — markup tv-flash + CSS fond rouge #c1121f / texte blanc color: #fff, positionne en bas (bottom: 44px) a cote du QR (right: 352px), label ⚡ FLASH, piste defilante @keyframes tvflash, classe .on si lignes ; render() alimente via lignesFil(state.actif) + t()
+  OK  20: setup club20 créé depuis la zone super -> 200
+  OK  20: Host club20.example.test -> /api/etat résout le club club20
+  OK  20: sous-domaine INCONNU -> club par défaut, jamais 404 (le domaine racine de l instance a aussi 3 labels)
+  OK  20: www exclu -> club par défaut
+  OK  20: host à 2 labels -> club par défaut
+  OK  20: Host 127.0.0.1 (1er label = nombre, pas un club) -> défaut, mono-club inchangé
+  OK  20: X-Club prioritaire sur l hôte
+  OK  20: ?club= prioritaire sur l hôte (host club20 + ?club=clubvm -> clubvm)
+  OK  20: X-Club EXPLICITE inconnu -> 404 « Club inconnu » (contrat historique conservé)
+  OK  20: manifeste PWA résolu par sous-domaine sans ?club= (name du club20, start_url ?club=club20)
+  OK  20: serveur (clubDepuisHote20 + repli host dans le middleware de résolution ET le manifeste) + front (hoteSousDomaine20/clubCourant20, clubHeaders/qsClub17n/clubParam17s/sélecteur 19a sur clubCourant20, pageSansClub20a exclut un sous-domaine de club valide)
+  OK  37: quotas invalides (tournois_actifs -1) -> 400
+  OK  37: quotas.joueurs non entier -> 400
+  OK  37: PUT /api/super/club quotas valides + confirm_pin global -> 200, quotas relus dans la réponse
+  OK  37: PUT /api/admin/club quotas avec le SEUL PIN du club -> 403 (réservé au super-admin)
+  OK  37: GET /api/super/clubs expose les quotas du club
+  OK  37: quota tournois_actifs=1 : 1er tournoi actif du club20 -> 200
+  OK  37: 2e tournoi actif du club20 -> 409 quota « tournois_actifs » (actifs=1, max=1)
+  OK  37: quota joueurs=1 : 1er joueur inscrit du club20 -> 200
+  OK  37: 2e joueur du club20 (tous tournois confondus) -> 409 quota « joueurs »
+  OK  37: GET /api/super/kpi (code global) -> 200, blocs clubs/comptes(suspendus)/tournois/matchs/joueurs/push/usage_page/usage_api(taux_erreur, ms_p50)/audit/par_club avec quotas
+  OK  37: /api/super/kpi avec le SEUL PIN de club -> 401 (la zone super n accepte jamais un code de club)
+  OK  37: GET /api/super/audit (code global) -> 200, total + entrées avec club_slug, contient la création de club20
+  OK  37: filtres ?club= + ?action= -> toutes les entrées portent club_slug=club20 (création du tournoi quota)
+  OK  37: /api/super/audit avec le seul PIN de club -> 401
+  OK  37: setup compte Suspend37 créé -> 201 + cookie session
+  OK  37: session Suspend37 valide AVANT suspension (/api/compte/moi -> 200)
+  OK  37: suspendre avec le code global mais SANS confirm_pin -> 401 (geste sensible, code global re-saisi)
+  OK  37: suspendre avec confirm_pin (code global) -> 200 actif=false
+  OK  37: l ancienne session est invalidée immédiatement (/api/compte/moi -> 200 compte=null, plus de session)
+  OK  37: connexion d un compte suspendu -> 403 suspendu=true
+  OK  37: /api/super/comptes expose actif (Suspend37 -> 0)
+  OK  37: suspendre un compte super_admin -> 403 (garde plateforme)
+  OK  37: se suspendre SOI-MÊME (session super_admin) -> 403 (garde)
+  OK  37: réactiver Suspend37 -> 200 actif=true
+  OK  37: connexion après réactivation -> 200
+  OK  37: le journal plateforme trace compte_suspendu (cible Suspend37)
+  OK  37: serveur (routes /api/super/kpi + /api/super/audit + /api/super/compte/:id/actif, quotas sur PUT club x2 + création, enforcement quota tournoi + joueur x2) + db (quotas_json, compte.actif, quotasClub/validerQuotas37) + comptes.js (session suspendu invalidée, connexion 403, quota inscrire) + front (hub console KPI/journal, super-kpi, super-journal, quotas super-clubs, modération super-comptes)
+  OK  37: cleanup club20 supprimé (tournoi déjà parti) -> 200
+  OK  87: common.js embarque le geste retour swipe : touchstart/touchmove/touchend, bord gauche <= 32 px, seuil dx > 70 px horizontal franc (|dx| > 1,5 |dy|), history.back() si history.length > 1, preventDefault anti double-geste, skip champs/[contenteditable]/.table-wrap
+  OK  87: toutes les pages principales chargent /common.js -> le geste retour est actif partout (menus inclus)
+  OK  88 v4: champs date/heure en font-size 16px (seuil exact anti-zoom iOS) + padding 8px + min-width 0/max-width 100%, conteneur .champ-date 260px min et pleine ligne <= 760px avec overflow-x hidden (garantie anti-debordement iPhone Safari)
+  OK  88: le formulaire Nouveau tournoi (création id=dateheure + édition id=edit-dateheure) utilise bien datetime-local, cible du fix
+  OK  89: POST /api/admin/tournoi sans nom -> nom = « Tournoi EBPC — Pink City Billard » (repli serveur « Tournoi » + club.nom)
+  OK  89: front admin-tournoi.html pre-remplit via nomDefautTournoi89() (2 formulaires value:) + repli dans le callback prefs, et serveur nom || ("Tournoi " + req.club.nom)
+  OK  89: cleanup tournoi 89 supprime -> 200
+  OK  90: 2 tournois actifs + POST /api/admin/simuler SANS tournoi_id -> 409 « plusieurs » (contrat serveur inchange)
+  OK  90: POST /api/admin/simuler AVEC tournoi_id=A -> 200, simulation complete de A (termine + champion), B intact
+  OK  90: front — simulerTout envoie avecTournoiCible19c({ tournoi_id: tn.id }) (épinglé 150 : la page cible le tournoi affiché, plus de 409 « plusieurs actifs » sans cible) + demoClub90() masque les 2 panneaux simulation hors mode demo (club.demo 84)
+  OK  90: cleanup A et B supprimes -> plus aucun tournoi actif
+  OK  90 v3: le panneau « Clôturer le tournoi » (arrêter net) reste un main.append INCONDITIONNEL, jamais derrière demoClub90() — disponible dans tous les modes
+  OK  91: simuler avec un match en_cours 0-0 lance a la main -> 200, matchs_joues >= 1, statut termine, champion renseigne (avant: 0 joues / en_cours bloques)
+  OK  91: audit trace simulation_tournoi + fin du tournoi (naturelle tournoi_termine ou forcee tournoi_termine_simulation)
+  OK  91: /api/admin/terminer fonctionne toujours via couperTournoiNet (200 + audit tournoi_termine_manuellement conserve) + serveur: boucle simuler avec en_cours + reste91, fin forcee couperTournoiNet(..., tournoi_termine_simulation)
+  OK  92: nav() calcule sansClub92 = pageSansClub20a() et n affiche sur le hub que Accueil + Joueurs (plateforme) + Aide + Confidentialite ; Tableau/TV/Mon tournoi/Stats/Classement/Historique/Le club dans le bloc conditionnel club ; 100: Table de marque RESERVE admin (hors liste statique, voir section 100)
+  OK  92: selecteur de tournoi 19a masque sur le hub (|| sansClub92) + burger compte: Mes matchs / Ma fiche joueur / Table de marque gates par if (!sansClub92) ; i18n Joueurs present x4 langues
+  OK  93: nav() — sur page sans club, le lien Accueil vaut /?hub=1 (hub plateforme) ; sur page de club, / (l intercepteur 17s y ajoute ?club=)
+  OK  93: l intercepteur de clic 17s ne retouche JAMAIS un lien ?hub= (jamais de ?club= ajoute) + pageSansClub20a force le hub avec ?hub=1 meme club memorise
+  OK  100: nav() — /admin.html absent de la liste statique links ; ajout conditionnel dans le callback menuDeroulant (!sansClub92 && compteNav && role admin/super_admin), compteNav chargé via /api/compte/moi ; entrée 17i du burger compte conservée
+  OK  100: aucun lien vers /admin.html dans les pages HTML PUBLIQUES (hors pages admin-*.html protégées PIN et console super) ; le menu nav() ne l affiche que pour un compte admin
+  OK  101: common.js — plus aucune garde startsWith tv.html (accent + logo + favicon du club appliques sur la TV comme sur les autres pages club)
+  OK  101: tv.html — le bandeau breaking news (.tv-flash*) reste ROUGE #c1121f et BLANC #fff, code en dur, sans var(--pink) : la personnalisation du club ne touche jamais le flash
+  OK  102: common.js — le bloc badge/titre 17r-24c exclut desormais /tv.html (accent+logo 101 toujours appliques, mais jamais de textContent= sur le h1 de la TV)
+  OK  102: tv.html — render() lit #titre via une variable gardee (if (tEl102)), le h1 de la TV contient <span id="titre"> : la TV ne peut plus etre blanchie par un render() qui plante
+  OK  103+107: la puce joueur de la phase d inscription a UN SEUL element paiement : le badge cliquable (role=button + class paiement-ok/paiement-attente) avec stopPropagation et toggle paye/en_attente via adminApi paiement — plus d emoji billet ; le clic sur la puce ouvre toujours openFicheJoueur (modale intacte)
+  OK  103: la modale fiche joueur conserve ses boutons paiement explicites (marquer payé / payé annuler) — le clic rapide est un raccourci en plus, pas un remplacement
+  OK  104: front — ajuster() défini dans la modale (correction score clampé à 0, motif, manches conservées) ; 4 boutons +/- (ajuster(m,-1,0),(m,1,0),(m,0,-1),(m,0,1)), − désactivé à 0 ; 106: plus de champ texte score 28a, fermeture seulement si distance atteinte
+  OK  104: serveur — POST /api/admin/match/:id/correction protégé (sans PIN -> 401/403) et isolé club (id inconnu -> 404) ; la modale reste sur la route éprouvée
+  OK  105+107: la puce joueur porte la classe paiement-ok/paiement-attente selon j.statut avec les libellés « inscription payée » / « attente paiement », cliquable (role=button) et SANS emoji billet (107)
+  OK  105: style.css — .paiement-ok fond VERT plein texte blanc, .paiement-attente fond ROUGE #c1121f plein texte blanc (rectangles opaques, lisibles sur les 2 thèmes)
+  OK  106: front — plus de label/champ correction dans la modale (id score-, distance-, bouton Valider, fonction corriger) ; suspendre/forfait, partager et Fermer toujours présents ; autofocus uniquement sur le select table hors match en cours
+  OK  106: front — ajuster() : correction clampée à 0 puis fermeture CONDITIONNELLE (s1 >= manches || s2 >= manches) ; tant que la distance n est pas atteinte, la modale reste ouverte après chaque clic +/-
+  OK  107: le badge paiement a role=button + onclick toggle (e107.stopPropagation, nv107 = paye<->en_attente, POST /api/admin/joueur/:id/paiement) + cursor:pointer ; AUCUN emoji 💶 dans admin-tournoi.html ; le clic puce ouvre toujours la fiche (openFicheJoueur)
+  OK  107: les rectangles restent definis dans style.css (.paiement-ok vert #1e8e5a / .paiement-attente rouge #c1121f, texte blanc) — le badge cliquable garde son apparence rectangle plein
+  OK  108: front — plus de label « Score rapide » dans la modale ; ajuster() fait mm.score1 = s1 / mm.score2 = s2 puis met a jour lblS1/lblS2/lblHdr et btnM1.disabled/btnM2.disabled ; boutons et labels assignes (btnM1 = el, lblS1 = el, lblHdr = el)
+  OK  108: fonctionnel — corrections successives sur un match reel : +1 -> 1-0, +1 -> 2-0, -1 -> 1-0 (le score suit chaque clic, plus de score fige)
+  OK  109+110: dans matchCard, openMatchEditor(m, ...) vient AVANT if (opts.onClick) et location.href=matchUrl : un admin (PIN ou compte) ouvre l editeur depuis toutes les pages, un non-admin garde la navigation
+  OK  109: l editeur de match (openMatchEditor) a un bouton « Voir la page match » (location.href = matchUrl(m)) a cote de Fermer : la navigation publique n est jamais perdue pour l admin
+  OK  110: estAdmin110 defini (hasAdminPin OU role admin/super_admin via compteMoi110 -> /api/compte/moi en cache) et le handler de clic de matchCard fait « await estAdmin110() » AVANT « if (opts.onClick) »
+  OK  110: le title de la card passe aussi a « éditer (admin) » pour un compte admin (compteMoi110().then role admin/super_admin), en plus du PIN
+  OK  111: front — ordre des panneaux : « En cours » avant « Prêts à lancer » (matchs en cours en haut de page, juste après l en-tête tournoi) ; 2 panneaux passés en <details> repliés (Joueurs + Distances) ; liste joueurs en « liste-joueurs compact »
+  OK  111: style.css — puces compactes (.liste-joueurs.compact .chip 12px) et summary de details.panel cliquable
+  OK  112: pages dediees servies (200) et coherentes — connexion.html: POST /api/compte/connexion + lien /inscription.html + redirect /compte.html si deja connecte ; inscription.html: POST /api/compte/inscription + lien /connexion.html ; compte.html: plus de panelConnexion/#creer, redirect location.replace(/connexion.html) si non connecte
+  OK  112: syntaxe — tous les public/*.js et blocs inline public/*.html parszent (new Function), 0 KO (sinon pages vides type compte-vues.js)
+  OK  112: tous les liens mis a jour — menu burger (nav, donc aussi hub plateforme): /connexion.html + /inscription.html, plus de compte.html#connexion/#creer ; compte-vues x2, oubli.html, admin-common.js, index.html (creer un compte -> /inscription.html)
+  OK  113: front — intercepteur 17s ignore /connexion.html et /inscription.html (jamais de ?club= ajouté) ; menu hub (sansClub92) -> /connexion.html?hub=1 et /inscription.html?hub=1 ; apres login/creation, redirect /?hub=1 si hub présent ; compte.html conserve ?hub=1 dans son redirect
+  OK  113: serveur — la connexion est VRAIMENT globale : lookup compte par pseudo sans filtre club (17u), creerSession(compteId) sans club, cookie de session non lié au club ; req.club sert uniquement au rattachement des joueurs anonymes du club ouvert
+  OK  114: pageSansClub20a — pages auth (/connexion.html, /inscription.html, /oubli.html) toujours true ; liste PAGES_HUB20a inclut /compte.html, /parametres.html, /amis.html, /mes-matchs.html, /aide.html, /confidentialite.html avec ?hub=1 -> true
+  OK  114: intercepteur 17s — depuis une page plateforme (pageSansClub20a() true: hub, /compte.html?hub=1, /parametres.html, /amis.html, auth...), AUCUN ?club= n est ajoute aux liens internes ; les pages auth sont ignorees meme depuis une page club (113)
+  OK  114: le bouton Compte du hub garde ?hub=1 et les pages auth ne recoivent jamais ?club= de l intercepteur 17s (113) — parcours hub -> Compte -> Connexion -> login -> hub, sans retomber en club
+  OK  115: serveur — GET /index.html (X-Club: ebpc) renvoie du HTML avec 10 <link apple-touch-startup-image> dans le <head>, hrefs /splash/ebpc/<w>x<h>.png (chemins par club 17t) ; injection middleware presente avant express.static
+  OK  115: le PNG splash reste valide — GET /splash/ebpc/1125x2436.png -> 200 image/png, signature PNG 89504e47, IHDR 1125x2436
+  OK  116: push.js — urlIconeClub116 + avecIcone116 présents, et CHAQUE webpush.sendNotification enveloppé par avecIcone116 (nbSend = nbAvec - 1 déf, 16 envois dont notifierRappelPaiement 161 + notifierDispoPrise 190 + notifierEncourage194 194 + notifierRsvpVeille203 203 + notifierStatutInscription204 204 + notifierSignalementTraite205 205)
+  OK  116: sw.js lit data.icon/data.badge (repli /icon-192.png) + route serveur /icone-:slug17t.png présente
+  OK  117: mauvaise longueur de slots -> 400 (8 matchs attendus, taille 16)
+  OK  117: même joueur placé 2 fois -> 400
+  OK  117: id inconnu -> 400
+  OK  117: joueur non payé -> 400
+  OK  117: que des blancs (< 2 réels) -> 400
+  OK  117: tirage manuel accepté -> 200 + statut en_cours
+  OK  117: slots respectés — WB1-1 = a vs b, WB1-2 = c vs blanc, WB1-3 = d vs blanc
+  OK  117: audit — la ligne tirage porte mode=manuel
+  OK  117: sans slots -> tirage aléatoire par défaut (3 joueurs placés, ids distincts)
+  OK  117: front + bracket — modale saisie manuelle (ouvrirTirageManuel117, selects tm117-j1/j2, option blanc, POST slots) + genererBracket(slotsFixes) + route valide slotsManuel117
+  OK  118: création avec 40 tables -> 200, 40 tables créées
+  OK  118: création au-delà du plafond (65 > 64) -> 400 explicite
+  OK  118: édition (PUT) vers 64 tables -> 200, 64 tables
+  OK  118: édition au-delà du plafond (999) -> 400 explicite (plus de clamp à 20)
+  OK  118: front + serveur — 5 inputs tables en max:64 (3 + modale 177 + ligne catégorie 178), plus de max:20, MAX_TABLES=64 appliqué en création et édition
+  OK  119: pagination TV — LIVE_PAR_PAGE = 12 conservé + SLIDE_MS = 15000 (127: 15 s entre pages, une page seule ne tourne pas)
+  OK  119: animation aéroport au changement de page — prevSlideIdx119/pageChangee119 (flap seulement si la page a change) + classe flap sur le slide actif + @keyframes tvflap (rotateX) + perspective + 12 delais nth-child en cascade
+  OK  119: bas sanctuarisé — body.tv main padding-bottom 184px (124px <=900px) couvrant .tv-bottom (bottom:44px + QR 130px + flash 52px) : plus de chevauchement cards/QR/flash
+  OK  120: accueil — panneau En direct plafonné à 12 (MAX_DIRECT_120=12 + slice) + lien +N vers /tv.html, total réel conservé dans le titre
+  OK  120: TV — slidesList() réel de tv.html exécuté en vm : 40 matchs en cours -> 4 pages (12,12,12,4), jamais plus de 12 par page
+  OK  121: render() n insère que le slide actif (return si i !== slideIdx, dots pour toutes les pages) + #tv-page dans HTML/CSS + render pose « Page X/Y » + repli .slide{display:none} conservé
+  OK  121: vm — le vrai render() de tv.html avec 40 matchs en cours ne met JAMAIS plus de 1 slide / 12 cells dans le DOM sur les 4 pages (dots=4, Page 1/4)
+  OK  121: vm — 5 matchs -> 1 slide de 5 cells, indicateur Page masqué (une seule page ne tourne pas)
+  OK  122: statique — slice(0,3) + FLASH_ROT_MS_122=12000 + intervalle de rotation + majFlash122(msgsFlash122()) dans render() + CSS flapchar/tvflapchar/perspective + repli scroll conservé
+  OK  122: vm — msgsFlash122 garde les 3 derniers messages et majFlash122 fait défiler la rotation (msg1 -> msg2 -> msg3), flash .on posé
+  OK  122: vm — effet aéroport : 1 span .flapchar par caractère avec délai en cascade (i*12ms), pas de replay si le texte est inchangé
+  OK  123: texte du flash bien plus gros + perspective sur la PISTE (parent des spans) + viewport sans perspective + flapchar avec ligne de partage 50%
+  OK  123: bandeau plus haut (64px, 52px <=900px) + label FLASH plus gros + bas sanctuarisé inchangé (184px/124px couvrent toujours QR 130px > flash 64px)
+  OK  124: taille fixe (44px piste / 24px label, 30px/18px <=900px, plus de 4.5vw dans tv.html) + perspective 500px sur la piste + flip rotateX(-90°) anim 0.5s + Array.from(txt) + délai i*10ms cap 900
+  OK  124: vm — emojis intacts : 1 span .flapchar par POINT DE CODE (Array.from), l emoji tient en UN span de longueur UTF-16 2 (paire de substitution intacte, plus de demi-succès)
+  OK  124: vm — délais en cascade i*10ms (0,10,20,...) sur les spans flapchar
+  OK  125: lint CSS — AUCUNE règle de <style> dans public/*.html ne contient de // à l intérieur (invalide en CSS, ça avalait des déclarations)
+  OK  125: le texte du flash se taille PAR RAPPORT AU BANDEAU (la frame) : .tv-flash container-type:size (64px) + piste font-size 44px repli puis 68cqh + label 24px/37cqh + media 30px/65cqh
+  OK  125: badge version discret en bas à droite de la TV (id=tv-ver + CSS #tv-ver, version courante v126 après le fix 126) pour confirmer visuellement que la page servie est la bonne
+  OK  126: lint strict — 0 commentaire // ligne dans tout le CSS (public/*.css + <style> de public/*.html) : un // en top-level CSS tue la règle suivante (prelude invalide)
+  OK  126: parser-sim façon navigateur — 0 règle avec un prelude contenant //, .tv-flash-track = règle top-level PROPRE avec 51cqh, @keyframes tvflapchar = règle top-level propre (l anim flip rejouera)
+  OK  126: badge version v126 sur la TV (pour confirmer visuellement que la correction CSS est servie)
+  OK  127: TV — SLIDE_MS = 15000 (15 s entre pages, cycle 60 s pour 4 pages) + FLASH_ROT_MS_122 = 12000 (12 s par message flash), plus aucune trace de 10000/8000
+  OK  127: texte du flash réduit de 25% — piste 33px/51cqh (plus de 44px ni 68cqh), label 18px/28cqh, media 22px/49cqh ; bandeau inchangé 64px/52px container-type:size
+  OK  127: 15 nouvelles formulations du fil dans lignesFil (chacune présente 2x : variante + regex i18n) + I18N_DYN/REPS_DYN_ES/IT/DE même longueur (alignement par index) + chaque échantillon FR matche exactement 1 regex
+  OK  128: API clôture — 401 sans PIN, 200 puis 409 (déjà clôturé), blocage des ajouts (admin/joueur, /api/joueur, simulation) 409 « clôturées », paiement toujours 200, etat expose inscriptions_cloturees (actif + liste actifs), tirage OK après clôture puis 404/409 clôture sur tournoi lancé, audit inscriptions_cloturees
+  OK  128: tirage SANS clôture préalable -> 200 et auto-clôture tracée (inscriptions_cloturees=1 dans etat + audit « auto au tirage ») : comportement d origine conservé
+  OK  128: front — index.html liste compacte multi-actifs (liens /?tournoi_id= + statutTournoi128 + badge), common.js helper statutTournoi128 + ?tournoi_id= dans tournoiChoisi19a + sélecteur 19a avec label 128 + 4 labels i18n x4 langues, style.css badges .cloture/.inscription, admin.html bouton ?creer=1 + liste actifs, admin-tournoi.html bouton cloturer128 + route /api/admin/tournoi/cloturer + ?creer=1 + champs désactivés si clôturé, server route + blocages 409, db.js colonne additive, /api/tournois expose inscriptions_cloturees
+  OK  128: vm — statutTournoi128 (vrai code de common.js) : ouvert=inscription/📝, clôturé=cloture/⏳, live=en_cours/🔴, terminé=termine/🏁
+  OK  128 fix: vm — le VRAI render() de index.html avec 2 actifs et aucun choix ne plante PAS (bug t masqué) et rend la liste de 2 liens /?tournoi_id=N avec badges de statut
+  OK  129: front — helper accueilSansChoix129 (removeItem TOURNOI_SEL_KEY_19a) + boucle nav : lien home (contexte club) avec onclick, PAS sur le hub (sansClub92) ; admin.html « Liens publics > Accueil » idem ; les autres liens du menu inchangés (tableau/tv/suivi... sans onclick de vidage)
+  OK  129: vm — tournoiChoisi19a avec choix mémorisé 2 -> 2 ; après accueilSansChoix129() (clic Accueil) -> null (vue liste 128) ; lien direct ?tournoi_id=5 -> 5 (contexte explicite conservé)
+  OK  129: docs — SPEC 129 + ROADMAP 129 présents, 1045 checks
+  OK  130: docs — SPEC 130 (analyse rackndish, déjà acquis vs ROADMAP 131-138) + ROADMAP lignes 130 à 138 présentes avec rackndish cité, 1045 checks
+  OK  139: docs — SPEC 139 (analyse design/UX rackndish, notre design actuel, ROADMAP 140-145) + ROADMAP lignes 139 à 145 présentes (Big Shoulders, pool-table, score-board, feutre, arrondis, a11y), 1045 checks
+  OK  146: 140 — police Big Shoulders auto-hébergée (public/fonts/bigshoulders-latin.woff2 > 10 Ko, woff2) + @font-face + --font-display dans style.css + règle display sur tv.html (.tv-vs .s, .cell-score, #tv-page, #tv-clock, .tv-flash-track) + .scoreboard .s en var(--font-display) sur match
+  OK  146: 141 — arrondis produit (revu par 147 : quasi rectangulaire) : --radius: 2px, boutons var(--radius) !important (toggles pill exceptés), plus aucun radius 1px global ; la TV garde ses propres rayons (tv.html sans var(--radius))
+  OK  146: 142 + 143 + 144 — presets accent + aperçu live (ACCENT_PRESETS_146, #2f9e63, #ff9987, majApercuAccent146, apercu-accent-146 avec ap-bandeau/ap-tv) dans admin-apparence ; .pool-table CSS + pool-table dans le poster index.html + chip 🎱 table dans match.html ; bouton ⛶ plein écran (requestFullscreen) + .scoreboard:fullscreen dans style.css
+  OK  146: 145 — a11y + onboarding : skip-link injecté par common.js (querySelector main -> id=main, .skip-link « Aller au contenu »), clubs.html a id="main", .skip-link:focus + :focus-visible dans style.css, coach mark 1ère visite (ebpc_coach_146, .coach-146), checklist146 dans admin-tournoi.html (créé/payés/clôturées 128/tirage)
+  OK  146: docs — ROADMAP 140-145 passés ✅ fait (146), SPEC 146 présent, 1045 checks
+  OK  147: style.css quasi rectangulaire — --radius: 2px (12px supprimé), règle boutons en var(--radius) !important, exception toggle-mini pill !important, et exactement 3 border-radius 999px restants (2 règles .toggle-mini + exception 147)
+  OK  147: la TV reste inchangée — tv.html garde ses 8 border-radius fixes (999px pour #tv-page et .tv-live-badge, 12px pour .tv-flash...) et aucun var(--radius) ; dans style.css les classes TV .tv-live-cell (12px) et .tv-qr (14px) sont conservées telles quelles
+  OK  147: styles inline passés en var(--radius) (common.js sans 99px ni 6px, index.html sans 8px ni 10px, admin.html lien tournoi, .node tournoi/tableau) + docs — ROADMAP 147 + SPEC 147 présents, 1045 checks
+  OK  148: API rouvrir — 401 sans PIN, 409 si déjà ouvertes, clôture 200 puis ajout 409 « clôturées », réouverture 200 (inscriptions_cloturees=0 dans la réponse ET dans /api/etat) puis ajouts de nouveau 200 (admin + public), audit inscriptions_rouvrires
+  OK  148: rouvrir IMPOSSIBLE une fois le tirage lancé (404 : la cible phase-inscription exclut le tournoi en cours, ou 409) — le tirage, lui, reste possible après clôture/réouverture
+  OK  148: front + serveur + i18n — route POST /api/admin/tournoi/rouvrir (requireAdmin, UPDATE inscriptions_cloturees = 0, audit inscriptions_rouvrires, 409 déjà ouvertes / tirage lancé), bouton rouvrir148 + « Réouvrir les inscriptions » dans la branche clôturée de admin-tournoi.html, et les 2 libellés présents 4 fois chacun dans common.js (I18N EN + ES + IT + DE)
+  OK  148: docs — SPEC 148 (rouvrir, 409/404, audit, bouton, i18n) + ROADMAP 148 présents, 1045 checks
+  OK  149: fix présent dans admin-tournoi.html — ouvrirTirageManuel117 contient overlay.append(box) AVANT document.body.append(overlay)
+  OK  149: vm — le VRAI ouvrirTirageManuel117 accroche la box à l overlay : l overlay est ajouté au body, overlay.children.length === 1 (la box), 16 selects tm117-j1/j2-1..8 enregistrés, chacun avec 5 options après majOptions117 (blanc + 4 payés)
+  OK  149: docs — SPEC 149 (overlay.append(box) + vm) + ROADMAP 149 présents, 1045 checks
+  OK  150: API — tirage manuel SANS tournoi_id -> 409 « Plusieurs tournois actifs : précise lequel (tournoi_id) » (bug reproduit), et AVEC tournoi_id explicite -> 200 (slots 117 appliqués sur le bon tournoi)
+  OK  150: vm (vraies fonctions common.js) — sans choix : aucun tournoi_id ajouté ; mémorisé 5 -> tournoi_id 5 ; URL ?tournoi_id=9 -> 9 ; et un tournoi_id EXPLICITE 9 gagne sur le mémorisé 5 (fix 150)
+  OK  150: front — admin-tournoi.html épingle tournoi_id: tn.id sur les 15 appels avecTournoiCible19c (14 littéraux + 1 body via Object.assign), plus aucun appel nu ({} ou body) dans ce fichier : toutes les actions de la page ciblent le tournoi AFFICHÉ
+  OK  150: docs — SPEC 150 (avecTournoiCible19c explicite-gagne + épinglage tn.id, 409 reproduit puis 200) + ROADMAP 150 présents, 1045 checks
+  OK  151: docs — SPEC 151 (analyse elitebilliardscorer.com : SPA Angular, API :8443, variantes basicPool/elitePool/nineball/upPool/snooker, hash embarquables OBS/referee/waitlist/sponsors, offline 2 mois, abonnements, ar) + ROADMAP lignes 151 à 159 présentes avec elitebilliardscorer cité, 1045 checks
+  OK  160: embed.html — parseEmbedHash (vm, vraie fonction) : #scoreboard?id=12&bg=transparent -> comp scoreboard + params id/bg ; #Bracket -> bracket ; hash vide -> live (défaut) ; composants scoreboard/live/next/flash/inscrits/bracket présents, /common.js chargé, api(urlEtat19a()) + connecterSSE + poll 10 s, #bracket redirige vers /tableau.html avec bare=1, classe bg-transparent
+  OK  160: mode bare — style.css : body.bare masque header.top et .skip-link, main pleine largeur, html.bg-transparent fond transparent ; tableau.html accepte ?bare=1 (body.bare) et ?bg=transparent (html.bg-transparent)
+  OK  160: panneau admin « Overlays embarquables (OBS) » (renderOverlays160 appelé dans render, URLs /embed.html#... + /tableau.html?bare=1, query ?club=slug&tournoi_id=, #scoreboard?id= par match prêt/en cours, copie navigator.clipboard.writeText, boutons Copier/Copié) + i18n 9 libellés x4 langues dans common.js + docs : ROADMAP 152 passé ✅ fait (160), SPEC 160 présent, 1045 checks
+  OK  161 (prod): API rappel-paiement — 401 sans PIN, 200 { ok, non_payes: 1 (C161 seul non payé), envoyes: 0 (aucun abonné en CI) }, audit rappel_paiement avec avant non_payes
+  OK  161 (prod): tirage OK (2 payés) puis rappel-paiement -> 409 (phase inscriptions terminée)
+  OK  161 (prod): front + serveur + push + i18n + docs — route /api/admin/tournoi/rappel-paiement (tournoiActif, statut inscription, joueur statut != paye + compte_id, audit rappel_paiement), push.notifierRappelPaiement exporté (5 langues, tag rappel-paiement-), bouton Rappel paiement + fonction rappelPaiement (confirm globalThis.t) dans admin-tournoi.html, libellé x4 dicts, SPEC 161 + 340 checks
+  OK  FIX prod bracket 163 (vm, vraies fonctions, rng seedé) : tailles 8/16/32/64 x nb 2..taille -> tous les joueurs placés, matchs impairs remplis d abord (aucun match pair rempli tant qu un match impair est vide/incomplet), et si nb >= nbMatchs chaque paire WB1 (2p,2p+1) a au moins un joueur donc AUCUN blanc-vs-blanc au tour 2 ; scénario 8 places / 5 joueurs -> matchs 1 et 3 complets, 1 passe direct (match 2), 1 match vide (match 4), chaque paire a un joueur ; 2 têtes de série bien placées
+  OK  FIX prod bracket 163 (API) : tirage 16->auto 8 places / 5 payés -> 200, taille effective 8, 4 matchs WB tour 1, 5 joueurs placés, chaque paire WB1 (2p,2p+1) a au moins 1 joueur -> aucun blanc-vs-blanc au tour 2
+  OK  FIX prod bracket : docs — SPEC fix présent, 340 checks
+  OK  165 API : PUT /api/admin/club/prefs lat/lon/adresse/partager_position -> 200, round-trip GET prefs via themeDuClub (lat 43.6047, lon 1.4442, partager_position 1) ; /api/clubs et /api/plateforme PUBLICS (sans PIN) exposent adresse + lat/lon quand opt-in ON, et le tournoi créé apparaît dans /api/plateforme avec club_slug/club_nom/inscrits ; opt-in OFF -> lat/lon masquées (adresse conservée) ; lat 999 -> 400, lon -200 -> 400 ; lat/lon vides -> 200 et effacées (null)
+  OK  165 vm : distanceKm165 (vraie fonction de common.js) — haversine R=6371 : Toulouse(43.6047,1.4442)->Paris(48.8566,2.3522) ~590 km (±10), même point -> 0, coordonnées manquantes -> null
+  OK  165 front + docs : hub index.html panneau geo (pJ20a supprimé en 185) (rayon-165, navigator.geolocation, timeout 10000, distanceKm165, tri par distance, lien club + tournoi_id, position jamais envoyée) + admin-apparence (pref-lat/pref-lon/pref-pos/partager_position + aide Google Maps) + confidentialite.html (RGPD géoloc JAMAIS envoyée + opt-in club) + i18n 11 libellés x4 dicts (Tournois autour de moi x4, Partager la position x4) + ROADMAP ligne 100 -> fait (165) + SPEC 165 + 1045 checks
+  OK  165b API (provider stub en CI/local) : POST /api/admin/club/geocode -> 401 sans PIN, 400 adresse vide, 200 Toulouse -> { ok, provider: stub, lat: 43.6047, lon: 1.4442, label }, 429 au 2e appel immédiat (rate-limit 1,1 s), 404 adresse inconnue après 1,2 s, audit club_geocode, et AUCUNE écriture de prefs (GET prefs lat/lon toujours null après les appels)
+  OK  165b vm : parseNominatim165 / parseGoogle165 (vraies fonctions de src/server.js) — Nominatim [{lat:"43.6047",lon:"1.4442"}] -> { lat: 43.6047, lon: 1.4442, label }, [] -> null ; Google status OK + location { lat, lng } -> { lat: 48.8566, lon: 2.3522 } (bien lng -> lon), ZERO_RESULTS -> null
+  OK  165b front + docs : admin-apparence.html bouton btn-geocode-165 + fonction geocoderAdresse165 (POST /api/admin/club/geocode avec l’adresse du champ, préremplit pref-lat/pref-lon + label, n’écrit pas les prefs) + server.js : route + 4 providers (nominatim/google/stub/off) + GEOCODE_PROVIDER + GOOGLE_MAPS_API_KEY + rate-limit 429 + audit club_geocode + AbortController 8 s + User-Agent ; workflow CI batterie avec GEOCODE_PROVIDER=stub ; i18n 5 libellés x4 dicts ; ROADMAP 100 -> fait (165) ; SPEC 165b ; 1045 checks
+  OK  166: index.html panneau geo — si aucun club n’a lat/lon (opt-in off, avecPos165 = 0), message explicite « Aucun club n’a partagé sa position… Admin → Apparence » au lieu de la liste vide ; i18n 1 libellé ×4 dicts ; SPEC 166 ; 1045 checks
+  OK  167 front : afficherGeo165 rendu PAR CLUB (clubsProches165 triés par distance, tParClub165 groupés par club, carte par club : badge km + nom + adresse + lien club + 1er tournoi, sous-lignes tournoi badge statut / inscrits-taille / lieu / date, « Aucun tournoi en cours ou planifié » si aucun), titre h2 « Clubs autour de moi », messages club-based, ancien rendu par tournoi supprimé
+  OK  167 docs + i18n : clés « Clubs autour de moi » / « {n} club(s) trouvé(s)… » / « Aucun club à moins de {km} km. » / « Aucun tournoi en cours ou planifié » présentes ×4 dicts dans common.js (et plus aucune clé « Tournois autour de moi ») ; ROADMAP 100 panneau club ; SPEC 167 ; 1045 checks
+  OK  168 API : /api/plateforme PUBLIC renvoie actus (avec club_slug/club_nom, épinglée en 1re position) + clubs + tournois (tableaux) — POST /api/admin/club/actu 200
+  OK  168 vm : fmtJour168 / grouperParJour168 (vraies fonctions de index.html) — fmtJour168("2026-03-12 20:00:00") = "jeudi 12/03/2026", sans date = "Date à définir" ; grouperParJour168 : 3 groupes triés (2026-03-10, 2026-03-12, zzz en dernier), B avant A dans le jour (heure asc)
+  OK  168 front + docs : index.html panneau actus (panel-actus-168, actusPf168 depuis /api/plateforme, 📌 Épinglée, lien /?club=) + calendrier groupé (grouperParJour168 + h3 par jour + lien &tournoi_id= + heure seule) ; server.js /api/plateforme avec actus (FROM actu a JOIN club, epingle DESC LIMIT 12) ; i18n 5 libellés x4 dicts (Actus des clubs/Aujourd’hui/Demain/Date à définir/Épinglée) ; ROADMAP 103 -> fait (168) ; SPEC 168 ; 1045 checks
+  OK  171 front : AUCUN « Pink City »/« Eight Ball » restant dans public/*.html + common.js + sw.js (marque générique remplacée partout : titres, h1 24c, textes TV, push sw.js, clés i18n) ; les 5 pages neutres titrées « The Pool Corner » sans EBPC dans le <title> ; h1 générique « 🎱 The Pool Corner » présente ; h1 hub en dur ; i18n clés titres ×4 dicts, plus de « Tournoi EBPC » dans common.js ; preset « Rose »
+  OK  171 server/infra : User-Agent géocodeur = ThePoolCorner/1.0 (plus de EBPC-Tournoi-Billard) ; INCHANGÉS par design : CLUB_DEFAULT_NAME « EBPC — Pink City Billard » dans db.js (check 89 toujours vert) et manifeste PWA par défaut du club (short_name club, 17o/17t gèrent le nom du club par slug)
+  OK  171 docs : ROADMAP ligne 171 « Marque plateforme The Pool Corner » -> fait (171) avec domaine the-pool-corner.com noté ; SPEC 171 ; 1045 checks
+  OK  172 API : inscription compte pose le cookie ; POST /api/compte/favoris sans compte -> 401 ; avec compte : GET vide, POST club -> 200 + liste avec slug, doublon -> 409, club 999999 -> 404, DELETE -> 200, re-DELETE -> 404 ; GET /api/admin/club/prefs renvoie followers >= 1 ; /api/plateforme ne contient AUCUN champ favoris (donnée privée)
+  OK  172 front + i18n : hub index.html — état favSlug172 (compte /api/compte/favoris ou localStorage ebpc_favoris), favBox172 section favoris-172, étoile data-fav172 + toggleFavori172 sur les cartes, filtre-mes-clubs-172 + renderCalendrier172 (filtre favoris), tri géoloc favoris d’abord ; admin-apparence followers-172 ; confidentialite.html note favoris privés ; i18n « Mes favoris »/« Mes clubs uniquement » ×4 dicts
+  OK  172 db + routes + docs : db.js CREATE TABLE favori (PK compte_id+club_id) ; comptes.js routes GET/POST/DELETE /api/compte/favoris (plafond 20, 401/404/409) ; server.js GET /api/admin/club/prefs + followers (compteur agrégé) ; ROADMAP 169 -> fait (172) ; SPEC 172 ; 1045 checks
+  OK  173 API : inscription (IP fictive 203.0.113.173) -> 201 + cookie ; GET /api/compte/moi -> clubs contient le club par défaut, prefs.push_mutes vide, push_tous_clubs=false ; POST preferences {push_mute_club,mute:true} -> 200 + push_mutes=[id] ; moi -> push_mutes contient id ; {mute:false} -> vide ; club 999999 -> 404 ; body vide -> 400 ; subscribe club_id:null -> 200, sans club_id -> 200 (club courant), sans compte -> 401
+  OK  173 code + i18n : db.js CREATE TABLE push_mute ; push.js MUTE_CLUB_173 défini + utilisé dans les 6 sites d envoi ciblés club (10 usages) + subscribe club_id===null ; comptes.js moi += clubs/push_mutes/push_tous_clubs + preferences push_mute_club ; push-client.js tousClubs + club_id = null ; compte-vues.js push-tous-clubs-173 + data-mute-club-173 ; i18n 3 libellés x4 dicts
+  OK  173 docs : ROADMAP 170 -> fait (173) ; SPEC 173 ; confidentialite opt-out CLUB PAR CLUB ; 1045 checks
+  OK  174 API : inscription (IP fictive 203.0.113.174) -> 201 ; POST /api/super/compte/:id/role {role:super_admin} avec le code global -> 200 ; GET /api/compte/moi (session) -> compte.role === super_admin (c est ce rôle que le burger lit pour le lien Console) ; GET /api/super/scan code global seul -> 200 {super_admin:true, via:global} (clé de secours sans compte) ; PUT /api/admin/club {pin} sans confirm_pin -> 401, avec confirm_pin -> 200, restore -> 200
+  OK  174 front : common.js — 2 usages du lien /console.html « 🛡️ Console super-admin » gardés UNIQUEMENT si compteNav.role === super_admin (burger principal hub inclus + burger compte) ; admin.html : plus aucun href /console.html ni superAdminMenu (raccourci « Accès rapide » supprimé) ; clubs.html garde sa redirection console ; i18n x4 dicts
+  OK  174 docs : ROADMAP 174 -> fait (174) ; SPEC 174 ; GUIDE_ADMIN §9.3 : récupération mdp super-admin (oubli email + code global = clé de secours /api/super sans compte) + changement de PIN club ; 1045 checks
+  OK  175 API idempotence : POST /api/compte/inscription avec X-HL-Id -> 201 ; même X-HL-Id rejoué -> 409 {deja:true} SANS doublon (1 seul compte HL175) ; autre X-HL-Id, même email -> 409 métier (email déjà pris)
+  OK  175 sw.js : caches v193 (bump 193 à chaque livraison front), SHELL precache avec /match.html + /common.js + /style.css, install precache + activate purge des vieux caches, fetch GET uniquement (mutations non interceptées), /api/events et /sw.js exclus, /api/* network-first + cache.put + repli cache/503 {offline:true}, assets cache-first + fallback navigate /index.html
+  OK  175 front + vm : bloc 175 extrait entre marqueurs de common.js ; apiHorsLigne POST hors ligne -> file localStorage ebpc_horsligne_175 + {offline:true} ; rejoue online OK -> 1 op consommée, file vidée ; rejoue 409 {deja} -> op lâchée ; rejoue réseau coupé -> op conservée ; GET -> passthrough api() ; SW enregistré sur toutes les pages (register /sw.js avant api()) ; match.html : bande/manche/retirer via apiHorsLigne + hl-synchro-175 + panneau hors ligne ; i18n 3 libellés x4 dicts
+  OK  175 db + middleware + docs : db.js CREATE TABLE hl_op (id PK) ; server.js middleware X-HL-Id -> 409 {deja:true} + INSERT au finish < 400 + purge 7 j ; ROADMAP 29 et 154 -> fait (175) ; SPEC 175 ; 1045 checks
+  OK  176 API : POST tournoi {categorie:U23} sans evenement -> 400 ; POST avec {evenement,categorie} -> 200 ; /api/etat.actifs, /api/tournois et /api/plateforme exposent categorie+evenement ; PUT en phase inscription change la catégorie (U23 -> Vétéran, relu dans /api/etat)
+  OK  176 front + i18n : admin-tournoi.html — champs evenement/categorie (x2 formulaires création + édition edit-*) + datalist cats-138 + bodies POST/PUT avec evenement/categorie ; index.html badges a.categorie (liste 128) et tn.categorie (calendrier 168) via txt187 (188, anti nullnull) ; admin.html badge a.categorie via txt187 ; common.js sélecteur 19a avec préfixe [categorie] via txt187 (label + bouton) ; i18n 2 libellés x4 dicts
+  OK  176 db + serveur + docs : db.js colonnes tournoi.evenement/categorie (CREATE frais + ALTER additif) ; server.js POST (validation 400 + INSERT), PUT (édition inscription, UPDATE categorie/evenement), /api/etat.actifs + map 409 + /api/plateforme avec categorie/evenement ; ROADMAP 138 -> fait (176) ; SPEC 176 ; 1045 checks
+  OK  177 API événement : POST /api/admin/evenement sans nom -> 400 ; sans catégorie (ou que des vides) -> 400 ; avec 3 catégories -> 200 ids=[3 tournois] ; /api/etat.actifs expose les 3 avec evenement=Event177 et categories Double/U23/Équipes ; /api/tournois : nom « Event177 · U23 », categorie U23
+  OK  177 API dedoublonnage + rollback : categories [U23,U23,Double] -> 200 ids=2 (pas de doublon) ; taille 999 -> 400 et AUCUN tournoi Event177bad cree (rollback transaction)
+  OK  177 front + i18n : admin-tournoi.html — CATS_EV_177 avec Double+Équipes, datalist cats-138 màj (x2), modale ouvrirCreationEvenement177 (POST /api/admin/evenement, checkbox .ev-cat-177), ?evenement=1 auto-open, bouton « Nouvel événement » dans renderCreer ; admin.html lien ?evenement=1 ; index.html grouperEvenements177 + panneau événement + bouton data-insc-177 + inscrireRapide177 + chips memeEvent177 ; i18n 9 libellés x4 dicts
+  OK  177 serveur + docs : insererTournoi176 extrait (httpError + throw) + POST /api/admin/evenement en db.transaction + audit evenement_cree + push ; POST /api/admin/tournoi intact ; ROADMAP 138 mentionne 177 ; SPEC 177 ; 1045 checks
+  OK  178 API : categories mixtes objet/string -> 200 ids=2 ; U23 -> taille 32 + 4 tables (override par catégorie), Double -> taille 16 + 8 tables (défauts du body) ; {taille:999} -> 400 et rollback (aucun tournoi Event178bad)
+  OK  178 front + i18n : modale événement — select .ev-cat-taille-178 (16/32/64/128) + input .ev-cat-tables-178 (min 1 max 64) par catégorie, submit categories en objets {nom,taille,nb_tables} via closest(label) ; i18n 1 libellé x4 dicts
+  OK  178 serveur + docs : normalisation categories (Map dédoublonnée par nom, taille/nb_tables surchargés par catégorie dans insererTournoi176), audit/push en noms de catégories ; ROADMAP 138 mentionne 178 ; SPEC 178 ; 1045 checks
+  OK  179 API géocodage public : GET /api/plateforme/geocode q vide -> 400 ; q=Toulouse (stub) -> 200 {ok, lat≈43.6047, lon≈1.4442, label contient Toulouse} ; q inconnu -> 404 ; après 10 recherches en 10 min (même IP) -> 429
+  OK  179 front + i18n : index.html — plus de t(Reprendre) ; renderClubs179 filtre favSlug172 + hint « Aucun club favori… » ; panneau renommé t(Rechercher un club) placé après main.append(boite20a) (185 : tournois remontés en haut) et « Les tournois… » ; input ville-179 + /api/plateforme/geocode + bouton Rechercher + filtre-club-179 + épingle data-fav172/toggleFavori172(f.cl.slug) dans les résultats geo + renderClubs179() au toggle ; i18n 6 libellés x4 dicts
+  OK  179 serveur + docs : GET /api/plateforme/geocode public (geocodeRate179 10/10min/IP -> 429, provider off -> 503, réutilise geocoder165 + providerGeocode165, aucune clé servie) ; ROADMAP ligne 179 ; SPEC 179 ; 1045 checks
+  OK  180 API : /api/plateforme clubs exposent id (number) ; POST /api/compte/favoris avec cet id (compte connecté, IP fictive) -> 200 et favoris contient le club ; body sans club_id -> 404 « Club inconnu ou inactif » (comportement attendu, inchangé)
+  OK  180 front + serveur + docs : /api/plateforme -> return { id: c.id, slug, nom, adresse, … } ; index.html étoile des résultats geo -> toggleFavori172(f.cl.slug, f.cl.id) ; ROADMAP ligne 180 ; SPEC 180 ; 1045 checks
+  OK  181 API : GET /api/compte/moi/matchs/historique anonyme -> 401 ; connecté après 2 matchs joués -> 200 total=2 parPage=10 ; parPage=1 -> pages=2, page 1 = match le plus récent (id max), page 2 = le précédent, page 9 -> vide ; chaque match : resultat gagne/perdu, score « x - y », adversaire.pseudo, tournoi_nom, club_slug
+  OK  183 matching par pseudo sur toute la plateforme : joueur anonyme « Pseudo183 » dans le club secondaire club183 (NON rattaché au compte, créé après depuis le club par défaut) -> /historique total=1 et le match T183 y figure avec club_slug=club183 (compte_id OU LOWER(pseudo))
+  OK  182 regression collision de routes : GET /api/compte/moi/matchs (mes-matchs.html, forme vueMatch avec joueur1/joueur2/score1/etat, SANS pages) est intacte et distincte de /api/compte/moi/matchs/historique (hub 181, paginée) — 200, >= 2 matchs, bons champs
+  OK  181 front + i18n : panel-matchs-181 rendu après le hero et AVANT clubs-17v (en haut du hub), chargerMatchs181(1) au chargement, lignes (badge Gagné/Perdu, score, vs adversaire, tournoi, club, date) + pagination (Matchs plus récents/plus anciens désactivés aux bornes, Page {p} / {n}), hint « Connecte-toi… » si anonyme, « Aucun match terminé… » si vide, appel /api/compte/moi/matchs?page= ; i18n 6 nouveaux libellés x4 dicts (Mes matchs/Gagné/Perdu préexistants)
+  OK  184 front vm : chargerMatchs181 lit await api(...) directement (corps, PAS .data) — 2 lignes rendues (href club+ tournoi) + pagination 3 éléments (avant 184: TypeError reading data -> panneau vide)
+  OK  181 serveur + docs : GET /api/compte/moi/matchs/historique dans comptes.js (401 sans compte, parPage défaut 10 max 50, filtre joueur.compte_id, etat termine/forfait, ORDER BY m.id DESC LIMIT/OFFSET, champs adversaire/score/resultat/club_slug, matching pseudo LOWER, sw.js bump v193) ; ROADMAP 181 ; SPEC 181 ; 1045 checks
+  OK  185 API : GET /api/compte/moi/matchs/historique renvoie stats {joues, gagnes, perdus, winrate} sur TOUS les matchs du compte (pas que la page) ; anonyme -> 401 sans stats ; Moi181 (2 matchs gagnés, section 181) -> joues=2 gagnes=2 perdus=0 winrate=100 ; parPage=1 -> pages=2 mais stats.joues=2 quand même
+  OK  185 front + i18n + vm : ordre hub main.append(pT20a) < panel-matchs-181 < main.append(boite20a) < panel-geo-165 ; plus de pJ20a ni de la baseline hero ; h2 = t(Mes clubs favoris) et la boîte 17v garde t(Choisis ton club) ; vm du vrai bloc pM181 : 4 chips stats depuis d181.stats (🏆 3 Gagnés, ❌ 2 Perdus, 🎱 5 Matchs, 📊 60 % victoires) ; i18n Mes clubs favoris x4 dicts
+  OK  185 serveur + docs : /historique calcule stats sur tous les matchs (SELECT m.joueur1_id, m.joueur2_id, m.gagnant_id + base181, winrate = round(100*gagnes/joues), early return stats à 0, res.json avec stats) ; sw.js caches tpc-app-v243 / tpc-api-v243 ; ROADMAP ligne 185 ; SPEC 185 ; 1045 checks
+  OK  186 front statique : plus de renderFavoris172()/renderClubs179() entre la déclaration déplacée de renderCalendrier172 et le panneau 181 ; trio renderCalendrier172()+renderFavoris172()+renderClubs179() en FIN d initHub20a ; ordre main.append pT20a < pM181 < boite20a < pGeo165 ; chaque render appelé (niveau 2) APRÈS sa déclaration const
+  OK  186 front vm : initHub20a exécuté EN ENTIER sans exception (avant 186 : ReferenceError TDZ sur renderClubs179 -> initHub20a mourait, seul pT20a était appendé) ; main reçoit 4 panneaux dans l ordre : pT20a (sans id) puis panel-matchs-181 puis clubs-17v puis panel-geo-165
+  OK  186 docs : ROADMAP ligne 186 (fix régression 185) ; SPEC 186 ; 1045 checks
+  OK  187 API : POST /api/admin/tournoi avec categorie/evenement = "null" (chaînes littérales) -> 200 et stocké "" : /api/plateforme et /api/etat.actifs renvoient "" ; PUT /api/admin/tournoi avec "undefined" -> "" ; POST /api/admin/evenement avec catégorie "null" -> filtrée après normalisation (ids = 1, "U23" seule)
+  OK  187 serveur : normTxt187(v, max) déclarée (return (s === "null" || s === "undefined") ? "" : s) et utilisée dans insererTournoi176 + POST tournoi (ev176/cat176 x2) + PUT (evEdit176/catEdit176) + POST evenement (evNom + nom catégorie) + import tournoi (t.categorie/t.evenement avant INSERT) ; db.js : UPDATE de nettoyage "null"/"undefined" -> "" au boot juste après les ALTER categorie/evenement
+  OK  187 docs : ROADMAP ligne 187 (fix « nullnull » hub) ; SPEC 187 ; 1045 checks
+  OK  188 front vm : txt187 (vrai helper extrait de common.js et injecté) + initHub20a exécuté avec un tournoi categorie/evenement = "null" (chaînes littérales, ex cache SW périmé) -> le texte rendu du hub ne contient AUCUN "null" et contient bien le nom du tournoi et son club (avant 188 : badge "null" + label "null" à côté du nom)
+  OK  188 statique : txt187 appelé dans index.html (hub lig20a x4, liste 128, panneau événement, chips, prompt, Mes matchs, grouperEvenements177, memeEvent177), common.js (sélecteur 19a x2), admin.html ; import-club : normTxt187 sur tournoi.categorie/evenement avant INSERT ; sw.js caches tpc-app-v243 / tpc-api-v243
+  OK  188 docs : ROADMAP ligne 188 ; SPEC 188 ; 1045 checks
+  OK  189 serveur statique : providerGeocode165 défaut = gouv ; geocoder165 branche gouv -> api-adresse.data.gouv.fr/search/ ; parseGouv189 (GeoJSON [lon,lat] + label/postcode) ; dispatch provider === "gouv" ? parseGouv189 : parseNominatim165 ; nominatim avec countrycodes=fr ; branches stub/off/google intactes
+  OK  189 vm : parseGouv189 (vrai code extrait de server.js) sur échantillon GeoJSON -> {lat: 43.6047, lon: 1.4442, label contenant 31000} ; features vide -> null ; parseNominatim165 toujours fonctionnel
+  OK  189 docs : ROADMAP ligne 189 ; SPEC 189 ; GUIDE_DEPLOY mentionne gouv par défaut ; 1045 checks
+  OK  190 API : POST /api/dispo validations (fin<=début -> 400, fin>48h -> 400, format invalide -> 400, anonyme sans pseudo -> 400) ; POST valide (compte Dispo190) -> 201 ; GET /api/dispos liste l annonce ouverte (pseudo, créneau, statut) ; accept anonyme -> 200 prise par Adv190 ; 2e accept -> 409 ; accept id inconnu -> 404 ; DELETE par non-auteur -> 403, par auteur -> 200 et l annonce disparaît de la liste
+  OK  190 front + i18n : panneauDispos190 appelé dans init() ET dans le callback SSE ; panel-dispos-190 + liste-dispos-190 + formulaire dispo-debut-190/dispo-fin-190/dispo-msg-190 + Publier -> POST /api/dispo ; liste via GET /api/dispos avec data-accept-190 -> POST /api/dispo/:id/accept ; badge Prise par {p} ; fmtUtc190 ; 8 nouveaux libellés x4 dicts
+  OK  190 serveur + db + push + docs : table disponibilite (CREATE IF NOT EXISTS + index + purge boot expire_at) ; routes GET /api/dispos (purge lazy + filtre expire_at > now), POST /api/dispo (rate-limit, pseudo, normDate190, fin>début, <=48h, expire_at=fin, audit dispo_cree), POST accept (404/410/409, UPDATE atomique, audit, push notifierDispoPrise), DELETE auteur (403) + /api/admin/dispo/:id (requireAdmin + requireConfirmPin) ; push.js exporte notifierDispoPrise (5 langues, MUTE_CLUB_173) ; sw.js v188 ; ROADMAP 190 ; SPEC 190 ; 1045 checks
+  OK  191 API : GET /api/plateforme/dispos liste les annonces non expirées de TOUS les clubs actifs avec club_slug/club_nom (une au club par défaut, une à club183) ; tri par début ; POST accept depuis le hub avec X-Club explicite -> 200 (prise par Hub191, visible dans la liste plateforme avec statut prise)
+  OK  191 front + i18n : hub index.html — panneau panel-dispos-191 appendé après main.append(pGeo165), chargerDispos191 + GET /api/plateforme/dispos, bouton Rafraîchir, data-accept-191/data-club-191, accept avec headers X-Club ; joueurs.html — panel-dispos-191-joueurs + filtre-dispos-191 (pré-rempli avec q) + liste-dispos-191-joueurs + GET /api/plateforme/dispos + data-accept-191j ; i18n 4 nouveaux libellés x4 dicts
+  OK  191 serveur + docs : GET /api/plateforme/dispos (purge lazy, JOIN club actif=1, expire_at > datetime(now), ORDER BY debut LIMIT 50, club_slug/club_nom) ; sw.js v189 ; ROADMAP 191 ; SPEC 191 ; 1045 checks
+  OK  192 API : club183 positionné à Toulouse + partage_position (PUT prefs 200) ; 2 dispos créées (club183 + club défaut sans position) ; SANS params -> les 2 visibles et AUCUN club_id/distance_km exposé ; ?lat/lon Toulouse rayon=50 -> uniquement les dispos de club183, avec distance_km <= 50, triées par distance ; depuis Paris rayon=50 -> aucune ; rayon=1 depuis le point exact -> toujours là (distance ~0) ; lat=999 invalide -> ignoré (mode liste complète)
+  OK  192 front + i18n : zone dispos-geo-192 appendée dans afficherGeo165 + chargerDisposGeo192 appelé à chaque rendu géo ; appel /api/plateforme/dispos?lat=..&lon=..&rayon=.. avec pos165 et selRayon165 ; lignes avec badge km (Math.round(x.distance_km)), lien club, créneau fmtUtc190, data-accept-192/data-club-192 -> accepterDispo191 ; 2 nouveaux libellés x4 dicts
+  OK  192 serveur + docs : distanceKmServeur192 (haversine) ; route avec avecPos192/rayon192 clamp Math.min(200, Math.max(1, ...|| 50)) ; filtre th.partager_position + th.lat/lon ; distance_km arrondi ; tri _d puis debut ; club_id strippé de la réponse ; sw.js v190 ; ROADMAP 192 ; SPEC 192 ; 1045 checks
+  OK  193 API : POST dispo [t+1h,t+3h] compte Dual193 -> 201 ; même compte sur AUTRE club (club183) créneau chevauchant [t+2h,t+4h] -> 409 avec dispo en conflit (club_nom) ; créneau disjoint [t+4h,t+5h] -> 201 ; anon même pseudo (casse différente) sur autre club -> 409 ; pseudo différent -> 201 ; GET /api/dispos avec le compte -> mine=true sur SON annonce et AUCUN compte_id exposé, mine falsy sur celle d un autre ; GET anonyme -> aucun mine ; DELETE mauvais pseudo -> 403, bon pseudo -> 200, compte propriétaire -> 200
+  OK  193 front + i18n : bouton 🗑 data-del-193 sur ses annonces dans les 3 listes du hub (club 190, plateforme 191, géo 192) + data-del-193j sur la page joueurs ; estMoiDispo193/mesIdsDispo193 dans common.js (mine serveur OU id en localStorage ebpc_mes_dispos) ; publish mémorise ebpc_mes_dispos + ebpc_dispo_pseudo ; supprimerDispo193 (+rafraichirDispos193 des 3 chargeurs) et supprimerDispo193j ; 3 libellés x4 dicts
+  OK  193 serveur + docs : requête chevauchement193 (d.debut < fin AND d.fin > debut, compte_id OU LOWER(pseudo), tout club, non expirées) -> 409 {error, dispo} ; GET /api/dispos et /api/plateforme/dispos ajoutent mine (compte) et stripent compte_id ; sw.js v191 ; ROADMAP 193 ; SPEC 193 ; 1045 checks
+  OK  194 API : POST /api/fil/encourager valide -> 201, texte « Allez Seb194 ! 👏 » ({pseudo} remplacé par le nom, emoji whitelist) ; cible non inscrite -> 400 ; emoji non autorisé -> 400 ; texte vide -> 400 ; texte libre « GG » sans {pseudo} -> « GG Michel194 ! » ; fil_msgs dans /api/etat (actif) ET /api/tournois/:id, 20 max, récents d abord
+  OK  194/195 front + i18n : panneauFil = réponses INLINE sous chaque ligne (195 : plus de carte compositeur) — détection auto des joueurs cités (regex mot entier, max 2), boutons data-enc-194 « 👏 pseudo » -> envoyerEncouragement194 (POST /api/fil/encourager?tournoi_id=), bouton ⋯ data-choix-194 -> basculerChoix194 (input + select emoji + chips 7 mots + aperçu + data-enc-envoyer-194) ; lignesFil met fil_msgs en tête (U194.concat) ; 10 libellés x4 dicts
+  OK  194 serveur + db + push + docs : table fil_msg + index + purge des orphelins au boot (196) ; vueTournoiComplet.fil_msgs (20 DESC) ; route POST /api/fil/encourager (filRate194 10/10min/IP, tournoi actif, cible inscrite sinon 400, texte 60 + {pseudo} -> nom, EMOJIS_FIL_194 whitelist, audit fil_encourage, push notifierEncourage194, majEtBroadcast) ; push.js exporte notifierEncourage194 (5 langues) ; check 116 à 11 envois ; sw.js v193 ; ROADMAP 194 ; SPEC 194 ; 1045 checks
+  OK  196 API + archive : POST /api/fil/encourager sans reply_to -> 201 msg.reply_to null ; avec reply_to m<id> -> stocké et renvoyé ; réponse à une réponse f<id> -> OK ; reply_to invalide (espace/!) ou > 40 car -> 400 ; fil_msgs de /api/etat ET /api/tournois/:id portent reply_to ; suppression du tournoi actif -> 200 puis /api/tournois/:id -> 404 (le fil part avec, DELETE cascade en 196-C) ; APRÈS /api/admin/terminer un tournoi garde son fil servi avec reply_to (archive, plus de purge 7j)
+  OK  196 front + vm lignesFil : chaque ligne a une cle unique (champion / m3 en cours / m4 terminé / f11..f13) ; fil_msgs portent reply_to + auteur (f11 -> m3, f12 -> f11, f13 racine) ; panneauFil rend les réponses en thread sous leur parent (rendre196 récursif, fil-rep-196, data-cle-196, data-rep-196, préfixe ↩ auteur) et les boutons passent la cle de la ligne (envoyerEncouragement194(..., l.cle), basculerChoix194(..., l.cle), reply_to dans le POST, emo.value + cleLigne) ; lignesFil garde U194.concat(L, res)
+  OK  196 serveur + db + docs : fil_msg.reply_to (CREATE + ALTER guard PRAGMA au boot) ; purge orphelins au boot et PLUS de DELETE sur created_at (fin de la purge 7j) ; route POST /api/fil/encourager : replyTo196 regex 1-40 sinon 400, INSERT avec reply_to, SELECT avec created_at + reply_to ; vueTournoiComplet.fil_msgs avec reply_to ; supprimerTournoiComplet : DELETE FROM fil_msg WHERE tournoi_id (cascade, reset démo 84 comprise) ; sw tpc-app-v243/tpc-api-v243 ; ROADMAP 196 ; SPEC 196 ; 1045 checks
+  OK  197 API : POST anonyme -> msg sans compte ; POST avec cookie compte -> msg avec compte ; /api/etat AVEC cookie -> mine=true sur SON message et mine=false sur celui de l autre, AUCUN compte_id exposé ; anonyme -> mine falsy ; DELETE id inconnu -> 404 ; mauvais pseudo -> 403 ; bon token (anonyme, 259) -> 200 ; message-compte supprimé en anonyme -> 403 ; avec le cookie compte -> 200 ; les 2 messages disparaissent de fil_msgs ; DELETE admin sans PIN -> 401, avec PIN -> 200 et le message disparaît
+  OK  197 front + i18n (198: id: f.id sur les lignes + estMoiMsg197 au pseudo mémorisé) : bouton 🗑 data-del-197 sur ses propres lignes f* (estMoiMsg197 = mine OU ebpc_mes_msgs + ebpc_msg_pseudo), supprimerMsg197 (confirm + DELETE /api/fil/msg/:id + render), publication mémorisée dans envoyerEncouragement194 (ebpc_mes_msgs/ebpc_msg_pseudo) ; U194 live:false -> police normale des encouragements (plus de fil-live) ; ajouterFil197 aux 2 sites : fil actif seulement si en_cours, sinon fil-panneau + chargerFilDernier (fil du dernier terminé conservé) ; 2 libellés x4 dicts
+  OK  197 serveur + docs : DELETE /api/fil/msg/:id (404, auteur compte OU pseudo, 403, DELETE, audit fil_supprime, majEtBroadcast) + DELETE /api/admin/fil/msg/:id (requireAdmin + requireConfirmPin, fil_supprime_admin) ; vueTournoiComplet(t, compteMoi197) : SELECT avec compte_id puis map -> mine SANS compte_id ; 2 sites d appel passent req.compte.id ; sw tpc-app-v243/tpc-api-v243 ; ROADMAP 197 ; SPEC 197 ; 1045 checks
+  OK  199 API : ref_token JAMAIS exposé (ni /api/etat ni /api/tournois/:id) ; GET referee sans PIN -> 401, avec PIN -> 200 url ?ref= ; GET /api/match/:id/arbitre?ref=mauvais -> 403, bon ref -> 200 ; lancer sans PIN -> 401, ref invalide -> 403, bon ref -> 200 (en_cours) ; suspendre via ref -> 200 (pret) ; forfait via ref -> 200 (termine/forfait) ; ref d un AUTRE match -> 403 ; regénérer -> 200 token différent ; ancien ref -> 403, nouveau ref -> 200 (GET events)
+  OK  199 front + i18n : match.html REF199 = params.get(ref) + refOk199 vérifié dans init via /api/match/:id/arbitre?ref= ; render ajoute panneauArbitre199 (panel-arbitre-199) si REF199 ; appels admin avec ?ref= (lancer/table/suspendre/forfait/correction/rouvrir) ; admin-tournoi.html modale 24a : Lien arbitre du match (GET referee + copie) + Régénérer (POST regenerer + confirmer) ; 14 libellés x4 dicts
+  OK  199 serveur + db + docs : ALTER match.ref_token (PRAGMA guard boot) ; tokenRef199 (randomBytes 18 base64url) + refTokenMatch199 lazy ; requireAdminOuRef199 (403 ref invalide, 404, requireAdmin sinon) sur 8 routes match (lancer/joueurs/table/correction/rouvrir/suspendre/forfait/events) ; GET /api/match/:id/arbitre ; GET referee + POST regenerer (audit ref_match_regenere) ; bracket.creerMatch insère ref_token ; vueMatch sans ref_token ; sw v197 ; ROADMAP 6 fait (199) + row 199 ; SPEC 199 ; 1045 checks
+  OK  200 API : PUT /api/compte/profil sans session -> 401 ; cuescore non-URL -> 400, ftp: -> 400, club 61 car -> tronqué à 60 (200) ; valide -> 200 + echo ; /api/compte/moi.profil rempli ; self-enroll puis GET /api/joueur/:id/profil -> profil public complet ; cross-club -> 404 ; joueur anonyme -> null ; id inconnu -> 404 ; champs vidés -> 200 puis profil public null ; re-rempli puis suppression du compte (admin) -> 200 puis profil public null (RGPD, parti avec le compte)
+  OK  200 front + i18n + RGPD : compte-vues.js panneau panel-profil-200 (inputs profil-club-200/profil-pays-200/profil-cuescore-200 + bouton profil-save-200 -> PUT /api/compte/profil, profil pré-rempli depuis /api/compte/moi) ; joueur.html panel-profil-public-200 (GET /api/joueur/:id/profil, chip club en lien /?club=slug si match /api/clubs, lien CueScore target=_blank noopener) ; confidentialite.html bullet fiche publique ; 7 libellés x4 dicts
+  OK  200 serveur + db + docs : ALTER compte.profil_json (PRAGMA guard) ; parseProfil200 + PUT /api/compte/profil (401 sans session, 400 cuescore non-URL/non-http, UPDATE profil_json, pas d audit, res profil) ; /api/compte/moi.profil ; GET /api/joueur/:id/profil (joueurDuClub 404, compte_id null -> null, champs non vides uniquement) ; sw v198 ; ROADMAP 96 fait (200) + row 200 ; SPEC 200 ; 1045 checks
+  OK  201 API ELO : 4 comptes à 1200, tournoi complet joué -> somme ELO conservée (4800, zero-sum), au moins un compte a changé ; /api/elo public base 1200 k 32, top matchs >= 2 ; /api/joueur/:id/stats expose elo ; correction finale même gagnant -> 200 et ELO strictement inchangés (idempotent) ; rouvrir finale -> 200, somme conservée, seuls les 2 comptes de la finale ont bougé (±16) = revert exact
+  OK  201 front + i18n : classement.html panneau panel-elo-201 (GET /api/elo, table #/joueur/ELO/matchs/club, top 20) ; joueur.html chip ELO sur la fiche si elo != null ; compte-vues.js ligne Ton ELO dans panel-profil-200 ; 4 libellés x4 dicts
+  OK  201 serveur + db + docs : ALTER compte.elo (défaut 1200) + match.elo_json ; syncElo200 (K=32, revert elo_json puis apply si termine/forfait + gagnant et 2 comptes, zero-sum, elo_json stocké) hooké x4 (terminerMatch/corrigerScore/rouvrirMatch/declarerForfait) + exporté ; session SELECT c.elo + comptePublic.elo ; GET /api/elo (top 50, base/k) ; stats joueur -> elo ; sw v199 ; ROADMAP 9 fait (201) + row 201 ; SPEC 201 ; 1045 checks
+  OK  202 API rating restreint + amical : POST tournoi rating_min=1300 -> anon /api/joueur 409 (compte requis) + compte ELO 1200 -> /api/tournoi/inscrire 409 ; rating_min=1200 -> 201 ; flags rating_officiel / rating_min exposés dans /api/etat ; tournoi rating_officiel=0 -> match joué et terminé, ELO des 2 comptes inchangé (1200)
+  OK  202 API seeding ELO : duel entre 2 comptes -> ELO différenciés (±16, 1216/1184) ; tirage avec tetes_de_serie sur 4 payés sans slots manuels -> N = min(8, max(2, 4/2)) = 2 graines, le meilleur ELO a tete_de_serie 1, le plus faible NULL
+  OK  202 front + i18n + serveur + db + docs : ALTER tournoi.rating_officiel (défaut 1) + rating_min (défaut 0) ; verifRatingMin202 exportée + skip rating_officiel=0 dans syncElo200 (après le revert) ; POST tournoi x2 + PUT (champs verrouillés en_cours) + actifs /api/etat + seeding_elo202 au tirage + check anon /api/joueur ; inscrire compte 409 ; admin-tournoi.html cases rating-off/rating-min x2 formulaires + edit-rating-off/edit-rating-min + PUT majInfos ; index.html badges liste 128 x2 ; 4 libellés x4 dicts ; sw v200 ; ROADMAP 101 fait (202) + row 202 ; SPEC 202 ; 1045 checks
+  OK  203 API RSVP : POST /api/tournoi/rsvp rsvp=oui -> 400 ; compte inscrit -> 200 rsvp=participe expose dans /api/etat ; anonyme via pseudo -> 200 rsvp=absent ; pseudo inconnu -> 404 ; compte non inscrit -> 404 ; admin /api/admin/joueur/:id/rsvp -> 200 (etat a jour) ; tournoi lance -> 409
+  OK  203 API rappel veille : POST /api/admin/tournoi/rappel-veille -> 200, tournoi a +2h traite (traites contient son id), cibles >= 1 (inscrits compte et rsvp != absent ; exclusion absent/anonyme verifiee en statique sur la requete SQL), flag rappel_veille_envoye = 1 dans /api/etat ; 2e appel -> plus dans traites, cibles 0 (flag one-shot) ; tournoi a +48h jamais traite
+  OK  203 front + i18n + serveur + push + db + docs : ALTER joueur.rsvp + tournoi.rappel_veille_envoye ; routes POST /api/tournoi/rsvp + /api/admin/joueur/:id/rsvp + /api/admin/tournoi/rappel-veille + async verifierRappelsVeille203 + scan 5 min + rsvp dans le SELECT joueurs ; notifierRsvpVeille203 exportee (5 langues, tag rappel-veille-) ; index.html fonction rsvp203 + boutons participe/absent + etat RSVP sur la carte ; admin-tournoi.html bilan des reponses + select rsvp203 fiche joueur + marque ❌ sur les chips ; 8 libelles x4 dicts ; sw v201 ; ROADMAP 102 fait (203) + row 203 ; SPEC 203 ; 1045 checks
+  OK  204 API validation : POST tournoi validation_requise=true -> flag 1 dans /api/etat ; compte inscrire -> 201 statut demande ; anon -> statut demande ; admin direct -> en_attente ; POST valider -> 200 statut en_attente (etat a jour), 2e valider -> 409 ; PUT validation_requise=false -> 200
+  OK  204 API liste d attente : taille 16 remplie (16 admin) -> 17e admin 409 ; anon 17e/18e -> 200 statut liste_attente (plus de 409 Tableau complet) ; DELETE une place -> promotion auto du 1er de la file (Att204a -> en_attente, Att204b reste liste_attente)
+  OK  204 front + i18n + serveur + push + db + docs : ALTER tournoi.validation_requise + rebuild joueur_mig_204 (CHECK avec demande/liste_attente) ; count places hors demande/liste_attente x2 ; anon INSERT avec statut ; route valider + promotion apres DELETE admin + self-desinscrire ; inscrire statut demande/liste_attente ; promouvoirListeAttente204 exportee (matchs) + notifierStatutInscription204 exportee (push, 5 langues, tag statut-insc-) ; admin-tournoi.html case valreq x2 + edit-valreq + bodies + bilan demandes/file + chips + fiche Valider/Refuser ; index.html statut demande/file + compteur places ; 7 libelles x4 ; sw v202 ; ROADMAP 8 et 131 fait (204) (x3 avec la row 204 elle-meme) + row 204 ; SPEC 204 ; 1045 checks
+  OK  205 API signalements : POST /api/signalement match_id -> 201 x3 puis 429 (anti-flood 3/10min/IP) ; joueur_id -> 201 ; motif vide -> 400 ; match inconnu -> 404 ; sans cible -> 400 ; GET admin sans PIN -> 401, avec PIN -> 200 (liste avec cible match/joueur) ; traiter resolu+commentaire -> 200, statut bidon -> 400, id inconnu -> 404 ; reliste : statut resolu + commentaire + traite_at renseignés
+  OK  205 front + i18n : common.js signalerCible205 (prompt motif + pseudo mémo ebpc_msg_pseudo, POST /api/signalement match_id/joueur_id, alert envoyé) ; match.html bouton 🚩 signalerCible205('match', m.id) ; joueur.html bouton 🚩 signalerCible205('joueur', id) ; admin-tournoi.html panel-signalements-205 + chargerSignalements205 + traiterSignalement205 (Résoudre/Rejeter + commentaire -> POST traiter) ; 14 libellés x4 dicts
+  OK  205 serveur + push + db + docs : CREATE TABLE signalement (CHECK ouvert/resolu/rejete) + idx_signalement_club_205 + purge orphelins + DELETE cascade dans supprimerTournoiComplet ; sigRate205 + POST /api/signalement (429, motif 200, 400, matchDuClub/joueurDuClub 404, audit signalement_cree, envoyerAdminsClub 5 langues) ; GET /api/admin/signalements + POST /api/admin/signalement/:id/traiter (statut, commentaire 300, traite_at/traite_par, audit signalement_traite, notifierSignalementTraite205) ; push.js notifierSignalementTraite205 exportée (5 langues, tag signalement-traite-) ; sw v203 ; ROADMAP 135 fait (205) + row 205 ; SPEC 205 ; 1045 checks
+  OK  206 API chat : POST /api/chat compte -> 201, anon+pseudo -> 201 ; vide -> 400, >280 -> 400, sans pseudo -> 400 ; 11e message rapide meme IP -> 429 ; etat.chat_msgs avec mine (cookie) et SANS compte_id ; DELETE autre pseudo -> 403, auteur avec token (259) -> 200, inconnu -> 404 ; ban admin -> 200 puis chat banni -> 403 ; GET /api/admin/chat -> bans actifs ; unban -> 200 puis chat -> 201 ; DELETE admin du message d un compte -> 200 et il a disparu de etat
+  OK  206 front + i18n : index.html panel-chat-206 + ajouterChat206 aux 2 sites du fil + envoyerChat206/supprimerChat206/supprimerChatAdmin206/bannirChat206 + brouillon __chatBrouillon206 + boutons 🗑 auteur et 🗑/🔇 admin ; admin-tournoi.html panel-chat-206-admin + chargerChatAdmin206 (liste messages + bans + Lever le bannissement + ban avec durée/raison) ; 12 libellés x4 dicts
+  OK  206 serveur + db + docs : CREATE TABLE chat_msg + chat_ban + index + purge orphelins (chat_msg) et expirés (chat_ban) + DELETE cascade tournoi ; chat_msgs dans vueTournoiComplet (mine, sans compte_id) ; chatRate206 + POST /api/chat (429/400/409/403 ban, audit chat_msg) ; DELETE /api/chat/msg/:id (403/404, chat_supprime) + DELETE admin (chat_supprime_admin) ; GET /api/admin/chat ; POST ban (upsert, audit chat_ban) + DELETE ban (chat_unban) ; sw v204 ; ROADMAP 35 fait (206) + row 206 ; SPEC 206 ; 1045 checks
+  OK  207-A statique : renderTournoi + openGestion24a extraits d admin-tournoi.html ; AUCUN appel bare t( (regex lookbehind) dans tout le corps de renderTournoi (openGestion24a comprise) ; 7 globalThis.t( dans openGestion24a dont Lien arbitre du match + Régénérer le lien arbitre
+  OK  207-B vm : le vrai openGestion24a rejoué dans un bac à sable avec t masqué par l objet tournoi (comme dans renderTournoi) ouvre la modale sans exception (overlay appendé au body) puis le clic sur « Lien arbitre du match » ne plante pas (adminApi stub, globalThis.t i18n dispo) — aurait levé « t is not a function » avant le fix
+  OK  207-C sw + i18n + docs : sw.js tpc-app-v243 / tpc-api-v243 ; 5 libellés lien arbitre x4 dicts (clé courte Régénérer le lien arbitre ajoutée) ; ROADMAP row 207 + ✅ fait (207) ; SPEC **207** ; 1045 checks
+  OK  208-A statique : openGestion24a extrait ; zone score en colonne (display:flex;flex-direction:column) ; exactement 2 lignes joueur avec pseudo tronqué (flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap x2) ; l ancienne ligne unique (flex-wrap + séparateur margin:0 6px) disparue ; refs btnM1/btnM2/lblS1/lblS2 conservées pour ajuster 108
+  OK  208-B vm : openGestion24a rejoué (t masqué) ouvre la modale ; la zone score contient exactement 2 lignes (1 par joueur, pseudo en premier enfant : Alice / Bob) ; clic sur + du joueur 1 -> POST /api/admin/match/10/correction avec score1=2 score2=0 et lblS1 rafraîchi à 2, sans exception
+  OK  208-C sw + docs : sw.js tpc-app-v243 / tpc-api-v243 ; ROADMAP row 208 + ✅ fait (208) ; SPEC **208** ; 1045 checks
+  OK  209-A statique : common.js 5 gardes opts.adminEdit !== false (matchCard handler + 2 titles + compteMoi110 + renderBracket handler + node title) ; adminEdit:false posé sur index.html x1, tournoi.html x1, suivi.html x2, compte-vues.js x1 ; admin-tournoi.html et tableau.html INCHANGES (matchCard(m, { t }) / matchCard(m, { sans adminEdit, aucune modale desactivee)
+  OK  209-B vm : matchCard rejoué avec estAdmin110()=true et openMatchEditor dispo — card { adminEdit:false } : clic -> location.href = /match.html?id=10, AUCUNE modale (admin joueur navigue comme tout le monde) ; card par defaut {} : clic -> modale ouverte, pas de navigation ; aucune exception
+  OK  209-C sw + docs : sw.js tpc-app-v243 / tpc-api-v243 ; ROADMAP row 209 + ✅ fait (209) ; SPEC **209** ; 1045 checks
+  OK  210-A statique : dispos.html existe avec nav('dispos'), panneauDispos190 + panel-dispos-190 + dispo-debut-190/dispo-fin-190/dispo-msg-190, panel-dispos-191 + liste-dispos-191 + chargerDispos191 + accepterDispo191 (X-Club) + supprimerDispo193 + rafraichirDispos193, panel-geo-dispos-210 + btnLoc165 + selRayon165 + dispos-geo-192 + chargerDisposGeo192 ; index.html ne contient PLUS aucun de ces panneaux/fonctions ; compte.html a le lien href /dispos.html ; sw.js SHELL_175 contient /dispos.html ; joueurs.html garde son panneau 191-joueurs
+  OK  210-B vm : la page /dispos.html rejouée en bac à sable rend les 3 panneaux (panel-dispos-190 avec 1 annonce club, panel-dispos-191 avec 2 annonces plateforme, panel-geo-dispos-210) ; clic sur « Accepter de jouer » (data-accept-191=7) -> POST /api/dispo/7/accept avec header X-Club dmo ; l annonce à moi (id 8, ebpc_mes_dispos) a son bouton 🗑 data-del-193 ; aucune exception
+  OK  210-C sw + i18n + docs : sw.js tpc-app-v243 / tpc-api-v243 + /dispos.html dans SHELL_175 ; libellé « Publie ta dispo... » x4 dicts ; ROADMAP row 210 + ✅ fait (210) ; SPEC **210** ; 1045 checks
+  OK  211-A statique : api() (common.js) a ...opts avant headers: avec merge (Content-Type + X-Lang + clubHeaders() + opts.headers) et l ancien ordre a disparu ; adminApi() (admin-common.js) = { ...opts, headers: { ...adminHeaders(), ...(opts.headers||{}) } } ; adminCall() (common.js) idem avec X-Admin-Pin ; apiHorsLigne garde opts2 avec X-HL-Id fusionné
+  OK  211-B API : POST /api/match/:id/bande sur tournoi du club NON défaut c211 -> 200 avec X-Club c211 ; 404 « Match introuvable » avec X-Club ebpc (autre club) ou SANS X-Club (isolation club intacte — c est ce 404 que voyait le front avant le fix, apiHorsLigne perdait X-Club via ...opts après headers:)
+  OK  211-C vm + docs : api() rejouée avec opts.headers (X-HL-Id, comme apiHorsLigne) conserve X-Club dmo + Content-Type + X-Lang ; un X-Club explicite dans opts.headers reste prioritaire (override) ; sw v209 ; ROADMAP row 211 + ✅ fait (211) ; SPEC **211** ; 1045 checks
+  OK  212-A statique : joueurs.html — 2 liens href /dispos.html dans le panneau panel-dispos-191-joueurs (en-tête à côté de Rafraîchir + état vide « Aucun joueur disponible ») avec le libellé « Je suis dispo aussi » ; libellé x4 dicts ; compte.html garde son lien /dispos.html ; dispos.html garde le formulaire de publication (dispo-debut-190)
+  OK  212-B vm : joueurs.html rejouée en bac à sable — le panneau panel-dispos-191-joueurs contient le lien <a href="/dispos.html"> « Je suis dispo aussi » ; l annonce fixture (Zed212) est rendue avec son bouton data-accept-191j=9
+  OK  212-C sw + docs : sw.js tpc-app-v243 / tpc-api-v243 ; ROADMAP row 212 + ✅ fait (212) ; SPEC **212** ; 1045 checks
+  OK  213-A doc contenu : README = marque The Pool Corner + plus de « Un seul tournoi actif » + multi-tournois/multi-club + features 190-212 (dispos.html, chat, RSVP, file attente, signalements, ELO, arbitre 199, admin-joueur 209) + pages /joueurs.html /dispos.html /classement.html + env GEOCODE_PROVIDER + archi tables à jour ; GUIDE_UTILISATEUR sections dispo/chat/RSVP/file/signaler/ELO + note 209 ; GUIDE_ADMIN champs 202/204 + RSVP/file + modale « une ligne par joueur » + liens arbitre 199 + panneaux 205/206 ; GUIDE_DEPLOY sans « batterie 316 » + routine recharge 2x + snapshot go prod ; SPEC sans « push directs sur main » ni « Un seul tournoi actif » ; aide.html avec /dispos.html + Chat + Signaler
+  OK  213-B compteurs + versions + rows : plus aucun ancien compteur 868 accolé à « checks » dans batterie/ROADMAP/SPEC/rapport ; « 1045 checks » présent dans chacun ; sw.js tpc-app-v243 / tpc-api-v243 et batterie idem ; ROADMAP row 213 + ✅ fait (213) ; SPEC **213**
+  OK  213-C cohérence README <-> SW : toutes les pages .html du SHELL_175 du service worker sont citées (entre backticks) dans la table des pages du README ; README sans « 203 checks » ; GUIDE_ADMIN sans « 203 checks »
+  OK  214-A statique : 3 liens club des lignes dispo avec target=_blank + rel=noopener + title « Voir le club (nouvel onglet) » + « ↗ » (dispos.html x2 : liste 191 + géo 192 ; joueurs.html x1) ; index.html : input rech-club-214 + zone res-rech-club-214 + filtre clubsGeo165 des 2 lettres (q214.length < 2) max 8 (slice(0, 8)) + « Aucun club trouvé » + étoile data-fav172 ; admin-apparence.html : pref-adresse reste un input libre (pas de datalist/select) ; i18n 2 libellés x4
+  OK  214-B vm : joueurs.html rejouée — la ligne dispo rendue a son lien club avec href /?club=dmo ET target=_blank + rel=noopener (nouvel onglet, on reste sur la page) ; bouton Accepter présent
+  OK  214-C sw + docs : sw.js tpc-app-v243 / tpc-api-v243 ; ROADMAP row 214 + ✅ fait (214) ; SPEC **214** ; 1045 checks
+  OK  215-A statique : PAGES_HUB20a contient /dispos.html + ligne « pathname === /dispos.html » return true (toujours plateforme) ; le lien 🙋 de joueurs.html et 🎯 de compte.html pointent toujours sur /dispos.html (pas de ?club= codé en dur)
+  OK  215-B vm : pageSansClub20a rejouée sur matrice — /dispos.html = true (plateforme) SANS ?club= même avec ebpc_club=dmo mémorisé, et AUSSI avec ?club=dmo (miroir de joueurs.html) ; /match.html avec club mémorisé = false (comportement club inchangé) ; hub / sans club = true, /?club=dmo = false
+  OK  215-C sw + docs : sw.js tpc-app-v243 / tpc-api-v243 ; ROADMAP row 215 + ✅ fait (215) ; SPEC **215** ; 1045 checks
+  OK  216-A statique : db.js (table defi + idx_defi_club_216 + purge orphelins + tournoi_mig_216 + CHECK statut avec amical) ; matchs.js (guards amical dans verifierFinTournoi et syncElo200) ; server.js (tournoiAmical216/createurJoueur216/vueAmical216/defiParId217 + 5 routes + defiRate216 + amical dans etatGlobal + vueMatch.amical + 6x statut <> amical dans stats/h2h) ; push.js (notifierDefiRecu216 + notifierDefiStatut216 + export tail) ; front (chip ⚔️ matchCard, monMatch fallback amical, En direct amical, bouton data-defier-216 + modaleDefi216 + envoyerDefi216, panneauDefis216 compte-vues) ; i18n 16 libellés x4
+  OK  216-B API : cycle défi complet — POST /api/defi 200 (en_attente, manches 5) / doublon 409 / anonyme 401 ; GET /api/defis (cible voit le reçu) ; accepter 403 par le créateur, 200 par la cible -> match amical en_cours manches 5 amical=true ; /api/etat.amical exposé, actif/historique/actifs non pollués ; bande 200 ; 5 manches -> match termine, tournoi amical reste « amical » (jamais terminé) ; stats joueur joues=0, ELO 1200, stats-joueurs 200 sans le match ; annuler216 200 (match supprimé + défi annulé), supprimable même joué (217) ; DELETE défi en attente 200 / déjà traité 409 ; refuser 200
+  OK  216-C vm : joueurs.html?q=bo rejouée — le résultat Bob216 (club dmo) a le bouton data-defier-216=42 ; clic -> modale avec select defi-manches-216 (3/5/7) ; « Défier » avec 5 -> POST /api/defi, sans X-Club (plateforme 217), body { joueur_id: 42, manches: 5 } ; aucune exception
+  OK  216-D sw + push + docs : sw v214 ; nbSend116 = 16 (2 nouveaux notificateurs defi) ; export tail notifierDefiStatut216 }; ; ROADMAP row 216 + ✅ fait (216) ; SPEC **216** ; 1045 checks
+  OK  217-A statique : db.js (defi club_id nullable + defi_mig_217 + UPDATE tournoi SET club_id = NULL WHERE statut = amical) ; server.js (tournoiAmical216() club_id IS NULL + VALUES NULL, createurJoueur216(compte), vueAmical216() plateforme, defiParId217, etat amical: vueAmical216(), matchDuClub OR t.statut = amical, POST /api/defi lookup joueur sans club + INSERT club_id NULL + 409 sur cibleP217, GET /api/defis sans club_id, push defi en null, annuler216 sans garde score) ; push.js (2 notificateurs defi en WHERE s.compte_id = ? seul) ; front (compte.html carte ⚔️ href /mes-matchs.html, joueurs.html POST /api/defi sans headers X-Club) ; i18n 2 libellés x4
+  OK  217-B API : défi cross-club plateforme — POST /api/defi SANS X-Club (contexte club défaut) vers joueur du club c217 -> 200 ; recus vu par la cible avec X-Club c217 ; accepter -> match amical=true ; etat.amical identique depuis le club défaut ET c217 (plateforme, jamais actif) ; bande/manches depuis c217 -> 200 (matchDuClub élargi) ; 3 manches -> terminé ; annuler216 sur le match JOUÉ -> 200, match supprimé, défi annulé ; annuler216 sur match de tournoi normal -> 403
+  OK  217-C vm : compte.html rejouée (compte connecté) — entrée ⚔️ Défis (panneauDefis216, opts.entree en 218) rendue dans main avec le défi reçu #5 et son bouton accepter ; aucune exception
+  OK  217-D sw + docs : sw v215 ; nbSend116 = 16 (inchangé) ; ROADMAP row 217 + ✅ fait (217) ; SPEC **217** ; 1045 checks
+  OK  218-A statique : compte.html inclut compte-vues.js + panneauDefis216(main, { entree: true }) ; compte-vues.js panneauDefis216(main, opts = {}) + garde !opts.entree + état vide (t(Aucun défi...) + lien /joueurs.html) ; comptes.js /api/compte/moi/matchs WHERE (t.club_id = ? OR t.statut = amical) ; index.html enCours gate pageSansClub20a() ? amical : [] ; i18n 2 libellés x4
+  OK  218-B vm : compte.html rejouée avec AUCUN défi — l entrée ⚔️ Défis (panel-defis-216) est quand même rendue (opts.entree) avec l état vide « Aucun défi pour l’instant. » et le lien /joueurs.html ; aucune exception
+  OK  218-C API : défi plateforme -> match amical ; GET /api/compte/moi/matchs avec le cookie du joueur : le match amical (tournoi club_id NULL) y figure AUSSI avec X-Club=c217 (autre club) et sans X-Club — mes matchs = plateforme pour les amicaux
+  OK  218-D sw + docs : sw v216 ; nbSend116 = 16 (inchangé) ; ROADMAP row 218 + ✅ fait (218) ; SPEC **218** ; 1045 checks
+  OK  219-A statique : pageSansClub20a a la ligne en dur pour /compte.html, /parametres.html, /amis.html, /mes-matchs.html (return true même avec ?club=) ; vueMesMatchs n appelle plus panneauDefis216 (plus dans Mes matchs) ; compte.html garde panneauDefis216(main, { entree: true }) ; SHELL_175 contient /compte-vues.js
+  OK  219-B vm : pageSansClub20a rejouée sur matrice étendue — /compte.html, /mes-matchs.html, /parametres.html, /amis.html = true (plateforme) MÊME avec ?club=dmo et club mémo ; /match.html et /?club=dmo restent false (pages club inchangées) ; /dispos.html reste true
+  OK  219-C vm : mes-matchs.html rejouée (vueMesMatchs) avec un défi en fixture (/api/defis) — AUCUN panel-defis-216 rendu dans Mes matchs (l entrée ⚔️ Défis a quitté cette page, elle est sur compte.html) ; panneau « Mes matchs » présent ; aucune exception
+  OK  219-D sw + docs : sw v217 ; nbSend116 = 16 (inchangé) ; ROADMAP row 219 + ✅ fait (219) ; SPEC **219** ; 1045 checks
+  OK  220-A statique (ajusté 224) : nav() a UNE entrée ⚔️ Défis vers /defis.html, UNIQUEMENT dans le burger Compte (plus dans le menu principal ☰) ; compte.html a le scrollIntoView sur #panel-defis-216 ; i18n « Défis » x4
+  OK  220-B vm : compte.html rejouée avec location.hash=#panel-defis-216 — le panneau ⚔️ Défis (panel-defis-216) est rendu dans main ET scrollIntoView appelé dessus (entrée menu cliquable qui amène directement au panneau) ; aucune exception
+  OK  220-C vm : pageSansClub20a — /compte.html?club=dmo (lien menu ⚔️ Défis cliqué depuis une page club, ?club= injecté par l intercepteur) reste true (plateforme 219) ; /?club=dmo reste false (page club)
+  OK  220-D sw + docs : sw v218 ; nbSend116 = 16 (inchangé) ; ROADMAP row 220 + ✅ fait (220) ; SPEC **220** ; 1045 checks
+  OK  221-A statique : defis.html existe (nav(defis), panneauDefis216 entree, recherche panel-rech-defi-221 + data-defier-221, modaleDefi216 + data-envoyer-defi-221, panneauHistoDefis221 panel-defis-histo-221) ; dans PAGES_HUB20a + return true en dur + SHELL_175 + README (`/defis.html`) ; nav 1x href /defis.html (burger Compte, plateforme seule 224) ; server.js GET /api/defis LEFT JOIN match (match_etat, m_score1, m_score2) x2 ; compte-vues « ▶ Lancer le match » ; i18n 5 libellés x4
+  OK  221-B vm : defis.html rejouée (connecté) — panneau Défis rendu (reçu #7 avec bouton accepter, accepté #8 avec lien /match.html?id=55 « Lancer le match », refusé #9 dans l historique panel-defis-histo-221) ; recherche "bo" -> bouton data-defier-221=42 -> modale (select defi-manches-216) -> « Défier » à 5 -> POST /api/defi body {joueur_id:42, manches:5} sans X-Club ; aucune exception
+  OK  221-C API : après acceptation + bande + 3 manches, GET /api/defis renvoie le défi avec match_etat=termine et le score (m_score1=3, m_score2=0, match_id renseigné) des deux côtés (envoyés côté créateur, reçus côté cible) — alimente l historique de /defis.html
+  OK  221-D sw + docs : sw v219 + /defis.html dans SHELL_175 ; nbSend116 = 16 (inchangé) ; ROADMAP row 221 + ✅ fait (221) ; SPEC **221** ; 1045 checks
+  OK  222-A statique : db.js CREATEs élargis (tournoi.distance_speciale, distance_round.manches, defi.manches en 4/6/8) + elargirCheck222 x3 (tournoi, distance_round, defi) ; server.js [3,4,5,6,7,8] x3 et [2,3,4,5,6,7,8] x1 ; admin-tournoi.html [2,3,4,5,6,7,8] x4 ; joueurs.html + defis.html [3,4,5,6,7,8] ; compte-vues.js filtre accepte+termine des recus/envoyes + match_etat !== termine sur le « Lancer » (x2)
+  OK  222-B API : tournoi avec distance_speciale=8 -> 200 et persisté ; PUT /api/admin/distances wb1=8 -> 200 (CHECK distance_round élargi), wb1=9 -> 400 ; POST /api/defi manches=6 -> 200, accepter -> match amical manches=6
+  OK  222-C vm : panneauDefis216 rejoué — défi #7 en attente (bouton accepter) ; défi accepté EN COURS #8 -> lien « ▶ Lancer le match » /match.html?id=55 ; défis acceptés TERMINÉS #9/#10 -> retirés de la liste et AUCUN lien lancer (plus dans l historique 221) ; aucune exception
+  OK  222-D sw + docs : sw v220 ; ROADMAP row 222 + ✅ fait (222) ; SPEC **222** ; 1045 checks
+  OK  223-A statique : GET /api/defis a m_gagnant_id + victoire222 (CASE ... IN (SELECT id FROM joueur WHERE compte_id = ?)) x2 avec .all(req.compte.id, ...) ; defis.html : table-wrap + table.audit + th Adversaire/Distance/Résultat/Statut/Date + Victoire/Défaite + m_score1-m_score2 + fmtDateHeureSql(created_at) (plus de slice raw) ; i18n Statut/Date x4
+  OK  223-B API : match amical terminé 3-0 (A gagne) — GET /api/defis : côté créateur (envoyés) victoire222 = 1, m_gagnant_id renseigné ; côté cible (reçus) victoire222 = 0 ; match_etat = termine des 2 côtés
+  OK  223-C vm : panneauHistoDefis221 rejoué — historique rendu en <table class=audit> dans panel-defis-histo-221 ; ligne « Envoyé à Old223 » avec « ✅ Victoire 7-2 » (victoire222=1) ; date au format local JJ/MM/AAAA à HHhMM (fmtDateHeureSql), plus de brut UTC « 2026-01-15 11:30 » ; aucune exception
+  OK  223-D sw + docs : sw v221 ; ROADMAP row 223 + ✅ fait (223) ; SPEC **223** ; 1045 checks
+  OK  224-A statique : nav() a exactement 1 entree href /defis.html (burger Compte), gardée par if (sansClub92) -> masquée sur les pages club ; plus d entree dans le menu principal (pas de active === defis) ; compte.html garde son entree panneauDefis216
+  OK  224-B vm : pageSansClub20a — /defis.html?club=dmo (mémo dmo) = true : la page défis reste plateforme même avec ?club= ; /?club=dmo = false (accueil club inchangé)
+  OK  224-C statique : le bouton ⚔️ Défier n existe que sur les pages plateforme (joueurs.html data-defier-216 + defis.html data-defier-221), et index.html « En direct » n inclut les matchs amicaux que si pageSansClub20a() (218)
+  OK  224-D sw + docs : sw v222 ; ROADMAP row 224 + ✅ fait (224) ; SPEC **224** ; 1045 checks
+  OK  225-A statique : aide.html branche sur pageSansClub20a() (const sansClub225 + if (sansClub225)) avec panel-aide-plateforme-225 (Aide plateforme, hub, ⚔️ Défis & matchs amicaux /defis.html) AVANT le else, panel-aide-club-225 (Aide du club + lien /admin-aide.html) apres, et panel-aide-commun-225 (compte/notifs/signaler) ; la section Défis n existe que dans la branche plateforme
+  OK  225-B vm : aide.html rejouée dans les 2 contextes — hub (sans ?club=) : panel-aide-plateforme-225 (Aide plateforme + ⚔️ Défis & matchs amicaux + /dispos.html), AUCUN panel club, pas de « TV pour la salle » ; ?club=dmo : panel-aide-club-225 (Aide du club + TV + /admin-aide.html), AUCUNE section Défis ; panneau commun (Mot de passe oublié, Signaler) dans les 2 ; aucune exception
+  OK  225-C i18n : les 6 nouvelles clés de aide.html sont présentes x4 (EN/ES/IT/DE)
+  OK  225-D sw + docs : sw v223 ; ROADMAP row 225 + ✅ fait (225) ; SPEC **225** ; GUIDE_UTILISATEUR section « ⚔️ Défier un joueur » ; 1045 checks
+  OK  226-A statique + API : common.js a ACCENT_PLATEFORME_226 #d97b3f + branche hub dans accentDepuisCache (appliquerAccentClub(ACCENT_PLATEFORME_226)) et rafraichirThemeClub (appliquerThemePlateforme226 avec /manifest-plateforme.webmanifest, /icon-plateforme-192.png, /favicon-plateforme.svg, theme-color) ; nav : img logo-plateforme-226 (logo-plateforme[-clair].svg, classe large-226 sur sansClub92) + bouton Compte maj (connecte226 + pseudo, sinon t(Connexion)) ; server.js : manifestePlateforme226 (name The Pool Corner, start_url /?hub=1, icon-plateforme) + routes plateforme (query sans club, /manifest-plateforme.webmanifest, slug plateforme splash x2) + middleware 115 hub -> plateforme ; assets présents ; sw SHELL_175 + css (.large-226, .connecte226::before)
+  OK  226-B vm : nav() rejouée — hub connecté : bouton Compte = « Aurélien226 » + classe connecte226 + title « Compte connecté », wordmark img.logo-plateforme-226 src /logo-plateforme.svg ; hub anonyme : « Connexion » sans pastille ; club ?club=dmo : img /favicon.svg (pas de wordmark) ; accentDesdeCache : hub -> --pink #d97b3f, club -> aucun accent appliqué ; aucune exception
+  OK  226-C i18n : la clé « Compte connecté » est présente x4 (EN/ES/IT/DE)
+  OK  226-D sw + docs : sw v224 + 5 assets plateforme dans SHELL_175 ; ROADMAP row 226 + ✅ fait (226) ; SPEC **226** ; 1045 checks
+  OK  227-A statique : nav() — garde « sansClub92 && titre22a && /The Pool Corner/ » qui vide le h1 sur le hub quand il porte la marque ; le wordmark 226 (logo-plateforme-226) reste en place ; rien côté club
+  OK  227-B vm : nav() rejouée — hub accueil (h1 « 🎱 The Pool Corner ») : h1 vidé, wordmark logo-plateforme.svg présent ; hub page « ❓ Aide » : h1 conservé + wordmark ; club ?club=dmo (h1 « 🎱 Démo ») : h1 inchangé, img /favicon.svg sans wordmark
+  OK  227-C sw + docs : sw v225 ; ROADMAP row 227 + ✅ fait (227) ; SPEC **227** ; 1045 checks
+  OK  228-A statique : index.html hub (lig20a) garde txt187 sur categorie ET evenement ; common.js : txt187 rejette null/undefined/"null"/"undefined" et el() ignore les enfants null/false ; server.js /api/plateforme coalesce categorie/evenement/lieu (jamais de null en JSON)
+  OK  228-B vm : el()/txt187 reels rejoues — card hub avec categorie/evenement = null (JSON) puis = "null"/"undefined" (chaines) : aucun « null » dans le texte rendu, nom et club presents ; valeurs propres conservees
+  OK  228-C API live : GET /api/plateforme 200 — chaque tournoi a categorie/evenement/lieu de type string (jamais null, coalesce 228 serveur)
+  OK  228-D sw + docs : sw v232 ; ROADMAP row 228 + ✅ fait (228) ; SPEC **228** ; 1045 checks
+  OK  229-A statique : sw.js — branche navigate network-first (req.mode === navigate : fetch d abord, repli cache puis shell /index.html), assets cache-first conservé, activate purge les vieux caches, skipWaiting + clients.claim, caches v227
+  OK  229-B vm : sw.js rejoué — install precache v227 + activate purge le vieux cache v226 ; navigate EN LIGNE = réponse réseau fraîche (jamais le shell périmé du cache) ; navigate HORS LIGNE = repli cache ; asset = cache-first ; /api hors ligne sans cache = 503 {offline:true}
+  OK  229-C sw + docs : sw v232 ; ROADMAP row 229 + ✅ fait (229) ; SPEC **229** ; 1045 checks
+  OK  230-A statique : test/smoke-hub.js existe (extraction du vrai renderCalendrier172 + fixture categorie/evenement/lieu null + test /null|undefined/i + SMOKE HUB: PASS) et step CI « Smoke hub » (PORT=4106 + node test/smoke-hub.js) + smoke-hub-out.txt publié sur ci-rapport
+  OK  230-B live : node test/smoke-hub.js contre le serveur courant de la batterie (BASE) — rendu réel du hub sur données live + fixture null : PASS, aucun « null » rendu
+  OK  230-C docs : ROADMAP row 230 + ✅ fait (230) ; SPEC **230** ; 1045 checks
+  OK  231-A statique : index.html — bloc diag après « if (CLUB_EXPLICITE_20A) init(); else initHub20a(); » : get('diag'), sonde SW + /api/plateforme + common.js txt187 + test /null/i sur le DOM, panneau pre#diag-231 en tête de main ; sw v232
+  OK  231-B sw + docs : sw v232 ; ROADMAP row 231 + ✅ fait (231) ; SPEC **231** ; 1045 checks
+  OK  232-A statique : common.js a appliquerPatchDom232 (flag __patch232, append/appendChild/prepend filtrent c != null && c !== false) appelé au top level ; index.html a le patch inline en tête + le wrapper var el ; sw v232
+  OK  232-B vm : DOM fidèle (append(null) -> "null") — contrôle avant patch = "nullnull" ; après appliquerPatchDom232 + wrapper el + VRAI renderCalendrier172 (fixture categorie/evenement/lieu null) : aucun « null », nom et club présents
+  OK  232-C sw + docs : sw v232 ; ROADMAP row 232 + ✅ fait (232) ; SPEC **232** ; 1045 checks
+  OK  233-A statique : common.js — motionOK99/confettis99/vibrer99/bip99 + vuAppelTable99 + hook appel-à-la-table dans connecterSSE (table + pret/en_cours + compte_id) ; match.html — confettis victoire + overlay appel table ; tv.html — confettis slide champion ; style.css — qrpulse233 + @media prefers-reduced-motion ; compte-vues.js — toggle pref-son-233 (ebpc_son_notif, off défaut) ; i18n 4 clés x4 ; sw v232
+  OK  233-B vm : helpers 99 rejoués — confettis99 crée un canvas plein écran si motion OK, retourne null si prefers-reduced-motion ; vibrer99 appelle navigator.vibrate([200,100,200,100,300]) ; bip99 ne crée AUCUN AudioContext si pref off, en crée un si ebpc_son_notif=1
+  OK  233-C sw + docs : sw v232 ; ROADMAP row 99 ✅ fait (233 slice 1 + 241 slice 2) ; SPEC **233** ; 1045 checks
+  OK  234-A statique : server.js a GET /api/club/stats (resume/parJour/parTable/topJoueur/tournois/joueurs) et GET /api/match/:id/stats (match_event, parJoueur points/runouts/serie_max, tps_moyen_s) ; stats.html panneau panel-stats-club-234 ; match.html panel-stats-match-234 sur termine/forfait ; i18n 9 clés x4 (36) ; sw v232
+  OK  234-B API live : /api/club/stats 200 (matchs>=1, tables_utilisees>=1, tournois>=1) ; /api/match/:id/stats 200 — parJoueur x2, J1 points=2 série_max>=2, J2 runouts=1 (reprise), nb_events>0 ; /api/match/999999/stats -> 404
+  OK  234-C sw + docs : sw v232 ; ROADMAP row 156 ✅ fait (234) ; SPEC **234** ; 1045 checks
+  OK  235-A statique : style.css 3 @font-face + 3 règles html[data-font] ; common.js appliquerPoliceClub235 + hub bigshoulders + hook rafraichirThemeClub ; server.js whitelist POLICES_DISPLAY_235 + themeDuClub.font + PUT prefs {font} + /api/club-theme font + /api/etat font ; admin-apparence select pref-police + populate + save + aperçu ; 3 woff2 présents (wOF2) et en SHELL_175 ; i18n x4 ; sw v232
+  OK  235-B API live : PUT prefs {font:"orbitron"} -> 200 prefs.font=orbitron et /api/club-theme font=orbitron et /api/etat.club.font=orbitron ; PUT {font:"police-pirate"} (hors whitelist) -> repli bigshoulders ; /api/club-theme font=bigshoulders
+  OK  235-C sw + docs : sw v232 ; ROADMAP row 159 ✅ fait (235, 159a) ; SPEC **235** ; 1045 checks
+  OK  236-A statique : UN SEUL openMatchEditor (async, signature (m, onChange, opts)) dans common.js ; admin-common.js n'en définit plus (comment 236) ; admin-data.html appelle toujours openMatchEditor(m, charger, { joueurs, tables }) ; adminCall envoie X-Club (clubHeaders, comme api/adminApi 211)
+  OK  236-B statique front : renderBracket (vue bracket du tableau) — le clic du noeud passe par await estAdmin110() (PIN OU compte admin) avant openMatchEditor, sinon navigation /match.html (avant 236: hasAdminPin() seul -> un compte admin sans PIN était redirigé vers /match.html sans éditeur) ; éditeur : Inverser le vainqueur + gagnant_id + motif obligatoire (termine) + aval236/confirmerAval236 ; match.html : bouton Éditer le match (admin) si estAdmin110
+  OK  236-C statique serveur : route /correction destructure gagnant_id + 400 motif obligatoire sur termine/forfait + M.corrigerScore(..., auteurAdmin(req), ... gagnant_id ...) ; matchs.js : 7e param gagnantIdOverride, 400 si hors match, override appliqué (score atteint OU termine/forfait), re-propagation termine||forfait
+  OK  236-D i18n : 7 nouvelles clés x4 langues
+  OK  236-E API : match joué jusqu'à terminé (gagnant a1) — correction SANS motif -> 400 "Motif obligatoire", sans PIN -> 401, match inconnu -> 404
+  OK  236-F API : correction 0-3 (avec motif) sur match terminé -> 200, gagnant inversé a1->a2, match aval (suivant WB) recalculé avec a2
+  OK  236-G API : gagnant_id explicite (a1) -> 200, gagnant=a1 même si le score 1-3 dit a2, aval recalculé avec a1 ; gagnant_id hors match (999999) -> 400
+  OK  236-H API : un match forfait est corrigeable (gagnant_id override -> gagnant inversé, etat forfait conservé, re-propagation) ; events du match = correction avec avant/après ; audit contient correction_score avec le motif
+  OK  236-I vm : openMatchEditor canonique rejoué sur un match terminé -> overlay avec boutons Corriger le score + 🔄 Inverser le vainqueur + Rouvrir ; Enregistrer SANS motif -> aucun appel, message "Motif obligatoire" ; Inverser -> confirm listant l'aval (WB2 #1) puis POST /correction {gagnant_id: 2, motif} ; aucune exception
+  OK  236-J vm (régression du bug) : matchCard — estAdmin110()=true (compte admin, hasAdminPin()=false) -> clic ouvre l'éditeur, PAS de navigation ; estAdmin110()=false -> navigation /match.html?id=10 sans modale ; aucune exception
+  OK  236-K sw + docs : sw v233 (tpc-app-v243 / tpc-api-v243) ; ROADMAP row 98 ✅ fait (236) + row 236 présente ; SPEC **236** ; 1045 checks dans SPEC + ROADMAP
+  OK  237-A statique : db.js table club_externe (lat/lon, ffb, salle_commerciale, disciplines_json, actif) + index + seedAnnuaire237 au boot (table vide uniquement) + reloadAnnuaire237 exporté ; data/annuaire.json embarqué (757 vivants, 66 morts marqués, tous géocodés) + scripts/annuaire-import.js ; server.js GET /api/annuaire (actif=1 uniquement, filtres q/discipline/ffb/commercial, distanceKmServeur192 + tri) + annuaire_total dans /api/plateforme + POST /api/super/annuaire/refresh (requireSuperZone) ; annuaire.html (nav annuaire, ficheAnnuaire237, filtres, géoloc client-side) + PAGES_HUB20a + SHELL_175 + lien hub index.html + README `/annuaire.html` ; i18n 12 clés x4
+  OK  237-B API : GET /api/annuaire -> total >= 750 salles VIVANTES, toutes géocodées (lat/lon), la salle morte "CMV Billard" (Montélimar, « plus en activité ») ABSENTE ; "Le 109 Billard Club" Grenoble présent avec lat/lon, ffb=1, salle_commerciale=1, disciplines {americain:8, blackball:1}
+  OK  237-C API filtres : q=grenoble -> 3 salles incl. 109 Billard ; discipline=americain -> toutes ont americain>0 ; ffb=1&commercial=1 -> flags ok ; lat/lon Grenoble + rayon 30 -> distance_km renseignée, triée croissant, max <= 30 km
+  OK  237-D vm : ficheAnnuaire237 rejouée -> nom + badges 🏛️ Club FFB / 🏢 Salle commerciale + distance « 12 km » + disciplines « ×8 » + adresse + tel + lien maps ; aucun « null » rendu
+  OK  237-E API plateforme + refresh : /api/plateforme expose annuaire_total >= 750 ; POST /api/super/annuaire/refresh (PIN global) -> 200 {lignes: 823} et l'annuaire reste servi après refresh
+  OK  237-F sw + docs : sw v234 (tpc-app-v243/tpc-api-v243) + /annuaire.html en precache ; ROADMAP row 237 + ✅ fait (237) ; SPEC **237** ; README `/annuaire.html` ; 1045 checks
+  OK  238-A statique : serveur — GET /api/super/annuaire + POST /api/super/annuaire (requireSuperZone, géocode auto geocoder165/providerGeocode165 si lat/lon absents, dédoublonnage 409, audit annuaire_ajout, source=manuel) + DELETE /api/super/annuaire/:id (requireSuperZone + requireConfirmGlobal, audit annuaire_suppression) ; db.js — insererAnnuaire237 + reloadAnnuaire237 préserve source=manuel ; API publique /api/annuaire ne sert PAS la source ; front — index.html fusion (afficherGeo165 + autocomplétion rech-214 appellent /api/annuaire, ligneSalle238) + lien hub sans texte source ; annuaire.html sans ligne source ; super-clubs.html panelAnnuaire238 (liste/filtre/ajout/suppression/refresh) ; i18n 10 nouvelles clés x4 + clé source x0
+  OK  238-B API CRUD : GET /api/super/annuaire sans PIN -> 403, avec PIN global -> 200 vivants >= 757 ; POST sans nom -> 400 ; POST « Salle Test 238 » Toulouse -> 200 géocodée (stub 43.6047), ffb/commercial, visible dans /api/annuaire SANS champ source ; doublon -> 409 ; DELETE sans confirm_pin -> 401, avec -> 200 et la salle disparaît de /api/annuaire
+  OK  238-C refresh préserve le manuel : POST « Salle Manuelle 238 » -> 200 ; POST /api/super/annuaire/refresh -> 200 {lignes: 823} ; la salle manuelle est TOUJOURS là après refresh (source=manuel préservé) ; DELETE avec confirm_pin -> 200
+  OK  238-D vm : ligneSalle238 (ligne salle externe dans la recherche du hub) -> badge 🗺️ + distance « 12 km » + nom + badge 🏛️ Club FFB + adresse/ville + lien href maps ; aucun « null »
+  OK  238-E sw + docs : sw v235 (tpc-app-v243/tpc-api-v243) ; ROADMAP row 238 + ✅ fait (238) ; SPEC **238** ; 1045 checks
+  OK  239-A statique : PUT /api/super/annuaire/:id (requireSuperZone, 404, 400 nom/adresse/ville requis, re-géocode geocoder165 si adresse changée sans lat/lon, dédoublonnage 409 avec id != self, actif 0/1, audit annuaire_edition avant/après) ; UI super-clubs.html — editId238 + remplirForm238 (bouton ✏️) + soumettre238 (POST ajout / PUT édition) + resetForm238 + cbActif « salle vivante » ; i18n 3 clés x4
+  OK  239-B API édition : POST A + B -> 200 ; PUT A (nom/adresse changés, ffb retiré, commercial ajouté, disciplines 5 blackball + 1 snooker) -> 200, lat re-géocodée (stub 43.6047) car adresse changée ; PUT id inconnu -> 404 ; PUT sans nom -> 400 ; PUT B vers les coordonnées de A -> 409 (doublon, id != self)
+  OK  239-C actif 0/1 : PUT {actif:0} -> 200, la salle DISPARAÎT de /api/annuaire (vivantes uniquement) mais reste dans /api/super/annuaire avec actif=false ; PUT {actif:1} -> elle revient ; audit contient annuaire_edition
+  OK  239-D sw + docs : sw v236 (tpc-app-v243/tpc-api-v243) ; ROADMAP row 239 + ✅ fait (239) ; SPEC **239** ; 1045 checks
+  OK  240-A statique : agent.js — providers (mistral/groq/openrouter/gemini/ollama) + stub + off, callLLM240 (chat/completions + tools, 429/402 -> 503 FR), callStub240 déterministe, TOOLS240 = 10 outils (lecture exécutés, action=true jamais auto-exécutés, dédoublonne propsVus, boucle max 4), runAgent240 + execProposition240 (fait=true, audit agent_action), systemPrompt (jamais inventer de scores, motif obligatoire si terminé) ; db.js agent_msg (club_id, role, props_json, index) ; server.js routes /api/agent/message|messages|exec + agentPeutAgir240 + anti-flood + scoping club_id ; agent.html (nav agent, poll 1,5 s, chips props -> adminCall /api/agent/exec) ; lien /agent.html sur la page admin (243, plus dans le burger) ; SHELL_175 ; README `/agent.html` ; tests.yml LLM_PROVIDER=stub ; i18n 9 clés x4
+  OK  240-B API stub : GET messages sans compte -> 401 ; POST message vide -> 400 ; POST « crée un tournoi « Open 240 » 16 joueurs blackball » (compte Seb) -> 202 puis réponse assistant avec UNE proposition dédoublonnée tool=creer_tournoi args {nom:"Open 240", taille:16, regle:blackball}
+  OK  240-C API exec : sans PIN/session-admin -> 403 ; avec PIN -> 200, tournoi « Open 240 » créé (actif, statut inscription), message assistant « ✅ … », prop passée à fait=true, re-exec -> 409 ; audit contient agent_action + agent_creer_tournoi
+  OK  240-D API correction via agent : match joué à terme (gagnant j1) ; message « corrige le match <id> à 0-3 motif test inverser » -> proposition corriger_match {score1:0, score2:manches, motif:"test", gagnant_id: j2} ; exec PIN -> 200 et le gagnant est inversé (j2), audit agent_corriger_match
+  OK  240-E sw + docs : sw v241 (tpc-app-v243/tpc-api-v243) + /agent.html en precache ; ROADMAP row 240 + ✅ fait (240) ; SPEC **240** ; 1045 checks
+  OK  241-A statique : common.js activerEmpochage99/majScores99/empochage99 (matchPoint, noire 8 blackball) + hook connecterSSE (empochageActif99) ; tv.html + match.html appellent activerEmpochage99() ; sw v241
+  OK  241-B1 vm helpers : motionOK99() true ; empochage99(...) -> canvas + requestAnimationFrame appelé une fois ; no-op (null) si prefers-reduced-motion
+  OK  241-B2 vm majScores99 : init -> 0 événement ; score1 0->1 -> {cote:1,num:1,matchPoint:false} ; 1->3 (manches=3) -> matchPoint:true ; changement de tournoi -> reset (0) puis détection cote 2 regle ultimate matchPoint
+  OK  241-C sw + docs : sw v241 (tpc-app/tpc-api) ; ROADMAP row 99 ✅ fait (233 slice 1 + 241 slice 2) + row 241 + ✅ fait (241) ; SPEC **241** ; 1045 checks dans ROADMAP + SPEC
+  OK  242-A statique : api()/adminCall() (common.js x2) + adminApi() (admin-common.js) normalisent un body objet en JSON.stringify ; agent.html n’envoie plus body: { contenu } et monte monterPanneauAgent240 ; bouton btn-agent-242 + panel-agent-242 + basculerAgent242 dans admin-tournoi.html ; parseArgs240 + pa.ok + « Réponse LLM non JSON » dans agent.js ; handler 400 « JSON invalide » serveur
+  OK  242-B vm parseArgs240 : JSON valide / balises ```json / texte autour -> ok avec les bons args ; « pas de json » -> ok:false args {} ; vide/null -> ok:{} ; objet -> ok
+  OK  242-C live : POST /api/agent/message avec body non-JSON -> 400 { error: « JSON invalide » } (le bug de l’envoi) ; body propre (stub) -> 202 puis proposition creer_tournoi { nom: « T242 », taille: 32, regle: blackball }
+  OK  242-D sw + docs : sw v241 (tpc-app/tpc-api) ; ROADMAP row 242 + ✅ fait (242) ; SPEC **242** ; 1045 checks
+  OK  243-A statique : admin-tournoi.html — bouton btn-agent-242 avec globalThis.t (plus de t() avant le « const t » de render(), sinon TDZ) ; aucun appel t( dans le début de render() avant ce const ; burger common.js sans entrée /agent.html ; admin.html avec bouton href /agent.html + t(’Assistant’) ; basculerAgent242 + monterPanneauAgent240 conservés
+  OK  243-B vm : render() de admin-tournoi.html s’exécute sans erreur avec des stubs (avant 243 : t(’Assistant’) avant le const t local -> ReferenceError TDZ -> page vide derrière « Gérer le tournoi ») — 4 append (bouton agent, signalements, chat admin, panneau agent)
+  OK  243-C sw + docs + admin : sw v241 ; burger sans /agent.html mais SHELL_175 garde /agent.html ; admin.html bouton /agent.html ; ROADMAP row 243 + ✅ fait (243) ; SPEC **243** ; 1045 checks
+  OK  244-A statique : agent.js — 402 et 429 séparés (plus de « 429 || 402 » commun) avec provider+modèle et pointeur docs/GUIDE_LLM.md ; GUIDE_LLM.md existe avec tableau providers (mistral 402 déc 2026, groq, openrouter :free, gemini), « fly secrets set » test + prod, dépannage 401/402/429/404
+  OK  244-B docs : README lien `docs/GUIDE_LLM.md` ; ROADMAP row 244 + ✅ fait (244) ; SPEC **244** ; 1045 checks
+  OK  245-A statique : matchDuClubAgent240 résout id OU code (UPPER(bracket)/tour/position, ORDER BY tournoi actif d’abord, 404 « indique le code affiché (ex. wb1-002) ») ; 5 tools via m0.id (lancerMatch/corrigerScore/declarerForfait/rouvrirMatch/suspendreMatch) ; 5 descriptions match_id « id numérique ou code affiché » ; systemPrompt préfère le CODE ; refM245 dans les labels ; stub matchStub240 + regex code + score après la réf
+  OK  245-B live : message « corrige le match CODE à 0-N motif "t245" inverser » -> prop corriger_match avec args.match_id = le CODE (wb…) ; exec PIN+cookie -> 200 et gagnant inversé (j2) ; régression id numérique -> exec 200
+  OK  245-C live + docs : code bidon wb9-999 -> exec 404 avec le message « Match introuvable dans ce club — indique le code affiché (ex. wb1-002) » ; ROADMAP row 245 + ✅ fait (245) ; SPEC **245** ; 1045 checks
+  OK  246-A statique : route DELETE /api/agent/messages (401 sans compte, 403 agentPeutAgir240, DELETE FROM agent_msg WHERE club_id = ?, audit agent_conversation_effacee, majEtBroadcast) ; common.js bouton btn-vider-agent-246 + confirmer + adminCall DELETE + zone vidée/dernierId=0 ; i18n 3 clés x4 ; sw v241
+  OK  246-B live : DELETE sans compte -> 401 ; avec compte non-admin -> 403 ; avec PIN+compte -> 200 { supprimes: N = nb messages avant } ; GET après -> 0 message ; audit contient agent_conversation_effacee
+  OK  246-C sw + docs : sw v241 ; ROADMAP row 246 + ✅ fait (246) ; SPEC **246** ; 1045 checks
+  OK  247-A statique : test/regression.js avec marqueurs clés (annuaire_total, pas de champ source, distance_km, Club inconnu, __patch232, txt187(tn.categorie), btn-agent-242, globalThis.t, The Pool Corner, SHELL_175) ; tests.yml lance regression.js x2 (local PORT=4107 + URL fly.dev après deploy) ; README section Tests
+  OK  247-B live : node test/regression.js contre le serveur de la batterie (BASE=http://127.0.0.1:4100) -> 0 ÉCHEC et au moins 15 checks
+  OK  247-C docs : ROADMAP row 247 + ✅ fait (247) ; SPEC **247** ; 1045 checks
+  OK  248-A statique : plus de MIN(id) FROM club dans la requête principale ; resumeClub240(clubId) avec fallback MIN(id) seul si null ; callLLM240(messages, tools, ctx) -> callStub240(messages, ctx) ; runAgent240 appelle callLLM240(..., ctx) ; systemPrompt : TOUJOURS lire_etat avant réponse sur l’état
+  OK  248-B live : club c248 + tournoi T248 en cours ; message « etat du tournoi » (stub) -> réponse avec « Tournoi #T248» du club c248 (id=TID), PAS « Aucun tournoi actif » et pas le tournoi du 1er club (avant 248: MIN(id))
+  OK  248-C docs : ROADMAP row 248 + ✅ fait (248) ; SPEC **248** ; 1045 checks
+  OK  249-A statique : corriger_match a inverser: { type: boolean } + validation « gagnant_id invalide (…) — joueurs du match : #j1 et #j2 ; pour inverser, passe inverser: true » + motif nettoyé (regex inverser) ; systemPrompt : inverser: true + motif raison courte ; exec catch réinjecte ⚠ (hors 409) ; stub met args.inverser ; label ðŒ aussi sur inverser
+  OK  249-B live : « corrige le match CODE à 1-N motif "t249" inverser le vainqueur » -> prop { inverser: true, motif: "t249" (nettoyé), gagnant_id: j2 } -> exec PIN -> 200, gagnant bien inversé (j2), audit agent_corriger_match
+  OK  249-C live + docs : exec d’une prop invalide (code wb9-998) -> 404 { Match introuvable … wb1-002 } + message assistant « ⚠ Proposition non exécutée » réinjecté dans la conversation ; ROADMAP row 249 + ✅ fait (249) ; SPEC **249** ; 1045 checks
+  OK  250-A statique : TOOLS240 + lire_matchs_joueur (param pseudo, LEFT JOIN joueur j1/j2, code padStart(3), filtre pseudo insensible à la casse) ; stub: réponse après tool de lecture (role === tool, hors PROPOSITION) + branche cherche -> lire_matchs_joueur ; systemPrompt: lire_matchs_joueur pour chercher par pseudo
+  OK  250-B live : « cherche les matchs du joueur <pseudo> » (stub) -> lire_matchs_joueur -> réponse assistant contenant le pseudo ET un code wbN-xxx (pas « aucun match »)
+  OK  250-C docs : ROADMAP row 250 + ✅ fait (250) ; SPEC **250** ; 1045 checks
+  OK  251-A statique : reset 251 dans setJoueurDansSuivant (sA251, gagnant stale -> prevu) + retirerJoueurDuCible (gStale251, guard en_cours, ended_at NULL) + annulerEnAval (sS/sP lus avant retrait, ancienPerdant) + rafraichirPrets() appelé dans corrigerScore/declarerForfait/rouvrirMatch/setJoueursAdmin
+  OK  251-B live : SebM perd WB1 -> LB1 vs blanc auto-terminé (bye, gagnant = SebM) -> SebM présent dans le match F suivant
+  OK  251-C live : après inversion du vainqueur du WB1, invariant « tout match terminé a un gagnant parmi ses 2 joueurs » respecté, le LB1 est re-bye (gagnant = nouveau perdant) et le match F suivant reçoit ce joueur
+  OK  251-D docs : ROADMAP row 251 + ✅ fait (251) ; SPEC **251** ; 1045 checks
+  OK  252-A statique : lire_etat matchs_liste avec j1p/j2p (LEFT JOIN joueur) et table = M.tableNumero ; lire_joueurs param pseudo + filtre toLowerCase ; stub raw.match /i + call lire_joueurs/lire_etat ; systemPrompt INSENSIBLES À LA CASSE
+  OK  252-B live : « détail des matchs » -> lire_etat renvoie les pseudos (j1/j2) et le NUMÉRO de table ("table":1), pas l’id interne
+  OK  252-C live : « cherche le joueur <pseudo en minuscules> » -> lire_joueurs insensible à la casse, réponse avec le pseudo en casse d’origine (Z25203)
+  OK  252-D docs : ROADMAP row 252 + ✅ fait (252) ; SPEC **252** ; 1045 checks
+  OK  253-A statique : reparerMatchsIncoherents253 dans matchs.js + exporté ; appel au boot dans server.js (try/catch, log [boot 253], rafraichirPrets si n>0) ; tests.yml step repair-unit + ci-rapport
+  OK  253-B live : node test/repair-unit.js -> exit 0, 0 FAIL (corruption -> réparation -> byes conservés -> invariant OK -> idempotent)
+  OK  253-C docs : ROADMAP row 253 + ✅ fait (253) ; SPEC **253** ; 1045 checks
+  OK  254-A statique : regression.js contient les nouveaux marqueurs 254 (injection, 413, nosniff, I18N_ES, manifest-plateforme, agent/exec 401, ?club= bogus)
+  OK  254-B live : node test/regression.js contre le serveur de la batterie (BASE=http://127.0.0.1:4100) -> 0 ÉCHEC et >= 30 checks (19 de 247 + 14 de 254)
+  OK  254-C docs : ROADMAP row 254 + ✅ fait (254) ; SPEC **254** ; 1045 checks
+  OK  255-A statique : structureBracket(128, double, k=3) -> WB=112, LB=96 (4 tours), F=31 (5 tours) ; perdant WB(t,p) -> LB(2t-2,p) slot 2 pour t=2,3 ; dernier tour LB -> F slot 2
+  OK  255-B live : DKO k=3 taille 128 — rounds wb1..3 + lb1..4 + f1..5 au tirage ; simu complète -> terminé + champion
+  OK  255-C live : consolante 3 tours taille 32 — PUT consolante_tours en inscription -> 200 (modifiable), après tirage -> 200 verrouillé (valeur inchangée = 3) ; consolante = lb1..lb4 + f1..f2 ; simu -> 2 tournois terminés avec champion ; invariant gagnant∈match OK pendant toute la simu
+  OK  255-D docs : ROADMAP row 255 + ✅ fait (255) ; SPEC **255** ; 1045 checks
+  OK  256-A statique : 0 route mutante admin/super sans middleware require* (93 routes mutantes scannées) ; ratePublic256 présent ; les 12 routes publiques mutantes sont rate-limitées ; headers nosniff/CSP/DENY ; pinBloque progressif ; comptes.js rateLimit insc/conn/oubli/reinit/email
+  OK  256-B live : 429 atteints sur /api/joueur (60/10min), /api/tournoi/rsvp (30), /api/match/:id/manche (60/match/IP) et /api/compte/reinit (10) avec IP fake dédiées ; une AUTRE IP n’est pas bloquée
+  OK  256-C docs : ROADMAP row 256 + ✅ fait (256) ; SPEC **256** ; 1045 checks
+  OK  257-A docs : GUIDE_ADMIN §14 agent (## 14. 🤖, lien docs/GUIDE_LLM.md, AGENT_RATE_MAX, 1045 checks + node test/repair-unit.js + node test/regression.js dans le bloc tests) ; GUIDE_UTILISATEUR (Consolante, wb1-002, blanc) ; GUIDE_DEPLOY (AGENT_RATE_MAX, RATE_JOUEUR_MAX, reparation_boot_253, ci-rapport) ; README (Consolante automatique)
+  OK  257-B docs : ROADMAP row 257 + ✅ fait (257) ; SPEC **257** ; 1045 checks
+  OK  258-A statique : simu-chaos.js couvre les familles d’actions (compte/joueur/match public+admin/chat/fil/dispo/defi/signalement/agent/club) + invariants (gagnant-hors-match, table-double, rematch) ; fix libererTableSiReattribuee258 dans matchs.js (helper + 4 appels) ; étape CI simu-chaos + chaos-out.txt dans ci-rapport
+  OK  258-B live : simu-chaos (2 tournois, taille<=32, 120 steps, seed 258258) -> exit 0, 0 ÉCHEC, 0 erreur 500
+  OK  258-C docs : ROADMAP row 258 + ✅ fait (258) ; SPEC **258** ; 1045 checks
+  OK  259-A statique : migrations db.js (code_acces + remplissage boot, score_protege, token_hash x2) ; creerMatch génère le code ; accesMatch259 + 4 routes match instrumentées ; vueMatch expose acces ; chat/fil POST renvoient un token hashé ; DELETE vérifie le hash ; reinit 429 audité ; push &k= ; front X-Match-Acces + matchUrl &k= + badge + tpc_msgtok_ + cases ; sw v242
+  OK  259-B live : tournoi score_protege=1 — manche sans code -> 403, mauvais code -> 403, bon code (acces exposé par etat) -> bande 200 + manche 200 ; PUT score_protege=false -> 200 puis manche SANS code -> 200 (legacy) ; tournoi.score_protege relu à 0
+  OK  259-C live : chat/fil POST renvoient un token (201) ; DELETE mauvais token ou pseudo seul (spoof) -> 403 ; bon token -> 200 ; reinit 429 atteint et audité (reinit_429)
+  OK  259-D docs : ROADMAP row 259 + ✅ fait (259) ; SPEC **259** ; 1045 checks
+  OK  260-A statique : table agent_usage ; quotaAgent260/bumpAgentUsage260 + clientsAgent260/broadcastAgent260 + routes /api/agent/sse et /api/agent/usage + 429 quota audité dans POST message ; exec/DELETE broadcastent ; 4 nouveaux outils TOOLS240 + branches stub + prompt + usage callLLM240 + bumpAgentTokens260 ; couperTournoiNet exporté ; front EventSource /api/agent/sse + /api/agent/usage + majQuota260 ; sw v243
+  OK  260-B live : quota LLM mensuel — AGENT_QUOTA_MSGS = msgs+2 -> 2 messages 202 puis 429 « Quota LLM du club atteint » + audit agent_quota_260 ; GET /api/agent/usage expose max/msgs/mois/provider
+  OK  260-C live : GET /api/agent/sse -> 200 text/event-stream + event hello, puis event agent poussé à l’insertion d’un message ; 401 sans compte
+  OK  260-D live : outils agent 260 — « publie une actu » -> prop publier_actu -> exec 200 + actu visible publiquement ; « termine le tournoi » -> prop terminer_tournoi -> exec 200 + statut termine + audit agent_action ; « dispos » -> lecture lire_dispos répondue
+  OK  260-E docs : ROADMAP row 260 + ✅ fait (260) ; SPEC **260** ; 1045 checks
+  OK  infra: app de test ebpc-tournoi-billard-test déployée automatiquement sur la branche staging après CI verte (job deploy-test, fly.test.toml, volume tournoi_data séparé, notice et saut si FLY_TEST_TOKEN absent) + prod déployée automatiquement sur push main (intégration GitHub Fly conservée) + workflow « Déployer prod » conservé en plan B (confirmation PROD, FLY_PROD_TOKEN) + GUIDE_DEPLOY.md + SPEC/ROADMAP à jour
+  OK  roadmap: cap produit plateforme confirme dans l en-tete + nouveaux chantiers documentes : vidéo live (embed externe puis WebRTC/HLS) + chat live modéré (modération admin, anti-flood, distinct du chat par match) + disciplines paramétrables par club (vocabulaire, format de score, règles activables) + super admin plateforme (gestion clubs, KPI globaux) + KPI enrichis santé d usage + ordre conseillé axe plateforme (20 -> 37 -> 19 -> 31 -> 36)
+  OK  garde syntaxe: tous les blocs <script> inline de public/*.html compilent (vm.Script) — une page dont le script ne parse plus est morte
+  OK  164A: DKO 2 joueurs / taille 32 — apres WB1-1, la cascade de byes va jusqu au bout en UN rafraichissement : la finale F est prete avec 2 joueurs et se lance (avant: prevu, 409 incomplet)
+  OK  164B: 2 tournois actifs (B2 id > B1, B1 lance) — rollback de B1 vers sa creation -> 200, B1 repasse inscription sans match en cours, B2 intact, rollback/diff 200 (avant: 409 ou mauvais tournoi restaure)
+
+=== 1045 OK / 0 ÉCHEC en 8.7s — rapport: /home/runner/work/EBPC_Tournoi_Billard/EBPC_Tournoi_Billard/test/rapport.md ===

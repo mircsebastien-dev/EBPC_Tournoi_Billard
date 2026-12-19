@@ -1,0 +1,12 @@
+[PUSH] VAPID générée et persistée en base: BF8sE4nywECSBhAe5v6WKlX9GuMwKDPir5k4NRQMvnjCqBYfuEbIdw2rl43j2rP5-X9Ve9wq3-qIyjK3Mzpolzw (les abonnements existants doivent être réactivés une fois)
+  OK  le perdant du WB1 est propagé dans le LB1
+  OK  préparation : des byes valides existent (terminés avec gagnant dans le match)
+  OK  2 matchs corrompus (gagnant hors match)
+  OK  réparation : 2 matchs incohérents rouverts (retour = 2)
+  OK  LB1 rouvert en prevu, gagnant NULL, scores à 0
+  OK  WB1 joué rouvert aussi
+  OK  byes valides NON touchés par la réparation (hors les 2 corrompus)
+  OK  invariant : aucun match terminé/forfait avec gagnant hors match
+  OK  idempotent : 2e appel -> 0 réparation
+  OK  après rafraichirPrets : invariant toujours OK
+=== 10 OK / 0 ÉCHEC ===

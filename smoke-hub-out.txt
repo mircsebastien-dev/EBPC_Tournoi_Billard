@@ -1,0 +1,7 @@
+--- hub, données live /api/plateforme (0 tournoi(s)) ---
+Aucun tournoi en cours ou à venir. | jeu. 08/12
+✓ live: aucun "null"/"undefined" rendu
+--- hub, fixture categorie/evenement/lieu = null (vieux serveur) ---
+jeu. 08/12 | 🔴 en cours | Tournoi Démo | Démo | 17/32 inscrits | 2026-12-08 20:00 · 
+✓ fixture null: aucun "null"/"undefined" rendu
+SMOKE HUB: PASS
