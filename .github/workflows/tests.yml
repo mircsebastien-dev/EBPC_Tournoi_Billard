@@ -58,6 +58,17 @@ jobs:
           BASE=http://127.0.0.1:4103 ADMIN_PIN=0000 NO_MANUEL=1 SEED=12345 node test/simu-invariants.js 2>&1 | tee simu-out.txt
           exit ${PIPESTATUS[0]}
 
+      - name: Série chaos (toutes actions publiques + admin, invariants à chaque mutation, 258)
+        if: always()
+        run: |
+          pkill -f 'src/server.js' || true
+          rm -f /tmp/c.db /tmp/c.db-wal /tmp/c.db-shm
+          DB_PATH=/tmp/c.db PORT=4108 ADMIN_PIN=0000 GEOCODE_PROVIDER=stub LLM_PROVIDER=stub AGENT_RATE_MAX=1000 AGENT_RATE_WINDOW_MS=60000 node src/server.js > /tmp/server-chaos.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4108/api/health >/dev/null && break; sleep 1; done
+          BASE=http://127.0.0.1:4108 ADMIN_PIN=0000 CHAOS_TOURNOIS=3 CHAOS_MAX_TAILLE=32 CHAOS_STEPS=200 CHAOS_SEED=424242 node test/simu-chaos.js 2>&1 | tee chaos-out.txt
+          exit ${PIPESTATUS[0]}
+
+
       - name: Push unitaires (web-push mocké)
         if: always()
         run: node test/push-unit.js 2>&1 | tee push-unit-out.txt; exit ${PIPESTATUS[0]}
@@ -101,7 +112,7 @@ jobs:
         run: |
           mkdir -p out
           [ -f test/rapport.md ] && cp test/rapport.md out/rapport.md || true
-          for f in batterie-out.txt e2e-out.txt fullrun-out.txt simu-out.txt push-unit-out.txt purge-unit-out.txt repair-unit-out.txt smoke-hub-out.txt regression-out.txt; do [ -f "$f" ] && cp "$f" out/ || true; done
+          for f in batterie-out.txt e2e-out.txt fullrun-out.txt simu-out.txt push-unit-out.txt purge-unit-out.txt repair-unit-out.txt chaos-out.txt smoke-hub-out.txt regression-out.txt; do [ -f "$f" ] && cp "$f" out/ || true; done
           cp /tmp/server-*.log out/ 2>/dev/null || true
           echo "run: ${{ github.run_id }} — commit ${{ github.sha }} — ${{ github.event_name }}" > out/INFO.txt
           cd out

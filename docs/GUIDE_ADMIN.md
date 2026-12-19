@@ -205,7 +205,7 @@ Le panneau « 📊 Rapport d usage du tournoi » en tête de `/admin-journal.htm
 
 ```bash
 # serveur frais sur DB temporaire, puis:
-BASE=http://127.0.0.1:PORT node test/batterie.js   # 1033 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
+BASE=http://127.0.0.1:PORT node test/batterie.js   # 1036 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
 BASE=http://127.0.0.1:PORT [NO_MANUEL=1] [SEED=…] node test/simu-invariants.js   # simus randomisées 32j DKO k=1/2/3 + 32j simple + 16j, interventions admin aléatoires, invariant anti-rematch après chaque mutation
 BASE=http://127.0.0.1:PORT node test/e2e.js         # structure DKO, distances LB, SSE
 BASE=http://127.0.0.1:PORT node test/fullrun.js     # simulations complètes (16/32 joueurs, simple + DKO)
@@ -213,6 +213,7 @@ node test/push-unit.js                              # push « inscriptions ouver
 node test/purge-unit.js                             # purge auto audit_log/audit_snapshot > 90 j au boot
 node test/repair-unit.js                            # réparation auto au boot 253 (matchs incohérents rouverts), sans serveur
 BASE=http://127.0.0.1:PORT node test/regression.js # non-régression read-only (API + pages + SW + parité i18n) ; aussi contre l’app déployée : BASE=https://ebpc-tournoi-billard-test.fly.dev node test/regression.js
+BASE=http://127.0.0.1:PORT [CHAOS_TOURNOIS=8] node test/simu-chaos.js   # grosse série « chaos » 258 : toutes les actions publiques + table de marque, invariants après chaque mutation
 ```
 
 Fly.io : secrets `ADMIN_PIN`, `RESEND_API_KEY`, `MAIL_FROM`, `VAPID_*` (ne JAMAIS définir `BASE_URL`) ; volume `tournoi_data` sur `/data` ; snapshots dans Volumes → Snapshots pour restaurer.

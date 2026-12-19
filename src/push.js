@@ -617,7 +617,7 @@ async function notifierRsvpVeille203(compteId, tournoiNom, tournoiId, dateH, lie
       fr: JSON.stringify({ title: `⏰ Demain : ${tournoiNom}`, body: `Le tournoi « ${tournoiNom} » est demain à ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }),
       en: JSON.stringify({ title: `⏰ Tomorrow: ${tournoiNom}`, body: `The tournament "${tournoiNom}" is tomorrow at ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }),
       es: JSON.stringify({ title: `⏰ Mañana: ${tournoiNom}`, body: `El torneo « ${tournoiNom} » es mañana a las ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }),
-      it: JSON.stringify({ title: `⏰ Domani: ${tournoiNom}`, body: `Il torneo « ${tournoiNom} » è domani alle ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + torneoId }),
+      it: JSON.stringify({ title: `⏰ Domani: ${tournoiNom}`, body: `Il torneo « ${tournoiNom} » è domani alle ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }), // 258: typo torneoId -> tournoiId (trouvé par la série chaos)
       de: JSON.stringify({ title: `⏰ Morgen: ${tournoiNom}`, body: `Das Turnier „${tournoiNom}“ ist morgen um ${dateH}${ou203}`, url: url203, tag: 'rappel-veille-' + tournoiId }),
     };
     let n = 0;

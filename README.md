@@ -119,7 +119,7 @@ Pages :
 
 ```bash
 PORT=4100 DB_PATH=/tmp/t.db ADMIN_PIN=0000 node src/server.js &   # serveur frais
-BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1033 checks → test/rapport.md
+BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1036 checks → test/rapport.md
 BASE=http://127.0.0.1:4100 node test/e2e.js                        # structure DKO, SSE…
 BASE=http://127.0.0.1:4100 node test/fullrun.js                    # simulations complètes 16/32 joueurs
 node test/push-unit.js                                             # push (web-push mocké), sans serveur
@@ -127,6 +127,7 @@ node test/purge-unit.js                                            # purge audit
 node test/repair-unit.js                                           # réparation auto au boot 253 (matchs incohérents), sans serveur
 BASE=http://127.0.0.1:4100 node test/simu-invariants.js           # simus randomisées 32j DKO k=2… + invariant anti-rematch après chaque mutation
 BASE=http://127.0.0.1:4100 node test/regression.js               # non-régression read-only (API + pages + SW) ; aussi contre l'app déployée : BASE=https://ebpc-tournoi-billard-test.fly.dev node test/regression.js
+BASE=http://127.0.0.1:4100 CHAOS_TOURNOIS=8 node test/simu-chaos.js        # série chaos 258 : toutes les actions, invariants à chaque étape (0 erreur 500)
 ```
 
 ## Déploiement sur un VPS (recommandé, ~5 €/mois)

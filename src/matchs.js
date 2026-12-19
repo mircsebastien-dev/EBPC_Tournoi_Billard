@@ -209,6 +209,16 @@ function setBande(matchId, joueurId) {
   return matchById(matchId);
 }
 
+// 258 (série chaos) : à chaque passage d'un match en en_cours, si sa table a été réattribuée à un
+// AUTRE match en cours entre-temps (les tables des matchs non-en-cours sont réutilisables), on la
+// libère — sinon on aurait 2 matchs en_cours sur la même table physique.
+function libererTableSiReattribuee258(matchId) {
+  const m = matchById(matchId);
+  if (!m || m.table_id == null) return;
+  const prise = db.prepare(`SELECT id FROM match WHERE tournoi_id = ? AND etat = 'en_cours' AND table_id = ? AND id != ?`).get(m.tournoi_id, m.table_id, matchId);
+  if (prise) db.prepare(`UPDATE match SET table_id = NULL, updated_at = datetime('now') WHERE id = ?`).run(matchId);
+}
+
 function declarerManche(matchId, joueurId) {
   const m0 = matchById(matchId);
   if (m0 && m0.casseur_id == null && (m0.etat === 'en_cours' || m0.etat === 'pret')) throw httpError(409, 'Tirage à la bande non fait');
@@ -216,6 +226,7 @@ function declarerManche(matchId, joueurId) {
   if (!m) throw httpError(404, 'Match introuvable');
   if (m.etat !== 'en_cours' && m.etat !== 'pret') throw httpError(409, 'Le match n\'est pas en cours');
   if (m.joueur1_id !== joueurId && m.joueur2_id !== joueurId) throw httpError(403, 'Vous ne jouez pas ce match');
+  libererTableSiReattribuee258(matchId); // 258
   const s1 = m.joueur1_id === joueurId ? m.score1 + 1 : m.score1;
   const s2 = m.joueur2_id === joueurId ? m.score2 + 1 : m.score2;
   db.prepare(`UPDATE match SET score1 = ?, score2 = ?, etat = 'en_cours', updated_at = datetime('now') WHERE id = ?`)
@@ -296,6 +307,7 @@ function declarerRunout(matchId, joueurId, kind = 'reprise') {
     if (k === 'casse' && m.casseur_id !== joueurId) throw httpError(403, 'Seul le joueur qui a la casse peut faire une casse ferme');
     if (k === 'reprise' && m.casseur_id === joueurId) throw httpError(403, 'Le joueur qui a la casse ne peut pas faire de reprise ferme');
   }
+  libererTableSiReattribuee258(matchId); // 258
   const s1 = m.joueur1_id === joueurId ? m.score1 + 1 : m.score1;
   const s2 = m.joueur2_id === joueurId ? m.score2 + 1 : m.score2;
   db.prepare(`UPDATE match SET score1 = ?, score2 = ?, etat = 'en_cours', updated_at = datetime('now') WHERE id = ?`)
@@ -429,6 +441,7 @@ function rouvrirMatch(matchId) {
     }
   }
   annulerEnAval(matchId);
+  libererTableSiReattribuee258(matchId); // 258 : table peut avoir été réattribuée entre-temps
   db.prepare(`UPDATE match SET etat = 'en_cours', gagnant_id = NULL, ended_at = NULL, updated_at = datetime('now') WHERE id = ?`).run(matchId);
   insererEvent(matchId, null, 'correction', { action: 'rouvrir' });
   syncElo200(matchId); // 201: rouvrir -> revert de l'ELO appliquée
@@ -731,6 +744,7 @@ function supprimerEventAdmin(matchId, eventId) {
   db.prepare(`UPDATE match SET score1 = ?, score2 = ?, updated_at = datetime('now') WHERE id = ?`).run(s1, s2, matchId);
   let cur = matchById(matchId);
   if (cur.etat === 'termine' && s1 < cur.manches && s2 < cur.manches) {
+    libererTableSiReattribuee258(matchId); // 258 : réouverture d'un match terminé, table peut avoir été reprise
     db.prepare(`UPDATE match SET etat = 'en_cours', gagnant_id = NULL, perdant_id = NULL, ended_at = NULL WHERE id = ?`).run(matchId);
   } else if (cur.etat !== 'termine' && (s1 >= cur.manches || s2 >= cur.manches)) {
     const g = s1 > s2 ? cur.joueur1_id : cur.joueur2_id;
