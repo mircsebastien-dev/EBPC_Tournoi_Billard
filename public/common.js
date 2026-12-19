@@ -4743,6 +4743,7 @@ async function api(path, opts = {}) {
   // tout le merge et X-Club partait -> mutations sans club -> 404 « Match introuvable » hors club par defaut
   const appel17h = () => fetch(API + path, {
     ...opts,
+    cache: 'no-store', // 262: les API ne passent jamais par le cache HTTP (le SW garde son propre repli hors ligne)
     body: opts.body != null && typeof opts.body !== 'string' ? JSON.stringify(opts.body) : opts.body, // 242: body objet -> JSON (avant: fetch envoyait "[object Object]" -> 400 « JSON invalide »)
     headers: { 'Content-Type': 'application/json', 'X-Lang': LANG, ...clubHeaders(), ...(globalThis.__matchK259 ? { 'X-Match-Acces': globalThis.__matchK259 } : {}), ...(opts.headers || {}) }, // 259: code d'accès du match courant
   });
@@ -5244,8 +5245,12 @@ function monterPanneauAgent240(container, opts = {}) {
     }
     return b;
   }
+  let reessaie262 = false;
   async function charger(force) {
-    if (enCours && !force) return;
+    if (enCours && !force) { // 262: requête en cours -> on reessaie une fois (sinon un event SSE serait perdu)
+      if (!reessaie262) { reessaie262 = true; setTimeout(() => { reessaie262 = false; charger(false); }, 500); }
+      return;
+    }
     enCours = true;
     try {
       const r = await api('/api/agent/messages?since=' + dernierId, { pin: null });
@@ -5319,14 +5324,16 @@ function monterPanneauAgent240(container, opts = {}) {
   container.append(panneau);
   charger(true).then(() => { if (!dernierId) zone.append(el('p', { class: 'muted small' }, t('Aucun message — demande-lui par exemple de créer un tournoi'))); });
   majQuota260(); // 260
-  let es260 = null; // 260: SSE au lieu du polling (fallback polling si EventSource indisponible)
+  let es260 = null; // 260: SSE temps réel ; 262: resync à l’ouverture/erreur + poll de secours TOUJOURS actif
   if (typeof EventSource !== 'undefined') {
     try {
       es260 = new EventSource('/api/agent/sse');
       es260.addEventListener('agent', () => charger(false));
+      es260.onopen = () => charger(true); // 262: resync après (re)connexion
+      es260.onerror = () => charger(true); // 262: resync si le flux coupe (le navigateur retente seul)
     } catch (e) { es260 = null; }
   }
-  if (!es260) timer = setInterval(() => charger(false), 1500);
+  timer = setInterval(() => charger(false), es260 ? 8000 : 1500); // 262: poll de secours même avec SSE (8 s), 1,5 s sinon — le panneau ne peut plus rester figé
   return { charger, detruire() { if (timer) clearInterval(timer); if (es260) { try { es260.close(); } catch {} } if (reco261) { try { reco261.stop(); } catch {} } panneau.remove(); } }; // 260 + 261: ferme aussi la SSE et le micro
 }
 

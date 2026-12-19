@@ -4,8 +4,8 @@
 // /api/events et /sw.js lui-même ne sont JAMAIS interceptés. Les mutations (POST/PUT/DELETE) ne passent pas
 // par le SW : elles sont mises en file côté client (common.js apiHorsLigne, X-HL-Id) et rejouées en ligne.
 // 183: version de cache bumpée à chaque livraison front (sinon le cache-first sert l'ancien shell indéfiniment)
-const SW_CACHE_175 = 'tpc-app-v244';
-const SW_CACHE_API_175 = 'tpc-api-v244';
+const SW_CACHE_175 = 'tpc-app-v245';
+const SW_CACHE_API_175 = 'tpc-api-v245';
 const SHELL_175 = ['/', '/index.html', '/match.html', '/tableau.html', '/tv.html', '/suivi.html', '/tournoi.html', '/joueur.html', '/joueurs.html', '/dispos.html', '/stats.html', '/classement.html', '/historique.html', '/leclub.html', '/aide.html', '/confidentialite.html', '/compte.html', '/parametres.html', '/connexion.html', '/inscription.html', '/oubli.html', '/reinit.html', '/amis.html', '/mes-matchs.html', '/defis.html', '/annuaire.html', '/agent.html', '/clubs.html', '/embed.html', '/admin.html', '/admin-tournoi.html', '/admin-historique.html', '/admin-journal.html', '/admin-comptes.html', '/admin-data.html', '/admin-apparence.html', '/admin-actu.html', '/admin-aide.html', '/console.html', '/super-clubs.html', '/super-comptes.html', '/super-base.html', '/super-kpi.html', '/super-journal.html', '/common.js', '/admin-common.js', '/compte-vues.js', '/push-client.js', '/style.css', '/favicon.svg', '/favicon-plateforme.svg', '/logo-plateforme.svg', '/logo-plateforme-clair.svg', '/icon-plateforme-192.png', '/icon-plateforme-512.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest', '/fonts/orbitron-latin.woff2', '/fonts/rajdhani-latin-700.woff2', '/fonts/audiowide-latin.woff2']; // 235: polices scoreboard en precache (hors ligne OK)
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SW_CACHE_175).then((c) => Promise.all(SHELL_175.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return; // 175: les mutations vont au réseau (file d'attente client, 154)
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === '/api/events' || url.pathname === '/sw.js') return; // SSE et le SW lui-même : jamais de cache
+  if (url.pathname === '/api/events' || url.pathname.endsWith('/sse') || url.pathname === '/sw.js') return; // 262: TOUS les flux SSE (/api/events, /api/agent/sse, …) et le SW lui-même : jamais interceptés — un SW qui cache.put() un flux infini peut bloquer les events, ce qui figeait le panneau agent
   if (url.pathname.startsWith('/api/')) {
     e.respondWith((async () => {
       const cache = await caches.open(SW_CACHE_API_175);

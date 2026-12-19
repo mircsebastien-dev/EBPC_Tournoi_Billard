@@ -205,7 +205,7 @@ Le panneau « 📊 Rapport d usage du tournoi » en tête de `/admin-journal.htm
 
 ```bash
 # serveur frais sur DB temporaire, puis:
-BASE=http://127.0.0.1:PORT node test/batterie.js   # 1049 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
+BASE=http://127.0.0.1:PORT node test/batterie.js   # 1052 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
 BASE=http://127.0.0.1:PORT [NO_MANUEL=1] [SEED=…] node test/simu-invariants.js   # simus randomisées 32j DKO k=1/2/3 + 32j simple + 16j, interventions admin aléatoires, invariant anti-rematch après chaque mutation
 BASE=http://127.0.0.1:PORT node test/e2e.js         # structure DKO, distances LB, SSE
 BASE=http://127.0.0.1:PORT node test/fullrun.js     # simulations complètes (16/32 joueurs, simple + DKO)
@@ -253,6 +253,7 @@ Fly.io : secrets `ADMIN_PIN`, `RESEND_API_KEY`, `MAIL_FROM`, `VAPID_*` (ne JAMAI
 - **Temps réel + quota (260)** : le panneau reçoit les nouveaux messages en **SSE** (`GET /api/agent/sse`, event `agent` ; repli polling 1,5 s si EventSource indisponible) et affiche le **quota LLM du club** (mois courant : `msgs/max`, provider/modèle — `GET /api/agent/usage`). Plafond `AGENT_QUOTA_MSGS` (défaut 5000/mois/club, 0 = illimité, override par club via `quotas_json.agent_msgs`) ; au-delà -> 429 + audit `agent_quota_260`. Les tokens consommés sont remontés dans `agent_usage`.
 - **4 nouveaux outils (260)** : `lire_dispos`, `lire_actus` (lecture) ; `publier_actu` (news du club) et `terminer_tournoi` (coupe nette avec champion optionnel) = **actions** -> propositions cliquables comme les autres.
 - **8 nouveaux outils (261) — 23 au total** : saisie live `saisir_bande` / `saisir_manche` / `saisir_runout` (casse/reprise) / `retirer_manche` (match par id ou code `wb1-002`, joueur par `#N` ou pseudo) et gestion joueurs `statut_joueur` (paiement/statut, phase inscriptions), `desinscrire_joueur`, `remplacer_joueur` (après tirage, aucun match joué), `renommer_joueur` — toutes en **propositions cliquables** (audit `agent_*_261`) ; **entrée vocale** 🎤 dans le panneau (Web Speech API, bouton masqué si le navigateur ne la supporte pas).
+- **262** : le panneau agent se rafraîchit tout seul (SSE `/api/agent/sse` désormais **hors du service worker** + poll de secours 8 s + resync auto à la reconnexion). Si une réponse n’apparaît pas instantanément, fais « recharge 2× » pour mettre le SW à jour (v245).
 
 ## 15. 🔒 Saisie des scores protégée par code (259)
 
