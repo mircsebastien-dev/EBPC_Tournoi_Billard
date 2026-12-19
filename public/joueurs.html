@@ -102,8 +102,9 @@ async function init20a() {
   async function supprimerDispo193j(id, clubSlug) {
     if (!confirm(t('Supprimer cette annonce ?'))) return;
     try {
-      await api('/api/dispo/' + id, { method: 'DELETE', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo: localStorage.getItem('ebpc_dispo_pseudo') || '' }) });
+      await api('/api/dispo/' + id, { method: 'DELETE', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo: localStorage.getItem('ebpc_dispo_pseudo') || '', token: tokDispo265(id) }) }); // 265
       try { localStorage.setItem('ebpc_mes_dispos', JSON.stringify((JSON.parse(localStorage.getItem('ebpc_mes_dispos') || '[]')).filter(e => e.id !== id))); } catch (e2) {}
+      try { localStorage.removeItem('tpc_dispo_tok_' + id); } catch (e3) {} // 265
       chargerDispos191j();
     } catch (e) { alert(e.message); }
   }

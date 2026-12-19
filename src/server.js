@@ -2969,7 +2969,7 @@ function handlerListeClubs(req, res) {
       (SELECT COUNT(*) FROM compte_club cc WHERE cc.club_id = c.id) nb_comptes
     FROM club c ORDER BY c.id
   `).all()
-    .map(c => ({ id: c.id, slug: c.slug, nom: c.nom, actif: !!c.actif, pin_propre: !!c.pin_hash, demo: !!c.demo, quotas: quotasClub(c), nb_comptes: c.nb_comptes || 0, created_at: c.created_at })); // 84: demo ; 37: quotas
+    .map(c => ({ id: c.id, slug: c.slug, nom: c.nom, actif: !!c.actif, pin_propre: !!c.pin_hash, demo: !!c.demo, quotas: quotasClub(c), agent_usage: db.prepare('SELECT mois, msgs, tokens FROM agent_usage WHERE club_id = ? ORDER BY mois DESC LIMIT 1').get(c.id) || null, nb_comptes: c.nb_comptes || 0, created_at: c.created_at })); // 84: demo ; 37: quotas ; 265: usage LLM courant du club (mois, msgs, tokens)
   res.json({ clubs });
 }
 app.get('/api/admin/clubs', requireAdmin, requireSuperAdmin, handlerListeClubs);
@@ -3285,10 +3285,11 @@ app.post('/api/dispo', (req, res) => {
     AND ((? IS NOT NULL AND d.compte_id = ?) OR (? IS NULL AND LOWER(d.pseudo) = LOWER(?)))`)
     .get(fin, debut, compteId, compteId, compteId, pseudo);
   if (chevauchement193) return res.status(409).json({ error: 'Tu as déjà une annonce sur ce créneau (' + chevauchement193.club_nom + ', ' + chevauchement193.debut + ' → ' + chevauchement193.fin + ') — supprime-la d abord', dispo: chevauchement193 });
-  const r = db.prepare('INSERT INTO disponibilite (club_id, compte_id, pseudo, message, debut, fin, expire_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(clubId190, compteId, pseudo, message, debut, fin, fin); // expire_at = fin : jamais de périodicité
+  const tok265 = crypto.randomBytes(18).toString('base64url'); // 265: token remis UNE FOIS, seul le hash sha256 est stocké
+  const r = db.prepare('INSERT INTO disponibilite (club_id, compte_id, pseudo, message, debut, fin, expire_at, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(clubId190, compteId, pseudo, message, debut, fin, fin, crypto.createHash('sha256').update(tok265).digest('hex')); // expire_at = fin : jamais de périodicité
   logAuditReq(req, 'dispo_cree', 'dispo ' + r.lastInsertRowid, null, { pseudo, debut, fin, message: message.slice(0, 80) });
-  res.status(201).json({ ok: true, dispo: { id: Number(r.lastInsertRowid), pseudo, message, debut, fin, statut: 'ouverte' } });
+  res.status(201).json({ ok: true, dispo: { id: Number(r.lastInsertRowid), pseudo, message, debut, fin, statut: 'ouverte' }, token: tok265 }); // 265: token renvoyé une seule fois
 });
 app.post('/api/dispo/:id/accept', (req, res) => {
   if (!ratePublic256('dispoaccept:' + ipClient(req), 20, 'DISPO_ACCEPT')) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
@@ -3310,9 +3311,11 @@ app.delete('/api/dispo/:id', (req, res) => {
   const clubId190 = req.club ? req.club.id : clubParDefaut().id;
   const d = db.prepare('SELECT * FROM disponibilite WHERE id = ? AND club_id = ?').get(req.params.id, clubId190);
   if (!d) return res.status(404).json({ error: 'Annonce introuvable' });
-  const pseudoBody = String((req.body && req.body.pseudo) || '').trim().toLowerCase();
-  const estAuteur = req.compte ? (d.compte_id === req.compte.id) : (d.compte_id == null && d.pseudo.toLowerCase() === pseudoBody);
-  if (!estAuteur) return res.status(403).json({ error: 'Seul l auteur peut supprimer son annonce' });
+  if (d.token_hash) { // 265: hash du token vérifié (anti-spoof pseudo), comme chat/fil 259
+    const tok = String((req.body && req.body.token) || '');
+    if (!tok || crypto.createHash('sha256').update(tok).digest('hex') !== d.token_hash) return res.status(403).json({ error: 'Token de l’annonce requis (fourni à la publication)' });
+  } else if (req.compte && d.compte_id === req.compte.id) { /* 265: annonce legacy d’un compte connecté : la session suffit */ }
+  else return res.status(403).json({ error: 'Seul l’auteur peut supprimer son annonce (annonce ancienne sans token : table de marque uniquement)' }); // 265: legacy anonyme -> plus de spoof par pseudo
   db.prepare('DELETE FROM disponibilite WHERE id = ?').run(d.id);
   logAuditReq(req, 'dispo_suppr', 'dispo ' + d.id, null, { pseudo: d.pseudo });
   res.json({ ok: true });

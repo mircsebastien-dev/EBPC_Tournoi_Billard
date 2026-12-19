@@ -4653,7 +4653,8 @@ function txt187(v) { // 188: jamais de chaîne littérale "null"/"undefined" aff
   return (typeof v === 'string' && v !== 'null' && v !== 'undefined') ? v : '';
 }
 function mesIdsDispo193() { try { return new Set((JSON.parse(localStorage.getItem('ebpc_mes_dispos') || '[]')).map(e => e.id)); } catch (e) { return new Set(); } } // 193: annonces publiées depuis CE navigateur
-function estMoiDispo193(x) { return !!(x && (x.mine === true || mesIdsDispo193().has(x.id))); } // 193: annonce à moi (compte connecté ou publiée ici)
+function tokDispo265(id) { try { return localStorage.getItem('tpc_dispo_tok_' + id) || ''; } catch (e) { return ''; } } // 265: token de l'annonce, stocké à la publication
+function estMoiDispo193(x) { return !!(x && (x.mine === true || mesIdsDispo193().has(x.id) || !!tokDispo265(x.id))); } // 193 + 265: à moi = compte connecté, publiée ici, ou token 265
 // traduit le HTML statique au chargement : phrases completes, fragments texte, attributs
 function traduireDomStatique(root) {
   if (LANG === 'fr' || !root) return;

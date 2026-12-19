@@ -696,6 +696,8 @@ if (!db.prepare("PRAGMA table_info(chat_msg)").all().some(c => c.name === 'token
   db.exec('ALTER TABLE chat_msg ADD COLUMN token_hash TEXT'); // 259: hash sha256 du token remis une fois à l'auteur
 if (!db.prepare("PRAGMA table_info(fil_msg)").all().some(c => c.name === 'token_hash'))
   db.exec('ALTER TABLE fil_msg ADD COLUMN token_hash TEXT');
+if (!db.prepare("PRAGMA table_info(disponibilite)").all().some(c => c.name === 'token_hash'))
+  db.exec('ALTER TABLE disponibilite ADD COLUMN token_hash TEXT'); // 265: hash sha256 du token remis une fois à l’auteur (anti-spoof DELETE, comme chat_msg/fil_msg 259)
 if (!db.prepare("PRAGMA table_info(compte)").all().some(c => c.name === 'elo'))
   db.exec('ALTER TABLE compte ADD COLUMN elo INTEGER NOT NULL DEFAULT 1200'); // 201 (ROADMAP 9): ELO all-time par compte (base 1200, K=32)
 if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'elo_json'))
@@ -848,7 +850,7 @@ function quotasClub(club) {
   try { q = club && club.quotas_json ? JSON.parse(club.quotas_json) : {}; } catch { q = {}; }
   if (!q || typeof q !== 'object' || Array.isArray(q)) q = {};
   const borne = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max) ? v : 0;
-  return { tournois_actifs: borne(q.tournois_actifs, 50), joueurs: borne(q.joueurs, 100000) };
+  return { tournois_actifs: borne(q.tournois_actifs, 50), joueurs: borne(q.joueurs, 100000), agent_msgs: borne(q.agent_msgs, 1000000) }; // 265: agent_msgs exposé (quota LLM mensuel, 260)
 }
 // null si valide, sinon le message d erreur (400)
 function validerQuotas37(q) {

@@ -205,7 +205,7 @@ Le panneau « 📊 Rapport d usage du tournoi » en tête de `/admin-journal.htm
 
 ```bash
 # serveur frais sur DB temporaire, puis:
-BASE=http://127.0.0.1:PORT node test/batterie.js   # 1057 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
+BASE=http://127.0.0.1:PORT node test/batterie.js   # 1060 checks → test/rapport.md (rollback, confirm_pin, slots, byes, rematch 409, robustesse, export/import, diff, filtres, pseudos réservés…)
 BASE=http://127.0.0.1:PORT [NO_MANUEL=1] [SEED=…] node test/simu-invariants.js   # simus randomisées 32j DKO k=1/2/3 + 32j simple + 16j, interventions admin aléatoires, invariant anti-rematch après chaque mutation
 BASE=http://127.0.0.1:PORT node test/e2e.js         # structure DKO, distances LB, SSE
 BASE=http://127.0.0.1:PORT node test/fullrun.js     # simulations complètes (16/32 joueurs, simple + DKO)
@@ -254,6 +254,7 @@ Fly.io : secrets `ADMIN_PIN`, `RESEND_API_KEY`, `MAIL_FROM`, `VAPID_*` (ne JAMAI
 - **4 nouveaux outils (260)** : `lire_dispos`, `lire_actus` (lecture) ; `publier_actu` (news du club) et `terminer_tournoi` (coupe nette avec champion optionnel) = **actions** -> propositions cliquables comme les autres.
 - **8 nouveaux outils (261) — 23 au total** : saisie live `saisir_bande` / `saisir_manche` / `saisir_runout` (casse/reprise) / `retirer_manche` (match par id ou code `wb1-002`, joueur par `#N` ou pseudo) et gestion joueurs `statut_joueur` (paiement/statut, phase inscriptions), `desinscrire_joueur`, `remplacer_joueur` (après tirage, aucun match joué), `renommer_joueur` — toutes en **propositions cliquables** (audit `agent_*_261`) ; **entrée vocale** 🎤 dans le panneau (Web Speech API, bouton masqué si le navigateur ne la supporte pas).
 - **262** : le panneau agent se rafraîchit tout seul (SSE `/api/agent/sse` désormais **hors du service worker** + poll de secours 8 s + resync auto à la reconnexion). Si une réponse n’apparaît pas instantanément, fais « recharge 2× » pour mettre le SW à jour (v245).
+- **265** : les annonces « dispo » suivent la même règle anti-spoof que chat/fil (259) : token remis une fois à la publication, hash sha256 en base, DELETE vérifié (les annonces anonymes d’avant 265 ne sont supprimables que par la table de marque). Le **quota LLM par club** (`agent_msgs`, 0 = illimité) se règle depuis la console super — `/super-clubs.html`, bouton 🎫 Quotas, **ligne 3** — avec l’usage courant du mois (msgs/max · tokens) affiché dans la ligne du club.
 - **263** : pour un forfait, désigne le joueur **par pseudo** (« abandon de Simu03 sur wb1-005 ») — l’agent résout le vrai id dans le match (l’id #N ne se déduit jamais du pseudo).
 
 ## 15. 🔒 Saisie des scores protégée par code (259)

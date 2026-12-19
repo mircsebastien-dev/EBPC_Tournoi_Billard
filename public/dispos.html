@@ -59,7 +59,7 @@ async function publierDispo190() {
       const mes = JSON.parse(localStorage.getItem('ebpc_mes_dispos') || '[]');
       mes.push({ id: rep193.dispo.id, pseudo });
       localStorage.setItem('ebpc_mes_dispos', JSON.stringify(mes));
-      localStorage.setItem('ebpc_dispo_pseudo', pseudo);
+      localStorage.setItem('ebpc_dispo_pseudo', pseudo);      if (rep193.token) { try { localStorage.setItem('tpc_dispo_tok_' + rep193.dispo.id, rep193.token); } catch (e3) {} } // 265: token mémorisé (le serveur ne garde que le hash)
     } catch (e2) {}
     chargerDispos190();
   } catch (e) { alert(e.message); }
@@ -131,8 +131,9 @@ async function accepterDispo191(id, clubSlug) {
 async function supprimerDispo193(id, clubSlug) { // 193: supprimer SON annonce (compte ou pseudo mémorisé) depuis n'importe quelle liste
   if (!confirm(t('Supprimer cette annonce ?'))) return;
   try {
-    await api('/api/dispo/' + id, { method: 'DELETE', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo: localStorage.getItem('ebpc_dispo_pseudo') || '' }) });
+    await api('/api/dispo/' + id, { method: 'DELETE', headers: { 'X-Club': clubSlug }, body: JSON.stringify({ pseudo: localStorage.getItem('ebpc_dispo_pseudo') || '', token: tokDispo265(id) }) }); // 265: token envoyé, vérifié par hash côté serveur
     try { localStorage.setItem('ebpc_mes_dispos', JSON.stringify((JSON.parse(localStorage.getItem('ebpc_mes_dispos') || '[]')).filter(e => e.id !== id))); } catch (e2) {}
+    try { localStorage.removeItem('tpc_dispo_tok_' + id); } catch (e3) {} // 265
     rafraichirDispos193();
   } catch (e) { alert(e.message); }
 }

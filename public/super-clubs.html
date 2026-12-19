@@ -119,9 +119,11 @@ function rowClub(c, estDefaut) {
     el('td', { style: 'padding:6px 8px' }, c.actif ? '✅ Actif' : '⛔ Inactif'),
     el('td', { style: 'padding:6px 8px' }, c.pin_propre ? '🔒 oui' : 'non (code global)'),
     el('td', { style: 'padding:6px 8px' }, c.demo ? '🧪 démo' : '—'),
-    el('td', { style: 'padding:6px 8px', class: 'small' }, (c.quotas && (c.quotas.tournois_actifs > 0 || c.quotas.joueurs > 0))
-      ? '🎫 ' + c.quotas.tournois_actifs + ' tournois · ' + c.quotas.joueurs + ' joueurs'
-      : 'illimité'),
+    el('td', { style: 'padding:6px 8px', class: 'small' },
+      el('div', {}, (c.quotas && (c.quotas.tournois_actifs > 0 || c.quotas.joueurs > 0 || (c.quotas.agent_msgs || 0) > 0))
+        ? '🎫 ' + c.quotas.tournois_actifs + ' tournois · ' + c.quotas.joueurs + ' joueurs' + ((c.quotas.agent_msgs > 0) ? ' · 🤖 ' + c.quotas.agent_msgs + ' msgs LLM/mois' : '')
+        : 'illimité'),
+      c.agent_usage ? el('div', { class: 'muted', style: 'font-size:11px' }, '🤖 ' + c.agent_usage.msgs + '/' + ((c.quotas && c.quotas.agent_msgs > 0) ? c.quotas.agent_msgs : '∞') + ' msgs LLM · ' + c.agent_usage.mois + (c.agent_usage.tokens ? ' · ' + c.agent_usage.tokens + ' tok' : '')) : null), // 265: usage LLM courant du club
     el('td', { style: 'padding:6px 8px' }, String(c.nb_comptes || 0)),
     el('td', { style: 'padding:6px 8px;white-space:nowrap' }, String(c.created_at || '').slice(0, 10)),
     el('td', { style: 'padding:6px 8px;white-space:nowrap' },
@@ -152,13 +154,13 @@ function rowClub(c, estDefaut) {
         } catch (e) { alert(e.message); }
       } }, '🗑️ Reset démo')] : []),
       el('button', { class: 'secondary', style: 'padding:5px 10px;font-size:13px;margin-right:6px', onclick: async () => {
-        const q = c.quotas || { tournois_actifs: 0, joueurs: 0 };
-        const brut = prompt(`Quotas du club « ${c.nom} » (0 = illimité)\nligne 1 : tournois actifs max\nligne 2 : joueurs max au total (tous tournois)`, q.tournois_actifs + '\n' + q.joueurs);
+        const q = c.quotas || { tournois_actifs: 0, joueurs: 0, agent_msgs: 0 };
+        const brut = prompt(`Quotas du club « ${c.nom} » (0 = illimité)\nligne 1 : tournois actifs max\nligne 2 : joueurs max au total (tous tournois)\nligne 3 : messages LLM de l'agent max / mois (265)`, q.tournois_actifs + '\n' + q.joueurs + '\n' + (q.agent_msgs || 0));
         if (brut == null) return;
         const l = String(brut).split('\n');
-        const ta = Number(String(l[0] || '').trim()), jo = Number(String(l[1] || '').trim());
-        if (!Number.isInteger(ta) || ta < 0 || ta > 50 || !Number.isInteger(jo) || jo < 0 || jo > 100000) { alert('Quotas invalides : entiers >= 0 (max 50 tournois / 100000 joueurs), 0 = illimité.'); return; }
-        try { await adminApi('/api/super/club', { method: 'PUT', body: JSON.stringify({ slug: c.slug, quotas: { tournois_actifs: ta, joueurs: jo }, confirm_pin: adminPin }) }); charger(); }
+        const ta = Number(String(l[0] || '').trim()), jo = Number(String(l[1] || '').trim()), am = Number(String(l[2] || '0').trim() || '0');
+        if (!Number.isInteger(ta) || ta < 0 || ta > 50 || !Number.isInteger(jo) || jo < 0 || jo > 100000 || !Number.isInteger(am) || am < 0 || am > 1000000) { alert('Quotas invalides : entiers >= 0 (max 50 tournois / 100000 joueurs / 1000000 msgs LLM), 0 = illimité.'); return; }
+        try { await adminApi('/api/super/club', { method: 'PUT', body: JSON.stringify({ slug: c.slug, quotas: { tournois_actifs: ta, joueurs: jo, agent_msgs: am }, confirm_pin: adminPin }) }); charger(); } // 265: agent_msgs transmis
         catch (e) { alert(e.message); }
       } }, '🎫 Quotas'),
       el('button', { class: 'secondary', style: 'padding:5px 10px;font-size:13px', onclick: () => sectionRoles(c.slug) }, '👥 Rôles'),
