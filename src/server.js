@@ -1124,7 +1124,8 @@ app.get('/api/club-icone', (req, res) => { // 17o: ?club= pris en charge (la req
 // des liens d installation : le manifeste et apple-touch-icon pointent ici) ; slug inconnu -> club par défaut
 // -> 302 vers l icône générique (même repli que la route à query).
 app.get('/icone-:slug17t.png', (req, res) => {
-  const ic17t = iconeClub17o(clubParSlug(String(req.params.slug17t || '').trim()) || clubParDefaut());
+  const cl274 = clubParSlug(String(req.params.slug17t || '').trim()); // 274: slug inconnu/inactif -> PAS de repli sur le club par défaut (sinon logo EBPC sur les notifs des autres clubs) -> générique
+  const ic17t = cl274 ? iconeClub17o(cl274) : null;
   if (!ic17t) return res.redirect(302, '/icon-192.png'); // pas d icône -> générique de l app (jamais 204 : iOS et Android n aiment pas)
   res.setHeader('Content-Type', ic17t.type);
   res.setHeader('Cache-Control', 'public, max-age=3600');

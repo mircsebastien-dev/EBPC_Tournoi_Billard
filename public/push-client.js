@@ -1,11 +1,12 @@
 /* Push PWA côté client : enregistre le service worker, demande la permission, abonne le compte */
 async function pushInit() {
   // manifest + icônes (injectés dynamiquement pour toutes les pages)
+  const slug274 = (typeof clubCourant20 === 'function') ? clubCourant20() : ''; // 274: liens d'installation DU club courant -> l'app installée a les icônes du bon club (iOS prend l'icône de la PWA installée, pas celle du payload push)
   if (!document.querySelector('link[rel="manifest"]')) {
-    const l = document.createElement('link'); l.rel = 'manifest'; l.href = '/manifest.webmanifest'; document.head.appendChild(l);
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = slug274 ? '/manifest-' + encodeURIComponent(slug274) + '.webmanifest' : '/manifest.webmanifest'; document.head.appendChild(l); // 274: manifeste par CHEMIN (Safari retire la query)
   }
   if (!document.querySelector('link[rel="apple-touch-icon"]')) {
-    const a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = '/apple-touch-icon.png'; document.head.appendChild(a);
+    const a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = slug274 ? '/icone-' + encodeURIComponent(slug274) + '.png' : '/apple-touch-icon.png'; document.head.appendChild(a); // 274
   }
   const m = document.createElement('meta'); m.name = 'theme-color'; m.content = '#d6336c'; document.head.appendChild(m);
   if (!('serviceWorker' in navigator)) return;

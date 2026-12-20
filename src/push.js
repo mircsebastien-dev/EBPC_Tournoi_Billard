@@ -78,9 +78,11 @@ function urlIconeClub116(clubId) {
   return '/icon-192.png';
 }
 // 116: ajoute icon+badge au payload (déjà stringifié) ; payload inchangé si JSON illisible
+const BASE_URL_274 = String(process.env.TPC_PUBLIC_URL || '').replace(/\/+$/, ''); // 274: base absolue du payload push si définie (certaines plateformes exigent une icône absolue dans les notifs)
 function avecIcone116(payloadStr, clubId) {
   const ic116 = urlIconeClub116(clubId);
-  try { const p = JSON.parse(payloadStr); p.icon = ic116; p.badge = ic116; return JSON.stringify(p); } catch (e) { return payloadStr; }
+  const icAbs274 = (BASE_URL_274 && ic116.startsWith('/')) ? BASE_URL_274 + ic116 : ic116; // 274: icon/badge absolus quand TPC_PUBLIC_URL est posé
+  try { const p = JSON.parse(payloadStr); p.icon = icAbs274; p.badge = icAbs274; return JSON.stringify(p); } catch (e) { return payloadStr; }
 }
 
 function subscribe(compteId, subscription, clubId) {
