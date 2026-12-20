@@ -75,6 +75,13 @@ function matchStub240(ref) { // 245: résout id numérique ou code (wb1-002) —
   if (cm) return db.prepare('SELECT * FROM match WHERE UPPER(bracket) = ? AND tour = ? AND position = ? ORDER BY id DESC LIMIT 1').get(cm[1].toUpperCase(), Number(cm[2]), Number(cm[3]));
   return null;
 }
+function dateDans272(jours) { // 272: date réelle à 20:00 locale (aujourd’hui si 20h pas encore passé, sinon jour suivant)
+  const d = new Date(); d.setHours(20, 0, 0, 0); d.setDate(d.getDate() + jours);
+  if (jours === 0 && d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} 20:00`;
+}
+
 function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const last = [...messages].reverse().find(m => m.role === 'user');
   const raw = String((last && last.content) || '');
@@ -94,7 +101,20 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   if (/cr[ée]e?r?\s+(un\s+)?tournoi/.test(txt) || /nouveau tournoi/.test(txt)) {
     const t = txt.match(/(\d+)\s*joueurs?/);
     const nom = raw.match(/«\s*([^»]+)\s*»/) || raw.match(/"\s*([^"]+)\s*"/) || txt.match(/tournoi\s+([a-z0-9\- ]{3,40})/);
-    return call('creer_tournoi', { nom: nom ? nom[1].trim() : '', regle: /ultimate/.test(txt) ? 'ultimate' : 'blackball', taille: t ? Number(t[1]) : 16, format: /double/.test(txt) ? 'double' : 'simple', nb_tables: 8 });
+    let nomV = nom ? nom[1].trim() : '';
+    if (/^(aujourd|demain|ce soir|ce midi)/i.test(nomV)) nomV = ''; // 272: un mot de date n'est pas un nom // 272: un mot de date n'est pas un nom de tournoi
+    let dh272 = null; // 272: date relative -> date réelle AAAA-MM-JJ 20:00 (jamais devinée, jamais passée)
+    if (/aujourd['’]hui|ce soir/i.test(txt)) dh272 = dateDans272(0);
+    else if (/demain/i.test(txt)) dh272 = dateDans272(1);
+    else {
+      const jj = txt.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+      const iso = txt.match(/(\d{4}-\d{2}-\d{2})/);
+      if (jj) { const d0 = new Date(); let y = jj[3] ? Number(jj[3]) : d0.getFullYear(); if (y < 100) y += 2000; dh272 = y + '-' + String(jj[2]).padStart(2, '0') + '-' + String(jj[1]).padStart(2, '0') + ' 20:00'; }
+      else if (iso) dh272 = iso[1] + ' 20:00';
+    }
+    const a272 = { nom: nomV, regle: /ultimate/.test(txt) ? 'ultimate' : 'blackball', taille: t ? Number(t[1]) : 16, format: /double/.test(txt) ? 'double' : 'simple', nb_tables: 8 };
+    if (dh272) a272.date_heure = dh272;
+    return call('creer_tournoi', a272);
   }
   if (/tirage/.test(txt)) return call('faire_tirage', {});
   if (/d[eé]sinscri|supprime(r)? le joueur|retire le joueur|enl[eè]ve le joueur/.test(txt)) { const p261d = raw.match(/(?:joueur|par)\s+([A-Za-z0-9_\-.]{2,30})/i) || raw.match(/\b([A-Za-z][A-Za-z0-9_\-.]{2,30})\s*$/); return call('desinscrire_joueur', { joueur: p261d ? p261d[1] : '' }); } // 261: AVANT /inscri/ (« désinscris » contient « inscris »)
@@ -302,7 +322,13 @@ const TOOLS240 = [
         const nA = db.prepare("SELECT COUNT(*) c FROM tournoi WHERE club_id = ? AND statut IN ('inscription','en_cours')").get(club.id).c;
         if (nA >= q.tournois_actifs) throw err240(409, `Quota de tournois actifs atteint (${q.tournois_actifs} max)`);
       }
-      const dateH = (typeof args.date_heure === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(args.date_heure)) ? args.date_heure.replace('T', ' ').slice(0, 16) : bracket.prochainMardi20h();
+      let dateH; // 272: date passée ou invalide REFUSÉE (fin du bug « aujourd’hui » -> 2024-06-14 inventé)
+      if (typeof args.date_heure === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(args.date_heure)) {
+        const brut272 = args.date_heure.replace('T', ' ').slice(0, 16);
+        const ts272 = Date.parse(brut272.replace(' ', 'T')); // heure locale, comme la saisie admin
+        if (isNaN(ts272) || ts272 <= Date.now()) throw err240(400, 'date_heure invalide ou passée (' + brut272 + ') — attendu AAAA-MM-JJ HH:MM dans le futur, ex. aujourd’hui 20:00');
+        dateH = brut272;
+      } else dateH = bracket.prochainMardi20h();
       const lieu = String(args.lieu || '').trim().slice(0, 200);
       const info = db.prepare(`INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, statut)
         VALUES (?, ?, ?, ?, ?, ?, 0, ?, 1, 'jamais', 3, ?, ?, NULL, 0, '', '', 1, 0, 0, 'inscription')`)
@@ -534,7 +560,7 @@ const TOOLS240 = [
 function labelProp240(name, args) {
   const refM245 = (v) => (typeof v === 'number' ? '#' + v : String(v)); // 245: match_id peut être un code (wb1-002)
   switch (name) {
-    case 'creer_tournoi': return `Créer le tournoi « ${args.nom || '…'} » (${args.taille || 16} joueurs, ${args.regle || 'blackball'}, ${args.format || 'simple'})`;
+    case 'creer_tournoi': return `Créer le tournoi « ${args.nom || '…'} » (${args.taille || 16} joueurs, ${args.regle || 'blackball'}, ${args.format || 'simple'})` + (args.date_heure ? ' — ' + args.date_heure : '') + (args.lieu ? ' · ' + args.lieu : ''); // 272: date/lieu dans le label
     case 'inscrire_joueur': return `Inscrire « ${args.pseudo || '…'} »`;
     case 'faire_tirage': return 'Lancer le tirage au sort';
     case 'lancer_match': return `Lancer le match ${refM245(args.match_id)}`;
@@ -571,7 +597,8 @@ Règles strictes :
 - Saisie live d’un match lancé : saisir_bande d’abord (qui casse), puis saisir_manche / saisir_runout (joueur = id #N ou pseudo du match), retirer_manche pour annuler une manche. Ne JAMAIS inventer un score.
 - Gestion des joueurs : statut_joueur (paiement/statut, phase inscriptions), desinscrire_joueur (phase inscriptions), remplacer_joueur (après le tirage, si aucun match joué), renommer_joueur (pseudo).
 - L’id (#N) d’un joueur ne se déduit PAS de son pseudo (Simu03 n’est pas forcément #3) : passe le PSEUDO aux outils qui l’acceptent (saisir_*, forfait_match.joueur, terminer_tournoi.champion_id), ou l’id réel lu dans lire_etat / lire_matchs_joueur.
-- 270: terminer_tournoi vise le tournoi ACTIF si tournoi_id est omis — ne devine JAMAIS d’id de tournoi (mauvais id -> 404 « Tournoi introuvable dans ce club » qui indique l’id actif).`; // 245 + 248 + 249 + 250 + 261 + 263 + 270
+- 270: terminer_tournoi vise le tournoi ACTIF si tournoi_id est omis — ne devine JAMAIS d’id de tournoi (mauvais id -> 404 « Tournoi introuvable dans ce club » qui indique l’id actif).
+- 272: pour creer_tournoi, traduis TOUTE date relative en date réelle AAAA-MM-JJ HH:MM (heure locale, futur) — « aujourd’hui 20h » = date du jour à 20:00 ; ne devine JAMAIS de date (le serveur refuse les dates passées, ex. 2024-06-14).`; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
 }
