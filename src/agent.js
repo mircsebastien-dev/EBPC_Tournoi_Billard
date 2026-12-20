@@ -90,7 +90,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
     }
     return call('lire_actus', {});
   }
-  if (/termin(e|er)/.test(txt) && /tournoi/.test(txt)) { const c260 = txt.match(/champion\s*#?(\d+)/); return call('terminer_tournoi', c260 ? { champion_id: Number(c260[1]) } : {}); } // 260
+  if (/termin(e|er)/.test(txt) && /tournoi/.test(txt)) { const c260 = txt.match(/champion\s*#?(\d+)/); const t270 = txt.match(/tournoi\s*#?(\d+)/); const a270 = {}; if (t270) a270.tournoi_id = Number(t270[1]); if (c260) a270.champion_id = Number(c260[1]); return call('terminer_tournoi', a270); } // 260 + 270: tournoi_id UNIQUEMENT si explicitement cité (sinon l'actif)
   if (/cr[ée]e?r?\s+(un\s+)?tournoi/.test(txt) || /nouveau tournoi/.test(txt)) {
     const t = txt.match(/(\d+)\s*joueurs?/);
     const nom = raw.match(/«\s*([^»]+)\s*»/) || raw.match(/"\s*([^"]+)\s*"/) || txt.match(/tournoi\s+([a-z0-9\- ]{3,40})/);
@@ -146,7 +146,10 @@ function resumeClub240(clubId) { // 248: club courant passé par la boucle (avan
 function tournoiActifAgent240(clubId, tournoiId) {
   if (tournoiId != null) {
     const t = db.prepare('SELECT * FROM tournoi WHERE id = ? AND club_id = ?').get(Number(tournoiId), clubId);
-    if (!t) throw err240(404, 'Tournoi introuvable dans ce club');
+    if (!t) { // 270: 404 enrichi avec l'id/nom du tournoi actif du club (évite que le LLM devine un id, ex. « terminer_tournoi {tournoi_id:1} »)
+      const a270 = db.prepare("SELECT id, nom FROM tournoi WHERE club_id = ? AND statut IN ('en_cours','inscription') ORDER BY id DESC LIMIT 1").get(clubId);
+      throw err240(404, 'Tournoi introuvable dans ce club' + (a270 ? ' — actif de ce club : #' + a270.id + ' « ' + a270.nom + ' » (omets tournoi_id pour viser l’actif)' : ''));
+    }
     return t;
   }
   const t = db.prepare("SELECT * FROM tournoi WHERE club_id = ? AND statut = 'en_cours' ORDER BY id DESC LIMIT 1").get(clubId)
@@ -262,7 +265,7 @@ const TOOLS240 = [
       return `Actu publiée (#${r.lastInsertRowid})${args.epingle ? ' 📌 épinglée' : ''} : ${texte.slice(0, 120)}`;
     } },
   { name: 'terminer_tournoi', action: true, danger: true, // 260: coupe nette (comme POST /api/admin/terminer), proposition cliquable
-    description: 'Termine le tournoi actif (ou désigné) maintenant : matchs non décidés -> terminés, champion = champion_id si fourni. À n’utiliser que si l’admin le demande explicitement.',
+    description: 'Termine le tournoi ACTIF maintenant (omets tournoi_id) ou un tournoi désigné : matchs non décidés -> terminés, champion = champion_id si fourni. À n’utiliser que si l’admin le demande explicitement.',
     parameters: { type: 'object', properties: { tournoi_id: { type: 'number' },       champion_id: { description: 'champion désigné : id (#N) OU pseudo (optionnel)' } } }, // 263
     run(club, compte, args) {
       const t = tournoiActifAgent240(club.id, args.tournoi_id);
@@ -547,6 +550,7 @@ function labelProp240(name, args) {
     case 'desinscrire_joueur': return '🗑 Désinscrire ' + args.joueur;
     case 'remplacer_joueur': return '🔁 Remplacer ' + args.joueur + ' par « ' + args.nouveau_pseudo + ' »';
     case 'renommer_joueur': return '✏️ Renommer ' + args.joueur + ' en « ' + args.nouveau_pseudo + ' »';
+    case 'terminer_tournoi': return '⛔ Terminer le tournoi' + (args.tournoi_id != null ? ' #' + args.tournoi_id : ' actif') + (args.champion_id != null ? ' — champion ' + args.champion_id : ' (sans gagnant)'); // 270
     default: return name + ' ' + JSON.stringify(args).slice(0, 80);
   }
 }
@@ -566,7 +570,8 @@ Règles strictes :
 - Pour chercher les matchs d'un joueur, appelle lire_matchs_joueur avec son pseudo (il renvoie codes + pseudos) — ne devine pas depuis les ids de lire_etat.
 - Saisie live d’un match lancé : saisir_bande d’abord (qui casse), puis saisir_manche / saisir_runout (joueur = id #N ou pseudo du match), retirer_manche pour annuler une manche. Ne JAMAIS inventer un score.
 - Gestion des joueurs : statut_joueur (paiement/statut, phase inscriptions), desinscrire_joueur (phase inscriptions), remplacer_joueur (après le tirage, si aucun match joué), renommer_joueur (pseudo).
-- L’id (#N) d’un joueur ne se déduit PAS de son pseudo (Simu03 n’est pas forcément #3) : passe le PSEUDO aux outils qui l’acceptent (saisir_*, forfait_match.joueur, terminer_tournoi.champion_id), ou l’id réel lu dans lire_etat / lire_matchs_joueur.`; // 245 + 248 + 249 + 250 + 261 + 263
+- L’id (#N) d’un joueur ne se déduit PAS de son pseudo (Simu03 n’est pas forcément #3) : passe le PSEUDO aux outils qui l’acceptent (saisir_*, forfait_match.joueur, terminer_tournoi.champion_id), ou l’id réel lu dans lire_etat / lire_matchs_joueur.
+- 270: terminer_tournoi vise le tournoi ACTIF si tournoi_id est omis — ne devine JAMAIS d’id de tournoi (mauvais id -> 404 « Tournoi introuvable dans ce club » qui indique l’id actif).`; // 245 + 248 + 249 + 250 + 261 + 263 + 270
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
 }
