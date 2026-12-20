@@ -102,7 +102,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
     const t = txt.match(/(\d+)\s*joueurs?/);
     const nom = raw.match(/«\s*([^»]+)\s*»/) || raw.match(/"\s*([^"]+)\s*"/) || txt.match(/tournoi\s+([a-z0-9\- ]{3,40})/);
     let nomV = nom ? nom[1].trim() : '';
-    if (/^(aujourd|demain|ce soir|ce midi)/i.test(nomV)) nomV = ''; // 272: un mot de date n'est pas un nom // 272: un mot de date n'est pas un nom de tournoi
+    if (/^(aujourd|demain|ce soir|ce midi)/i.test(nomV)) nomV = ''; // 272: un mot de date n'est pas un nom de tournoi
     let dh272 = null; // 272: date relative -> date réelle AAAA-MM-JJ 20:00 (jamais devinée, jamais passée)
     if (/aujourd['’]hui|ce soir/i.test(txt)) dh272 = dateDans272(0);
     else if (/demain/i.test(txt)) dh272 = dateDans272(1);
@@ -582,7 +582,15 @@ function labelProp240(name, args) {
 }
 
 function systemPrompt240(club) {
+  const m273 = new Date(); // 273: date/heure RÉELLES du serveur injectées dans le prompt -> le LLM résout « aujourd'hui » depuis cette date, jamais inventée
+  const p273 = (n) => String(n).padStart(2, '0');
+  const jours273 = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const aj273 = `${m273.getFullYear()}-${p273(m273.getMonth() + 1)}-${p273(m273.getDate())}`;
+  const d273 = new Date(m273.getTime() + 864e5);
+  const dem273 = `${d273.getFullYear()}-${p273(d273.getMonth() + 1)}-${p273(d273.getDate())}`;
   return `Tu es l'assistant du club de billard « ${club.nom} » sur The Pool Corner. Tu parles français, de façon concise.
+Date et heure actuelles du serveur (heure locale) : ${aj273} ${p273(m273.getHours())}:${p273(m273.getMinutes())} — ${jours273[m273.getDay()]}.
+→ « aujourd'hui » = ${aj273}, « demain » = ${dem273} ; calcule TOUTE date relative depuis CETTE date injectée, jamais inventée.
 Règles strictes :
 - Ne JAMAIS inventer de score, de résultat ou de joueur : tout ce que tu affirmes vient des outils de lecture (lire_etat, lire_joueurs) ou de ce que dit l'admin.
 - Pour créer/gérer un tournoi ou un match, utilise les outils d'ACTION : ils ne s'exécutent PAS tout seuls — l'admin voit ta proposition et clique pour la valider. Ne dis jamais qu'une action est "faite" avant le clic.
@@ -598,7 +606,7 @@ Règles strictes :
 - Gestion des joueurs : statut_joueur (paiement/statut, phase inscriptions), desinscrire_joueur (phase inscriptions), remplacer_joueur (après le tirage, si aucun match joué), renommer_joueur (pseudo).
 - L’id (#N) d’un joueur ne se déduit PAS de son pseudo (Simu03 n’est pas forcément #3) : passe le PSEUDO aux outils qui l’acceptent (saisir_*, forfait_match.joueur, terminer_tournoi.champion_id), ou l’id réel lu dans lire_etat / lire_matchs_joueur.
 - 270: terminer_tournoi vise le tournoi ACTIF si tournoi_id est omis — ne devine JAMAIS d’id de tournoi (mauvais id -> 404 « Tournoi introuvable dans ce club » qui indique l’id actif).
-- 272: pour creer_tournoi, traduis TOUTE date relative en date réelle AAAA-MM-JJ HH:MM (heure locale, futur) — « aujourd’hui 20h » = date du jour à 20:00 ; ne devine JAMAIS de date (le serveur refuse les dates passées, ex. 2024-06-14).`; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272
+- 272: pour creer_tournoi, traduis TOUTE date relative en date réelle AAAA-MM-JJ HH:MM (heure locale, futur) — « aujourd’hui 20h » = ${aj273} 20:00 (date injectée en haut) ; ne devine JAMAIS de date (le serveur refuse les dates passées, ex. 2024-06-14).`; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
 }
