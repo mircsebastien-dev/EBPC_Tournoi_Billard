@@ -664,6 +664,7 @@ const I18N = {
   "points": "pts",
   "Partager mes pronostics": "Share my predictions",
   "Récap auto du tour": "Auto round recap",
+  "Demande envoyée à l’assistant": "Request sent to the assistant",
   "Vider toute la conversation de l’agent pour ce club ?": "Clear the whole agent conversation for this club?",
   "Conversation vidée ✅": "Conversation cleared ✅",
   "Assistant": "Assistant",
@@ -1725,6 +1726,7 @@ const I18N_ES = {
   "points": "pts",
   "Partager mes pronostics": "Compartir mis pronósticos",
   "Récap auto du tour": "Resumen automático de la ronda",
+  "Demande envoyée à l’assistant": "Solicitud enviada al asistente",
   "Vider toute la conversation de l’agent pour ce club ?": "¿Vaciar toda la conversación del agente para este club?",
   "Conversation vidée ✅": "Conversación vaciada ✅",
   "Assistant": "Asistente",
@@ -2786,6 +2788,7 @@ const I18N_IT = {
   "points": "punti",
   "Partager mes pronostics": "Condividi i miei pronostici",
   "Récap auto du tour": "Riepilogo automatico del turno",
+  "Demande envoyée à l’assistant": "Richiesta inviata all’assistente",
   "Vider toute la conversation de l’agent pour ce club ?": "Svuotare l’intera conversazione dell’agente per questo club?",
   "Conversation vidée ✅": "Conversazione svuotata ✅",
   "Assistant": "Assistente",
@@ -3847,6 +3850,7 @@ const I18N_DE = {
   "points": "Punkte",
   "Partager mes pronostics": "Meine Tipps teilen",
   "Récap auto du tour": "Automatische Runden-Zusammenfassung",
+  "Demande envoyée à l’assistant": "Anfrage an den Assistenten gesendet",
   "Vider toute la conversation de l’agent pour ce club ?": "Gesamte Agenten-Unterhaltung für diesen Club löschen?",
   "Conversation vidée ✅": "Unterhaltung geleert ✅",
   "Assistant": "Assistent",
@@ -6201,6 +6205,57 @@ function affichePoster271(o) { // poster 1080x1920 inspiré de l'affiche d'accue
       })();
     } catch (e) { rej(e); }
   });
+}
+
+// 275+277: pronostics gratuits — panneau réutilisable (accueil index.html ET page tournoi.html)
+async function pronoMatch277(tournoiId, matchId, joueurId) {
+  try {
+    await api('/api/pronostics', { method: 'POST', pin: null, body: { tournoi_id: tournoiId, type: 'match', cible_id: matchId, valeur: joueurId } });
+    alert(globalThis.t('Pronostic enregistré ✅'));
+    if (typeof location !== 'undefined' && location.reload) location.reload();
+  } catch (e) { alert(e.message); }
+}
+function renderPronos277(tv, data, tournoiId) {
+  const wrap = el('div', { class: 'panel', id: 'panel-pronos-277' });
+  wrap.append(el('h2', {}, '🎯 ' + globalThis.t('Pronostics')));
+  if (!compteCourant) {
+    wrap.append(el('p', { class: 'muted small' }, globalThis.t('Connecte-toi pour pronostiquer') + ' — ', el('a', { href: '/connexion.html' }, globalThis.t('Connexion'))));
+    return wrap;
+  }
+  const mes = data.mes || [];
+  if (tv.tournoi.statut === 'inscription') {
+    const monChamp = mes.find(p => p.type === 'champion');
+    const sel = el('select', { id: 'sel-champion-277', class: 'inp' },
+      tv.joueurs.map(j => el('option', { value: j.id, selected: monChamp && monChamp.valeur === j.id ? true : null }, (j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : '') + j.pseudo)));
+    wrap.append(el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px' },
+      el('label', { for: 'sel-champion-277' }, '🏆 ' + globalThis.t('Qui sera champion ?') + (monChamp ? ' — ' + globalThis.t('Mon pronostic') + ' : #' + monChamp.valeur : '')),
+      sel,
+      el('button', { onclick: async () => {
+        try {
+          await api('/api/pronostics', { method: 'POST', pin: null, body: { tournoi_id: tournoiId, type: 'champion', valeur: Number(sel.value) } });
+          alert(globalThis.t('Pronostic enregistré ✅'));
+          if (typeof location !== 'undefined' && location.reload) location.reload();
+        } catch (e) { alert(e.message); }
+      } }, globalThis.t('Pronostiquer'))));
+  }
+  const prets = (tv.matchs || []).filter(m => !m.virtuel && m.etat === 'pret' && m.joueur1 && m.joueur2);
+  if (tv.tournoi.statut === 'en_cours' && prets.length) {
+    wrap.append(el('p', { class: 'muted small', style: 'margin:10px 0 4px' }, '🔮 ' + globalThis.t('Gagnant des prochains matchs') + ' :'));
+    for (const m of prets.slice(0, 6)) {
+      const mon = mes.find(p => p.type === 'match' && p.cible_id === m.id);
+      const code = `${m.bracket.toLowerCase()}${m.tour}-${String(m.position).padStart(3, '0')}`;
+      wrap.append(el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin:4px 0;align-items:center' },
+        el('span', { class: 'chip' }, code + (mon ? ' ✅' : '')),
+        el('button', { class: mon && mon.valeur === m.joueur1.id ? '' : 'secondary', onclick: () => pronoMatch277(tournoiId, m.id, m.joueur1.id) }, m.joueur1.pseudo),
+        el('button', { class: mon && mon.valeur === m.joueur2.id ? '' : 'secondary', onclick: () => pronoMatch277(tournoiId, m.id, m.joueur2.id) }, m.joueur2.pseudo)));
+    }
+  }
+  const cls = data.classement || [];
+  if (cls.length) wrap.append(el('div', { style: 'margin-top:10px' },
+    el('p', { class: 'muted small', style: 'margin:0 0 4px' }, '🏅 ' + globalThis.t('Classement des pronostiqueurs')),
+    el('div', {}, cls.slice(0, 5).map((c, i) => el('div', { class: 'row', style: 'justify-content:space-between;border-top:1px solid var(--line);padding:4px 2px' }, el('span', {}, `${i + 1}. ${c.pseudo}`), el('b', {}, c.pts + ' ' + globalThis.t('points')))))));
+  wrap.append(el('div', { style: 'margin-top:10px' }, boutonPartager267({ source: 'prono', title: () => '🎯 ' + tv.tournoi.nom, text: () => `Mes pronostics sur « ${tv.tournoi.nom} » — à toi de jouer ! 🎯`, url: () => location.href }, '📣 ' + globalThis.t('Partager mes pronostics'))));
+  return wrap;
 }
 
 metaOG266({}); // 266: OG par défaut au boot (affiné par page ensuite)

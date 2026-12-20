@@ -878,6 +878,11 @@ async function init() {
   renderAmisPanel();
   { const t267i = state && state.actif; // 266: OG accueil (tournoi actif ou club)
     metaOG266({ title: (t267i && t267i.tournoi ? t267i.tournoi.nom + ' — ' : '') + (state.club ? state.club.nom : 'The Pool Corner'), description: (t267i && t267i.tournoi) ? 'Tournoi ' + (t267i.tournoi.statut === 'inscription' ? ' — inscriptions ouvertes' : 'en cours') + ' · The Pool Corner' : 'Tournois de billard en club — The Pool Corner', image: '/api/og/club.png' + qsClub17n(), url: location.href }); }
+  { const t277i = state && state.actif; // 277: panneau pronostics aussi sur l'accueil (pas seulement /tournoi.html)
+    if (t277i && (t277i.tournoi.statut === 'inscription' || t277i.tournoi.statut === 'en_cours')) {
+      const p277 = await api('/api/pronostics?tournoi_id=' + t277i.tournoi.id, { pin: null }).catch(() => null);
+      if (p277) document.getElementById('main').append(renderPronos277(t277i, p277, t277i.tournoi.id));
+    } }
 connecterSSE((s) => { renderAmisPanel(); state = s; render(); });
 }
 if (CLUB_EXPLICITE_20A) init(); else initHub20a();

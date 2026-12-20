@@ -71,9 +71,13 @@ function render() {
         const blob = await affichePoster271({ w: 1080, h: 1920, accent: (th && th.accent) || '#d9b878', logoUrl: '/api/club-icone' + qsClub17n(), qrUrl: '/api/qrcode.svg?text=' + encodeURIComponent(location.origin + '/tableau.html?tournoi_id=' + t.tournoi.id + (qsClub17n() ? qsClub17n().replace('?', '&') : '')), eyebrow: t.tournoi.statut === 'inscription' ? '🏆 Inscriptions ouvertes' : '🔴 Tournoi en cours', titre: t.tournoi.nom, quand: (String(t.tournoi.date_heure || '').slice(0, 16).replace('T', ' ') + (t.tournoi.lieu ? ' · ' + t.tournoi.lieu : '')) || null, chips: [t.tournoi.regle === 'blackball' ? 'Blackball' : 'Ultimate', t.tournoi.format === 'double' ? 'Double KO (' + (t.tournoi.dko_tours || 1) + ' tour' + ((t.tournoi.dko_tours || 1) > 1 ? 's' : '') + ')' : 'Élimination directe', 'Tableau de ' + t.tournoi.taille], pct: t.tournoi.statut === 'inscription' ? Math.max(4, Math.min(100, Math.round((insc271 / t.tournoi.taille) * 100))) : null, fillTxt: t.tournoi.statut === 'inscription' ? insc271 + '/' + t.tournoi.taille + ' inscrits' : '', footer: 'The Pool Corner' }); // 271: affiche façon poster d'accueil (table + boule 8 + barre + QR sur fond blanc)
         telecharger267(blob, 'affiche-tournoi-' + t.tournoi.id + '.png');
       } }, '🖼 ' + globalThis.t('Affiche Story 1080×1920 (PNG)')),
-      el('button', { class: 'secondary', id: 'btn-recap-agent-276', title: 'L’agent publie une actu récap du dernier tour joué', onclick: async () => { // 276: la com’ du tournoi se fait toute seule
-        const b = document.getElementById('btn-agent-242'); if (b) b.click(); // ouvre le panneau agent
-        try { await adminCall('/api/agent/message', { method: 'POST', body: JSON.stringify({ contenu: 'publie un récap du dernier tour joué du tournoi actif' }) }); } catch (e) { alert(e.message); }
+      el('button', { class: 'secondary', id: 'btn-recap-agent-276', title: 'L’agent publie une actu récap du dernier tour joué', onclick: async (ev) => { // 276+277: la com’ du tournoi se fait toute seule, AVEC retour visuel
+        const b = document.getElementById('btn-agent-242');
+        if (b) b.click(); else alert('Bouton 🤖 Assistant introuvable en haut de la page'); // 277: ouvre le panneau agent
+        try {
+          await adminCall('/api/agent/message', { method: 'POST', body: JSON.stringify({ contenu: 'publie un récap du dernier tour joué du tournoi actif' }) });
+          if (ev && ev.target) { const old = ev.target.textContent; ev.target.textContent = '✅ ' + globalThis.t('Demande envoyée à l’assistant'); setTimeout(() => { ev.target.textContent = old; }, 3500); } // 277
+        } catch (e) { alert(e.message); }
       } }, '🤖 ' + globalThis.t('Récap auto du tour'))));
 
     if (t.tournoi.statut === 'inscription') renderInscriptions(t);
