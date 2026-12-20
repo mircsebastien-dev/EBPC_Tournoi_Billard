@@ -1,8 +1,8 @@
 # Rapport de batterie de tests — EBPC Tournoi Billard
 
-- Date : 2026-12-20T20:08:15.342Z
+- Date : 2026-12-20T20:16:08.750Z
 - Base : http://127.0.0.1:4599
-- Résultat : **1090 OK / 0 ÉCHEC** (11.9s)
+- Résultat : **1090 OK / 0 ÉCHEC** (12.0s)
 
 | Statut | Test | Détail |
 |---|---|---|

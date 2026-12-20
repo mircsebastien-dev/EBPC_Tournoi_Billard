@@ -8744,7 +8744,7 @@ async function nouveauTournoi(body) {
     const m275 = t275.matchs.find(m => !m.virtuel && m.etat === 'pret' && m.joueur1 && m.joueur2);
     const j1m = m275.joueur1.id, j2m = m275.joueur2.id;
     const pMatch275 = await post('/api/pronostics', { tournoi_id: tid275, type: 'match', cible_id: m275.id, valeur: j2m }, { pin: null, useCookie: true });
-    const pMatchBad275 = await post('/api/pronostics', { tournoi_id: tid275, type: 'match', cible_id: m275.id, valeur: jA275 === j1m ? j2m : j1m + 99999 }, { pin: null, useCookie: true }); // valeur hors match -> 400
+    const pMatchBad275 = await post('/api/pronostics', { tournoi_id: tid275, type: 'match', cible_id: m275.id, valeur: 999999999 }, { pin: null, useCookie: true }); // 275: valeur hors match (joueur inexistant) -> 400 déterministe
     await post('/api/admin/match/' + m275.id + '/forfait', { joueur_id: j1m }); // forfait de j1 -> gagnant j2, mon prono = j2 -> 2 pts
     const g275b = await api('/api/pronostics?tournoi_id=' + tid275, { pin: null, useCookie: true });
     const monMatch275 = (g275b.data.mes || []).find(p => p.type === 'match' && p.cible_id === m275.id);
