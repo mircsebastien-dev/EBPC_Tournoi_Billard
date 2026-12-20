@@ -5237,6 +5237,13 @@ function empochage99(ev) { // une boule roule jusqu'à une poche de coin et y to
   return cv;
 }
 // 242: UI de l'agent LLM partagée — page /agent.html ET panneau dépliable de la table de marque (admin-tournoi.html, bouton 🤖 Assistant)
+// 269: la phrase « L'assistant réfléchit… » clignote pendant la génération (style injecté une seule fois ; désactivé si prefers-reduced-motion)
+if (typeof document !== 'undefined' && !document.getElementById('style-agent-reflechit-269')) {
+  const st269 = document.createElement('style');
+  st269.id = 'style-agent-reflechit-269';
+  st269.textContent = '@keyframes clignote-agent-269 { 0%,100% { opacity: 1; } 50% { opacity: .25; } } .agent-reflechit-269 { animation: clignote-agent-269 1s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .agent-reflechit-269 { animation: none; opacity: .6; } }';
+  document.head.appendChild(st269);
+}
 function monterPanneauAgent240(container, opts = {}) {
   let dernierId = 0, enCours = false, timer = null;
   function bulle(m) {
@@ -5282,6 +5289,7 @@ function monterPanneauAgent240(container, opts = {}) {
       const liste = r.messages || [];
       if (liste.length) {
         for (const m of liste) { dernierId = Math.max(dernierId, m.id); zone.append(bulle(m)); }
+        zone.querySelectorAll('.agent-reflechit-269').forEach(n => n.remove()); // 269: réponse arrivée -> on arrête le clignotement
         zone.scrollTop = zone.scrollHeight;
       }
     } catch (e) { /* 401 non connecté : le panneau invitera à se connecter */ }
@@ -5316,7 +5324,7 @@ function monterPanneauAgent240(container, opts = {}) {
     btn.disabled = true; inp.value = '';
     try {
       await api('/api/agent/message', { method: 'POST', pin: null, body: { contenu } }); // 242: api() normalise le body objet en JSON
-      zone.append(el('p', { class: 'muted small' }, '🤖 ' + t('L’assistant réfléchit…')));
+      zone.append(el('p', { class: 'muted small agent-reflechit-269' }, '🤖 ' + t('L’assistant réfléchit…'))); // 269: clignote tant que l'agent n'a pas répondu
       charger(true); majQuota260(); // 260
     } catch (e) { alert(e.message); }
     finally { btn.disabled = false; inp.focus(); }
