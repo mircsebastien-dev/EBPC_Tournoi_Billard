@@ -1213,6 +1213,50 @@ app.get('/splash/:slug17t/:dim17t', (req, res) => {
   res.send(encoderPng17q(w17q, h17q, rgba17q));
 });
 
+
+// 275. Pronostics gratuits : GET = mes pronos + classement du tournoi (points calculés à la volée) ; POST = poser/modifier un prono
+app.get('/api/pronostics', (req, res) => {
+  const t = db.prepare('SELECT * FROM tournoi WHERE id = ? AND club_id = ?').get(Number(req.query.tournoi_id), req.club.id);
+  if (!t) return res.status(404).json({ error: 'Tournoi introuvable' });
+  const gagnants = {}; for (const m of db.prepare('SELECT id, gagnant_id FROM match WHERE tournoi_id = ?').all(t.id)) gagnants[m.id] = m.gagnant_id;
+  const pointsDe275 = (p) => p.type === 'champion'
+    ? (t.champion_id != null && p.valeur === t.champion_id ? 10 : 0)
+    : (gagnants[p.cible_id] != null && p.valeur === gagnants[p.cible_id] ? 2 : 0); // à la volée : aucun hook, aucune incohérence possible
+  const mes = req.compte ? db.prepare('SELECT type, cible_id, valeur FROM pronostic WHERE tournoi_id = ? AND compte_id = ?').all(t.id, req.compte.id).map(p => ({ type: p.type, cible_id: p.cible_id, valeur: p.valeur, points: pointsDe275(p) })) : [];
+  const classement = db.prepare(`
+    SELECT c.pseudo, SUM(
+      CASE WHEN p.type = 'champion' THEN (CASE WHEN p.valeur = ? THEN 10 ELSE 0 END)
+           ELSE (CASE WHEN m.gagnant_id IS NOT NULL AND p.valeur = m.gagnant_id THEN 2 ELSE 0 END)
+      END) AS pts, COUNT(*) AS n
+    FROM pronostic p JOIN compte c ON c.id = p.compte_id
+    LEFT JOIN match m ON p.type = 'match' AND m.id = p.cible_id
+    WHERE p.tournoi_id = ? AND p.club_id = ?
+    GROUP BY c.id ORDER BY pts DESC, n DESC, c.pseudo LIMIT 10`).all(t.champion_id, t.id, req.club.id);
+  res.json({ tournoi: { id: t.id, statut: t.statut, champion_id: t.champion_id }, mes, classement });
+});
+app.post('/api/pronostics', (req, res) => {
+  if (!req.compte) return res.status(401).json({ error: 'Compte requis pour pronostiquer' });
+  const t = db.prepare('SELECT * FROM tournoi WHERE id = ? AND club_id = ?').get(Number(req.body && req.body.tournoi_id), req.club.id);
+  if (!t) return res.status(404).json({ error: 'Tournoi introuvable' });
+  const type = String((req.body && req.body.type) || '');
+  const valeur = Number(req.body && req.body.valeur);
+  if (!['champion', 'match'].includes(type) || !valeur) return res.status(400).json({ error: 'type (champion|match) et valeur (joueur_id) requis' });
+  const cible = type === 'champion' ? t.id : Number(req.body.cible_id);
+  if (type === 'champion') {
+    if (t.statut !== 'inscription') return res.status(409).json({ error: 'Pronostic champion ouvert uniquement pendant les inscriptions (avant le tirage)' });
+    if (!db.prepare('SELECT 1 FROM joueur WHERE id = ? AND tournoi_id = ?').get(valeur, t.id)) return res.status(400).json({ error: 'Joueur inconnu dans ce tournoi' });
+  } else {
+    const m = db.prepare('SELECT * FROM match WHERE id = ? AND tournoi_id = ?').get(cible, t.id);
+    if (!m) return res.status(404).json({ error: 'Match introuvable' });
+    if (!['prevu', 'pret'].includes(m.etat)) return res.status(409).json({ error: 'Pronostic ouvert uniquement sur un match non lancé (prevu/pret)' });
+    if (m.joueur1_id !== valeur && m.joueur2_id !== valeur) return res.status(400).json({ error: 'valeur doit être l’un des 2 joueurs du match' });
+  }
+  db.prepare(`INSERT INTO pronostic (club_id, tournoi_id, compte_id, type, cible_id, valeur) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(compte_id, tournoi_id, type, cible_id) DO UPDATE SET valeur = excluded.valeur`).run(req.club.id, t.id, req.compte.id, type, cible, valeur);
+  logAuditReq(req, 'pronostic', `tournoi ${t.id} ${type} cible ${cible}`, null, { valeur });
+  res.json({ ok: true });
+});
+
 app.get('/api/tournois', (req, res) => res.json({ tournois: vueTournoiListe(req.club.id) }));
 
 app.get('/api/tournois/:id', (req, res) => {

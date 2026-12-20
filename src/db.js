@@ -952,4 +952,18 @@ db.exec(`CREATE TABLE IF NOT EXISTS agent_msg (
 )`);
 db.exec('CREATE INDEX IF NOT EXISTS idx_agent_msg_club ON agent_msg(club_id, id)');
 
+// ---------- 275. Pronostics gratuits (points, jamais d'argent) : champion (avant tirage) + gagnant d'un match (avant lancement) ----------
+db.exec(`CREATE TABLE IF NOT EXISTS pronostic (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES club(id) ON DELETE CASCADE,
+  tournoi_id INTEGER NOT NULL REFERENCES tournoi(id) ON DELETE CASCADE,
+  compte_id INTEGER NOT NULL REFERENCES compte(id) ON DELETE CASCADE,
+  type TEXT NOT NULL CHECK (type IN ('champion','match')),
+  cible_id INTEGER NOT NULL, -- tournoi_id (champion) ou match_id (match)
+  valeur INTEGER NOT NULL,  -- joueur_id prédit (champion du tournoi ou gagnant du match)
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (compte_id, tournoi_id, type, cible_id) -- un prono modifiable tant que le résultat n'est pas connu
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_pronostic_tournoi ON pronostic(tournoi_id)');
+
 module.exports = { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, QUOTAS_DEFAUT_37, seedAnnuaire237, reloadAnnuaire237 };
