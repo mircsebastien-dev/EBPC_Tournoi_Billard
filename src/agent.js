@@ -97,6 +97,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
     }
     return call('lire_actus', {});
   }
+  if (/r[eé]cap|r[eé]sum|dernier tour/.test(txt) && /tour|actu|publi/.test(txt)) return call('recap_tour', {}); // 276: « récap du tour » -> actu auto
   if (/termin(e|er)/.test(txt) && /tournoi/.test(txt)) { const c260 = txt.match(/champion\s*#?(\d+)/); const t270 = txt.match(/tournoi\s*#?(\d+)/); const a270 = {}; if (t270) a270.tournoi_id = Number(t270[1]); if (c260) a270.champion_id = Number(c260[1]); return call('terminer_tournoi', a270); } // 260 + 270: tournoi_id UNIQUEMENT si explicitement cité (sinon l'actif)
   if (/cr[ée]e?r?\s+(un\s+)?tournoi/.test(txt) || /nouveau tournoi/.test(txt)) {
     const t = txt.match(/(\d+)\s*joueurs?/);
@@ -283,6 +284,23 @@ const TOOLS240 = [
       const r = db.prepare('INSERT INTO actu (club_id, texte, epingle) VALUES (?, ?, ?)').run(club.id, texte, args.epingle ? 1 : 0);
       logAudit('agent_action', `agent -> publier_actu club ${club.id}`, { texte: texte.slice(0, 80) }, { id: Number(r.lastInsertRowid), epingle: !!args.epingle }, club.id, compte ? compte.pseudo : null);
       return `Actu publiée (#${r.lastInsertRowid})${args.epingle ? ' 📌 épinglée' : ''} : ${texte.slice(0, 120)}`;
+    } },
+  { name: 'recap_tour', action: true, danger: false, // 276: actu auto récapitulative des derniers matchs terminés du tournoi actif
+    description: 'Publie une actu récapitulative des derniers matchs terminés du tournoi actif (codes, scores, vainqueurs).',
+    parameters: { type: 'object', properties: { tournoi_id: { type: 'number' } } },
+    run(club, compte, args) {
+      const t = tournoiActifAgent240(club.id, args.tournoi_id);
+      const rows = db.prepare(`SELECT m.bracket, m.tour, m.position, m.score1, m.score2, m.etat, j1.pseudo p1, j2.pseudo p2,
+        CASE WHEN m.gagnant_id = m.joueur1_id THEN j1.pseudo WHEN m.gagnant_id = m.joueur2_id THEN j2.pseudo ELSE NULL END AS gagnant
+        FROM match m LEFT JOIN joueur j1 ON j1.id = m.joueur1_id LEFT JOIN joueur j2 ON j2.id = m.joueur2_id
+        WHERE m.tournoi_id = ? AND m.etat IN ('termine','forfait') AND m.joueur1_id IS NOT NULL AND m.joueur2_id IS NOT NULL
+        ORDER BY m.ended_at DESC, m.id DESC LIMIT 6`).all(t.id);
+      if (!rows.length) throw err240(409, 'Aucun match terminé pour l’instant — attends la fin d’un tour');
+      const code = (m) => `${m.bracket.toLowerCase()}${m.tour}-${String(m.position).padStart(3, '0')}`;
+      const texte = '🏆 Récap — « ' + t.nom + ' » :\n' + rows.map(m => `• ${code(m)} : ${m.p1} ${m.score1}-${m.score2} ${m.p2}${m.etat === 'forfait' ? ' (forfait)' : ''} → ${m.gagnant || '…'}`).join('\n');
+      const r = db.prepare('INSERT INTO actu (club_id, texte, epingle) VALUES (?, ?, 0)').run(club.id, texte);
+      logAudit('agent_action', `agent -> recap_tour club ${club.id}`, { tournoi: t.id }, { actu: Number(r.lastInsertRowid) }, club.id, compte ? compte.pseudo : null);
+      return `Actu récap publiée (#${r.lastInsertRowid}) :\n${texte.slice(0, 400)}`;
     } },
   { name: 'terminer_tournoi', action: true, danger: true, // 260: coupe nette (comme POST /api/admin/terminer), proposition cliquable
     description: 'Termine le tournoi ACTIF maintenant (omets tournoi_id) ou un tournoi désigné : matchs non décidés -> terminés, champion = champion_id si fourni. À n’utiliser que si l’admin le demande explicitement.',
@@ -576,6 +594,7 @@ function labelProp240(name, args) {
     case 'desinscrire_joueur': return '🗑 Désinscrire ' + args.joueur;
     case 'remplacer_joueur': return '🔁 Remplacer ' + args.joueur + ' par « ' + args.nouveau_pseudo + ' »';
     case 'renommer_joueur': return '✏️ Renommer ' + args.joueur + ' en « ' + args.nouveau_pseudo + ' »';
+    case 'recap_tour': return '📝 Publier le récap du dernier tour'; // 276
     case 'terminer_tournoi': return '⛔ Terminer le tournoi' + (args.tournoi_id != null ? ' #' + args.tournoi_id : ' actif') + (args.champion_id != null ? ' — champion ' + args.champion_id : ' (sans gagnant)'); // 270
     default: return name + ' ' + JSON.stringify(args).slice(0, 80);
   }
@@ -606,7 +625,8 @@ Règles strictes :
 - Gestion des joueurs : statut_joueur (paiement/statut, phase inscriptions), desinscrire_joueur (phase inscriptions), remplacer_joueur (après le tirage, si aucun match joué), renommer_joueur (pseudo).
 - L’id (#N) d’un joueur ne se déduit PAS de son pseudo (Simu03 n’est pas forcément #3) : passe le PSEUDO aux outils qui l’acceptent (saisir_*, forfait_match.joueur, terminer_tournoi.champion_id), ou l’id réel lu dans lire_etat / lire_matchs_joueur.
 - 270: terminer_tournoi vise le tournoi ACTIF si tournoi_id est omis — ne devine JAMAIS d’id de tournoi (mauvais id -> 404 « Tournoi introuvable dans ce club » qui indique l’id actif).
-- 272: pour creer_tournoi, traduis TOUTE date relative en date réelle AAAA-MM-JJ HH:MM (heure locale, futur) — « aujourd’hui 20h » = ${aj273} 20:00 (date injectée en haut) ; ne devine JAMAIS de date (le serveur refuse les dates passées, ex. 2024-06-14).`; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273
+- 272: pour creer_tournoi, traduis TOUTE date relative en date réelle AAAA-MM-JJ HH:MM (heure locale, futur) — « aujourd’hui 20h » = ${aj273} 20:00 (date injectée en haut) ; ne devine JAMAIS de date (le serveur refuse les dates passées, ex. 2024-06-14).
+- 276: « récap du tour » / « publie un résumé du dernier tour » -> propose l’outil recap_tour (actu auto des derniers matchs terminés, codes + scores + vainqueurs).`; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
 }
