@@ -47,7 +47,8 @@ document.getElementById('nav').append(
     const m = monMatch(); if (!m) return;
     const th = await api('/api/club-theme', { pin: null }).catch(() => ({}));
     const code = (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0');
-    const blob = await cartePNG267({ w: 1200, h: 630, fond: (th && th.accent) || '#0b0c10', logoUrl: '/api/club-icone' + qsClub17n(), qrUrl: '/api/qrcode.svg?text=' + encodeURIComponent(location.origin + '/match.html?id=' + matchId + (qsClub17n() ? qsClub17n().replace('?', '&') : '')), lignes: [
+    // 271: rendu façon poster d'accueil (fond sombre + déco table/boule 8)
+    const blob = await cartePNG267({ w: 1200, h: 630, fond: '#0e1016', accent: (th && th.accent) || '#d9b878', accentBar: true, radial: true, ball8: true, table: true, logoUrl: '/api/club-icone' + qsClub17n(), qrUrl: '/api/qrcode.svg?text=' + encodeURIComponent(location.origin + '/match.html?id=' + matchId + (qsClub17n() ? qsClub17n().replace('?', '&') : '')), lignes: [
       { txt: (state && state.actif && state.actif.tournoi ? state.actif.tournoi.nom : 'Tournoi'), size: 40, couleur: '#ffd166' },
       { txt: `${(m.joueur1 && m.joueur1.pseudo) || '…'}  ${m.score1}-${m.score2}  ${(m.joueur2 && m.joueur2.pseudo) || '…'}`, size: 92 },
       { txt: `Match ${code}${m.table != null ? ' — table ' + m.table : ''} · The Pool Corner`, size: 38, couleur: '#cfd2dc' },

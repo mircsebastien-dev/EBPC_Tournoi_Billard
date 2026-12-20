@@ -6044,6 +6044,10 @@ function cartePNG267(o) { // carte image partageable rendue en canvas (polices c
       const cv = document.createElement('canvas'); cv.width = o.w; cv.height = o.h;
       const c = cv.getContext('2d');
       c.fillStyle = o.fond || '#0b0c10'; c.fillRect(0, 0, o.w, o.h);
+      if (o.accentBar) { c.fillStyle = o.accent || '#d9b878'; c.fillRect(0, 0, o.w, Math.max(2, Math.round(o.h * 0.004))); } // 271: liseré haut
+      if (o.radial && o.accent) { const g271 = c.createRadialGradient(o.w * 0.88, o.h * 0.08, 0, o.w * 0.88, o.h * 0.08, o.w * 0.9); g271.addColorStop(0, rgba271(o.accent, 0.12)); g271.addColorStop(1, rgba271(o.accent, 0)); c.fillStyle = g271; c.fillRect(0, 0, o.w, o.h); } // 271: halo accent
+      if (o.ball8) boule8_271(c, o.w * 0.84, o.h * 0.60, Math.min(o.w, o.h) * 0.16); // 271: boule 8 en filigrane
+      if (o.table) table271(c, o.w * 0.80, o.h * 0.88, o.w * 0.40); // 271: table de billard inclinée
       const img = (url, cx, cy, size) => new Promise((ok) => { const im = new Image(); im.onload = () => { try { c.drawImage(im, cx - size / 2, cy - size / 2, size, size); } catch (e) {} ok(); }; im.onerror = () => ok(); im.src = url; });
       (async () => {
         if (o.logoUrl) await img(o.logoUrl, o.w / 2, o.h * 0.30, Math.round(Math.min(o.w, o.h) * 0.30));
@@ -6056,7 +6060,103 @@ function cartePNG267(o) { // carte image partageable rendue en canvas (polices c
           c.fillText(String(l.txt), o.w / 2, y);
           y += sz * 1.5;
         }
-        if (o.qrUrl) { const qs = Math.round(o.h * 0.20); await img(o.qrUrl, o.w / 2, o.h - qs / 2 - Math.round(o.h * 0.05), qs); }
+        if (o.qrUrl) { const qs = Math.round(o.h * 0.20); const qy = o.h - qs / 2 - Math.round(o.h * 0.05); c.fillStyle = '#ffffff'; rr271(c, o.w / 2 - qs / 2 - 10, qy - qs / 2 - 10, qs + 20, qs + 20, 12); c.fill(); await img(o.qrUrl, o.w / 2, qy, qs); } // 271: QR sur fond blanc
+        cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png');
+      })();
+    } catch (e) { rej(e); }
+  });
+}
+
+// 271: affiche PNG façon « poster de l'accueil » (fond sombre + liseré accent, pastille eyebrow, chips, barre de remplissage, table + boule 8 en filigrane, QR sur fond blanc)
+function rgba271(hex, a) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return 'rgba(217,184,120,' + a + ')';
+  const n = parseInt(m[1], 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function rr271(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function boule8_271(c, cx, cy, r) { // boule 8 en filigrane (cf. .poster-ball de l'accueil)
+  c.save(); c.globalAlpha = 0.45;
+  const g = c.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
+  g.addColorStop(0, '#343945'); g.addColorStop(0.58, '#14161d'); g.addColorStop(1, '#0b0c10');
+  c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(217,184,120,0.28)'; c.lineWidth = Math.max(1, r * 0.008); c.stroke();
+  const wr = r * 0.28; c.globalAlpha = 1; c.fillStyle = '#f2f3f7'; c.beginPath(); c.arc(cx, cy - r * 0.52, wr, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#0b0c10'; c.font = '800 ' + Math.round(wr * 1.3) + 'px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('8', cx, cy - r * 0.52);
+  c.restore();
+}
+function table271(c, cx, cy, tw) { // table de billard inclinée -12° (cf. .pool-table de l'accueil)
+  const th = tw * 0.35;
+  c.save(); c.translate(cx, cy); c.rotate(-12 * Math.PI / 180);
+  c.fillStyle = '#4a3423'; rr271(c, -tw / 2 - 12, -th / 2 - 12, tw + 24, th + 24, 16); c.fill();
+  c.save(); rr271(c, -tw / 2, -th / 2, tw, th, 10); c.clip();
+  c.fillStyle = '#1e5c38'; c.fillRect(-tw / 2, -th / 2, tw, th);
+  c.fillStyle = '#226b40'; for (let x = -tw / 2; x < tw / 2; x += 6) c.fillRect(x, -th / 2, 2, th);
+  c.restore();
+  c.strokeStyle = 'rgba(217,184,120,0.45)'; c.lineWidth = 3; rr271(c, -tw / 2, -th / 2, tw, th, 10); c.stroke();
+  c.fillStyle = '#0b0c10'; const pr = Math.max(3, th * 0.10);
+  const pts = [[-tw / 2, -th / 2], [0, -th / 2], [tw / 2, -th / 2], [-tw / 2, th / 2], [0, th / 2], [tw / 2, th / 2]];
+  for (const p of pts) { c.beginPath(); c.arc(p[0], p[1], pr, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = 'rgba(255,255,255,0.88)'; c.font = '800 ' + Math.round(th * 0.55) + 'px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🎱', 0, 0);
+  c.restore();
+}
+function affichePoster271(o) { // poster 1080x1920 inspiré de l'affiche d'accueil -> Promise<Blob>
+  return new Promise((res, rej) => {
+    try {
+      const cv = document.createElement('canvas'); cv.width = o.w; cv.height = o.h;
+      const c = cv.getContext('2d');
+      const accent = o.accent || '#d9b878';
+      const g0 = c.createLinearGradient(0, 0, 0, o.h); g0.addColorStop(0, '#171a22'); g0.addColorStop(1, o.fond || '#0b0c10');
+      c.fillStyle = g0; c.fillRect(0, 0, o.w, o.h);
+      const g1 = c.createRadialGradient(o.w * 0.88, o.h * 0.08, 0, o.w * 0.88, o.h * 0.08, o.w * 0.9);
+      g1.addColorStop(0, rgba271(accent, 0.12)); g1.addColorStop(1, rgba271(accent, 0));
+      c.fillStyle = g1; c.fillRect(0, 0, o.w, o.h);
+      c.fillStyle = accent; c.fillRect(0, 0, o.w, Math.max(2, Math.round(o.h * 0.0035))); // liseré haut
+      const img = (url, cx, cy, size) => new Promise((ok) => { const im = new Image(); im.onload = () => { try { c.drawImage(im, cx - size / 2, cy - size / 2, size, size); } catch (e) {} ok(); }; im.onerror = () => ok(); im.src = url; });
+      (async () => {
+        boule8_271(c, o.w * 0.84, o.h * 0.60, Math.min(o.w, o.h) * 0.17);
+        table271(c, o.w * 0.80, o.h * 0.90, o.w * 0.40);
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        if (o.logoUrl) await img(o.logoUrl, o.w / 2, o.h * 0.12, Math.round(Math.min(o.w, o.h) * 0.20));
+        if (o.eyebrow) { // pastille uppercase façon .poster-eyebrow
+          const es = Math.max(10, Math.round(o.h * 0.016)); c.font = '800 ' + es + 'px Arial, sans-serif';
+          const et = String(o.eyebrow).toUpperCase(); const ew = c.measureText(et).width; const px = es * 1.1, ph = es * 2.1, ey = o.h * 0.22;
+          rr271(c, o.w / 2 - ew / 2 - px, ey - ph / 2, ew + px * 2, ph, ph / 2);
+          c.fillStyle = rgba271(accent, 0.10); c.fill(); c.strokeStyle = rgba271(accent, 0.45); c.lineWidth = 1.5; c.stroke();
+          c.fillStyle = accent; c.fillText(et, o.w / 2, ey);
+        }
+        if (o.titre) { // titre ajusté à la largeur
+          let ts = Math.round(o.h * 0.052); c.font = '800 ' + ts + 'px Arial, sans-serif';
+          let t2 = String(o.titre); while (c.measureText(t2).width > o.w * 0.86 && ts > Math.round(o.h * 0.026)) { ts -= 2; c.font = '800 ' + ts + 'px Arial, sans-serif'; }
+          while (c.measureText(t2 + '…').width > o.w * 0.86 && t2.length > 4) t2 = t2.slice(0, -1);
+          c.fillStyle = '#ffffff'; c.fillText(t2.length < String(o.titre).length ? t2 + '…' : t2, o.w / 2, o.h * 0.31);
+        }
+        if (o.quand) { c.font = '800 ' + Math.round(o.h * 0.021) + 'px Arial, sans-serif'; c.fillStyle = accent; c.fillText(String(o.quand).slice(0, 80), o.w / 2, o.h * 0.385); }
+        const chs = o.chips || [];
+        if (chs.length) { // rangée de chips façon accueil
+          const cs = Math.max(10, Math.round(o.h * 0.0155)); c.font = '700 ' + cs + 'px Arial, sans-serif';
+          const gap = cs * 0.9, pad = cs * 1.0, ph = cs * 2.0, cy2 = o.h * 0.44;
+          const widths = chs.map(s => c.measureText(String(s)).width + pad * 2);
+          let x = o.w / 2 - (widths.reduce((a2, b) => a2 + b, 0) + gap * (chs.length - 1)) / 2;
+          for (let i = 0; i < chs.length; i++) {
+            rr271(c, x, cy2 - ph / 2, widths[i], ph, ph / 2);
+            c.fillStyle = 'rgba(255,255,255,0.05)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 1; c.stroke();
+            c.fillStyle = '#cfd2dc'; c.fillText(String(chs[i]), x + widths[i] / 2, cy2);
+            x += widths[i] + gap;
+          }
+        }
+        if (o.pct != null) { // barre de remplissage façon .poster-bar
+          const bw = o.w * 0.62, bh = Math.max(4, Math.round(o.h * 0.005)), bx = o.w / 2 - bw / 2, by = o.h * 0.50;
+          rr271(c, bx, by, bw, bh, bh / 2); c.fillStyle = 'rgba(255,255,255,0.08)'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 1; c.stroke();
+          const p = Math.max(0, Math.min(100, Number(o.pct) || 0)) / 100;
+          if (p > 0) { const gf = c.createLinearGradient(bx, 0, bx + bw, 0); gf.addColorStop(0, accent); gf.addColorStop(1, '#f0d9a8'); c.save(); rr271(c, bx, by, bw, bh, bh / 2); c.clip(); c.fillStyle = gf; c.fillRect(bx, by, bw * p, bh); c.restore(); }
+          if (o.fillTxt) { c.font = '600 ' + Math.max(10, Math.round(o.h * 0.014)) + 'px Arial, sans-serif'; c.fillStyle = '#9aa0ae'; c.fillText(String(o.fillTxt).slice(0, 60), o.w / 2, by + bh + Math.round(o.h * 0.016)); }
+        }
+        if (o.footer) { c.font = '800 ' + Math.round(o.h * 0.017) + 'px Arial, sans-serif'; c.fillStyle = accent; c.fillText(String(o.footer), o.w / 2, o.h * (o.qrUrl ? 0.70 : 0.90)); }
+        if (o.qrUrl) { const qs = Math.round(o.h * 0.15); const qy = o.h - qs / 2 - Math.round(o.h * 0.045); c.fillStyle = '#ffffff'; rr271(c, o.w / 2 - qs / 2 - 10, qy - qs / 2 - 10, qs + 20, qs + 20, 12); c.fill(); await img(o.qrUrl, o.w / 2, qy, qs); } // QR sur fond blanc (lisible)
         cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png');
       })();
     } catch (e) { rej(e); }

@@ -67,13 +67,8 @@ function render() {
       boutonPartager267({ class: 'secondary', source: 'tournoi', title: () => (t.tournoi.nom + ' — The Pool Corner'), text: () => `🏆 Tournoi « ${t.tournoi.nom} » — ${t.tournoi.statut === 'inscription' ? 'inscriptions ouvertes' : 'en cours'} · ${t.tournoi.regle} ${t.tournoi.taille} joueurs — The Pool Corner`, url: () => location.origin + '/tableau.html?tournoi_id=' + t.tournoi.id + qsClub17n() }, '📣 ' + globalThis.t('Partager le tournoi')),
       el('button', { class: 'secondary', id: 'btn-affiche-story-267', onclick: async () => {
         const th = await api('/api/club-theme', { pin: null }).catch(() => ({}));
-        const blob = await cartePNG267({ w: 1080, h: 1920, fond: (th && th.accent) || '#0b0c10', logoUrl: '/api/club-icone' + qsClub17n(), qrUrl: '/api/qrcode.svg?text=' + encodeURIComponent(location.origin + '/tableau.html?tournoi_id=' + t.tournoi.id + (qsClub17n() ? qsClub17n().replace('?', '&') : '')), lignes: [
-          { txt: '🏆 TOURNOI', size: 64, couleur: '#ffd166' },
-          { txt: t.tournoi.nom, size: 92 },
-          { txt: `${t.tournoi.regle} · ${t.tournoi.taille} joueurs · ${t.tournoi.statut === 'inscription' ? 'INSCRIPTIONS OUVERTES' : 'EN COURS'}`, size: 44, couleur: '#cfd2dc' },
-          { txt: String(t.tournoi.date_heure || '').slice(0, 16).replace('T', ' ') + (t.tournoi.lieu ? ' · ' + t.tournoi.lieu : ''), size: 40, couleur: '#cfd2dc' },
-          { txt: 'The Pool Corner', size: 36, couleur: '#ffd166' },
-        ] });
+        const insc271 = (t.joueurs || []).filter(j => j.statut !== 'demande' && j.statut !== 'liste_attente').length; // 271: nb inscrits pour la barre (comme l'affiche d'accueil)
+        const blob = await affichePoster271({ w: 1080, h: 1920, accent: (th && th.accent) || '#d9b878', logoUrl: '/api/club-icone' + qsClub17n(), qrUrl: '/api/qrcode.svg?text=' + encodeURIComponent(location.origin + '/tableau.html?tournoi_id=' + t.tournoi.id + (qsClub17n() ? qsClub17n().replace('?', '&') : '')), eyebrow: t.tournoi.statut === 'inscription' ? '🏆 Inscriptions ouvertes' : '🔴 Tournoi en cours', titre: t.tournoi.nom, quand: (String(t.tournoi.date_heure || '').slice(0, 16).replace('T', ' ') + (t.tournoi.lieu ? ' · ' + t.tournoi.lieu : '')) || null, chips: [t.tournoi.regle === 'blackball' ? 'Blackball' : 'Ultimate', t.tournoi.format === 'double' ? 'Double KO (' + (t.tournoi.dko_tours || 1) + ' tour' + ((t.tournoi.dko_tours || 1) > 1 ? 's' : '') + ')' : 'Élimination directe', 'Tableau de ' + t.tournoi.taille], pct: t.tournoi.statut === 'inscription' ? Math.max(4, Math.min(100, Math.round((insc271 / t.tournoi.taille) * 100))) : null, fillTxt: t.tournoi.statut === 'inscription' ? insc271 + '/' + t.tournoi.taille + ' inscrits' : '', footer: 'The Pool Corner' }); // 271: affiche façon poster d'accueil (table + boule 8 + barre + QR sur fond blanc)
         telecharger267(blob, 'affiche-tournoi-' + t.tournoi.id + '.png');
       } }, '🖼 ' + globalThis.t('Affiche Story 1080×1920 (PNG)'))));
 
