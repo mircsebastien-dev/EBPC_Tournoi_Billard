@@ -85,7 +85,8 @@ function render() {
   }
   const pSig205 = el('div', { id: 'panel-signalements-205' });
   main.append(pSig205);
-  chargerSignalements205(pSig205); // 205: file des signalements (rechargée à chaque rendu SSE)
+  tournoiIdActif279 = t && t.tournoi ? t.tournoi.id : null;
+  chargerSignalements205(pSig205, tournoiIdActif279); // 205+279: scoping tournoi courant (rechargée à chaque rendu SSE)
   const pChat206 = el('div', { id: 'panel-chat-206-admin' });
   main.append(pChat206);
   chargerChatAdmin206(pChat206); // 206: modération du chat (messages + bannissements actifs)
@@ -127,14 +128,28 @@ async function chargerChatAdmin206(box) {
 }
 
 /* ---------- 205 (ROADMAP 135). File des signalements examinée par l'équipe du club ---------- */
-async function chargerSignalements205(box) {
+async function chargerSignalements205(box, tournoiId) {
   let liste = [];
-  try { liste = (await adminApi('/api/admin/signalements')).signalements || []; } catch (e) { if (box) box.innerHTML = ''; return; }
+  const voirAnciens279 = !!(box && box.querySelector('#voir-anciens-279') && box.querySelector('#voir-anciens-279').checked);
+  const q279 = (!voirAnciens279 && tournoiId) ? '?tournoi_id=' + tournoiId : ''; // 279: par défaut, modération scoping tournoi COURANT
+  try { liste = (await adminApi('/api/admin/signalements' + q279)).signalements || []; } catch (e) { if (box) box.innerHTML = ''; return; }
   if (!box) return;
   const ouverts205 = liste.filter(s => s.statut === 'ouvert').length;
   box.innerHTML = '';
   box.append(el('div', { class: 'panel' },
-    el('h2', {}, `🚩 ${globalThis.t('Signalements')} (${ouverts205})`),
+    el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px' },
+      el('h2', { style: 'margin:0' }, `🚩 ${globalThis.t('Signalements')} (${ouverts205})${(!voirAnciens279 && tournoiId) ? ' — ' + globalThis.t('tournoi courant') : ''}`),
+      el('div', { class: 'row', style: 'gap:8px' },
+        tournoiId ? el('label', { class: 'muted small', style: 'display:flex;gap:6px;align-items:center;font-weight:400' },
+          el('input', { id: 'voir-anciens-279', type: 'checkbox', onchange: () => chargerSignalements205(box, tournoiId) }),
+          globalThis.t('Voir aussi les anciens tournois')) : null,
+        el('button', { class: 'danger', id: 'btn-purge-anciens-279', title: 'Supprime signalements + fil des tournois terminés', onclick: async () => { // 279
+          try {
+            const r = await adminApiDestructif('/api/admin/signalements/purge-anciens', { method: 'DELETE' }, globalThis.t('Purger les anciens tournois'));
+            alert('🗑 ' + r.signalements + ' signalements, ' + r.fil + ' messages supprimés (' + r.tournois + ' tournois terminés)');
+            chargerSignalements205(box, tournoiId);
+          } catch (e) { alert(e.message); }
+        } }, '🗑 ' + globalThis.t('Purger les anciens tournois')))),
     liste.length === 0 ? el('p', { class: 'muted small' }, globalThis.t('Aucun signalement pour l’instant'))
       : el('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' },
         liste.map(s => el('div', { style: 'border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px' },
@@ -147,9 +162,10 @@ async function chargerSignalements205(box) {
             el('button', { class: 'secondary', style: 'flex:1', onclick: () => traiterSignalement205(s.id, 'resolu', box) }, '✅ ' + globalThis.t('Résoudre')),
             el('button', { class: 'danger', style: 'flex:1;margin-left:8px', onclick: () => traiterSignalement205(s.id, 'rejete', box) }, '❌ ' + globalThis.t('Rejeter'))) : null)))));
 }
+let tournoiIdActif279 = null; // 279: tournoi courant pour le scoping de la modération
 async function traiterSignalement205(id, statut, box) {
   const comm = prompt(globalThis.t('Commentaire (optionnel)') + '…') || '';
-  try { await adminApi(`/api/admin/signalement/${id}/traiter`, { method: 'POST', body: JSON.stringify({ statut, commentaire: comm }) }); chargerSignalements205(box); }
+  try { await adminApi(`/api/admin/signalement/${id}/traiter`, { method: 'POST', body: JSON.stringify({ statut, commentaire: comm }) }); chargerSignalements205(box, tournoiIdActif279); }
   catch (e) { alert(e.message); }
 }
 

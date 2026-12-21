@@ -2601,13 +2601,14 @@ app.post('/api/signalement', (req, res) => {
 });
 
 app.get('/api/admin/signalements', requireAdmin, (req, res) => {
+  const tid279 = Number(req.query.tournoi_id) || null; // 279
   const rows = db.prepare(`
     SELECT s.*, j.pseudo AS joueur_pseudo, t.nom AS tournoi_nom
     FROM signalement s
     LEFT JOIN joueur j ON j.id = s.joueur_id
     LEFT JOIN tournoi t ON t.id = s.tournoi_id
-    WHERE s.club_id = ? ORDER BY s.id DESC LIMIT 50
-  `).all(req.club.id);
+    WHERE s.club_id = ? ${tid279 ? 'AND s.tournoi_id = ?' : ''} ORDER BY s.id DESC LIMIT 50
+  `).all(...(tid279 ? [req.club.id, tid279] : [req.club.id])); // 279: ?tournoi_id= scope la modération au tournoi courant
   const matchs205 = new Map();
   for (const r of rows) {
     if (r.match_id != null && !matchs205.has(r.match_id)) matchs205.set(r.match_id, db.prepare('SELECT * FROM match WHERE id = ?').get(r.match_id));
@@ -2619,6 +2620,20 @@ app.get('/api/admin/signalements', requireAdmin, (req, res) => {
       : (r.joueur_pseudo ? `joueur ${r.joueur_pseudo}` : ''),
   })) });
 });
+// 279: purge DÉFINITIVE des signalements + messages du fil des tournois TERMINÉS du club (confirm_pin ou session admin)
+app.delete('/api/admin/signalements/purge-anciens', requireAdmin, requireConfirmPin, (req, res) => {
+  const anciens279 = db.prepare(`SELECT id FROM tournoi WHERE club_id = ? AND statut = 'termine'`).all(req.club.id).map(r => r.id);
+  let ns279 = 0, nf279 = 0;
+  if (anciens279.length) {
+    const ph279 = anciens279.map(() => '?').join(',');
+    ns279 = db.prepare(`DELETE FROM signalement WHERE club_id = ? AND tournoi_id IN (${ph279})`).run(req.club.id, ...anciens279).changes;
+    nf279 = db.prepare(`DELETE FROM fil_msg WHERE club_id = ? AND tournoi_id IN (${ph279})`).run(req.club.id, ...anciens279).changes;
+  }
+  logAuditReq(req, 'purge_anciens_279', `${ns279} signalements + ${nf279} messages fil`, null, { tournois_termines: anciens279.length });
+  majEtBroadcast();
+  res.json({ ok: true, signalements: ns279, fil: nf279, tournois: anciens279.length });
+});
+
 
 // 205: l'équipe du club traite un signalement (résoudre / rejeter + commentaire) — notif push à l'auteur si compte
 app.post('/api/admin/signalement/:id/traiter', requireAdmin, (req, res) => {
