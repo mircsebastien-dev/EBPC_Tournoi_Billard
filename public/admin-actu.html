@@ -48,7 +48,7 @@ async function rafraichirActus27a() {
   boite27a.innerHTML = '';
   boite27a.append(...(actus27a.length > 0 ? actus27a.map((a27) => el('div', { style: 'border-top:1px solid var(--bg2);margin:0;padding-top:10px' },
     el('div', { class: 'small muted' }, (a27.epingle ? '📌 ' : '') + String(a27.created_at || '').slice(0, 10)),
-    el('p', { style: 'white-space:pre-wrap;margin:4px 0 0' }, String(a27.texte || '')),
+    renduContenu281(a27.texte), // 282: actus admin en markdown (tableaux pro)
     el('div', { class: 'row', style: 'margin-top:6px' },
       el('button', { class: 'secondary', style: 'padding:4px 10px', onclick: () => modifierActu27a(a27) }, '✏️ Modifier'),
       el('button', { class: 'secondary', style: 'padding:4px 10px', onclick: () => epingleActu27a(a27) }, a27.epingle ? '📍 Désépingler' : '📌 Épingler'),

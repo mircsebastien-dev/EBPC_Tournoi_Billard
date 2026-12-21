@@ -145,6 +145,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const mm = txt.match(/match\s*#?\s*([a-z0-9]+(?:-\d+)?)/i); // 245: id (12) ou code affiché (wb1-002)
   // 261: saisie live + gestion joueurs avancée
   const mmRef261 = mm ? (/^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1]) : null;
+  if (/(modif|corrig|sais[ie]|score)/.test(txt) && !mm) return call('lire_etat', {}); // 282: « modifier le score » sans match désigné -> lire_etat : la réponse liste les matchs en tableau pour choisir le code (wb1-002)
   const joueurDeMatchStub261 = (txtRaw, m) => { if (!m) return ''; for (const jid of [m.joueur1_id, m.joueur2_id]) { if (jid == null) continue; const p = (M.pseudo(jid) || ''); if (p && txtRaw.toLowerCase().includes(p.toLowerCase())) return String(jid); } const hid = txtRaw.match(/#(\d+)/); return hid ? hid[1] : ''; };
   if (/remplac/.test(txt)) { const a = raw.match(/remplac\w*\s+([A-Za-z0-9_\-.]{2,30})\s+par\s+([A-Za-z0-9_\-.]{2,30})/i); return call('remplacer_joueur', { joueur: a ? a[1] : '', nouveau_pseudo: a ? a[2] : '' }); }
   if (/renomm/.test(txt)) { const a = raw.match(/renomm\w*\s+([A-Za-z0-9_\-.]{2,30})\s+(?:en|vers)\s+([A-Za-z0-9_\-.]{2,30})/i); return call('renommer_joueur', { joueur: a ? a[1] : '', nouveau_pseudo: a ? a[2] : '' }); }
@@ -314,7 +315,7 @@ const TOOLS240 = [
         ORDER BY m.ended_at DESC, m.id DESC LIMIT 6`).all(t.id);
       if (!rows.length) throw err240(409, 'Aucun match terminé pour l’instant — attends la fin d’un tour');
       const code = (m) => `${m.bracket.toLowerCase()}${m.tour}-${String(m.position).padStart(3, '0')}`;
-      const texte = '🏆 Récap — « ' + t.nom + ' » :\n' + rows.map(m => `• ${code(m)} : ${m.p1} ${m.score1}-${m.score2} ${m.p2}${m.etat === 'forfait' ? ' (forfait)' : ''} → ${m.gagnant || '…'}`).join('\n');
+      const texte = '🏆 Récap — « ' + t.nom + ' » :\n\n| Match | Score | Vainqueur |\n|---|---|---|\n' + rows.map(m => `| ${code(m)} | ${m.p1} ${m.score1}-${m.score2} ${m.p2}${m.etat === 'forfait' ? ' (forfait)' : ''} | ${m.gagnant || '…'} |`).join('\n'); // 282: récap en tableau Markdown -> rendu <table> pro partout où les actus s'affichent
       const r = db.prepare('INSERT INTO actu (club_id, texte, epingle) VALUES (?, ?, 0)').run(club.id, texte);
       logAudit('agent_action', `agent -> recap_tour club ${club.id}`, { tournoi: t.id }, { actu: Number(r.lastInsertRowid) }, club.id, compte ? compte.pseudo : null);
       return `Actu récap publiée (#${r.lastInsertRowid}) :\n${texte.slice(0, 400)}`;
@@ -645,6 +646,7 @@ Règles strictes :
 - 272: pour creer_tournoi, traduis TOUTE date relative en date réelle AAAA-MM-JJ HH:MM (heure locale, futur) — « aujourd’hui 20h » = ${aj273} 20:00 (date injectée en haut) ; ne devine JAMAIS de date (le serveur refuse les dates passées, ex. 2024-06-14).
 - 276: « récap du tour » / « publie un résumé du dernier tour » -> propose l’outil recap_tour (actu auto des derniers matchs terminés, codes + scores + vainqueurs).
 - 281: pour TOUTE liste de données (joueurs, matchs, scores, classement, dispos, actus…), réponds avec un TABLEAU Markdown : en-tête « | Colonne | Colonne | », ligne de séparation « |---|---| », puis une ligne par élément « | a | b | » — jamais de puces pour des données tabulaires (l'interface rend le tableau en vrai tableau pro).
+- 282: pour modifier/corriger un score SANS match désigné, appelle d'abord lire_etat et présente les matchs en cours/prêts en tableau (colonne code) pour que l'admin choisisse le code (wb1-002), puis propose saisir_manche/corriger_match avec ce code. Le récap du tour (recap_tour) publie un tableau « | Match | Score | Vainqueur | ».
 `; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.

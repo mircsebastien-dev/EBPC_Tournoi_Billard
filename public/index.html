@@ -743,7 +743,7 @@ async function initHub20a() {
         el('div', { class: 'row', style: 'gap:8px;align-items:center' },
           a.epingle ? el('span', { title: t('Épinglée') }, '📌') : null,
           el('a', { href: '/?club=' + encodeURIComponent(a.club_slug), style: 'font-weight:700;text-decoration:none;color:inherit' }, a.club_nom)),
-        el('div', {}, a.texte),
+        renduContenu281(a.texte), // 282: actus en markdown -> le récap du tour s'affiche en vrai tableau
         el('div', { class: 'muted small' }, fmtDateHeureSql(a.created_at))));
     }
     main.append(pActus168);
