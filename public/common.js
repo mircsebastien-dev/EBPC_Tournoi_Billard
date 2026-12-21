@@ -144,7 +144,7 @@ function pageSansClub20a() {
     if (p20b.get('hub')) return true; // 20b: ?hub=1 force le hub (retour depuis une page de club), même avec un club mémorisé
     if (location.pathname === '/joueurs.html') return true; // 20b: page joueur = toujours plateforme
     if (location.pathname === '/dispos.html') return true;
-    if (['/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html'].includes(location.pathname)) return true; // 219: pages compte = toujours plateforme, même avec ?club= (miroir de dispos 215)
+    // 278: pages compte (compte/parametres/amis/mes-matchs) suivent le club quand ?club= est présent (avant 219: toujours plateforme, même avec ?club=) -> elles tombent dans le return général `return !p20b.get('club')` ci-dessous ; sans ?club= elles restent plateforme
     if (location.pathname === '/defis.html') return true; // 221: page défis = toujours plateforme // 215: page dispo = toujours plateforme (jamais de ?club= injecté ni de thème de club : clic « Je suis dispo aussi » reste sur la plateforme)
     if (hoteSousDomaine20() && localStorage.getItem(CLUB_HOTE_OK) === '1') return false; // 20. sous-domaine d'un club valide: page DE club, même sans ?club=
     return !p20b.get('club');
