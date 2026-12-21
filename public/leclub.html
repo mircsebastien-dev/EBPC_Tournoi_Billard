@@ -76,6 +76,18 @@ api('/api/club-theme').then((th) => {
             (t27.champion ? ' 🏆 ' + t27.champion : '')))) : null));
     }
   } catch (e27a) {}
+
+// 283: panneau pronostics (pronos + classement) aussi sur la page publique du club — comme l'accueil (277) et /tournoi.html (275)
+(async () => {
+  try {
+    const st283 = await api(urlEtat19a());
+    const t283 = st283 && st283.actif;
+    if (t283 && (t283.tournoi.statut === 'inscription' || t283.tournoi.statut === 'en_cours')) {
+      const p283 = await api('/api/pronostics?tournoi_id=' + t283.tournoi.id, { pin: null }).catch(() => null);
+      if (p283) main17n.append(renderPronos277(t283, p283, t283.tournoi.id));
+    }
+  } catch (e283) {}
+})();
 })();
 </script>
 </body>

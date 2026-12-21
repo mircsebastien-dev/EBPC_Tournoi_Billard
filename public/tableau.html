@@ -185,6 +185,11 @@ async function init() {
   render();
   const t267 = state && state.actif; // 266: OG du tableau actif
   if (t267 && t267.tournoi) metaOG266({ title: 'Tableau — ' + t267.tournoi.nom + ' — The Pool Corner', description: t267.tournoi.regle + ' · ' + t267.tournoi.statut + ' · tableau en direct', image: '/api/og/tournoi.png?id=' + t267.tournoi.id + (qsClub17n() ? qsClub17n().replace('?', '&') : ''), url: location.href });
+  { const t283 = state && state.actif; // 283: panneau pronostics aussi sur le tableau public (comme accueil 277 et tournoi 275)
+    if (t283 && (t283.tournoi.statut === 'inscription' || t283.tournoi.statut === 'en_cours')) {
+      const p283 = await api('/api/pronostics?tournoi_id=' + t283.tournoi.id, { pin: null }).catch(() => null);
+      if (p283) document.getElementById('main').append(renderPronos277(t283, p283, t283.tournoi.id));
+    } }
   connecterSSE((s) => { state = s; render(); });
 }
 init();
