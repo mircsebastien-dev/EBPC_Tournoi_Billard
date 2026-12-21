@@ -33,9 +33,9 @@ async function chargerProno284() {
     if (!s || !s.actif) { main.append(el('div', { class: 'panel', style: 'text-align:center' }, el('p', { class: 'muted' }, t('Aucun tournoi actif')))); return; }
     tid = s.actif.tournoi.id;
   } catch (e) { main.append(el('div', { class: 'panel' }, el('p', { class: 'muted' }, e.message))); return; }
-  const tv = (await api('/api/tournois/' + tid)).data.tournoi;
+  const tv = (await api('/api/tournois/' + tid)).tournoi; // api() renvoie le JSON directement (et throw si !ok)
   const p = await api('/api/pronostics?tournoi_id=' + tid);
-  const regles = p.data.regles || { champion: 10, match: 2 };
+  const regles = p.regles || { champion: 10, match: 2 };
   metaOG266({ title: '🎯 ' + t('Pronos') + ' — ' + tv.tournoi.nom, description: '🏆 ' + tv.tournoi.nom + ' — ' + t('Points champion') + ' ' + regles.champion + ' pts · ' + t('Points par match') + ' ' + regles.match + ' pts', url: location.href });
   document.title = '🎯 ' + t('Pronos') + ' — ' + tv.tournoi.nom;
   const q = qsClub17n();
@@ -48,7 +48,7 @@ async function chargerProno284() {
   if (!compteCourant) {
     main.append(el('div', { class: 'panel' }, el('p', { class: 'muted' }, t('Connecte-toi pour pronostiquer') + ' — ', el('a', { href: '/connexion.html' + q }, t('Connexion')))));
   } else {
-    const mes = p.data.mes || [];
+    const mes = p.mes || [];
     // saisie du champion pendant les inscriptions (avant le tirage)
     if (tv.tournoi.statut === 'inscription') {
       const monChamp = mes.find(x => x.type === 'champion');
@@ -62,7 +62,7 @@ async function chargerProno284() {
             try {
               await api('/api/pronostics', { method: 'POST', pin: null, body: { tournoi_id: tid, type: 'champion', valeur: Number(sel.value) } });
               alert(t('Pronostic enregistré ✅'));
-              chargerProno284();
+              chargerPronoSecurise284();
             } catch (e2) { alert(e2.message); }
           } }, t('Pronostiquer') + (monChamp ? ' (' + t('Mon pronostic') + ' : #' + monChamp.valeur + ')' : '')))));
     }
@@ -106,7 +106,7 @@ async function chargerProno284() {
       el('h2', {}, '🎯 ' + t('Mes points') + ' — ' + tv.tournoi.nom),
       el('p', { style: 'font-size:22px;font-weight:800;color:var(--gold);margin:4px 0' }, mesPts + ' ' + t('points') + ' (' + mes.length + ' ' + t('Pronos') + ')')));
     // classement du tournoi (tous les pronostiqueurs)
-    const cls = p.data.classement || [];
+    const cls = p.classement || [];
     if (cls.length) main.append(el('div', { class: 'panel' },
       el('h2', {}, '🏅 ' + t('Classement des pronostiqueurs')),
       el('div', { class: 'table-wrap' }, el('table', { class: 'audit', id: 'tbl-cls-tournoi-284' },
@@ -130,7 +130,7 @@ async function chargerProno284() {
         try {
           await adminApi('/api/admin/pronostics/regles', { method: 'PUT', body: { champion: Number(inCh.value), match: Number(inMt.value) } });
           alert(t('Enregistrer') + ' ✅');
-          chargerProno284();
+          chargerPronoSecurise284();
         } catch (e2) { alert(e2.message); }
       } }, t('Enregistrer'))));
     const inPs = el('input', { id: 'pr-pseudo-284', class: 'inp', placeholder: t('Pseudo'), style: 'width:150px' });
@@ -142,7 +142,7 @@ async function chargerProno284() {
       el('button', { onclick: async () => {
         try {
           await adminApi('/api/admin/pronostics/ajustement', { method: 'POST', body: { pseudo: inPs.value, delta: Number(inDl.value), motif: inMo.value } });
-          chargerProno284();
+          chargerPronoSecurise284();
         } catch (e2) { alert(e2.message); }
       } }, t('Ajouter'))));
     const liste = el('div', { id: 'liste-ajust-284', style: 'margin-top:8px' });
@@ -160,14 +160,15 @@ async function chargerProno284() {
           el('td', { class: 'small' }, x.motif || '—'),
           el('td', { class: 'small muted' }, x.par || '—'),
           el('td', {}, el('button', { class: 'secondary', style: 'padding:2px 8px', onclick: async () => {
-            try { await adminApiDestructif('/api/admin/pronostics/ajustement/' + x.id, { method: 'DELETE' }, t('Supprimer')); chargerProno284(); } catch (e2) { alert(e2.message); }
+            try { await adminApiDestructif('/api/admin/pronostics/ajustement/' + x.id, { method: 'DELETE' }, t('Supprimer')); chargerPronoSecurise284(); } catch (e2) { alert(e2.message); }
           } }, '🗑')))))));
     } catch (e) {}
   }
 }
 
-chargerProno284();
-connecterSSE(() => { const ae = document.activeElement; if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '')) return; chargerProno284(); });
+function chargerPronoSecurise284() { chargerProno284().catch(e => { main.innerHTML = ''; main.append(el('div', { class: 'panel' }, el('p', { class: 'muted' }, 'Erreur : ' + e.message))); }); }
+chargerPronoSecurise284();
+connecterSSE(() => { const ae = document.activeElement; if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName || '')) return; chargerPronoSecurise284(); });
 </script>
 </body>
 </html>
