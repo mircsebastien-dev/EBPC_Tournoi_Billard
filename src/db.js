@@ -966,4 +966,21 @@ db.exec(`CREATE TABLE IF NOT EXISTS pronostic (
 )`);
 db.exec('CREATE INDEX IF NOT EXISTS idx_pronostic_tournoi ON pronostic(tournoi_id)');
 
+// ---------- 284. Pronos « tournoi dans le tournoi » : ajustements manuels admin + barème de points par club ----------
+db.exec(`CREATE TABLE IF NOT EXISTS prono_ajustement (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES club(id) ON DELETE CASCADE,
+  compte_id INTEGER NOT NULL REFERENCES compte(id) ON DELETE CASCADE,
+  delta INTEGER NOT NULL,          -- points ajoutes (ou retires si negatif)
+  motif TEXT NOT NULL DEFAULT '',
+  par_compte_id INTEGER REFERENCES compte(id) ON DELETE SET NULL, -- admin auteur
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_prono_ajust_club ON prono_ajustement(club_id, created_at)');
+if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'prono_pts_champion'))
+  db.exec('ALTER TABLE club ADD COLUMN prono_pts_champion INTEGER NOT NULL DEFAULT 10'); // 284. points du prono champion (defaut 10)
+if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'prono_pts_match'))
+  db.exec('ALTER TABLE club ADD COLUMN prono_pts_match INTEGER NOT NULL DEFAULT 2'); // 284. points par bon prono de match (defaut 2)
+
+
 module.exports = { db, setSetting, getSetting, delSetting, logAudit, clubParDefaut, clubParSlug, reparerComptes17u, quotasClub, validerQuotas37, QUOTAS_DEFAUT_37, seedAnnuaire237, reloadAnnuaire237 };

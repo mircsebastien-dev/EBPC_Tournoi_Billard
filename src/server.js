@@ -1214,25 +1214,34 @@ app.get('/splash/:slug17t/:dim17t', (req, res) => {
 });
 
 
+// 284. Barème de points des pronos du club (colonnes club.prono_pts_*, défaut 10/2, modifiable par l'admin)
+function reglesProno284(club) {
+  return {
+    champion: Number.isInteger(club.prono_pts_champion) ? club.prono_pts_champion : 10,
+    match: Number.isInteger(club.prono_pts_match) ? club.prono_pts_match : 2,
+  };
+}
+
 // 275. Pronostics gratuits : GET = mes pronos + classement du tournoi (points calculés à la volée) ; POST = poser/modifier un prono
 app.get('/api/pronostics', (req, res) => {
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ? AND club_id = ?').get(Number(req.query.tournoi_id), req.club.id);
   if (!t) return res.status(404).json({ error: 'Tournoi introuvable' });
   const gagnants = {}; for (const m of db.prepare('SELECT id, gagnant_id FROM match WHERE tournoi_id = ?').all(t.id)) gagnants[m.id] = m.gagnant_id;
+  const regles284 = reglesProno284(req.club); // 284. barème du club (défaut 10/2)
   const pointsDe275 = (p) => p.type === 'champion'
-    ? (t.champion_id != null && p.valeur === t.champion_id ? 10 : 0)
-    : (gagnants[p.cible_id] != null && p.valeur === gagnants[p.cible_id] ? 2 : 0); // à la volée : aucun hook, aucune incohérence possible
+    ? (t.champion_id != null && p.valeur === t.champion_id ? regles284.champion : 0)
+    : (gagnants[p.cible_id] != null && p.valeur === gagnants[p.cible_id] ? regles284.match : 0); // à la volée : aucun hook, aucune incohérence possible
   const mes = req.compte ? db.prepare('SELECT type, cible_id, valeur FROM pronostic WHERE tournoi_id = ? AND compte_id = ?').all(t.id, req.compte.id).map(p => ({ type: p.type, cible_id: p.cible_id, valeur: p.valeur, points: pointsDe275(p) })) : [];
   const classement = db.prepare(`
     SELECT c.pseudo, SUM(
-      CASE WHEN p.type = 'champion' THEN (CASE WHEN p.valeur = ? THEN 10 ELSE 0 END)
-           ELSE (CASE WHEN m.gagnant_id IS NOT NULL AND p.valeur = m.gagnant_id THEN 2 ELSE 0 END)
+      CASE WHEN p.type = 'champion' THEN (CASE WHEN p.valeur = ? THEN ? ELSE 0 END)
+           ELSE (CASE WHEN m.gagnant_id IS NOT NULL AND p.valeur = m.gagnant_id THEN ? ELSE 0 END)
       END) AS pts, COUNT(*) AS n
     FROM pronostic p JOIN compte c ON c.id = p.compte_id
     LEFT JOIN match m ON p.type = 'match' AND m.id = p.cible_id
     WHERE p.tournoi_id = ? AND p.club_id = ?
-    GROUP BY c.id ORDER BY pts DESC, n DESC, c.pseudo LIMIT 10`).all(t.champion_id, t.id, req.club.id);
-  res.json({ tournoi: { id: t.id, statut: t.statut, champion_id: t.champion_id }, mes, classement });
+    GROUP BY c.id ORDER BY pts DESC, n DESC, c.pseudo LIMIT 10`).all(t.champion_id, regles284.champion, regles284.match, t.id, req.club.id);
+  res.json({ tournoi: { id: t.id, statut: t.statut, champion_id: t.champion_id }, mes, classement, regles: regles284 }); // 284. barème du club renvoyé au front
 });
 app.post('/api/pronostics', (req, res) => {
   if (!req.compte) return res.status(401).json({ error: 'Compte requis pour pronostiquer' });
@@ -1256,6 +1265,83 @@ app.post('/api/pronostics', (req, res) => {
   logAuditReq(req, 'pronostic', `tournoi ${t.id} ${type} cible ${cible}`, null, { valeur });
   res.json({ ok: true });
 });
+
+// 284. Pronos « tournoi dans le tournoi » : classement de la SAISON (année civile, tous les tournois du club) + gestion admin des points
+app.get('/api/pronostics/saison', (req, res) => {
+  const annee = /^\d{4}$/.test(String(req.query.annee || '')) ? String(req.query.annee).trim() : String(new Date().getUTCFullYear());
+  const regles = reglesProno284(req.club);
+  // points gagnés sur les pronos de l'année (champion + matchs), barème du club appliqué à la volée
+  const rows = db.prepare(`
+    SELECT p.compte_id, c.pseudo,
+      SUM(CASE WHEN p.type = 'champion' THEN (CASE WHEN p.valeur = t.champion_id THEN ? ELSE 0 END)
+               ELSE (CASE WHEN m.gagnant_id IS NOT NULL AND p.valeur = m.gagnant_id THEN ? ELSE 0 END) END) AS pts,
+      COUNT(*) AS n
+    FROM pronostic p
+    JOIN compte c ON c.id = p.compte_id
+    JOIN tournoi t ON t.id = p.tournoi_id
+    LEFT JOIN match m ON p.type = 'match' AND m.id = p.cible_id
+    WHERE p.club_id = ? AND strftime('%Y', t.created_at) = ?
+    GROUP BY p.compte_id`).all(regles.champion, regles.match, req.club.id, annee);
+  // ajustements manuels de la même année
+  const ajusts = db.prepare(`SELECT compte_id, SUM(delta) AS ajust FROM prono_ajustement
+    WHERE club_id = ? AND strftime('%Y', created_at) = ? GROUP BY compte_id`).all(req.club.id, annee);
+  const mapAjust = {}; for (const a of ajusts) mapAjust[a.compte_id] = a.ajust;
+  const classement = rows.map(r => ({ compte_id: r.compte_id, pseudo: r.pseudo, pts: r.pts, n: r.n, ajust: mapAjust[r.compte_id] || 0, total: r.pts + (mapAjust[r.compte_id] || 0) }));
+  for (const a of ajusts) { // comptes avec un ajustement mais aucun prono cette année
+    if (!rows.some(r => r.compte_id === a.compte_id)) {
+      const c = db.prepare('SELECT pseudo FROM compte WHERE id = ?').get(a.compte_id);
+      if (c) classement.push({ compte_id: a.compte_id, pseudo: c.pseudo, pts: 0, n: 0, ajust: a.ajust, total: a.ajust });
+    }
+  }
+  classement.sort((x, y) => y.total - x.total || y.pts - x.pts || String(x.pseudo).localeCompare(String(y.pseudo)));
+  const annees = db.prepare("SELECT DISTINCT strftime('%Y', created_at) AS y FROM tournoi WHERE club_id = ? ORDER BY y DESC").all(req.club.id).map(r => r.y);
+  const mes = req.compte ? (classement.find(r => r.compte_id === req.compte.id) || null) : null;
+  res.json({ annee, regles, annees, classement: classement.slice(0, 100), mes });
+});
+
+app.put('/api/admin/pronostics/regles', requireAdmin, (req, res) => {
+  const champion = Number(req.body && req.body.champion), match = Number(req.body && req.body.match);
+  if (!Number.isInteger(champion) || !Number.isInteger(match) || champion < 0 || champion > 1000 || match < 0 || match > 1000)
+    return res.status(400).json({ error: 'champion et match requis (entiers 0..1000)' });
+  db.prepare('UPDATE club SET prono_pts_champion = ?, prono_pts_match = ? WHERE id = ?').run(champion, match, req.club.id);
+  logAuditReq(req, 'prono_regles_284', `club ${req.club.id} barème pronos`, null, { champion, match });
+  const clubApres284 = db.prepare('SELECT * FROM club WHERE id = ?').get(req.club.id); // req.club date d'avant l'UPDATE : on relit
+  res.json({ ok: true, regles: reglesProno284(clubApres284) });
+});
+
+app.post('/api/admin/pronostics/ajustement', requireAdmin, (req, res) => {
+  const delta = Number(req.body && req.body.delta);
+  if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 10000) return res.status(400).json({ error: 'delta requis (entier non nul, -10000..10000)' });
+  let compte = null;
+  const cid = Number(req.body && req.body.compte_id);
+  if (cid) compte = db.prepare('SELECT * FROM compte WHERE id = ?').get(cid);
+  const pseudo = String((req.body && req.body.pseudo) || '').trim();
+  if (!compte && pseudo) {
+    compte = db.prepare(`SELECT c.* FROM compte c WHERE c.pseudo = ? COLLATE NOCASE
+      ORDER BY (SELECT COUNT(*) FROM pronostic p WHERE p.compte_id = c.id AND p.club_id = ?) DESC, c.id LIMIT 1`).get(pseudo, req.club.id);
+  }
+  if (!compte) return res.status(404).json({ error: 'Compte introuvable (compte_id ou pseudo)' });
+  const motif = String((req.body && req.body.motif) || '').slice(0, 200);
+  const r = db.prepare('INSERT INTO prono_ajustement (club_id, compte_id, delta, motif, par_compte_id) VALUES (?, ?, ?, ?, ?)')
+    .run(req.club.id, compte.id, delta, motif, req.compte ? req.compte.id : null);
+  logAuditReq(req, 'prono_ajustement_284', `compte ${compte.id} (${compte.pseudo}) delta ${delta}`, null, { motif });
+  res.json({ ok: true, id: Number(r.lastInsertRowid) });
+});
+
+app.get('/api/admin/pronostics/ajustements', requireAdmin, (req, res) => {
+  const rows = db.prepare(`SELECT a.id, a.compte_id, c.pseudo, a.delta, a.motif, a.created_at, pc.pseudo AS par
+    FROM prono_ajustement a JOIN compte c ON c.id = a.compte_id LEFT JOIN compte pc ON pc.id = a.par_compte_id
+    WHERE a.club_id = ? ORDER BY a.id DESC LIMIT 50`).all(req.club.id);
+  res.json({ ajustements: rows });
+});
+
+app.delete('/api/admin/pronostics/ajustement/:id', requireAdmin, requireConfirmPin, (req, res) => {
+  const r = db.prepare('DELETE FROM prono_ajustement WHERE id = ? AND club_id = ?').run(Number(req.params.id), req.club.id);
+  if (!r.changes) return res.status(404).json({ error: 'Ajustement introuvable' });
+  logAuditReq(req, 'prono_ajustement_suppr_284', `ajustement ${req.params.id}`, null, null);
+  res.json({ ok: true });
+});
+
 
 app.get('/api/tournois', (req, res) => res.json({ tournois: vueTournoiListe(req.club.id) }));
 
