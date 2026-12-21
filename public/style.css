@@ -465,3 +465,16 @@ html.bg-transparent, html.bg-transparent body { background: transparent !importa
 .tv-qr-big img { animation: qrpulse233 2.2s ease-in-out infinite; }
 /* 233: prefers-reduced-motion respecté globalement (animations réduites à rien, dont le QR pulsant) */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* ---------- 281. Panneau agent « pro » : tableaux, chips de suggestions, bulles ---------- */
+.tbl-agent-281 { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 13px; }
+.tbl-agent-281 th { text-align: left; padding: 6px 10px; border: 1px solid var(--line); background: var(--panel2); font-weight: 700; white-space: nowrap; }
+.tbl-agent-281 td { padding: 5px 10px; border: 1px solid var(--line); vertical-align: top; }
+.tbl-agent-281 tbody tr:nth-child(even) { background: rgba(127,127,127,.06); }
+.contenu-agent-281 code { background: rgba(127,127,127,.18); border-radius: 4px; padding: 0 4px; font-size: 12px; }
+.ul-agent-281 { margin: 4px 0; padding-left: 18px; }
+.p-agent-281 { margin: 2px 0; }
+.bulle-agent-281 { border: 1px solid var(--line); border-radius: 10px; }
+.suggestions-agent-281 { border-top: 1px dashed var(--line); padding-top: 8px; }
+.chip-sugg-281 { border: 1px solid var(--line); background: var(--panel2); color: inherit; border-radius: 8px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; }
+.chip-sugg-281:hover { border-color: var(--gold); }

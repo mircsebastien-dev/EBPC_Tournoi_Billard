@@ -669,6 +669,12 @@ const I18N = {
   "Voir aussi les anciens tournois": "Also show old tournaments",
   "Tout replier": "Collapse all",
   "Tout déplier": "Expand all",
+  "Voir les joueurs inscrits": "Show registered players",
+  "Matchs en cours": "Matches in progress",
+  "Modifier un score": "Edit a score",
+  "Créer un tournoi": "Create a tournament",
+  "Corriger un match": "Correct a match",
+  "Récap du dernier tour": "Recap of the last round",
   "Purger les anciens tournois": "Purge old tournaments",
   "Vider toute la conversation de l’agent pour ce club ?": "Clear the whole agent conversation for this club?",
   "Conversation vidée ✅": "Conversation cleared ✅",
@@ -1736,6 +1742,12 @@ const I18N_ES = {
   "Voir aussi les anciens tournois": "Mostrar también los torneos antiguos",
   "Tout replier": "Plegar todo",
   "Tout déplier": "Desplegar todo",
+  "Voir les joueurs inscrits": "Ver jugadores inscritos",
+  "Matchs en cours": "Partidos en curso",
+  "Modifier un score": "Modificar un marcador",
+  "Créer un tournoi": "Crear un torneo",
+  "Corriger un match": "Corregir un partido",
+  "Récap du dernier tour": "Resumen de la última ronda",
   "Purger les anciens tournois": "Purgar los torneos antiguos",
   "Vider toute la conversation de l’agent pour ce club ?": "¿Vaciar toda la conversación del agente para este club?",
   "Conversation vidée ✅": "Conversación vaciada ✅",
@@ -2803,6 +2815,12 @@ const I18N_IT = {
   "Voir aussi les anciens tournois": "Mostra anche i tornei vecchi",
   "Tout replier": "Comprimi tutto",
   "Tout déplier": "Espandi tutto",
+  "Voir les joueurs inscrits": "Vedi gli iscritti",
+  "Matchs en cours": "Partite in corso",
+  "Modifier un score": "Modifica un punteggio",
+  "Créer un tournoi": "Crea un torneo",
+  "Corriger un match": "Correggi una partita",
+  "Récap du dernier tour": "Riepilogo dell'ultimo turno",
   "Purger les anciens tournois": "Elimina i tornei vecchi",
   "Vider toute la conversation de l’agent pour ce club ?": "Svuotare l’intera conversazione dell’agente per questo club?",
   "Conversation vidée ✅": "Conversazione svuotata ✅",
@@ -3870,6 +3888,12 @@ const I18N_DE = {
   "Voir aussi les anciens tournois": "Alte Turniere auch anzeigen",
   "Tout replier": "Alle einklappen",
   "Tout déplier": "Alle ausklappen",
+  "Voir les joueurs inscrits": "Angemeldete Spieler",
+  "Matchs en cours": "Laufende Spiele",
+  "Modifier un score": "Ergebnis ändern",
+  "Créer un tournoi": "Turnier erstellen",
+  "Corriger un match": "Spiel korrigieren",
+  "Récap du dernier tour": "Rückblick auf die letzte Runde",
   "Purger les anciens tournois": "Alte Turniere löschen",
   "Vider toute la conversation de l’agent pour ce club ?": "Gesamte Agenten-Unterhaltung für diesen Club löschen?",
   "Conversation vidée ✅": "Unterhaltung geleert ✅",
@@ -5308,13 +5332,55 @@ if (typeof document !== 'undefined' && !document.getElementById('style-agent-ref
   st269.textContent = '@keyframes clignote-agent-269 { 0%,100% { opacity: 1; } 50% { opacity: .25; } } .agent-reflechit-269 { animation: clignote-agent-269 1s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .agent-reflechit-269 { animation: none; opacity: .6; } }';
   document.head.appendChild(st269);
 }
+// ---------- 281. Assistant « pro » : suggestions cliquables + rendu tableaux ----------
+const SUGGESTIONS_AGENT_281 = [ // [icône, label i18n, message envoyé au clic]
+  ['👥', 'Voir les joueurs inscrits', 'donne-moi la liste des joueurs du tournoi actif'],
+  ['🎱', 'Matchs en cours', 'quels matchs sont en cours ou prêts à lancer ?'],
+  ['✏️', 'Modifier un score', 'je veux modifier le score d’un match'],
+  ['🏆', 'Créer un tournoi', 'crée un nouveau tournoi'],
+  ['🔧', 'Corriger un match', 'corriger un match terminé'],
+  ['📝', 'Récap du dernier tour', 'publie un récap du dernier tour joué'],
+];
+function blocSuggestions281(onPick) { // 281: chips de propositions (conversation vide) — un clic envoie le message
+  return el('div', { class: 'suggestions-agent-281', style: 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0' },
+    ...SUGGESTIONS_AGENT_281.map(([ic, label, msg]) => el('button', { class: 'chip-sugg-281', onclick: () => onPick(msg) }, ic + ' ' + t(label))));
+}
+function inline281(s) { // contenu déjà échappé : **gras** et `code`
+  return String(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+function renduContenu281(contenu) { // 281: rendu pro du contenu agent — tableaux Markdown -> <table>, gras, code, listes ; HTML échappé d'abord (anti-XSS)
+  const esc = String(contenu || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const blocs = []; let cur = [];
+  for (const l of esc.split('\n')) { if (l.trim() === '') { if (cur.length) { blocs.push(cur); cur = []; } } else cur.push(l); }
+  if (cur.length) blocs.push(cur);
+  let html = '';
+  for (const b of blocs) {
+    if (b.every(l => l.trim().startsWith('|'))) {
+      const rows = b.map(l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()))
+        .filter(r => !r.every(c => /^:?-{2,}:?$/.test(c))); // ligne de séparation |---|---|
+      if (rows.length) {
+        const head = rows[0], body = rows.slice(1);
+        html += '<table class="tbl-agent-281"><thead><tr>' + head.map(c => '<th>' + inline281(c) + '</th>').join('') + '</tr></thead><tbody>'
+          + body.map(r => '<tr>' + r.map(c => '<td>' + inline281(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+      }
+    } else if (b.every(l => l.trim().startsWith('- '))) {
+      html += '<ul class="ul-agent-281">' + b.map(l => '<li>' + inline281(l.trim().slice(2)) + '</li>').join('') + '</ul>';
+    } else {
+      html += '<div class="p-agent-281">' + b.map(l => inline281(l)).join('<br>') + '</div>';
+    }
+  }
+  const d = el('div', { class: 'contenu-agent-281' });
+  d.innerHTML = html || '&nbsp;';
+  return d;
+}
+
 function monterPanneauAgent240(container, opts = {}) {
   let dernierId = 0, enCours = false, timer = null;
   function bulle(m) {
     const estMoi = m.role === 'user';
-    const b = el('div', { class: 'panel', style: 'margin-bottom:8px;padding:10px 12px;' + (estMoi ? 'background:var(--panel2, rgba(255,255,255,.04))' : '') },
+    const b = el('div', { class: 'panel bulle-agent-281', style: 'margin-bottom:8px;padding:10px 12px;' + (estMoi ? 'background:var(--panel2, rgba(255,255,255,.04))' : '') }, // 281: bulle stylée
       el('p', { class: 'muted small', style: 'margin:0 0 4px' }, (estMoi ? (m.auteur || '') : '🤖 ' + t('Assistant du club')) + ' · ' + String(m.created_at || '').slice(11, 16)),
-      el('div', { style: 'white-space:pre-wrap' }, m.contenu));
+      renduContenu281(m.contenu)); // 281: tableaux Markdown -> <table>, gras, listes (rendu pro, HTML échappé)
     if (m.props && m.props.length) {
       const zoneP = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin-top:8px' });
       m.props.forEach((p, i) => {
@@ -5356,6 +5422,7 @@ function monterPanneauAgent240(container, opts = {}) {
         zone.querySelectorAll('.agent-reflechit-269').forEach(n => n.remove()); // 269: réponse arrivée -> on arrête le clignotement
         zone.scrollTop = zone.scrollHeight;
       }
+      majSuggestions281(); // 281: chips de suggestions tant que la conversation est vide
     } catch (e) { /* 401 non connecté : le panneau invitera à se connecter */ }
     enCours = false;
   }
@@ -5374,7 +5441,7 @@ function monterPanneauAgent240(container, opts = {}) {
         if (!confirmer(t('Vider toute la conversation de l’agent pour ce club ?'))) return;
         try {
           await adminCall('/api/agent/messages', { method: 'DELETE' }); // admin requis côté serveur, audit agent_conversation_effacee
-          zone.innerHTML = ''; dernierId = 0;
+          zone.innerHTML = ''; dernierId = 0; majSuggestions281(); // 281: conversation vidée -> suggestions de nouveau
           zone.append(el('p', { class: 'muted small' }, t('Conversation vidée ✅') + ' — ' + t('Aucun message — demande-lui par exemple de créer un tournoi')));
         } catch (e) { alert(e.message); }
       } }, '🗑 ' + t('Nouvelle conversation'))),
@@ -5419,7 +5486,14 @@ function monterPanneauAgent240(container, opts = {}) {
   if (!SR261) btnMic261.style.display = 'none'; // 261: navigateur sans SpeechRecognition -> bouton caché
   panneau.append(zone, el('div', { class: 'row', style: 'gap:8px' }, inp, btnMic261, btn));
   container.append(panneau);
-  charger(true).then(() => { if (!dernierId) zone.append(el('p', { class: 'muted small' }, t('Aucun message — demande-lui par exemple de créer un tournoi'))); });
+  function majSuggestions281() { // 281: conversation vide -> texte d'accueil + chips de propositions cliquables
+    const oldS = zone.querySelector('.suggestions-agent-281'); if (oldS) oldS.remove();
+    const oldH = zone.querySelector('.hint-agent-281'); if (oldH) oldH.remove();
+    if (dernierId > 0 || zone.querySelector('.bulle-agent-281')) return;
+    zone.append(el('p', { class: 'muted small hint-agent-281' }, t('Aucun message — demande-lui par exemple de créer un tournoi')));
+    zone.append(blocSuggestions281((msg) => { inp.value = msg; envoyer(); }));
+  }
+  charger(true).then(() => majSuggestions281());
   majQuota260(); // 260
   let es260 = null; // 260: SSE temps réel ; 262: resync à l’ouverture/erreur + poll de secours TOUJOURS actif
   if (typeof EventSource !== 'undefined') {

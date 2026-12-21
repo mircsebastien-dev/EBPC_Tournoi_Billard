@@ -82,12 +82,27 @@ function dateDans272(jours) { // 272: date réelle à 20:00 locale (aujourd’hu
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} 20:00`;
 }
 
+function tableMd281(content) { // 281: résultat d'outil JSON (liste d'objets) -> tableau Markdown pour le stub
+  try {
+    const d = JSON.parse(String(content));
+    let rows = null, titre = '';
+    if (Array.isArray(d)) rows = d;
+    else if (d && Array.isArray(d.matchs_liste)) { rows = d.matchs_liste; if (d.tournoi) titre = `Tournoi « ${d.tournoi.nom} » (${d.inscrits} inscrits, ${d.payes} payés) :\n\n`; }
+    if (!rows || !rows.length) return null;
+    const keys = [...new Set(rows.flatMap(r => Object.keys(r)))];
+    const head = '| ' + keys.join(' | ') + ' |';
+    const sep = '| ' + keys.map(() => '---').join(' | ') + ' |';
+    const body = rows.map(r => '| ' + keys.map(k => String(r[k] == null ? '' : r[k])).join(' | ') + ' |').join('\n');
+    return titre + head + '\n' + sep + '\n' + body;
+  } catch (e) { return null; }
+}
+
 function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const last = [...messages].reverse().find(m => m.role === 'user');
   const raw = String((last && last.content) || '');
   const txt = raw.toLowerCase();
   const lastTool = [...messages].reverse().find(m => m.role === 'tool'); // 250: après un outil de LECTURE, le stub répond avec le résultat (sinon la boucle ré-appelle l'outil en boucle)
-  if (lastTool && String(lastTool.content || '').length && !/^PROPOSITION/.test(String(lastTool.content))) return { content: 'Voici le résultat : ' + String(lastTool.content).slice(0, 900), tool_calls: null };
+  if (lastTool && String(lastTool.content || '').length && !/^PROPOSITION/.test(String(lastTool.content))) { const tbl281 = tableMd281(lastTool.content); return { content: tbl281 ? 'Voici le résultat :\n\n' + tbl281 : 'Voici le résultat : ' + String(lastTool.content).slice(0, 900), tool_calls: null }; } // 281: liste JSON -> tableau Markdown
   const call = (name, args) => ({ content: '', tool_calls: [{ id: 'stub-' + name, type: 'function', function: { name, arguments: JSON.stringify(args) } }] });
   if (/dispo/.test(txt)) return call('lire_dispos', {}); // 260
   if (/actus?|news/.test(txt)) { // 260
@@ -119,6 +134,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   }
   if (/tirage/.test(txt)) return call('faire_tirage', {});
   if (/d[eé]sinscri|supprime(r)? le joueur|retire le joueur|enl[eè]ve le joueur/.test(txt)) { const p261d = raw.match(/(?:joueur|par)\s+([A-Za-z0-9_\-.]{2,30})/i) || raw.match(/\b([A-Za-z][A-Za-z0-9_\-.]{2,30})\s*$/); return call('desinscrire_joueur', { joueur: p261d ? p261d[1] : '' }); } // 261: AVANT /inscri/ (« désinscris » contient « inscris »)
+  if (/liste.*joueurs|joueurs du tournoi|voir les joueurs/.test(txt)) return call('lire_joueurs', {}); // 281: « liste des joueurs » -> lire_joueurs (AVANT /inscri[st]/ : « inscrits » contient « inscri »)
   if (/inscri[st]/.test(txt)) { const p = raw.match(/inscri[st].{0,20}?([A-Za-z0-9_\-.]{2,30})/); return call('inscrire_joueur', { pseudo: p ? p[1] : '' }); } // 252: extraction depuis raw -> casse conservée
   if (/d[eé]tail|tous les matchs|liste des matchs/.test(txt)) return call('lire_etat', {}); // 252
   if (/cherche|matchs? (de|du|d'un) /.test(txt)) { // 250 + 252: extraction depuis raw (casse conservée)
@@ -150,6 +166,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   if (/rouvrir/.test(txt) && mm) return call('rouvrir_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1] }); // 245
   if (/suspendre/.test(txt) && mm) return call('suspendre_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1] }); // 245
   if (/lancer/.test(txt) && mm) return call('lancer_match', { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1] }); // 245
+  if (/en cours|pr[eê]ts? à lancer|quels matchs/.test(txt)) return call('lire_etat', {}); // 281: « matchs en cours » -> lire_etat (matchs_liste rendu en tableau)
   // lecture par défaut : résumé de l'état du club
   return { content: resumeClub240(ctx && ctx.club ? ctx.club.id : null), tool_calls: null }; // 248
 }
@@ -626,7 +643,9 @@ Règles strictes :
 - L’id (#N) d’un joueur ne se déduit PAS de son pseudo (Simu03 n’est pas forcément #3) : passe le PSEUDO aux outils qui l’acceptent (saisir_*, forfait_match.joueur, terminer_tournoi.champion_id), ou l’id réel lu dans lire_etat / lire_matchs_joueur.
 - 270: terminer_tournoi vise le tournoi ACTIF si tournoi_id est omis — ne devine JAMAIS d’id de tournoi (mauvais id -> 404 « Tournoi introuvable dans ce club » qui indique l’id actif).
 - 272: pour creer_tournoi, traduis TOUTE date relative en date réelle AAAA-MM-JJ HH:MM (heure locale, futur) — « aujourd’hui 20h » = ${aj273} 20:00 (date injectée en haut) ; ne devine JAMAIS de date (le serveur refuse les dates passées, ex. 2024-06-14).
-- 276: « récap du tour » / « publie un résumé du dernier tour » -> propose l’outil recap_tour (actu auto des derniers matchs terminés, codes + scores + vainqueurs).`; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
+- 276: « récap du tour » / « publie un résumé du dernier tour » -> propose l’outil recap_tour (actu auto des derniers matchs terminés, codes + scores + vainqueurs).
+- 281: pour TOUTE liste de données (joueurs, matchs, scores, classement, dispos, actus…), réponds avec un TABLEAU Markdown : en-tête « | Colonne | Colonne | », ligne de séparation « |---|---| », puis une ligne par élément « | a | b | » — jamais de puces pour des données tabulaires (l'interface rend le tableau en vrai tableau pro).
+`; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
 }
