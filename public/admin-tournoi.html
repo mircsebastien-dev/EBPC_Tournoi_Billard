@@ -28,7 +28,30 @@ function basculerAgent242() {
   const p = document.getElementById('panel-agent-242');
   if (!p) return;
   p.style.display = agentOuvert242 ? '' : 'none';
-  if (agentOuvert242 && !agentMonte242) agentMonte242 = monterPanneauAgent240(p);
+  if (agentOuvert242) {
+    if (!agentMonte242) agentMonte242 = monterPanneauAgent240(p);
+    try { p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e280) {} // 280: panneau ouvert -> ramené dans le viewport (sinon "le bouton n'ouvre rien" en bas de page)
+  }
+}
+// 280: panneaux secondaires repliables <details class="panneau-replie-280"> ; le choix ouvert/replié persiste entre les re-rendus SSE
+const etatsPanneaux280 = {};
+function attrsDetails280(cle, ouvertDefaut = false) {
+  const ouvert = (cle in etatsPanneaux280) ? etatsPanneaux280[cle] : ouvertDefaut;
+  return { class: 'panel panneau-replie-280', 'data-p280': cle, ...(ouvert ? { open: '' } : {}) };
+}
+function panneauRepliable280(cle, titre, contenu, ouvertDefaut = false) {
+  return el('details', attrsDetails280(cle, ouvertDefaut), el('summary', { style: 'cursor:pointer;font-weight:600;user-select:none' }, titre), contenu);
+}
+document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.p280) etatsPanneaux280[d.dataset.p280] = d.open; }, true); // 280: capture, marche pour tous les <details data-p280>
+let toutReplieEnCours280 = false;
+function basculerTout280() { // 280: replier/déplier TOUS les panneaux secondaires d'un coup
+  toutReplieEnCours280 = !toutReplieEnCours280;
+  document.querySelectorAll('details.panneau-replie-280').forEach(d => {
+    d.open = !toutReplieEnCours280;
+    if (d.dataset && d.dataset.p280) etatsPanneaux280[d.dataset.p280] = d.open;
+  });
+  const b = document.getElementById('btn-tout-replier-280');
+  if (b) b.textContent = (toutReplieEnCours280 ? '⤢ ' : '⇅ ') + globalThis.t(toutReplieEnCours280 ? 'Tout déplier' : 'Tout replier');
 }
 
 /* ---------- 145. Checklist « prêt pour le tournoi » (créer -> inscrire -> clôturer 128 -> tirer -> lancer) ---------- */
@@ -42,17 +65,25 @@ function checklist146(t) {
     ['Inscriptions clôturées (128)', !!tn.inscriptions_cloturees],
     ['Tirage lancé', tn.statut === 'en_cours' || t.matchs.some(m => !m.virtuel)],
   ];
-  return el('div', { class: 'panel', style: 'padding:12px 16px' },
-    el('h2', {}, '✅ Prêt pour le tournoi ?'),
-    el('ul', { class: 'checklist-146' }, etapes.map(([label, ok]) =>
-      el('li', {}, el('span', { class: ok ? 'ok' : 'todo' }, ok ? '✅' : '⬜'), el('span', {}, label)))));
+  const toutOk146 = etapes.every(e => e[1]);
+  return panneauRepliable280('checklist-146', '✅ Prêt pour le tournoi ?' + (toutOk146 ? ' ✅' : ''), // 280: replié quand tout est bon
+    el('ul', { class: 'checklist-146', style: 'margin:8px 0 0' }, etapes.map(([label, ok]) =>
+      el('li', {}, el('span', { class: ok ? 'ok' : 'todo' }, ok ? '✅' : '⬜'), el('span', {}, label)))),
+    !toutOk146); // 280: ouvert par défaut seulement si le tournoi n'est pas prêt
 }
 
 function render() {
   main.innerHTML = '';
   if (agentMonte242) { agentMonte242.detruire(); agentMonte242 = null; } // 242: le panneau est re-monté proprement à chaque rendu SSE
   if (!adminPin && !adminCompte) { renderAdminLogin(main); return; }
-  main.append(el('div', { style: 'display:flex;justify-content:flex-end' }, el('button', { class: 'secondary', id: 'btn-agent-242', onclick: basculerAgent242 }, '🤖 ' + globalThis.t('Assistant')))); // 242: agent LLM dans la table de marque ; 243: globalThis.t — un appel t() avant le « const t = adminTournoiActif(); » de render() lève ReferenceError (TDZ) -> page vide
+  // 280: barre d'actions fixe en haut de page (sticky) : Assistant + Tout replier toujours visibles ; panneau agent créé JUSTE dessous, AVANT le reste du rendu
+  main.append(el('div', { class: 'barre-actions-280', style: 'display:flex;justify-content:flex-end;gap:8px;position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0' },
+    el('button', { class: 'secondary', id: 'btn-tout-replier-280', onclick: basculerTout280 }, '⇅ ' + globalThis.t('Tout replier')),
+    el('button', { class: 'secondary', id: 'btn-agent-242', onclick: basculerAgent242 }, '🤖 ' + globalThis.t('Assistant')))); // 242+243: globalThis.t — un appel t() avant le « const t = adminTournoiActif(); » lève ReferenceError (TDZ) -> page vide
+  const pAgent242 = el('div', { id: 'panel-agent-242', style: agentOuvert242 ? '' : 'display:none' }); // 280: créé avant le try -> un plantage plus bas ne tue plus le bouton
+  main.append(pAgent242);
+  if (agentOuvert242) agentMonte242 = monterPanneauAgent240(pAgent242);
+  try {
   const t = adminTournoiActif();
   // 128: ?creer=1 (bouton « Nouveau tournoi » de la home table de marque) -> modale de création directe
   if (!window.__creer128 && new URLSearchParams(location.search).get('creer') === '1') { window.__creer128 = true; if (t) ouvrirCreation19c(t); else renderCreer(t); return; }
@@ -73,7 +104,10 @@ function render() {
       } }, '🖼 ' + globalThis.t('Affiche Story 1080×1920 (PNG)')),
       el('button', { class: 'secondary', id: 'btn-recap-agent-276', title: 'L’agent publie une actu récap du dernier tour joué', onclick: async (ev) => { // 276+277: la com’ du tournoi se fait toute seule, AVEC retour visuel
         const b = document.getElementById('btn-agent-242');
-        if (b) b.click(); else alert('Bouton 🤖 Assistant introuvable en haut de la page'); // 277: ouvre le panneau agent
+        if (b && !agentOuvert242) b.click(); // 280: on n'ouvre que si le panneau est fermé (sinon le clic le referme)
+        else if (!b) alert('Bouton 🤖 Assistant introuvable en haut de la page'); // 277
+        const pA280 = document.getElementById('panel-agent-242');
+        if (pA280 && agentOuvert242) { try { pA280.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e280) {} } // 280: panneau agent ramené dans le viewport
         try {
           await adminCall('/api/agent/message', { method: 'POST', body: JSON.stringify({ contenu: 'publie un récap du dernier tour joué du tournoi actif' }) });
           if (ev && ev.target) { const old = ev.target.textContent; ev.target.textContent = '✅ ' + globalThis.t('Demande envoyée à l’assistant'); setTimeout(() => { ev.target.textContent = old; }, 3500); } // 277
@@ -90,12 +124,12 @@ function render() {
   const pChat206 = el('div', { id: 'panel-chat-206-admin' });
   main.append(pChat206);
   chargerChatAdmin206(pChat206); // 206: modération du chat (messages + bannissements actifs)
-  // 242: panneau de l'agent LLM dépliable depuis la table de marque
-  const pAgent242 = el('div', { id: 'panel-agent-242', style: agentOuvert242 ? '' : 'display:none' });
-  main.append(pAgent242);
-  if (agentOuvert242) agentMonte242 = monterPanneauAgent240(pAgent242);
   renderOverlays160(t); // 160: overlays embarquables OBS
   renderIo(t);
+  } catch (e280) { // 280: un plantage d'affichage ne casse plus la page ni l'assistant (panneau créé avant le try) ; signalé inline
+    console.error('[render 280]', e280);
+    main.append(el('div', { class: 'panel', style: 'border:1px solid var(--danger,#c0392b)' }, el('p', { class: 'muted small', style: 'margin:0' }, '⚠ Erreur d’affichage : ' + (e280 && e280.message ? e280.message : String(e280)))));
+  }
 }
 
 /* ---------- 206 (ROADMAP 35). Modération du chat live : messages + bannissements temporaires ---------- */
@@ -104,9 +138,7 @@ async function chargerChatAdmin206(box) {
   try { data = await adminApi('/api/admin/chat'); } catch (e) { if (box) box.innerHTML = ''; return; }
   if (!box) return;
   box.innerHTML = '';
-  box.append(el('div', { class: 'panel' },
-    el('h2', {}, `💬 ${globalThis.t('Modération du chat')}`),
-    el('p', { class: 'muted small' }, `${globalThis.t('Bannissements actifs')} : ${data.bans.length}`),
+  box.append(panneauRepliable280('chat-206', `💬 ${globalThis.t('Modération du chat')} — ${globalThis.t('Bannissements actifs')} : ${data.bans.length}`, el('div', {},
     data.bans.length > 0 ? el('div', { style: 'display:flex;flex-direction:column;gap:4px;margin:6px 0' },
       data.bans.map(b => el('div', { class: 'row', style: 'gap:8px;align-items:center' },
         el('span', { class: 'badge danger' }, '🔇 ' + (b.pseudo || ('compte #' + b.compte_id))),
@@ -124,7 +156,7 @@ async function chargerChatAdmin206(box) {
               try { await adminApi('/api/admin/chat/ban', { method: 'POST', body: JSON.stringify({ pseudo: m.auteur_pseudo, duree_min: Number(duree) || 60, raison }) }); } catch (e) { alert(e.message); return; }
               chargerChatAdmin206(box);
             } }, '🔇'))),
-        el('div', { style: 'margin-top:2px' }, m.texte))))));
+        el('div', { style: 'margin-top:2px' }, m.texte))))), false));
 }
 
 /* ---------- 205 (ROADMAP 135). File des signalements examinée par l'équipe du club ---------- */
@@ -136,20 +168,20 @@ async function chargerSignalements205(box, tournoiId) {
   if (!box) return;
   const ouverts205 = liste.filter(s => s.statut === 'ouvert').length;
   box.innerHTML = '';
-  box.append(el('div', { class: 'panel' },
-    el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px' },
-      el('h2', { style: 'margin:0' }, `🚩 ${globalThis.t('Signalements')} (${ouverts205})${(!voirAnciens279 && tournoiId) ? ' — ' + globalThis.t('tournoi courant') : ''}`),
-      el('div', { class: 'row', style: 'gap:8px' },
-        tournoiId ? el('label', { class: 'muted small', style: 'display:flex;gap:6px;align-items:center;font-weight:400' },
-          el('input', { id: 'voir-anciens-279', type: 'checkbox', onchange: () => chargerSignalements205(box, tournoiId) }),
-          globalThis.t('Voir aussi les anciens tournois')) : null,
-        el('button', { class: 'danger', id: 'btn-purge-anciens-279', title: 'Supprime signalements + fil des tournois terminés', onclick: async () => { // 279
-          try {
-            const r = await adminApiDestructif('/api/admin/signalements/purge-anciens', { method: 'DELETE' }, globalThis.t('Purger les anciens tournois'));
-            alert('🗑 ' + r.signalements + ' signalements, ' + r.fil + ' messages supprimés (' + r.tournois + ' tournois terminés)');
-            chargerSignalements205(box, tournoiId);
-          } catch (e) { alert(e.message); }
-        } }, '🗑 ' + globalThis.t('Purger les anciens tournois')))),
+  // 280: panneau repliable <details>, OUVERT automatiquement s'il y a des signalements ouverts
+  const titre205 = `🚩 ${globalThis.t('Signalements')} (${ouverts205})${(!voirAnciens279 && tournoiId) ? ' — ' + globalThis.t('tournoi courant') : ''}`;
+  const contenu205 = el('div', {},
+    el('div', { class: 'row', style: 'justify-content:flex-end;gap:8px;margin-bottom:8px' },
+      tournoiId ? el('label', { class: 'muted small', style: 'display:flex;gap:6px;align-items:center;font-weight:400' },
+        el('input', { id: 'voir-anciens-279', type: 'checkbox', onchange: () => chargerSignalements205(box, tournoiId) }),
+        globalThis.t('Voir aussi les anciens tournois')) : null,
+      el('button', { class: 'danger', id: 'btn-purge-anciens-279', title: 'Supprime signalements + fil des tournois terminés', onclick: async () => { // 279
+        try {
+          const r = await adminApiDestructif('/api/admin/signalements/purge-anciens', { method: 'DELETE' }, globalThis.t('Purger les anciens tournois'));
+          alert('🗑 ' + r.signalements + ' signalements, ' + r.fil + ' messages supprimés (' + r.tournois + ' tournois terminés)');
+          chargerSignalements205(box, tournoiId);
+        } catch (e) { alert(e.message); }
+      } }, '🗑 ' + globalThis.t('Purger les anciens tournois'))),
     liste.length === 0 ? el('p', { class: 'muted small' }, globalThis.t('Aucun signalement pour l’instant'))
       : el('div', { style: 'display:flex;flex-direction:column;gap:8px;margin-top:8px' },
         liste.map(s => el('div', { style: 'border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px' },
@@ -160,7 +192,8 @@ async function chargerSignalements205(box, tournoiId) {
           s.commentaire ? el('p', { class: 'muted small', style: 'margin:4px 0 0' }, '💬 ' + s.commentaire) : null,
           s.statut === 'ouvert' ? el('div', { class: 'row', style: 'margin-top:8px' },
             el('button', { class: 'secondary', style: 'flex:1', onclick: () => traiterSignalement205(s.id, 'resolu', box) }, '✅ ' + globalThis.t('Résoudre')),
-            el('button', { class: 'danger', style: 'flex:1;margin-left:8px', onclick: () => traiterSignalement205(s.id, 'rejete', box) }, '❌ ' + globalThis.t('Rejeter'))) : null)))));
+            el('button', { class: 'danger', style: 'flex:1;margin-left:8px', onclick: () => traiterSignalement205(s.id, 'rejete', box) }, '❌ ' + globalThis.t('Rejeter'))) : null))));
+  box.append(panneauRepliable280('signalements-205', titre205, contenu205, ouverts205 > 0));
 }
 let tournoiIdActif279 = null; // 279: tournoi courant pour le scoping de la modération
 async function traiterSignalement205(id, statut, box) {
@@ -190,13 +223,12 @@ async function importerJson(file) {
   } catch (e) { alert(e.message); }
 }
 function renderIo(t) {
-  main.append(el('div', { class: 'panel' },
-    el('h2', {}, '💾 Sauvegarde (export / import JSON)'),
+  main.append(panneauRepliable280('io-280', '💾 Sauvegarde (export / import JSON)', el('div', {},
     el('p', { class: 'muted small' }, 'Exporte le tournoi actif en JSON (backup, rejouer ailleurs), ou importe un export (remplace le tournoi actif — code PIN re-demandé).'),
     el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' },
       t ? el('button', { class: 'secondary', onclick: exporterJson }, '📥 Exporter le tournoi actif') : null,
       el('button', { class: 'secondary', onclick: () => document.getElementById('fichier-import').click() }, '📤 Importer un JSON'),
-      el('input', { id: 'fichier-import', type: 'file', accept: 'application/json,.json', style: 'display:none', onchange: (e) => { const f = e.target.files[0]; if (f) importerJson(f); e.target.value = ''; } }))));
+      el('input', { id: 'fichier-import', type: 'file', accept: 'application/json,.json', style: 'display:none', onchange: (e) => { const f = e.target.files[0]; if (f) importerJson(f); e.target.value = ''; } }))), false));
 }
 
 /* ---------- Création ---------- */
@@ -434,8 +466,7 @@ async function creerParallele19c() {
 /* ---------- Inscriptions ---------- */
 function renderPanneauAuto() {
   autoOn = !!(adminState && adminState.auto);
-  main.append(el('div', { class: 'panel' },
-    el('h2', {}, '🤖 Gestion automatique'),
+  main.append(panneauRepliable280('auto-280', '🤖 Gestion automatique', el('div', {},
     el('p', { class: 'muted small' }, 'Lance automatiquement le prochain match dès qu\'un match se termine (priorité : Tour 1, puis LB1#1, WB2#1, LB2#1…).'),
     el('button', { id: 'btn-auto', onclick: toggleAuto }, ['Mode auto : ', autoOn ? 'ACTIF ' : 'inactif']),
     el('div', { class: 'row', style: 'margin-top:10px' },
@@ -450,20 +481,19 @@ function renderPanneauAuto() {
       el('div', {},
         el('label', { for: 'restour' }, 'Réservées à partir du tour n° (vide = quarts)'),
         el('input', { id: 'restour', value: (adminState && adminState.reservees_tour) || '', placeholder: 'ex: 2', style: 'width:70px', type: 'number', min: 1 })),
-      el('div', { style: 'flex:0 0 auto;align-self:flex-end' }, el('button', { class: 'secondary', onclick: sauverReservees }, 'Enregistrer')))));
+      el('div', { style: 'flex:0 0 auto;align-self:flex-end' }, el('button', { class: 'secondary', onclick: sauverReservees }, 'Enregistrer')))), false));
 }
 
 /* ---------- 82. Alertes table de marque (push aux admins du club) ---------- */
 function renderPanneauAlertes() {
   const a = (adminState && adminState.alertes) || { on: true, match_min: 60, table_min: 30 };
-  main.append(el('div', { class: 'panel' },
-    el('h2', {}, '🔔 Alertes table de marque'),
+  main.append(panneauRepliable280('alertes-82', '🔔 Alertes table de marque', el('div', {},
     el('p', { class: 'muted small' }, 'Push aux admins du club (abonnés) quand un match dépasse la durée ou qu\'une table reste libre avec des matchs en attente.'),
     el('div', { class: 'row', style: 'margin-top:8px' },
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'al-on', type: 'checkbox', class: 'toggle-mini', ...(a.on ? { checked: '' } : {}) }), 'Alertes actives')),
       el('div', {}, el('label', {}, 'Match long après (min)'), el('input', { id: 'al-match', type: 'number', value: a.match_min, min: 0, max: 240, style: 'width:80px' })),
       el('div', {}, el('label', {}, 'Table libre après (min)'), el('input', { id: 'al-table', type: 'number', value: a.table_min, min: 0, max: 240, style: 'width:80px' })),
-      el('div', { style: 'flex:0 0 auto;align-self:flex-end' }, el('button', { class: 'secondary', onclick: sauverAlertes }, 'Enregistrer')))));
+      el('div', { style: 'flex:0 0 auto;align-self:flex-end' }, el('button', { class: 'secondary', onclick: sauverAlertes }, 'Enregistrer')))), false));
 }
 async function sauverAlertes() {
   try {
@@ -502,16 +532,16 @@ function renderInscriptions(t) {
       t.joueurs.map(j => el('span', { class: 'chip', style: 'cursor:pointer', title: 'Gérer ' + j.pseudo + ' (pseudo, paiement, retrait)', onclick: () => openFicheJoueur(j, t) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}${j.rsvp === 'participe' ? ' ✅' : j.rsvp === 'absent' ? ' ❌' : ''}${j.statut === 'demande' ? ' ⏳' : j.statut === 'liste_attente' ? ' 📋' : ''}`, // 203+204
         el('span', { role: 'button', class: j.statut === 'paye' ? 'paiement-ok' : 'paiement-attente', title: j.statut === 'paye' ? 'Inscription payée — cliquer pour annuler le paiement (1 clic, sans modale)' : 'En attente de paiement — cliquer pour marquer payé (1 clic, sans modale)', style: 'cursor:pointer', onclick: async (e107) => { e107.stopPropagation(); const nv107 = j.statut === 'paye' ? 'en_attente' : 'paye'; try { await adminApi(`/api/admin/joueur/${j.id}/paiement`, { method: 'POST', body: JSON.stringify({ statut: nv107 }) }); } catch (err107) { alert(err107.message); } } }, j.statut === 'paye' ? 'inscription payée' : 'attente paiement')))))); // 105+107: rectangle VERT (payé) / ROUGE (attente) CLIQUABLE = toggle paiement en 1 clic, sans modale et sans emoji
 
-  if (demoClub90()) main.append(el('div', { class: 'panel' }, // 90: outils de simulation affichés UNIQUEMENT en mode démo (84)
-    el('h2', {}, '🎲 Mode simulation'),
+  if (demoClub90()) main.append(el('details', attrsDetails280('simu-90'), // 90+280: outils de simulation (mode démo), panneau replié
+    el('summary', { style: 'cursor:pointer;font-weight:600' }, '🎲 Mode simulation'),
     el('p', { class: 'muted small' }, 'Inscrit des joueurs fictifs en masse, directement payés.'),
     el('div', { class: 'row' },
       el('div', { style: 'flex:0 0 110px' }, el('label', { for: 'simcount' }, 'Nombre'), el('input', { id: 'simcount', type: 'number', value: 16, min: 1, max: 128 })),
       el('div', { style: 'flex:0 0 110px' }, el('label', { for: 'simprefix' }, 'Préfixe'), el('input', { id: 'simprefix', value: 'Simu', maxlength: 12 })),
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: simuler }, 'Ajouter')))));
 
-  main.append(el('div', { class: 'panel' },
-    el('h2', {}, '📏 Distances (modifiables à tout moment)'),
+  main.append(el('details', attrsDetails280('dist-insc-280'),
+    el('summary', { style: 'cursor:pointer;font-weight:600' }, '📏 Distances (modifiables à tout moment)'),
     el('div', { class: 'row' }, t.rounds.map(r =>
       el('div', { style: 'flex:1 1 120px' }, el('label', { for: `dist-${r.key}` }, r.label), el('select', { id: `dist-${r.key}`, 'data-round': r.key },
         [2, 3, 4, 5, 6, 7, 8].map(n => el('option', { value: n, ...(n === r.manches ? { selected: '' } : {}) }, `${n} manches`)))))),
@@ -632,13 +662,12 @@ function renderOverlays160(etat) {
       rows.push([t('Scoreboard') + ' ' + codeMatch(m) + ' — ' + (m.joueur1 ? m.joueur1.pseudo : '…') + ' vs ' + (m.joueur2 ? m.joueur2.pseudo : '…'), base + 'scoreboard?id=' + m.id]);
     }
   }
-  main.append(el('div', { class: 'panel' },
-    el('h2', {}, '🎥 Overlays embarquables (OBS)'),
+  main.append(panneauRepliable280('overlays-160', '🎥 Overlays embarquables (OBS)', el('div', {},
     el('p', { class: 'muted small' }, 'Coller l’URL dans une source navigateur OBS/Wirecast — ajouter &bg=transparent pour un fond transparent.'),
     ...rows.map(([label, url]) => el('div', { class: 'row', style: 'margin-top:8px;align-items:center;gap:8px' },
       el('b', { style: 'flex:0 0 auto;min-width:130px' }, label),
       el('input', { readonly: '', value: url, style: 'flex:1 1 auto;font-size:12px', onclick: (e) => e.target.select() }),
-      el('button', { class: 'secondary', style: 'flex:0 0 auto', onclick: async (e) => { const b = e.target; try { await navigator.clipboard.writeText(url); } catch (e2) {} b.textContent = 'Copié ✅'; setTimeout(() => { b.textContent = 'Copier'; }, 1500); } }, 'Copier')))));
+      el('button', { class: 'secondary', style: 'flex:0 0 auto', onclick: async (e) => { const b = e.target; try { await navigator.clipboard.writeText(url); } catch (e2) {} b.textContent = 'Copié ✅'; setTimeout(() => { b.textContent = 'Copier'; }, 1500); } }, 'Copier')))), false));
 }
 
 /* ---------- 117. Tirage manuel : saisie du 1er tour match par match (inscrits payés + blanc) ---------- */
@@ -803,7 +832,7 @@ function renderTournoi(t) {
 
 
   // 23a: pendant le tournoi, chaque joueur reste gérable (remplacement post-tirage) depuis sa puce
-  main.append(el('details', { class: 'panel' }, // 111: liste joueurs réduite au minimum (repliée, puces compactes)
+  main.append(el('details', attrsDetails280('joueurs-111'), // 111+280: repliée, incluse dans « tout replier »
     el('summary', {}, '👥 Joueurs (' + t.joueurs.length + ') — clic sur une puce = gérer'),
     el('div', { class: 'liste-joueurs compact' },
       t.joueurs.map(j => el('span', { class: 'chip', style: 'cursor:pointer', title: 'Gérer ' + j.pseudo + ' (remplacement après tirage)', onclick: () => openFicheJoueur(j, t) }, `${j.tete_de_serie ? '#' + j.tete_de_serie + ' ' : ''}${j.pseudo}`)))));
@@ -816,7 +845,7 @@ function renderTournoi(t) {
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: majTables }, 'Enregistrer')),
       el('span', { class: 'muted small', style: 'align-self:center' }, `${t.tables.length} tables créées · ${t.tables.length - t.matchs.filter(m => m.etat === 'en_cours' && m.table != null).length} libres`))));
 
-  main.append(el('details', { class: 'panel' }, // 111: panneau distances replié (modifiable à tout moment en le dépliant)
+  main.append(el('details', attrsDetails280('dist-111'), // 111+280: replié, inclus dans « tout replier »
     el('summary', {}, '📏 Distances par tour — modifiables à tout moment'),
     el('div', { class: 'row' }, t.rounds.map(r =>
       el('div', { style: 'flex:1 1 120px' }, el('label', { for: `dist-${r.key}` }, r.label), el('select', { id: `dist-${r.key}`, 'data-round': r.key },
