@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz du jour — The Pool Corner</title>
+<link rel="stylesheet" href="/style.css">
+<script>try{if(localStorage.getItem('ebpc_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<header class="top">
+  <h1>🎱 The Pool Corner</h1>
+  <div id="nav"></div>
+</header>
+<main id="main"></main>
+<script src="/common.js"></script>
+<script src="/admin-common.js"></script>
+<script>
+// 290. Quiz du jour (éducatif, sans classement) : 1 question/jour, même question pour tout le club,
+// réponse unique par compte, explication affichée, stats perso (réponses, réussite, série 🔥)
+const main = document.getElementById('main');
+document.getElementById('nav').append(nav(''));
+
+function afficherResultat290(panel, d, r) {
+  const bonne = !!(r && r.bonne);
+  const bonneReponse = r && r.bonneReponse != null ? r.bonneReponse : (d.maReponse && d.maReponse.bonneReponse);
+  const exp = (r && r.explication) || (d.maReponse && d.maReponse.explication) || '';
+  panel.innerHTML = '';
+  panel.append(
+    el('div', { class: 'hero-title' }, '🎓 ' + t('Question du jour')),
+    el('p', { class: 'muted small', style: 'margin:2px 0' }, '🏷️ ' + d.question.cat + ' · ' + d.jour),
+    el('h3', { id: 'quiz-q-290', style: 'margin:8px 0' }, d.question.q),
+    el('p', { style: 'font-size:17px;font-weight:800;margin:10px 0' }, bonne ? '✅ ' + t('Bonne réponse ! 🎉') : '❌ ' + t('Raté — la bonne réponse était :') + ' ' + d.question.options[bonneReponse]),
+    exp ? el('div', { class: 'panel', id: 'quiz-exp-290', style: 'padding:10px 12px' }, el('p', { class: 'muted', style: 'margin:0' }, '💡 ' + exp)) : null,
+    el('p', { class: 'muted small', style: 'margin-top:10px' }, t('À demain pour une nouvelle question ! 🎓') + (r && r.stats && r.stats.serie > 0 ? ' · 🔥 ' + t('Série en cours') + ' : ' + r.stats.serie : '')));
+}
+
+async function init290() {
+  main.innerHTML = '';
+  let d = null;
+  try { d = await api('/api/quiz/jour'); } catch (e) { main.append(el('div', { class: 'panel' }, el('p', { class: 'muted' }, e.message))); return; }
+  metaOG266({ title: '🎓 ' + t('Quiz du jour') + ' — ' + d.jour, description: d.question.q, url: location.href });
+  document.title = '🎓 ' + t('Quiz du jour') + ' — The Pool Corner';
+  const panel = el('div', { class: 'panel', id: 'panel-quiz-290' },
+    el('div', { class: 'hero-title' }, '🎓 ' + t('Question du jour')),
+    el('p', { class: 'muted small', style: 'margin:2px 0' }, '🏷️ ' + d.question.cat + ' · ' + d.jour + ' · #' + (d.index + 1) + '/' + d.total),
+    el('h3', { id: 'quiz-q-290', style: 'margin:8px 0' }, d.question.q));
+  if (!compteCourant) {
+    panel.append(el('p', { class: 'muted' }, t('Connecte-toi pour répondre au quiz') + ' — ', el('a', { href: '/connexion.html' + qsClub17n() }, t('Connexion'))));
+  } else if (!d.maReponse) {
+    const row = el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;margin-top:8px' });
+    d.question.options.forEach((o, i) => {
+      row.append(el('button', { class: 'secondary btn-rep-quiz-290', id: 'btn-rep-290-' + i, style: 'text-align:left', onclick: async () => {
+        try {
+          const r = await api('/api/quiz/repondre', { method: 'POST', pin: null, body: { reponse: i } });
+          afficherResultat290(panel, d, r);
+          if (r.stats) main.querySelector('#panel-stats-quiz-290') && main.querySelector('#panel-stats-quiz-290').remove();
+          if (r.stats) main.append(panelStats290(r.stats));
+        } catch (e) { alert(e.message); }
+      } }, String.fromCharCode(65 + i) + '. ' + o));
+    });
+    panel.append(row);
+  } else {
+    afficherResultat290(panel, d, { bonne: d.maReponse.bonne, bonneReponse: d.maReponse.bonneReponse });
+    panel.append(el('p', { class: 'muted small' }, 'ℹ️ ' + t('Déjà répondu aujourd’hui')));
+  }
+  main.append(panel);
+  if (compteCourant && d.stats) main.append(panelStats290(d.stats));
+}
+function panelStats290(st) {
+  return el('div', { class: 'panel', id: 'panel-stats-quiz-290' },
+    el('h2', {}, '📊 ' + t('Mes stats quiz')),
+    el('div', { class: 'row', style: 'gap:16px;flex-wrap:wrap' },
+      el('div', {}, el('div', { style: 'font-size:22px;font-weight:800;color:var(--gold)' }, String(st.repondues)), el('div', { class: 'muted small' }, t('Réponses'))),
+      el('div', {}, el('div', { style: 'font-size:22px;font-weight:800;color:var(--gold)' }, st.pct + ' %'), el('div', { class: 'muted small' }, t('Réussite'))),
+      el('div', {}, el('div', { style: 'font-size:22px;font-weight:800' }, '🔥 ' + String(st.serie)), el('div', { class: 'muted small' }, t('Série en cours')))));
+}
+init290();
+</script>
+</body>
+</html>

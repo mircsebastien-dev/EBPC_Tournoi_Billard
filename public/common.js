@@ -675,6 +675,18 @@ const I18N = {
   "Créer un tournoi": "Create a tournament",
   "Corriger un match": "Correct a match",
   "Récap du dernier tour": "Recap of the last round",
+
+  "Quiz du jour": "Daily quiz",
+  "Question du jour": "Question of the day",
+  "Bonne réponse ! 🎉": "Correct answer! 🎉",
+  "Raté — la bonne réponse était :": "Wrong — the right answer was:",
+  "Série en cours": "Current streak",
+  "Réponses": "Answers",
+  "Réussite": "Success rate",
+  "Déjà répondu aujourd’hui": "Already answered today",
+  "À demain pour une nouvelle question ! 🎓": "See you tomorrow for a new question! 🎓",
+  "Connecte-toi pour répondre au quiz": "Log in to answer the quiz",
+  "Mes stats quiz": "My quiz stats",
   "Match lancé — pronostic fermé": "Match started — prediction closed",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "You are not registered for this tournament — no players to follow.",
   "Pense à tes pronos !": "Remember your predictions!",
@@ -1773,6 +1785,18 @@ const I18N_ES = {
   "Créer un tournoi": "Crear un torneo",
   "Corriger un match": "Corregir un partido",
   "Récap du dernier tour": "Resumen de la última ronda",
+
+  "Quiz du jour": "Cuestionario del día",
+  "Question du jour": "Pregunta del día",
+  "Bonne réponse ! 🎉": "¡Respuesta correcta! 🎉",
+  "Raté — la bonne réponse était :": "Fallaste — la respuesta correcta era:",
+  "Série en cours": "Racha actual",
+  "Réponses": "Respuestas",
+  "Réussite": "Porcentaje de aciertos",
+  "Déjà répondu aujourd’hui": "Ya respondida hoy",
+  "À demain pour une nouvelle question ! 🎓": "¡Hasta mañana con otra pregunta! 🎓",
+  "Connecte-toi pour répondre au quiz": "Inicia sesión para responder",
+  "Mes stats quiz": "Mis estadísticas del quiz",
   "Match lancé — pronostic fermé": "Partido iniciado — pronóstico cerrado",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "No estás inscrito en este torneo — ningún jugador que seguir.",
   "Pense à tes pronos !": "¡No olvides tus pronósticos!",
@@ -2871,6 +2895,18 @@ const I18N_IT = {
   "Créer un tournoi": "Crea un torneo",
   "Corriger un match": "Correggi una partita",
   "Récap du dernier tour": "Riepilogo dell'ultimo turno",
+
+  "Quiz du jour": "Quiz del giorno",
+  "Question du jour": "Domanda del giorno",
+  "Bonne réponse ! 🎉": "Risposta corretta! 🎉",
+  "Raté — la bonne réponse était :": "Sbagliato — la risposta giusta era:",
+  "Série en cours": "Serie attuale",
+  "Réponses": "Risposte",
+  "Réussite": "Percentuale di successo",
+  "Déjà répondu aujourd’hui": "Già risposto oggi",
+  "À demain pour une nouvelle question ! 🎓": "A domani con una nuova domanda! 🎓",
+  "Connecte-toi pour répondre au quiz": "Accedi per rispondere al quiz",
+  "Mes stats quiz": "Le mie statistiche del quiz",
   "Match lancé — pronostic fermé": "Partita iniziata — pronostico chiuso",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "Non sei iscritto a questo torneo — nessun giocatore da seguire.",
   "Pense à tes pronos !": "Non dimenticare i tuoi pronostici!",
@@ -3969,6 +4005,18 @@ const I18N_DE = {
   "Créer un tournoi": "Turnier erstellen",
   "Corriger un match": "Spiel korrigieren",
   "Récap du dernier tour": "Rückblick auf die letzte Runde",
+
+  "Quiz du jour": "Tägliches Quiz",
+  "Question du jour": "Frage des Tages",
+  "Bonne réponse ! 🎉": "Richtige Antwort! 🎉",
+  "Raté — la bonne réponse était :": "Falsch — die richtige Antwort war:",
+  "Série en cours": "Aktuelle Serie",
+  "Réponses": "Antworten",
+  "Réussite": "Erfolgsquote",
+  "Déjà répondu aujourd’hui": "Heute schon beantwortet",
+  "À demain pour une nouvelle question ! 🎓": "Morgen gibt's eine neue Frage! 🎓",
+  "Connecte-toi pour répondre au quiz": "Melde dich an, um zu antworten",
+  "Mes stats quiz": "Meine Quiz-Statistik",
   "Match lancé — pronostic fermé": "Spiel gestartet — Tipp geschlossen",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "Du bist für dieses Turnier nicht angemeldet — keine Spieler zu verfolgen.",
   "Pense à tes pronos !": "Denk an deine Tipps!",
@@ -5231,6 +5279,7 @@ function nav(active) {
       if (compteNav.role === 'admin' || compteNav.role === 'super_admin') drop.append(el('a', { href: '/admin.html', role: 'menuitem' }, 'Table de marque')); // 17i
     }
     if (!sansClub92) drop.append(el('a', { href: '/pronos.html' + qsClub17n(), role: 'menuitem' }, t('Pronos'))); // 286+287: raccourci Pronos dans le burger Compte (compte connecté, pages club), sans emoji
+    if (!sansClub92) drop.append(el('a', { href: '/quiz.html' + qsClub17n(), role: 'menuitem' }, t('Quiz du jour'))); // 290: entrée Quiz du jour dans le burger Compte (compte connecté, pages club)
     drop.append(el('a', { href: '#', role: 'menuitem', onclick: async (e) => { e.preventDefault(); if (!confirm('Se déconnecter ?')) return; try { await api('/api/compte/deconnexion', { method: 'POST' }); } catch {} location.href = '/'; } }, 'Se déconnecter'));
   });
   // 20b/22a. Retour au hub de la plateforme : petit logo bille 8 en haut à GAUCHE du bandeau (avant
@@ -6486,6 +6535,36 @@ async function rappelPronos286(etat) {
     overlay.addEventListener('click', (ev) => { if (ev.target === overlay) overlay.remove(); });
     document.body.append(overlay);
   } catch (e) {}
+}
+
+// 290. Widget « question du jour » sur l'accueil (boucle de rétention quotidienne)
+function renderQuizWidget290(d) {
+  const wrap = el('div', { class: 'panel', id: 'panel-quiz-290' },
+    el('div', { class: 'row', style: 'gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap' },
+      el('h2', { style: 'margin:0' }, '🎓 ' + t('Question du jour')),
+      el('a', { href: '/quiz.html' + qsClub17n(), class: 'secondary', style: 'padding:4px 10px;border-radius:8px;text-decoration:none;font-size:12px;white-space:nowrap;flex-shrink:0' }, '↗ ' + t('Quiz du jour'))),
+    el('p', { class: 'muted small', style: 'margin:4px 0' }, '🏷️ ' + d.question.cat),
+    el('p', { style: 'font-weight:700;margin:6px 0' }, d.question.q));
+  if (!compteCourant) { wrap.append(el('p', { class: 'muted small' }, t('Connecte-toi pour répondre au quiz'))); return wrap; }
+  if (d.maReponse) {
+    wrap.append(el('p', { style: 'margin:4px 0' }, (d.maReponse.bonne ? '✅ ' + t('Bonne réponse ! 🎉') : '❌ ' + t('Raté — la bonne réponse était :') + ' ' + d.question.options[d.maReponse.bonneReponse]) + (d.stats && d.stats.serie > 0 ? ' · 🔥 ' + t('Série en cours') + ' : ' + d.stats.serie : '')));
+    return wrap;
+  }
+  const row = el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' });
+  d.question.options.forEach((o, i) => row.append(el('button', { class: 'secondary btn-quiz-290', style: 'padding:4px 10px;font-size:12px', onclick: async () => {
+    try {
+      const r = await api('/api/quiz/repondre', { method: 'POST', pin: null, body: { reponse: i } });
+      wrap.innerHTML = '';
+      wrap.append(el('h2', { style: 'margin:0' }, '🎓 ' + t('Question du jour')),
+        el('p', { class: 'muted small' }, '🏷️ ' + d.question.cat),
+        el('p', { style: 'font-weight:700' }, d.question.q),
+        el('p', {}, (r.bonne ? '✅ ' + t('Bonne réponse ! 🎉') : '❌ ' + t('Raté — la bonne réponse était :') + ' ' + d.question.options[r.bonneReponse])),
+        r.explication ? el('p', { class: 'muted small' }, '💡 ' + r.explication) : null,
+        el('p', { class: 'muted small' }, t('À demain pour une nouvelle question ! 🎓') + (r.stats && r.stats.serie > 0 ? ' · 🔥 ' + r.stats.serie : '')));
+    } catch (e) { alert(e.message); }
+  } }, String.fromCharCode(65 + i) + '. ' + o)));
+  wrap.append(row);
+  return wrap;
 }
 
 metaOG266({}); // 266: OG par défaut au boot (affiné par page ensuite)

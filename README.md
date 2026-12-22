@@ -99,6 +99,7 @@ Pages :
 | `/defis.html` | Page « ⚔️ Défis » (plateforme) : rechercher un joueur à défier, accepter/refuser, lancer le match, historique |
 | `/agent.html` | 🤖 Assistant du club (agent LLM) : chat (texte ou **dictée vocale** 🎤) avec propositions d'actions cliquables — créer un tournoi, tirage, lancer/corriger/rouvrir un match, **saisie live** (bande/manche/runout/retirer), gestion joueurs (statut/désinscrire/remplacer/renommer) — exécutées après validation admin et auditées |
 | `/pronos.html`, `/classement-pronos.html` | 🎯 **Pronos « tournoi dans le tournoi »** : page de saisie dédiée (champion, gagnants des matchs à venir, résultats ✅❌) + classement de la saison avec podium 🥇🥈🥉, barème de points par club et ajustements manuels admin (audités) |
+| `/quiz.html` | 🎓 **Quiz du jour** (éducatif, sans classement) : 1 question/jour pour tout le club (banque de 58 questions : règles, histoire, joueurs, compétitions), réponse unique par compte, explication + stats perso (réponses, % réussite, série 🔥) ; widget aussi sur l'accueil |
 | `/annuaire.html` | Annuaire des salles de billard (plateforme) : recherche texte, géoloc « autour de moi », filtres discipline (blackball/américain/snooker/carambole) + flags FFB / salle commerciale, salles vivantes uniquement, lien Google Maps |
 | `/leclub.html` | Page publique du club (bannière, présentation, actus, calendrier) |
 | `/clubs.html` | Gestion des clubs (super-admin) |
@@ -122,7 +123,7 @@ Pages :
 
 ```bash
 PORT=4100 DB_PATH=/tmp/t.db ADMIN_PIN=0000 node src/server.js &   # serveur frais
-BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1129 checks → test/rapport.md
+BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1132 checks → test/rapport.md
 BASE=http://127.0.0.1:4100 node test/e2e.js                        # structure DKO, SSE…
 BASE=http://127.0.0.1:4100 node test/fullrun.js                    # simulations complètes 16/32 joueurs
 node test/push-unit.js                                             # push (web-push mocké), sans serveur

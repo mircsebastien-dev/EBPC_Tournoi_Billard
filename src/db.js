@@ -977,6 +977,20 @@ db.exec(`CREATE TABLE IF NOT EXISTS prono_ajustement (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`);
 db.exec('CREATE INDEX IF NOT EXISTS idx_prono_ajust_club ON prono_ajustement(club_id, created_at)');
+
+// ---------- 290. Quiz du jour (éducatif, SANS classement) : une réponse unique par (compte, club, jour UTC) ----------
+db.exec(`CREATE TABLE IF NOT EXISTS quiz_reponse (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  club_id INTEGER NOT NULL REFERENCES club(id) ON DELETE CASCADE,
+  compte_id INTEGER NOT NULL REFERENCES compte(id) ON DELETE CASCADE,
+  jour TEXT NOT NULL, -- YYYY-MM-DD (UTC)
+  reponse INTEGER NOT NULL,   -- index de l'option choisie
+  bonne INTEGER NOT NULL,    -- 1 si reponse == bonne réponse
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (compte_id, club_id, jour)
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_quiz_reponse_compte ON quiz_reponse(compte_id, club_id, jour)');
+
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'prono_pts_champion'))
   db.exec('ALTER TABLE club ADD COLUMN prono_pts_champion INTEGER NOT NULL DEFAULT 10'); // 284. points du prono champion (defaut 10)
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'prono_pts_match'))

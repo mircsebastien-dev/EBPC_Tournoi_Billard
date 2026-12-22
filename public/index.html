@@ -883,6 +883,8 @@ async function init() {
       const p277 = await api('/api/pronostics?tournoi_id=' + t277i.tournoi.id, { pin: null }).catch(() => null);
       if (p277) document.getElementById('main').append(renderPronos277(t277i, p277, t277i.tournoi.id));
     } }
+  { const qd290 = await api('/api/quiz/jour', { pin: null }).catch(() => null); // 290: widget quiz du jour sur l'accueil
+    if (qd290 && qd290.question) document.getElementById('main').append(renderQuizWidget290(qd290)); }
   rappelPronos286(state); // 286: popup rappel pronos (1x/tournoi/compte) à la 1re visite de l'accueil après le lancement
 connecterSSE((s) => { renderAmisPanel(); state = s; render(); rappelPronos286(s); }); // 286: idem au lancement (broadcast SSE)
 }
