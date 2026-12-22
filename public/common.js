@@ -5279,7 +5279,7 @@ function nav(active) {
       if (compteNav.role === 'admin' || compteNav.role === 'super_admin') drop.append(el('a', { href: '/admin.html', role: 'menuitem' }, 'Table de marque')); // 17i
     }
     if (!sansClub92) drop.append(el('a', { href: '/pronos.html' + qsClub17n(), role: 'menuitem' }, t('Pronos'))); // 286+287: raccourci Pronos dans le burger Compte (compte connecté, pages club), sans emoji
-    drop.append(el('a', { href: '/quiz.html', role: 'menuitem' }, t('Quiz du jour'))); // 290+292: entrée Quiz du jour dans le burger Compte (compte connecté), AUSSI sur le hub — le quiz est au niveau plateforme
+    if (sansClub92) drop.append(el('a', { href: '/quiz.html', role: 'menuitem' }, t('Quiz du jour'))); // 290+292+294: entrée Quiz du jour UNIQUEMENT sur le hub (plateforme) — retirée du menu des pages club
     drop.append(el('a', { href: '#', role: 'menuitem', onclick: async (e) => { e.preventDefault(); if (!confirm('Se déconnecter ?')) return; try { await api('/api/compte/deconnexion', { method: 'POST' }); } catch {} location.href = '/'; } }, 'Se déconnecter'));
   });
   // 20b/22a. Retour au hub de la plateforme : petit logo bille 8 en haut à GAUCHE du bandeau (avant
@@ -6542,7 +6542,7 @@ function renderQuizWidget290(d) {
   const wrap = el('div', { class: 'panel', id: 'panel-quiz-290' },
     el('div', { class: 'row', style: 'gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap' },
       el('h2', { style: 'margin:0' }, '🎓 ' + t('Question du jour')),
-      el('a', { href: '/quiz.html' + qsClub17n(), class: 'secondary', style: 'padding:4px 10px;border-radius:8px;text-decoration:none;font-size:12px;white-space:nowrap;flex-shrink:0' }, '↗ ' + t('Quiz du jour'))),
+      el('a', { href: '/quiz.html', class: 'secondary', style: 'padding:4px 10px;border-radius:8px;text-decoration:none;font-size:12px;white-space:nowrap;flex-shrink:0' }, '↗ ' + t('Quiz du jour'))),
     el('p', { class: 'muted small', style: 'margin:4px 0' }, '🏷️ ' + d.question.cat),
     el('p', { style: 'font-weight:700;margin:6px 0' }, d.question.q));
   if (!compteCourant) { wrap.append(el('p', { class: 'muted small' }, t('Connecte-toi pour répondre au quiz'))); return wrap; }
