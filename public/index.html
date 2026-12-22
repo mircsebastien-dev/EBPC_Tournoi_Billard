@@ -883,7 +883,8 @@ async function init() {
       const p277 = await api('/api/pronostics?tournoi_id=' + t277i.tournoi.id, { pin: null }).catch(() => null);
       if (p277) document.getElementById('main').append(renderPronos277(t277i, p277, t277i.tournoi.id));
     } }
-connecterSSE((s) => { renderAmisPanel(); state = s; render(); });
+  rappelPronos286(state); // 286: popup rappel pronos (1x/tournoi/compte) à la 1re visite de l'accueil après le lancement
+connecterSSE((s) => { renderAmisPanel(); state = s; render(); rappelPronos286(s); }); // 286: idem au lancement (broadcast SSE)
 }
 if (CLUB_EXPLICITE_20A) init(); else initHub20a();
 // 231: diagnostic visuel ?diag=1 — aucune console requise (PWA mobile) : affiche URL, SW actif, données /api/plateforme (categorie/evenement), présence de txt187 dans le common.js servi, et si le DOM rendu contient "null"

@@ -675,6 +675,11 @@ const I18N = {
   "Créer un tournoi": "Create a tournament",
   "Corriger un match": "Correct a match",
   "Récap du dernier tour": "Recap of the last round",
+  "Pense à tes pronos !": "Remember your predictions!",
+  "Je fais mes pronos": "I place my predictions",
+  "Plus tard": "Later",
+  "Voir les suivants": "Show more",
+  "Page complète": "Full page",
   "Pronos": "Predictions",
   "Saison": "Season",
   "Podium": "Podium",
@@ -1766,6 +1771,11 @@ const I18N_ES = {
   "Créer un tournoi": "Crear un torneo",
   "Corriger un match": "Corregir un partido",
   "Récap du dernier tour": "Resumen de la última ronda",
+  "Pense à tes pronos !": "¡No olvides tus pronósticos!",
+  "Je fais mes pronos": "Hago mis pronósticos",
+  "Plus tard": "Más tarde",
+  "Voir les suivants": "Ver los siguientes",
+  "Page complète": "Página completa",
   "Pronos": "Pronósticos",
   "Saison": "Temporada",
   "Podium": "Podio",
@@ -2857,6 +2867,11 @@ const I18N_IT = {
   "Créer un tournoi": "Crea un torneo",
   "Corriger un match": "Correggi una partita",
   "Récap du dernier tour": "Riepilogo dell'ultimo turno",
+  "Pense à tes pronos !": "Non dimenticare i tuoi pronostici!",
+  "Je fais mes pronos": "Faccio i miei pronostici",
+  "Plus tard": "Più tardi",
+  "Voir les suivants": "Mostra i successivi",
+  "Page complète": "Pagina completa",
   "Pronos": "Pronostici",
   "Saison": "Stagione",
   "Podium": "Podio",
@@ -3948,6 +3963,11 @@ const I18N_DE = {
   "Créer un tournoi": "Turnier erstellen",
   "Corriger un match": "Spiel korrigieren",
   "Récap du dernier tour": "Rückblick auf die letzte Runde",
+  "Pense à tes pronos !": "Denk an deine Tipps!",
+  "Je fais mes pronos": "Ich gebe meine Tipps ab",
+  "Plus tard": "Später",
+  "Voir les suivants": "Weitere anzeigen",
+  "Page complète": "Komplette Seite",
   "Pronos": "Tipps",
   "Saison": "Saison",
   "Podium": "Podium",
@@ -5202,6 +5222,7 @@ function nav(active) {
       drop.append(el('a', { href: joueurIdNav ? '/joueur.html?id=' + joueurIdNav : '/compte.html', role: 'menuitem' }, 'Ma fiche joueur'));
       if (compteNav.role === 'admin' || compteNav.role === 'super_admin') drop.append(el('a', { href: '/admin.html', role: 'menuitem' }, 'Table de marque')); // 17i
     }
+    if (!sansClub92) drop.append(el('a', { href: '/pronos.html' + qsClub17n(), role: 'menuitem' }, '🎯 ' + t('Pronos'))); // 286: raccourci Pronos dans le burger Compte, UNIQUEMENT compte connecte sur une page club
     drop.append(el('a', { href: '#', role: 'menuitem', onclick: async (e) => { e.preventDefault(); if (!confirm('Se déconnecter ?')) return; try { await api('/api/compte/deconnexion', { method: 'POST' }); } catch {} location.href = '/'; } }, 'Se déconnecter'));
   });
   // 20b/22a. Retour au hub de la plateforme : petit logo bille 8 en haut à GAUCHE du bandeau (avant
@@ -6420,12 +6441,38 @@ function renderPronos277(tv, data, tournoiId) {
   if (cls.length) wrap.append(el('div', { style: 'margin-top:10px' },
     el('p', { class: 'muted small', style: 'margin:0 0 4px' }, '🏅 ' + globalThis.t('Classement des pronostiqueurs')),
     el('div', {}, cls.slice(0, 5).map((c, i) => el('div', { class: 'row', style: 'justify-content:space-between;border-top:1px solid var(--line);padding:4px 2px' }, el('span', {}, `${i + 1}. ${c.pseudo}`), el('b', {}, c.pts + ' ' + globalThis.t('points')))))));
-  const q284 = qsClub17n(); // 284. liens vers la page de saisie dédiée et le classement de la saison
-  wrap.append(el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;margin-top:10px' },
-    el('a', { href: '/pronos.html?tournoi_id=' + tournoiId + (q284 ? '&' + q284.slice(1) : ''), class: 'secondary', style: 'padding:6px 12px;border-radius:8px;text-decoration:none' }, '🎯 ' + globalThis.t('Page pronos dédiée')),
-    el('a', { href: '/classement-pronos.html' + q284, class: 'secondary', style: 'padding:6px 12px;border-radius:8px;text-decoration:none' }, '🏆 ' + globalThis.t('Voir le classement de la saison'))));
+  // 286: plus de liens pronos ici (plus sur l'accueil non plus) — le raccourci vit dans le burger Compte (connecté),
+  // et le classement de la saison est embarqué en bas de /pronos.html
   wrap.append(el('div', { style: 'margin-top:10px' }, boutonPartager267({ source: 'prono', title: () => '🎯 ' + tv.tournoi.nom, text: () => `Mes pronostics sur « ${tv.tournoi.nom} » — à toi de jouer ! 🎯`, url: () => location.href }, '📣 ' + globalThis.t('Partager mes pronostics'))));
   return wrap;
+}
+
+// 286. Rappel pronos : à la 1re visite de l'accueil APRES le lancement d'un tournoi (statut en_cours), popup 1x par
+// (club, tournoi, compte) pour les comptes connectés qui n'ont encore AUCUN prono sur ce tournoi -> lien /pronos.html?tournoi_id=
+async function rappelPronos286(etat) {
+  try {
+    if (!compteCourant || !compteCourant.id) return;
+    const t = etat && etat.actif && etat.actif.tournoi;
+    if (!t || t.statut !== 'en_cours') return;
+    if (document.getElementById('overlay-prono-286')) return;
+    const cle = 'ebpc_prono_rappel_286_' + (clubCourant20() || 'defaut') + '_' + t.id + '_' + compteCourant.id;
+    if (localStorage.getItem(cle)) return;
+    const p = await api('/api/pronostics?tournoi_id=' + t.id, { pin: null }).catch(() => null);
+    const mes = (p && p.mes) || [];
+    if (mes.length > 0) { try { localStorage.setItem(cle, '1'); } catch {} return; } // a déjà pronostiqué : plus jamais de popup
+    try { localStorage.setItem(cle, '1'); } catch {}
+    const q = qsClub17n();
+    const overlay = el('div', { id: 'overlay-prono-286', style: 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999' });
+    overlay.append(el('div', { class: 'panel', style: 'max-width:430px;margin:16px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)' },
+      el('div', { style: 'font-size:36px' }, '🎯'),
+      el('h2', { style: 'margin:6px 0' }, globalThis.t('Pense à tes pronos !')),
+      el('p', { class: 'muted' }, '« ' + t.nom + ' » vient de se lancer — pose tes pronostics sur les matchs à venir et grimpe au classement de la saison 🏆'),
+      el('div', { class: 'row', style: 'gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap' },
+        el('a', { href: '/pronos.html?tournoi_id=' + t.id + (q ? '&' + q.slice(1) : ''), style: 'padding:8px 14px;border-radius:8px;background:var(--pink);color:#fff;text-decoration:none;font-weight:700' }, '🎯 ' + globalThis.t('Je fais mes pronos')),
+        el('button', { class: 'secondary', onclick: () => overlay.remove() }, globalThis.t('Plus tard')))));
+    overlay.addEventListener('click', (ev) => { if (ev.target === overlay) overlay.remove(); });
+    document.body.append(overlay);
+  } catch (e) {}
 }
 
 metaOG266({}); // 266: OG par défaut au boot (affiné par page ensuite)

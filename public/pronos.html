@@ -164,6 +164,45 @@ async function chargerProno284() {
           } }, '🗑')))))));
     } catch (e) {}
   }
+  // 286. Classement de la SAISON embarqué en bas de page : top 10 visibles, le reste replié derrière « Voir les suivants »
+  try {
+    const s = await api('/api/pronostics/saison'); // api() renvoie le JSON direct
+    const cls = (s && s.classement) || [];
+    const panel = el('div', { class: 'panel', id: 'panel-saison-286', style: 'margin-top:10px' },
+      el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between' },
+        el('h2', { style: 'margin:0' }, '🏆 ' + t('Classement de la saison') + ' ' + (s.annee || '')),
+        el('a', { href: '/classement-pronos.html' + qsClub17n(), class: 'secondary', style: 'padding:4px 10px;border-radius:8px;text-decoration:none;font-size:12px' }, '↗ ' + t('Page complète'))));
+    if (!cls.length) {
+      panel.append(el('p', { class: 'muted small', style: 'margin:8px 0 0' }, t('Aucun pronostic pour l’instant')));
+    } else {
+      const lignes = cls.map((c, i) => {
+        const tr = el('tr', {},
+          el('td', { style: 'font-weight:800' }, i === 0 ? '🥇 1' : i === 1 ? '🥈 2' : i === 2 ? '🥉 3' : String(i + 1)),
+          el('td', { style: 'font-weight:700' }, c.pseudo),
+          el('td', {}, String(c.n)),
+          el('td', {}, c.pts + ' pts'),
+          el('td', {}, c.ajust ? (c.ajust > 0 ? '+' : '') + c.ajust : '—'),
+          el('td', { style: 'font-weight:800;color:var(--gold)' }, el('b', {}, c.total + ' pts')));
+        if (i >= 10) { tr.style.display = 'none'; tr.className = 'ligne-suite-286'; } // 286: au-delà du top 10 -> replié
+        return tr;
+      });
+      const table = el('table', { class: 'audit', id: 'tbl-saison-embed-286' },
+        el('tr', {}, el('th', {}, t('Rang')), el('th', {}, t('Pseudo')), el('th', {}, t('Pronos')), el('th', {}, t('points')), el('th', {}, t('Ajustement manuel')), el('th', {}, t('Total'))),
+        ...lignes);
+      panel.append(el('div', { class: 'table-wrap', style: 'margin-top:6px' }, table));
+      if (cls.length > 10) {
+        const reste = cls.length - 10;
+        const btn = el('button', { id: 'btn-tout-saison-286', class: 'secondary', style: 'margin-top:8px', onclick: () => {
+          const ouvert = btn.dataset.ouvert === '1';
+          table.querySelectorAll('tr.ligne-suite-286').forEach(tr => { tr.style.display = ouvert ? 'none' : ''; });
+          btn.dataset.ouvert = ouvert ? '0' : '1';
+          btn.textContent = ouvert ? '▸ ' + t('Voir les suivants') + ' (' + reste + ')' : '▾ ' + t('Replier');
+        } }, '▸ ' + t('Voir les suivants') + ' (' + reste + ')');
+        panel.append(btn);
+      }
+    }
+    main.append(panel);
+  } catch (e) {}
 }
 
 function chargerPronoSecurise284() { chargerProno284().catch(e => { main.innerHTML = ''; main.append(el('div', { class: 'panel' }, el('p', { class: 'muted' }, 'Erreur : ' + e.message))); }); }
