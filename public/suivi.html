@@ -41,8 +41,15 @@ function renderSelecteur() {
     if (jCourant && jCourant.compte_id) { joueurId = 0; localStorage.removeItem('ebpc_joueur_id'); }
   }
   const compteId0 = (state.compte && state.compte.id) || 0;
+  // 288: compte connecté mais PAS inscrit au tournoi -> RIEN à voir, même pas les joueurs sans compte
+  if (state.compte && !t.joueurs.some(x => x.compte_id === compteId0)) {
+    main.append(el('div', { class: 'panel', style: 'text-align:center' },
+      el('div', { style: 'font-size:30px' }, '🔒'),
+      el('p', { class: 'muted' }, 'Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.')));
+    return;
+  }
   // 287: un joueur AVEC compte n'est visible/sélectionnable que par son PROPRE compte ;
-  // invité (pas de compte) ou compte connecté NON inscrit au tournoi -> uniquement les joueurs SANS compte
+  // invité (pas de compte) -> uniquement les joueurs SANS compte
   const visibles = t.joueurs.filter(j => !j.compte_id || (compteId0 && j.compte_id === compteId0));
   main.append(el('div', { class: 'panel' },
     el('div', { class: 'hero-title' }, 'Qui es-tu ?'),

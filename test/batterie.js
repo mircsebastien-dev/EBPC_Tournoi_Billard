@@ -1111,7 +1111,7 @@ async function nouveauTournoi(body) {
   const spec17d = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
   const ga17d = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_ADMIN.md'), 'utf8');
   const srv17d = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
-  check("doc: SPEC 17d + GUIDE_ADMIN dédié + serveur (requireSuperAdmin sur export/import, limite 25mb sur l import UNIQUEMENT) + compat sauvegardes anciennes pre-17f", spec17d.includes('17d. Sauvegarde complète de la base') && spec17d.includes('1123 checks') && spec17d.includes('rattachées au club par défaut de la sauvegarde') && srv17d.includes('même règle que la migration 17f au boot') && ga17d.includes('Sauvegarde / restauration de la base') && srv17d.includes("app.use('/api/admin/base/import', express.json({ limit: '25mb' }))") && srv17d.includes("app.get('/api/admin/base/export', requireAdmin, requireSuperAdmin") && srv17d.includes("app.post('/api/admin/base/import', requireAdmin, requireConfirmPin, requireSuperAdmin"), '');
+  check("doc: SPEC 17d + GUIDE_ADMIN dédié + serveur (requireSuperAdmin sur export/import, limite 25mb sur l import UNIQUEMENT) + compat sauvegardes anciennes pre-17f", spec17d.includes('17d. Sauvegarde complète de la base') && spec17d.includes('1126 checks') && spec17d.includes('rattachées au club par défaut de la sauvegarde') && srv17d.includes('même règle que la migration 17f au boot') && ga17d.includes('Sauvegarde / restauration de la base') && srv17d.includes("app.use('/api/admin/base/import', express.json({ limit: '25mb' }))") && srv17d.includes("app.get('/api/admin/base/export', requireAdmin, requireSuperAdmin") && srv17d.includes("app.post('/api/admin/base/import', requireAdmin, requireConfirmPin, requireSuperAdmin"), '');
 
   // ---------- 17e. Sauvegarde des données du club (export/import ciblés: un code de club administre SON club) ----------
   sec('17e. Sauvegarde des données du club (export/import ciblés, code de club)');
@@ -1162,7 +1162,7 @@ async function nouveauTournoi(body) {
   const spec17e = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
   const ga17e = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_ADMIN.md'), 'utf8');
   const srv17e = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
-  check('doc: SPEC 17e + GUIDE_ADMIN club + serveur (export-club/import-club SANS requireSuperAdmin: un code de club sauvegarde/restaure SON club, limite 25mb)', spec17e.includes('17e. Sauvegarde des données du club') && spec17e.includes('1123 checks') && ga17e.includes('Données du club : sauvegarde / restauration') && srv17e.includes("app.get('/api/admin/base/export-club', requireAdmin") && srv17e.includes("app.post('/api/admin/base/import-club', requireAdmin, requireConfirmPin") && srv17e.includes("app.use('/api/admin/base/import-club', express.json({ limit: '25mb' }))"), '');
+  check('doc: SPEC 17e + GUIDE_ADMIN club + serveur (export-club/import-club SANS requireSuperAdmin: un code de club sauvegarde/restaure SON club, limite 25mb)', spec17e.includes('17e. Sauvegarde des données du club') && spec17e.includes('1126 checks') && ga17e.includes('Données du club : sauvegarde / restauration') && srv17e.includes("app.get('/api/admin/base/export-club', requireAdmin") && srv17e.includes("app.post('/api/admin/base/import-club', requireAdmin, requireConfirmPin") && srv17e.includes("app.use('/api/admin/base/import-club', express.json({ limit: '25mb' }))"), '');
 
   // ---------- 17f/17u. Compte plateforme (pseudo et email uniques sur TOUTE la plateforme, club d origine a la creation) ----------
   sec('17f/17u. Compte plateforme (pseudo et email uniques TOUTE la plateforme, club d origine conservé, le compte sert dans tous les clubs)');
@@ -1232,7 +1232,7 @@ async function nouveauTournoi(body) {
   const db17f = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
   const srv17f = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
   const cpt17f = fs.readFileSync(path.join(__dirname, '..', 'src', 'comptes.js'), 'utf8');
-  check('doc: SPEC 17u (bullet compte plateforme + entrée tests 17f/17u) + GUIDE_ADMIN 9.1 + GUIDE UTILISATEUR + ROADMAP (un seul compte partout)', spec17f.includes('17u. Compte plateforme (un compte pour tous les clubs)') && spec17f.includes('1123 checks') && spec17f.includes('comptes et compte plateforme (sections 17f/17u') && ga17f.includes('Compte plateforme (multi-club, 17u)') && ga17f.includes('Un seul compte pour toute la plateforme') && gu17u.includes('un seul compte') && rm17u.includes('Compte plateforme (17u)')
+  check('doc: SPEC 17u (bullet compte plateforme + entrée tests 17f/17u) + GUIDE_ADMIN 9.1 + GUIDE UTILISATEUR + ROADMAP (un seul compte partout)', spec17f.includes('17u. Compte plateforme (un compte pour tous les clubs)') && spec17f.includes('1126 checks') && spec17f.includes('comptes et compte plateforme (sections 17f/17u') && ga17f.includes('Compte plateforme (multi-club, 17u)') && ga17f.includes('Un seul compte pour toute la plateforme') && gu17u.includes('un seul compte') && rm17u.includes('Compte plateforme (17u)')
     && spec17f.includes('17x. Fiche joueur du compte scopée au club ouvert')
     && spec17f.includes('19a. Sélecteur de tournoi dans le bandeau')
     && rm17u.includes('| 58 |')
@@ -1300,7 +1300,7 @@ async function nouveauTournoi(body) {
   const adm17g = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-comptes.html'), 'utf8');
   const rm17y = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8'); // 17y: modales de gestion, docs
   const at17y = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8'); // 17y: modale fiche joueur des inscriptions
-  check('doc: SPEC 17g + GUIDE_ADMIN + serveur (PIN du club suffit: adminViaPin club, cible DU club, peut_gerer_roles) + front (chips + sélecteur rôle club + 19b: badge plateforme explicite, sélecteur étendu aux comptes présents)', spec17g.includes('17g. Promotion admin du club') && spec17g.includes('1123 checks') && ga17g.includes('👑 Rôle club') && srv17g.includes("req.adminViaPin === 'club'") && srv17g.includes('introuvable dans ce club') && srv17g.includes('peut_gerer_roles') && adm17g.includes('👑 Club : admin') && adm17g.includes('role_club')
+  check('doc: SPEC 17g + GUIDE_ADMIN + serveur (PIN du club suffit: adminViaPin club, cible DU club, peut_gerer_roles) + front (chips + sélecteur rôle club + 19b: badge plateforme explicite, sélecteur étendu aux comptes présents)', spec17g.includes('17g. Promotion admin du club') && spec17g.includes('1126 checks') && ga17g.includes('👑 Rôle club') && srv17g.includes("req.adminViaPin === 'club'") && srv17g.includes('introuvable dans ce club') && srv17g.includes('peut_gerer_roles') && adm17g.includes('👑 Club : admin') && adm17g.includes('role_club')
     && adm17g.includes('admin plateforme') // 19b: badge et bouton plateforme explicites, ne se confondent plus avec un rôle club
     && !adm17g.includes('c.club_id === clubCtx.id') // 19b: sélecteur de rôle proposé pour tous les comptes présents du club (la liste est déjà scopée par le serveur)
     && ga17g.includes('tous les comptes PRÉSENTS')
@@ -1337,7 +1337,7 @@ async function nouveauTournoi(body) {
   const cons17h = fs.readFileSync(path.join(__dirname, '..', 'public', 'console.html'), 'utf8');
   const supc17h = fs.readFileSync(path.join(__dirname, '..', 'public', 'super-comptes.html'), 'utf8'); // 17i v2: page dédiée de la vue tous comptes
   const rm17h = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
-  check('doc: SPEC 17h + serveur (scoping inconditionnel + ?tous=1 super-admin) + front (panneau tous comptes de la plateforme dans la console, 17i + page dédiée /super-comptes.html 17i v2 : filtres club d attachement / rôle / recherche + fiche complète)', spec17h.includes('17h. Tenant principal cloisonné') && spec17h.includes('1123 checks') && srv17h.includes('tous = superAdminSoumis(req) && String(req.query.tous') && cons17h.includes('/api/super/comptes') && cons17h.includes('Comptes de la plateforme')
+  check('doc: SPEC 17h + serveur (scoping inconditionnel + ?tous=1 super-admin) + front (panneau tous comptes de la plateforme dans la console, 17i + page dédiée /super-comptes.html 17i v2 : filtres club d attachement / rôle / recherche + fiche complète)', spec17h.includes('17h. Tenant principal cloisonné') && spec17h.includes('1126 checks') && srv17h.includes('tous = superAdminSoumis(req) && String(req.query.tous') && cons17h.includes('/api/super/comptes') && cons17h.includes('Comptes de la plateforme')
     && cons17h.includes('/super-comptes.html') // 17i v2: accès rapide de la console vers la page dédiée + décompte par club d attachement
     && spec17h.includes('super-comptes.html') // 17i v2: la SPEC 17i documente la page dédiée
     && supc17h.includes("Club d'attachement") && supc17h.includes('/api/super/comptes') // 17i v2: liste filtrable par club d attachement, même vue plateforme
@@ -1406,7 +1406,7 @@ async function nouveauTournoi(body) {
   const adm17i = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin.html'), 'utf8');
   const adH17i = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-data.html'), 'utf8');
   const ga17i = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_ADMIN.md'), 'utf8');
-  check('doc: SPEC 17i + serveur (zone /api/super/* sans club, rôle super_admin) + console.html (panneaux clubs/comptes/base) + clubs.html redirigé + menus (Console) + admin-data épuré (base partie dans la console) + GUIDE', spec17i.includes('17i. Console super-admin') && spec17i.includes('1123 checks') && srv17i.includes('requireSuperZone') && srv17i.includes("'super_admin'") && cons17i.includes('/api/super/comptes') && cons17i.includes('Comptes de la plateforme') && clubsHtml17i.includes('/console.html') && !adm17i.includes("href: '/console.html'") && !adH17i.includes('panelSauvegardeBase') && adH17i.includes('panelSauvegardeClub') && adH17i.includes('Console super-admin') && ga17i.includes('Console super-admin'), '');
+  check('doc: SPEC 17i + serveur (zone /api/super/* sans club, rôle super_admin) + console.html (panneaux clubs/comptes/base) + clubs.html redirigé + menus (Console) + admin-data épuré (base partie dans la console) + GUIDE', spec17i.includes('17i. Console super-admin') && spec17i.includes('1126 checks') && srv17i.includes('requireSuperZone') && srv17i.includes("'super_admin'") && cons17i.includes('/api/super/comptes') && cons17i.includes('Comptes de la plateforme') && clubsHtml17i.includes('/console.html') && !adm17i.includes("href: '/console.html'") && !adH17i.includes('panelSauvegardeBase') && adH17i.includes('panelSauvegardeClub') && adH17i.includes('Console super-admin') && ga17i.includes('Console super-admin'), '');
 
   // ---------- 17j. Personnalisation du club : accent + défauts de tournoi ----------
   sec('17j. Personnalisation du club: accent visible par tous + défauts tournoi (nom/jour/heure), panneau admin + console');
@@ -1459,7 +1459,7 @@ async function nouveauTournoi(body) {
   const spec17j = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
   const ga17j = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_ADMIN.md'), 'utf8');
   const rm17j = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
-  check('doc: SPEC 17j + GUIDE_ADMIN (Apparence du club + prérenseignement de tournoi) + ROADMAP #44', spec17j.includes('17j. Personnalisation du club') && spec17j.includes('1123 checks') && ga17j.includes('Apparence du club') && rm17j.includes('Personnalisation du club (17j)'), '');
+  check('doc: SPEC 17j + GUIDE_ADMIN (Apparence du club + prérenseignement de tournoi) + ROADMAP #44', spec17j.includes('17j. Personnalisation du club') && spec17j.includes('1126 checks') && ga17j.includes('Apparence du club') && rm17j.includes('Personnalisation du club (17j)'), '');
 
   // ---------- 17k. Logo du club : bibliothèque prédéfinie + import, filigrane et logo d en-tête ----------
   sec('17k. Logo du club: prédéfini (whitelist /logos) ou importé (data:image png/jpeg/svg), filigrane discret + en-tête, toutes pages hors TV');
@@ -1487,7 +1487,7 @@ async function nouveauTournoi(body) {
   r = await put('/api/admin/club/prefs', { logo_mode: 'filigrane' }, { pin: '5678', club: 'clubvm' });
   r17k = await api('/api/club-theme', { pin: null, club: 'clubvm' });
   check('17k: PUT prefs logo_mode filigrane -> 200 (switch logo d en-tête / filigrane / les deux) et /api/club-theme sert le mode', r.status === 200 && r.data.prefs && r.data.prefs.logo_mode === 'filigrane' && r17k.data.logo_mode === 'filigrane', JSON.stringify([r.status, r.data, r17k.data]));
-  // ---------- 17n. Identité visuelle: favicon (logo), bannière accueil, page Le club, fond TV (gardes pliées dans le check 17k réinitialisation, 1123 checks conservés) ----------
+  // ---------- 17n. Identité visuelle: favicon (logo), bannière accueil, page Le club, fond TV (gardes pliées dans le check 17k réinitialisation, 1126 checks conservés) ----------
   const png17n = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const rB1 = await put('/api/admin/club/prefs', { banniere: png17n }, { pin: '5678', club: 'clubvm' });
   const rB2 = await put('/api/admin/club/prefs', { tv_fond: png17n }, { pin: '5678', club: 'clubvm' });
@@ -1502,7 +1502,7 @@ async function nouveauTournoi(body) {
   const svB4 = await fetch(BASE + '/api/club-banniere'); // club par défaut (ebpc) sans bannière -> 204
   const ctB1 = String(svB1.headers.get('content-type') || '');
   const thB = await api('/api/club-theme', { pin: null, club: 'clubvm' }); // textes publics Le club servis, JAMAIS les images lourdes
-  // ---------- 17o. Icône du club sur l écran du téléphone : manifeste dynamique + /api/club-icone (gardes pliées dans le check 17k réinitialisation, 1123 checks conservés) ----------
+  // ---------- 17o. Icône du club sur l écran du téléphone : manifeste dynamique + /api/club-icone (gardes pliées dans le check 17k réinitialisation, 1126 checks conservés) ----------
   const mfo17o = await fetch(BASE + '/manifest.webmanifest?club=clubvm'); // clubvm sans icône PNG (logo svg) -> icône générique dans le manifeste
   const ct17o = String(mfo17o.headers.get('content-type') || '');
   const mfB17o = await (await fetch(BASE + '/manifest.webmanifest?club=clubvm')).json().catch(() => null);
@@ -1764,7 +1764,7 @@ async function nouveauTournoi(body) {
     const rowZ19d = hZ19d.find((tt) => tt.nom === nomZ19d);
     if (rowZ19d) await del('/api/admin/tournoi/' + rowZ19d.id).catch(() => {}); // nettoyage : rien dans l historique
   }
-  check('17k: réinitialisation (logo vide, mode les-deux -> défaut, état propre) + front (filigrane filigrane-logo AU-DESSUS du contenu + logo d en-tête + switch logo_mode entete/filigrane/les-deux + cache ebpc_logo_club + galerie page dédiée /admin-apparence.html (17l) + import tolérant 17k v4 (8 Mo, HEIC iPhone et MIME absent acceptés, repli JPEG si PNG trop lourd) + refus explicite 17k v5 (fichier reçu vs attendu + cause probable, cause réelle dans le 400 serveur) + CSP img-src blob: 17k v6 corrigeant le refus de TOUT import via URL.createObjectURL + aperçu 17k v7 du logo retenu avant Enregistrer + vignette importée sélectionnable 17k v8 dans la galerie + repli api() sur club par défaut 17h v2 si le club mémorisé a disparu (404 Club inconnu effacé et appel rejoué, ex: restauration d une base) + regex front base64 corrigée 17k v9 (le + manquait : un logo importé en contenant un n apparaissait ni en filigrane ni en en-tête) + adresse par défaut du club 17j v2 (prérenseigne le lieu de création de tournoi) + console) + docs (SPEC 17k, GUIDE, ROADMAP #45 + #46 page dédiée 17l, 1123 checks) + identité visuelle 17n (favicon de l onglet = logo du club, bannière de l accueil (1600 px) + page publique « Le club » (description 500/contact 200, lien du menu), photo de fond TV (1280 px) assombrie, images décodées servies par /api/club-banniere|/api/club-tv-fond avec ?club= (jamais dans le payload club-theme), plafond photo 400 000 caractères, répondants 204 sans image, isolation PIN autre club 403) + icône du club sur l écran du téléphone 17o (manifeste dynamique GET /manifest.webmanifest?club= : nom du club, couleur d accent, start_url conservant le club, Content-Type application/manifest+json ; GET /api/club-icone?club= : préférence au champ icone, repli logo raster, sinon redirection 302 vers /icon-192.png ; champ pref icone png/jpeg base64 plafonné 200 000 caractères, SVG refusé (Android n affiche pas le vectoriel), refus 400 cause réelle, isolation 403 autre club ; conversion AUTOMATIQUE du logo en PNG 192 px côté front à l Enregistrement (canvas, fond couleur d accent, échec -> repli) ; liens manifest et apple-touch-icon + meta theme-color par club côté front) + notification du prochain match 17p (push aux 2 joueurs d un match devenu pret : adversaire + code du match + table si attribuée, 5 langues serveur, fire-and-forget jamais bloquant) + splash screen 17q (manifeste background_color accent pour Android + route /api/club-splash?club=&w=&h= : PNG maison codec serveur sans dépendance, fond accent + icône centrée, 400 dimensions hors bornes + apple-touch-startup-image par taille d écran iPhone côté front) + étanchéité 17r du contexte du club (bannière « Club inconnu ici, tu regardes le club par défaut » sur repli club par défaut : plus jamais de bascule silencieuse, front public ET pages admin, i18n 4 langues + badge du club courant dans le bandeau hors TV/console) + urls du club 17s (payloads push avec ?club=<slug> : match, prochain match, ami, tournoi, rappel, test, repli silencieux si club introuvable ; service worker ne navigue QUE la fenêtre du club du payload, jamais celle d un autre club en multi-PWA ; tous les liens internes portent le club dans l URL (interception au clic, matchUrl comprise) ; sélecteur de la console explicite /admin.html?club=) + chemins du club 17t (Safari/iOS RETIRE la query string des liens d installation et ne lit que le PREMIER manifeste posé sur la page : manifeste, icône et splash servis par CHEMIN par club, /manifest-<slug>.webmanifest, /icone-<slug>.png et /splash/<slug>/<w>x<h>.png, mêmes contenus et mêmes replis que les routes ?club= conservées, slug inconnu -> club par défaut) + accueil multi-clubs 17v (sélecteur discret du club dans le bandeau si PLUSIEURS clubs actifs : nom du club courant, menu des clubs actifs, sélection mémorisée puis rechargement dans le contexte du club, masqués en mono-club et sur la console ; cartes de suggestion des clubs au premier écran de l accueil pour un visiteur sans club mémorisé, masquées en mono-club ; page compte : un seul compte pour toute la plateforme) + tournois en parallèle 17w (création et tirage simultanés un club chacun : les matchs des DEUX clubs sont pret et lançables en MÊME temps, le passage prevu -> pret ne se limite plus à un seul tournoi global au plus grand id) + hub plateforme 20a (accueil global sans ?club= : clubs + tournois en cours/à venir tous clubs + recherche joueur plateforme + pages neutres + manifestes toujours /?club=<slug>, même le club par défaut) + retour au hub 20b (bouton « 🏠 Plateforme » du bandeau des pages de club vers /?hub=1, lien jamais retouché par l intercepteur 17s, hub prioritaire sur le club mémorisé + ouvrir un club retire le retour hub (20b v2: ouvrirClub17v supprime ?hub de l URL, jamais de ?hub=1&club= coincé sur le hub) + TV adaptative 21a (jusqu à 12 matchs par page, cartes redimensionnées selon leur nombre, 10 s entre chaque défilement (119) + 21a v2: textes réellement agrandis et centrés dans les grandes cartes, plus de gros vide à droite) + bandeau allégé 22a (sélecteur de club retiré du bandeau : le hub liste les clubs et le badge du club courant suffit ; gros bouton « Plateforme » remplacé par un petit logo bille 8 en haut à gauche du bandeau vers /?hub=1, visible partout sauf console super-admin ; sélecteur de tournoi 19a inchangé) + swap player post-tirage 23a (remplacement d un joueur après le tirage : le remplaçant prend la place dans le tableau, paiement et tête de série conservés, refus si match réel joué (byes exclus), isolation club 404, pseudo d un compte avec confirmation, fiche joueur et panneau Joueurs affichés pendant le tournoi dans admin-tournoi) + suspension de match 23b (un match lancé à 0 manche jouée repasse pret, table libérée, relançable plus tard, et le remplacement du joueur absent redevient possible) + matchs par modale 24a (les boutons de gestion des matchs quittent les panneaux de la table de marque : un seul bouton ⚙️ Gérer par match ouvre la modale d actions, table et Lancer pour un prêt, Corriger, Suspendre et forfaits pour un en cours) + bouton 🔗 Partager copiant le lien public du match /match.html?id=..&club=.. consultable par tout le monde sans session ni compte, vérifié par un état du club lu en anonyme (header X-Club seul, 24b) + bandeau club côte à côte 24b (titre du bandeau restauré : le dégradé linear-gradient(90deg, var(--pink), var(--pink-soft)) peint par background-clip: text avait été perdu dans la réécriture cosmétique du 13/11, texte color: transparent sans fond et titre invisible sur toutes les pages + badge du club courant (17r) posé DANS le titre en fin de ligne, côte à côte du logo (icône à gauche, nom du club à droite), jamais empilé dessous en colonne mobile, ellipse si trop long) + club à la place de la marque 24c (les pages au titre générique « Pink City Billard » affichent le NOM DU CLUB comme titre du bandeau, icône en haut à gauche et nom du club sur la même ligne, badge retiré car il ne doublerait que le titre, logo du club conservé dans le titre ; pages au titre descriptif, hub de la plateforme et console super-admin inchangés + rapport d usage du tournoi 31 (beacon public POST /api/usage envoyé par le front à chaque chargement de page, sans cookie ni tracker, anti-flood 30 s en mémoire ; relevé serveur agrégé par tournoi dans usage_page et usage_api SANS clés étrangères : un tournoi supprimé n est jamais bloqué, purge 90 jours au boot ; rapport admin GET /api/admin/tournoi/usage (?tournoi_id= isolé au club sinon 404, 401 sans PIN) : adoption des inscrits (comptes ayant consulté), répartition des pages consultées (top 10), persistance après élimination (dernier match perdu), réactivité post-saisie (délai médian manche -> prochaine consultation), santé des API (échantillon 1/10 + toutes les erreurs, latence médiane ms), panneau illustré en tête du journal d audit + classement saison du club 26a (page publique /classement.html au menu après Stats, route GET /api/classement-saison : points de profondeur cumulés sur les tournois TERMINÉS du club, identité par compte sinon pseudo, ?annee= et liste des années disponibles, rang par points puis titres puis tournois, podium, lien vers la fiche joueur, i18n 4 langues) + saisons du club paramétrables 26b (le classement saison ne découpe plus à l année civile : préf admin saison_debut MM-JJ, défaut 09-01, 01-01 = année civile ; la saison 2026-2027 court du 1er septembre 2026 au 31 août 2027, les tournois de juillet et d août comptent dans la saison d avant ; réponse /api/classement-saison avec saisons {annee, label} et sélecteur « Saison 2026-2027 ») + portail du club 27a (news du club rédigées depuis la page dédiée /admin-actu.html de la table de marque + calendrier des tournois à venir et passés avec champion, routes publiques GET /api/club-actu et GET /api/club-calendrier, isolation par club, actualité de 1 à 500 caractères épinglable en tête) + écriture multi-tournois 19c (création permise pendant un tournoi actif via le bouton ➕ Nouveau tournoi de la table de marque, actions de la table de marque ciblées par tournoi_id via le sélecteur du bandeau, sans cible 409 explicite jamais le plus grand id par accident, désinscription paiement et remplacement résolus depuis le joueur, tables partagées, un numéro occupé par un autre tournoi du club n est jamais réattribué, auto-lancement sur tous les tournois actifs du club, suppression ciblée avec confirm_pin, courses d inscription des comptes ciblées + zone de tables par tournoi 19d (champ 🎯 Zone de tables à la création, dans la modale ➕ Nouveau tournoi et dans le panneau des infos du tournoi, ex 1-4 pour l Open et 5-8 pour la consolande : attribution automatique ET choix manuel ne proposant QUE les tables de la zone, refus 400 explicite hors zone, zone normalisée 1,2,3,4 à l enregistrement, vide = toutes les tables + saisie rapide des scores 28a (champ UNIQUE prérempli 3-2 et distance dans la modale 24a remplaçant les prompts de score et de distance, ENTRÉE ou ✔ Valider, motif conservé, i18n 4 langues + statuts du sélecteur de tournoi 28b (Inscriptions ou En cours traduits à côté du nom de chaque tournoi actif du menu 19a) + wiring accessibilité 28c (labels cliquables via for=, Échap ferme les 3 modales, autofocus sur le premier champ, la langue de la page suit la langue choisie))))', r.status === 200 && rKz.status === 200 && r17k.data.logo === '' && r17k.data.logo_mode === 'les-deux' && r17k.data.description === '' && rB1.status === 200 && rB2.status === 200 && rB3.status === 200 && rB3.data.prefs && rB3.data.prefs.description.length === 500 && rB3.data.prefs.contact.length === 200 && rB4.status === 400 && rB5.status === 400 && rB6.status === 400 && rB7.status === 403 && svB1.status === 200 && ctB1.includes('image/png') && svB2.status === 200 && svB3.status === 204 && svB4.status === 204 && thB.status === 200 && thB.data.description.length === 500 && !('banniere' in thB.data) && !('tv_fond' in thB.data) && r.data.prefs && r.data.prefs.banniere === '' && r.data.prefs.tv_fond === '' && r.data.prefs.description === '' && r.data.prefs.contact === '' && cjs17k.includes('Favicon du club') && cjs17k.includes("fav17n.href = '/favicon.svg'") && cjs17k.includes('qsClub17n') && cjs17k.includes("'/leclub.html', 'club', 'Le club'") && lc17n.includes('club-panneau-17n') && lc17n.includes('/api/club-banniere') && lc17n.includes('club-desc-17n') && lc17n.includes('club-contact-17n') && lc17n.includes("nav('club')") && tv17n.includes('/api/club-tv-fond') && tv17n.includes('fond17n') && idx17n.includes('/api/club-banniere') && apa17l.includes('pref-banniere-import') && apa17l.includes('pref-fond-tv-import') && apa17l.includes('pref-desc-club') && apa17l.includes('pref-contact-club') && apa17l.includes('importerPhoto17n') && apa17l.includes('1600') && apa17l.includes('1280') && srv17k.includes("app.get('/api/club-banniere'") && srv17k.includes("app.get('/api/club-tv-fond'") && srv17k.includes('PHOTO_TAILLE_MAX') && srv17k.includes('res.status(204).end()') && srv17k.includes("app.use('/api/admin/club/prefs', express.json({ limit: '2mb' }))") && cjs17k.includes('"Le club": "The club"') && cjs17k.includes('"Le club": "El club"') && cjs17k.includes('"Le club": "Il club"') && cjs17k.includes('"Le club": "Der Club"') && cjs17k.includes('"Photo de fond de la TV": "TV background photo"') && cjs17k.includes('"Bannière de l accueil": "Home banner"') && spec17k.includes('17n. Identité visuelle du club') && ga17k.includes('Bannière de l accueil') && rm17k.includes('Identité visuelle du club (17n)') && cjs17k.includes('appliquerLogoClub') && cjs17k.includes('filigrane-logo') && cjs17k.includes('opacity:.1') && cjs17k.includes('ebpc_logo_club') && cjs17k.includes('logo-entete-club') && cjs17k.includes('logoModeValide') && apa17l.includes("id: 'pref-logo-import'") && apa17l.includes("id: 'pref-logo-mode'") && apa17l.includes('LOGOS_PRESETS') && apa17l.includes('8 * 1024 * 1024') && apa17l.includes('190000') && apa17l.includes('type MIME') && scl17k.includes('pref-logo-import-console') && scl17k.includes('8 * 1024 * 1024') && scl17k.includes('190000') && scl17k.includes('type MIME') && cjs17k.includes('"Logo refusé":') && scl17k.includes("logo: logo17k") && scl17k.includes("logo_mode: mode17k") && spec17k.includes('17k. Logo du club') && spec17k.includes('1123 checks') && ga17k.includes('Logo du club') && rm17k.includes('Logo du club (17k)') && srv17k.includes("img-src 'self' data: blob:") && apa17l.includes('photo jusqu à 8 Mo') && apa17l.includes("id: 'pref-logo-img'") && scl17k.includes('pref-logo-img-console') && cjs17k.includes('Aperçu du logo retenu') && apa17l.includes('pref-logo-importe') && apa17l.includes('logoImporte17k') && scl17k.includes('logoImporte17kC') && cjs17k.includes('"Logo importé":') && cjs17k.includes('17k v9') && cjs17k.includes('repli club par défaut') && cjs17k.includes('Club inconnu') && adc17k.includes('Club inconnu') && srv17k.includes("'adresse' in req.body") && srv17k.includes('th17j.adresse') && apa17l.includes('pref-adresse') && apa17l.includes("t('Adresse par défaut du club')") && scl17k.includes('adresseI') && at17k.includes('prefs.adresse') && cjs17k.includes('"Adresse par défaut du club":') && adm17k.includes("href: '/admin-apparence.html'") && !adm17k.includes('panel-apparence') && spec17k.includes('admin-apparence.html') && ga17k.includes('admin-apparence.html') && rm17k.includes('Page Apparence dédiée (17l)') && r.data.prefs.icone === '' && !('icone' in thB.data) && mfo17o.status === 200 && ct17o.includes('application/manifest+json') && mfB17o && mfB17o.name === 'Club VM — Tournois' && mfB17o.start_url === '/?club=clubvm' && mfB17o.icons[0].src === '/icon-192.png' && mfZ17o && mfZ17o.name === 'The Pool Corner' && mfZ17o.start_url === '/?hub=1' && mfZ17o.theme_color === '#d97b3f' // 226: sans club explicite -> manifeste PLATEFORME cuivre && icR17o.status === 200 && icR17o.redirected && icR17o.url.endsWith('/icon-192.png') && icZ17o > 0 && ri17o1.status === 200 && ri17o1.data.prefs.icone === png17n && icP17o.status === 200 && !icP17o.redirected && String(icP17o.headers.get('content-type') || '').includes('image/png') && mfI17o && mfI17o.icons[0].src === '/icone-clubvm.png' && ri17o2.status === 400 && ri17o3.status === 400 && ri17o4.status === 403 && srv17k.includes("app.get('/manifest.webmanifest'") && srv17k.includes("app.get('/api/club-icone'") && srv17k.includes('ICONE_DATA_RE') && srv17k.includes('application/manifest+json') && cjs17k.includes("mf17o.href = mfHref17t") && cjs17k.includes("at17o.href = atHref17t") && cjs17k.includes('"Icône du téléphone": "Phone icon"') && cjs17k.includes('"Icône du téléphone": "Icono del teléfono"') && cjs17k.includes('"Icône du téléphone": "Icona del telefono"') && cjs17k.includes('"Icône du téléphone": "Telefonsymbol"') && apa17l.includes('genererIconeClub17o') && apa17l.includes('icone: icone17o') && apa17l.includes("t('Icône du téléphone')") && spec17k.includes('Icône du club sur l écran du téléphone') && ga17k.includes('Icône du téléphone') && rm17k.includes('Icône du club sur l écran du téléphone (17o)') && mch17p.includes("const push = require('./push')") && mch17p.includes('autreConnu17p') && mch17p.includes('notifierProchainMatch17p(s.id)') && psh17p.includes('async function notifierProchainMatch17p') && psh17p.includes('Ton prochain match arrive') && psh17p.includes("tag: 'prochain-' + m.id") && psh17p.includes('corps17p') && psh17p.includes('notifierProchainMatch17p, notifierInscriptionAmi') && spec17k.includes('Notification du prochain match (17p') && rm17k.includes('Notification du prochain match (17p)') && rm17k.includes('| 50 |') && gu17p.includes('Ton prochain match arrive') && srv17k.includes("app.get('/api/club-splash'") && srv17k.includes('encoderPng17q') && srv17k.includes('decoderPng17q') && srv17k.includes('background_color: th17o.accent') && cjs17k.includes('apple-touch-startup-image') && cjs17k.includes('TAILLES_SPLASH_17Q') && sp17q.status === 200 && ct17q.includes('image/png') && sig17q === true && spZ17q > 300 && spB17q.status === 400 && typeof mfZ17o.background_color === 'string' && (mfZ17o.background_color || '')[0] === '#' && spec17k.includes('17q. écran de lancement') && rm17k.includes('| 51 |') && gu17p.includes('splash') && cjs17k.includes('aviserClubInconnu17r') && cjs17k.includes('club-badge-17r') && cjs17k.includes('Club inconnu ici, tu regardes le club par défaut') && adc17k.includes('slugPerdu17r') && spec17k.includes('17r. Étanchéité du contexte du club') && rm17k.includes('| 52 |') && gu17p.includes('badge du club')
+  check('17k: réinitialisation (logo vide, mode les-deux -> défaut, état propre) + front (filigrane filigrane-logo AU-DESSUS du contenu + logo d en-tête + switch logo_mode entete/filigrane/les-deux + cache ebpc_logo_club + galerie page dédiée /admin-apparence.html (17l) + import tolérant 17k v4 (8 Mo, HEIC iPhone et MIME absent acceptés, repli JPEG si PNG trop lourd) + refus explicite 17k v5 (fichier reçu vs attendu + cause probable, cause réelle dans le 400 serveur) + CSP img-src blob: 17k v6 corrigeant le refus de TOUT import via URL.createObjectURL + aperçu 17k v7 du logo retenu avant Enregistrer + vignette importée sélectionnable 17k v8 dans la galerie + repli api() sur club par défaut 17h v2 si le club mémorisé a disparu (404 Club inconnu effacé et appel rejoué, ex: restauration d une base) + regex front base64 corrigée 17k v9 (le + manquait : un logo importé en contenant un n apparaissait ni en filigrane ni en en-tête) + adresse par défaut du club 17j v2 (prérenseigne le lieu de création de tournoi) + console) + docs (SPEC 17k, GUIDE, ROADMAP #45 + #46 page dédiée 17l, 1126 checks) + identité visuelle 17n (favicon de l onglet = logo du club, bannière de l accueil (1600 px) + page publique « Le club » (description 500/contact 200, lien du menu), photo de fond TV (1280 px) assombrie, images décodées servies par /api/club-banniere|/api/club-tv-fond avec ?club= (jamais dans le payload club-theme), plafond photo 400 000 caractères, répondants 204 sans image, isolation PIN autre club 403) + icône du club sur l écran du téléphone 17o (manifeste dynamique GET /manifest.webmanifest?club= : nom du club, couleur d accent, start_url conservant le club, Content-Type application/manifest+json ; GET /api/club-icone?club= : préférence au champ icone, repli logo raster, sinon redirection 302 vers /icon-192.png ; champ pref icone png/jpeg base64 plafonné 200 000 caractères, SVG refusé (Android n affiche pas le vectoriel), refus 400 cause réelle, isolation 403 autre club ; conversion AUTOMATIQUE du logo en PNG 192 px côté front à l Enregistrement (canvas, fond couleur d accent, échec -> repli) ; liens manifest et apple-touch-icon + meta theme-color par club côté front) + notification du prochain match 17p (push aux 2 joueurs d un match devenu pret : adversaire + code du match + table si attribuée, 5 langues serveur, fire-and-forget jamais bloquant) + splash screen 17q (manifeste background_color accent pour Android + route /api/club-splash?club=&w=&h= : PNG maison codec serveur sans dépendance, fond accent + icône centrée, 400 dimensions hors bornes + apple-touch-startup-image par taille d écran iPhone côté front) + étanchéité 17r du contexte du club (bannière « Club inconnu ici, tu regardes le club par défaut » sur repli club par défaut : plus jamais de bascule silencieuse, front public ET pages admin, i18n 4 langues + badge du club courant dans le bandeau hors TV/console) + urls du club 17s (payloads push avec ?club=<slug> : match, prochain match, ami, tournoi, rappel, test, repli silencieux si club introuvable ; service worker ne navigue QUE la fenêtre du club du payload, jamais celle d un autre club en multi-PWA ; tous les liens internes portent le club dans l URL (interception au clic, matchUrl comprise) ; sélecteur de la console explicite /admin.html?club=) + chemins du club 17t (Safari/iOS RETIRE la query string des liens d installation et ne lit que le PREMIER manifeste posé sur la page : manifeste, icône et splash servis par CHEMIN par club, /manifest-<slug>.webmanifest, /icone-<slug>.png et /splash/<slug>/<w>x<h>.png, mêmes contenus et mêmes replis que les routes ?club= conservées, slug inconnu -> club par défaut) + accueil multi-clubs 17v (sélecteur discret du club dans le bandeau si PLUSIEURS clubs actifs : nom du club courant, menu des clubs actifs, sélection mémorisée puis rechargement dans le contexte du club, masqués en mono-club et sur la console ; cartes de suggestion des clubs au premier écran de l accueil pour un visiteur sans club mémorisé, masquées en mono-club ; page compte : un seul compte pour toute la plateforme) + tournois en parallèle 17w (création et tirage simultanés un club chacun : les matchs des DEUX clubs sont pret et lançables en MÊME temps, le passage prevu -> pret ne se limite plus à un seul tournoi global au plus grand id) + hub plateforme 20a (accueil global sans ?club= : clubs + tournois en cours/à venir tous clubs + recherche joueur plateforme + pages neutres + manifestes toujours /?club=<slug>, même le club par défaut) + retour au hub 20b (bouton « 🏠 Plateforme » du bandeau des pages de club vers /?hub=1, lien jamais retouché par l intercepteur 17s, hub prioritaire sur le club mémorisé + ouvrir un club retire le retour hub (20b v2: ouvrirClub17v supprime ?hub de l URL, jamais de ?hub=1&club= coincé sur le hub) + TV adaptative 21a (jusqu à 12 matchs par page, cartes redimensionnées selon leur nombre, 10 s entre chaque défilement (119) + 21a v2: textes réellement agrandis et centrés dans les grandes cartes, plus de gros vide à droite) + bandeau allégé 22a (sélecteur de club retiré du bandeau : le hub liste les clubs et le badge du club courant suffit ; gros bouton « Plateforme » remplacé par un petit logo bille 8 en haut à gauche du bandeau vers /?hub=1, visible partout sauf console super-admin ; sélecteur de tournoi 19a inchangé) + swap player post-tirage 23a (remplacement d un joueur après le tirage : le remplaçant prend la place dans le tableau, paiement et tête de série conservés, refus si match réel joué (byes exclus), isolation club 404, pseudo d un compte avec confirmation, fiche joueur et panneau Joueurs affichés pendant le tournoi dans admin-tournoi) + suspension de match 23b (un match lancé à 0 manche jouée repasse pret, table libérée, relançable plus tard, et le remplacement du joueur absent redevient possible) + matchs par modale 24a (les boutons de gestion des matchs quittent les panneaux de la table de marque : un seul bouton ⚙️ Gérer par match ouvre la modale d actions, table et Lancer pour un prêt, Corriger, Suspendre et forfaits pour un en cours) + bouton 🔗 Partager copiant le lien public du match /match.html?id=..&club=.. consultable par tout le monde sans session ni compte, vérifié par un état du club lu en anonyme (header X-Club seul, 24b) + bandeau club côte à côte 24b (titre du bandeau restauré : le dégradé linear-gradient(90deg, var(--pink), var(--pink-soft)) peint par background-clip: text avait été perdu dans la réécriture cosmétique du 13/11, texte color: transparent sans fond et titre invisible sur toutes les pages + badge du club courant (17r) posé DANS le titre en fin de ligne, côte à côte du logo (icône à gauche, nom du club à droite), jamais empilé dessous en colonne mobile, ellipse si trop long) + club à la place de la marque 24c (les pages au titre générique « Pink City Billard » affichent le NOM DU CLUB comme titre du bandeau, icône en haut à gauche et nom du club sur la même ligne, badge retiré car il ne doublerait que le titre, logo du club conservé dans le titre ; pages au titre descriptif, hub de la plateforme et console super-admin inchangés + rapport d usage du tournoi 31 (beacon public POST /api/usage envoyé par le front à chaque chargement de page, sans cookie ni tracker, anti-flood 30 s en mémoire ; relevé serveur agrégé par tournoi dans usage_page et usage_api SANS clés étrangères : un tournoi supprimé n est jamais bloqué, purge 90 jours au boot ; rapport admin GET /api/admin/tournoi/usage (?tournoi_id= isolé au club sinon 404, 401 sans PIN) : adoption des inscrits (comptes ayant consulté), répartition des pages consultées (top 10), persistance après élimination (dernier match perdu), réactivité post-saisie (délai médian manche -> prochaine consultation), santé des API (échantillon 1/10 + toutes les erreurs, latence médiane ms), panneau illustré en tête du journal d audit + classement saison du club 26a (page publique /classement.html au menu après Stats, route GET /api/classement-saison : points de profondeur cumulés sur les tournois TERMINÉS du club, identité par compte sinon pseudo, ?annee= et liste des années disponibles, rang par points puis titres puis tournois, podium, lien vers la fiche joueur, i18n 4 langues) + saisons du club paramétrables 26b (le classement saison ne découpe plus à l année civile : préf admin saison_debut MM-JJ, défaut 09-01, 01-01 = année civile ; la saison 2026-2027 court du 1er septembre 2026 au 31 août 2027, les tournois de juillet et d août comptent dans la saison d avant ; réponse /api/classement-saison avec saisons {annee, label} et sélecteur « Saison 2026-2027 ») + portail du club 27a (news du club rédigées depuis la page dédiée /admin-actu.html de la table de marque + calendrier des tournois à venir et passés avec champion, routes publiques GET /api/club-actu et GET /api/club-calendrier, isolation par club, actualité de 1 à 500 caractères épinglable en tête) + écriture multi-tournois 19c (création permise pendant un tournoi actif via le bouton ➕ Nouveau tournoi de la table de marque, actions de la table de marque ciblées par tournoi_id via le sélecteur du bandeau, sans cible 409 explicite jamais le plus grand id par accident, désinscription paiement et remplacement résolus depuis le joueur, tables partagées, un numéro occupé par un autre tournoi du club n est jamais réattribué, auto-lancement sur tous les tournois actifs du club, suppression ciblée avec confirm_pin, courses d inscription des comptes ciblées + zone de tables par tournoi 19d (champ 🎯 Zone de tables à la création, dans la modale ➕ Nouveau tournoi et dans le panneau des infos du tournoi, ex 1-4 pour l Open et 5-8 pour la consolande : attribution automatique ET choix manuel ne proposant QUE les tables de la zone, refus 400 explicite hors zone, zone normalisée 1,2,3,4 à l enregistrement, vide = toutes les tables + saisie rapide des scores 28a (champ UNIQUE prérempli 3-2 et distance dans la modale 24a remplaçant les prompts de score et de distance, ENTRÉE ou ✔ Valider, motif conservé, i18n 4 langues + statuts du sélecteur de tournoi 28b (Inscriptions ou En cours traduits à côté du nom de chaque tournoi actif du menu 19a) + wiring accessibilité 28c (labels cliquables via for=, Échap ferme les 3 modales, autofocus sur le premier champ, la langue de la page suit la langue choisie))))', r.status === 200 && rKz.status === 200 && r17k.data.logo === '' && r17k.data.logo_mode === 'les-deux' && r17k.data.description === '' && rB1.status === 200 && rB2.status === 200 && rB3.status === 200 && rB3.data.prefs && rB3.data.prefs.description.length === 500 && rB3.data.prefs.contact.length === 200 && rB4.status === 400 && rB5.status === 400 && rB6.status === 400 && rB7.status === 403 && svB1.status === 200 && ctB1.includes('image/png') && svB2.status === 200 && svB3.status === 204 && svB4.status === 204 && thB.status === 200 && thB.data.description.length === 500 && !('banniere' in thB.data) && !('tv_fond' in thB.data) && r.data.prefs && r.data.prefs.banniere === '' && r.data.prefs.tv_fond === '' && r.data.prefs.description === '' && r.data.prefs.contact === '' && cjs17k.includes('Favicon du club') && cjs17k.includes("fav17n.href = '/favicon.svg'") && cjs17k.includes('qsClub17n') && cjs17k.includes("'/leclub.html', 'club', 'Le club'") && lc17n.includes('club-panneau-17n') && lc17n.includes('/api/club-banniere') && lc17n.includes('club-desc-17n') && lc17n.includes('club-contact-17n') && lc17n.includes("nav('club')") && tv17n.includes('/api/club-tv-fond') && tv17n.includes('fond17n') && idx17n.includes('/api/club-banniere') && apa17l.includes('pref-banniere-import') && apa17l.includes('pref-fond-tv-import') && apa17l.includes('pref-desc-club') && apa17l.includes('pref-contact-club') && apa17l.includes('importerPhoto17n') && apa17l.includes('1600') && apa17l.includes('1280') && srv17k.includes("app.get('/api/club-banniere'") && srv17k.includes("app.get('/api/club-tv-fond'") && srv17k.includes('PHOTO_TAILLE_MAX') && srv17k.includes('res.status(204).end()') && srv17k.includes("app.use('/api/admin/club/prefs', express.json({ limit: '2mb' }))") && cjs17k.includes('"Le club": "The club"') && cjs17k.includes('"Le club": "El club"') && cjs17k.includes('"Le club": "Il club"') && cjs17k.includes('"Le club": "Der Club"') && cjs17k.includes('"Photo de fond de la TV": "TV background photo"') && cjs17k.includes('"Bannière de l accueil": "Home banner"') && spec17k.includes('17n. Identité visuelle du club') && ga17k.includes('Bannière de l accueil') && rm17k.includes('Identité visuelle du club (17n)') && cjs17k.includes('appliquerLogoClub') && cjs17k.includes('filigrane-logo') && cjs17k.includes('opacity:.1') && cjs17k.includes('ebpc_logo_club') && cjs17k.includes('logo-entete-club') && cjs17k.includes('logoModeValide') && apa17l.includes("id: 'pref-logo-import'") && apa17l.includes("id: 'pref-logo-mode'") && apa17l.includes('LOGOS_PRESETS') && apa17l.includes('8 * 1024 * 1024') && apa17l.includes('190000') && apa17l.includes('type MIME') && scl17k.includes('pref-logo-import-console') && scl17k.includes('8 * 1024 * 1024') && scl17k.includes('190000') && scl17k.includes('type MIME') && cjs17k.includes('"Logo refusé":') && scl17k.includes("logo: logo17k") && scl17k.includes("logo_mode: mode17k") && spec17k.includes('17k. Logo du club') && spec17k.includes('1126 checks') && ga17k.includes('Logo du club') && rm17k.includes('Logo du club (17k)') && srv17k.includes("img-src 'self' data: blob:") && apa17l.includes('photo jusqu à 8 Mo') && apa17l.includes("id: 'pref-logo-img'") && scl17k.includes('pref-logo-img-console') && cjs17k.includes('Aperçu du logo retenu') && apa17l.includes('pref-logo-importe') && apa17l.includes('logoImporte17k') && scl17k.includes('logoImporte17kC') && cjs17k.includes('"Logo importé":') && cjs17k.includes('17k v9') && cjs17k.includes('repli club par défaut') && cjs17k.includes('Club inconnu') && adc17k.includes('Club inconnu') && srv17k.includes("'adresse' in req.body") && srv17k.includes('th17j.adresse') && apa17l.includes('pref-adresse') && apa17l.includes("t('Adresse par défaut du club')") && scl17k.includes('adresseI') && at17k.includes('prefs.adresse') && cjs17k.includes('"Adresse par défaut du club":') && adm17k.includes("href: '/admin-apparence.html'") && !adm17k.includes('panel-apparence') && spec17k.includes('admin-apparence.html') && ga17k.includes('admin-apparence.html') && rm17k.includes('Page Apparence dédiée (17l)') && r.data.prefs.icone === '' && !('icone' in thB.data) && mfo17o.status === 200 && ct17o.includes('application/manifest+json') && mfB17o && mfB17o.name === 'Club VM — Tournois' && mfB17o.start_url === '/?club=clubvm' && mfB17o.icons[0].src === '/icon-192.png' && mfZ17o && mfZ17o.name === 'The Pool Corner' && mfZ17o.start_url === '/?hub=1' && mfZ17o.theme_color === '#d97b3f' // 226: sans club explicite -> manifeste PLATEFORME cuivre && icR17o.status === 200 && icR17o.redirected && icR17o.url.endsWith('/icon-192.png') && icZ17o > 0 && ri17o1.status === 200 && ri17o1.data.prefs.icone === png17n && icP17o.status === 200 && !icP17o.redirected && String(icP17o.headers.get('content-type') || '').includes('image/png') && mfI17o && mfI17o.icons[0].src === '/icone-clubvm.png' && ri17o2.status === 400 && ri17o3.status === 400 && ri17o4.status === 403 && srv17k.includes("app.get('/manifest.webmanifest'") && srv17k.includes("app.get('/api/club-icone'") && srv17k.includes('ICONE_DATA_RE') && srv17k.includes('application/manifest+json') && cjs17k.includes("mf17o.href = mfHref17t") && cjs17k.includes("at17o.href = atHref17t") && cjs17k.includes('"Icône du téléphone": "Phone icon"') && cjs17k.includes('"Icône du téléphone": "Icono del teléfono"') && cjs17k.includes('"Icône du téléphone": "Icona del telefono"') && cjs17k.includes('"Icône du téléphone": "Telefonsymbol"') && apa17l.includes('genererIconeClub17o') && apa17l.includes('icone: icone17o') && apa17l.includes("t('Icône du téléphone')") && spec17k.includes('Icône du club sur l écran du téléphone') && ga17k.includes('Icône du téléphone') && rm17k.includes('Icône du club sur l écran du téléphone (17o)') && mch17p.includes("const push = require('./push')") && mch17p.includes('autreConnu17p') && mch17p.includes('notifierProchainMatch17p(s.id)') && psh17p.includes('async function notifierProchainMatch17p') && psh17p.includes('Ton prochain match arrive') && psh17p.includes("tag: 'prochain-' + m.id") && psh17p.includes('corps17p') && psh17p.includes('notifierProchainMatch17p, notifierInscriptionAmi') && spec17k.includes('Notification du prochain match (17p') && rm17k.includes('Notification du prochain match (17p)') && rm17k.includes('| 50 |') && gu17p.includes('Ton prochain match arrive') && srv17k.includes("app.get('/api/club-splash'") && srv17k.includes('encoderPng17q') && srv17k.includes('decoderPng17q') && srv17k.includes('background_color: th17o.accent') && cjs17k.includes('apple-touch-startup-image') && cjs17k.includes('TAILLES_SPLASH_17Q') && sp17q.status === 200 && ct17q.includes('image/png') && sig17q === true && spZ17q > 300 && spB17q.status === 400 && typeof mfZ17o.background_color === 'string' && (mfZ17o.background_color || '')[0] === '#' && spec17k.includes('17q. écran de lancement') && rm17k.includes('| 51 |') && gu17p.includes('splash') && cjs17k.includes('aviserClubInconnu17r') && cjs17k.includes('club-badge-17r') && cjs17k.includes('Club inconnu ici, tu regardes le club par défaut') && adc17k.includes('slugPerdu17r') && spec17k.includes('17r. Étanchéité du contexte du club') && rm17k.includes('| 52 |') && gu17p.includes('badge du club')
     && psh17p.includes('urlClub17s')
     && psh17p.includes('clubIdDeJoueur17s')
     && psh17p.includes('payloadClub17s')
@@ -3252,7 +3252,7 @@ async function nouveauTournoi(body) {
     check('129: vm — tournoiChoisi19a avec choix mémorisé 2 -> 2 ; après accueilSansChoix129() (clic Accueil) -> null (vue liste 128) ; lien direct ?tournoi_id=5 -> 5 (contexte explicite conservé)', avant129 === 2 && apres129 === null && direct129 === 5, JSON.stringify({ avant129, apres129, direct129 }));
     const spec129 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const rm129 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
-    check('129: docs — SPEC 129 + ROADMAP 129 présents, 1123 checks', spec129.includes('129.') && rm129.includes('| 129 |') && spec129.includes('1123 checks') && rm129.includes('1123 checks'), '');
+    check('129: docs — SPEC 129 + ROADMAP 129 présents, 1126 checks', spec129.includes('129.') && rm129.includes('| 129 |') && spec129.includes('1126 checks') && rm129.includes('1126 checks'), '');
   }
 
   // ---------- 130. Analyse concurrentielle rackndish.com (docs) ----------
@@ -3260,8 +3260,8 @@ async function nouveauTournoi(body) {
   {
     const spec130 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const rm130 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
-    check('130: docs — SPEC 130 (analyse rackndish, déjà acquis vs ROADMAP 131-138) + ROADMAP lignes 130 à 138 présentes avec rackndish cité, 1123 checks',
-      spec130.includes('130. Analyse concurrentielle rackndish.com') && spec130.includes('131') && spec130.includes('138') && spec130.includes('1123 checks')
+    check('130: docs — SPEC 130 (analyse rackndish, déjà acquis vs ROADMAP 131-138) + ROADMAP lignes 130 à 138 présentes avec rackndish cité, 1126 checks',
+      spec130.includes('130. Analyse concurrentielle rackndish.com') && spec130.includes('131') && spec130.includes('138') && spec130.includes('1126 checks')
       && rm130.includes('| 130 |') && rm130.includes('| 138 |') && rm130.includes('rackndish') && rm130.includes('| 131 |') && rm130.includes('| 136 |')
       && rm130.toLowerCase().includes('préinscription') && rm130.includes('liste d') && rm130.includes('AllScores') && rm130.includes('QR de table') && rm130.includes('multi-catégories') && rm130.includes('vidéo par match'),
       '');
@@ -3272,8 +3272,8 @@ async function nouveauTournoi(body) {
   {
     const spec139 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const rm139 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
-    check('139: docs — SPEC 139 (analyse design/UX rackndish, notre design actuel, ROADMAP 140-145) + ROADMAP lignes 139 à 145 présentes (Big Shoulders, pool-table, score-board, feutre, arrondis, a11y), 1123 checks',
-      spec139.includes('139. Analyse design/UX') && spec139.includes('Big Shoulders') && spec139.includes('1123 checks')
+    check('139: docs — SPEC 139 (analyse design/UX rackndish, notre design actuel, ROADMAP 140-145) + ROADMAP lignes 139 à 145 présentes (Big Shoulders, pool-table, score-board, feutre, arrondis, a11y), 1126 checks',
+      spec139.includes('139. Analyse design/UX') && spec139.includes('Big Shoulders') && spec139.includes('1126 checks')
       && rm139.includes('| 139 |') && rm139.includes('| 145 |') && rm139.toLowerCase().includes('rackndish') && rm139.includes('Big Shoulders') && rm139.toLowerCase().includes('pool-table') && rm139.toLowerCase().includes('score-board') && rm139.toLowerCase().includes('feutre') && rm139.toLowerCase().includes('arrondis') && rm139.toLowerCase().includes('skip-link'),
       '');
   }
@@ -3297,7 +3297,7 @@ async function nouveauTournoi(body) {
     check('146: 145 — a11y + onboarding : skip-link injecté par common.js (querySelector main -> id=main, .skip-link « Aller au contenu »), clubs.html a id="main", .skip-link:focus + :focus-visible dans style.css, coach mark 1ère visite (ebpc_coach_146, .coach-146), checklist146 dans admin-tournoi.html (créé/payés/clôturées 128/tirage)', cjs146.includes("className = 'skip-link'") && cjs146.includes('Aller au contenu') && cjs146.includes('ebpc_coach_146') && clubs146.includes('<main id="main">') && css146.includes('.skip-link:focus') && css146.includes(':focus-visible') && css146.includes('.coach-146') && adt146.includes('function checklist146(t)') && adt146.includes('Inscriptions clôturées (128)'), '');
     const rm146 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec146 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('146: docs — ROADMAP 140-145 passés ✅ fait (146), SPEC 146 présent, 1123 checks', rm146.includes('| 140 |') && rm146.includes('✅ fait (146)') && !/\| 14[0-5] \|[^\n]*⬜/.test(rm146) && spec146.includes('146. Implémentation des 6 chantiers design/UX') && spec146.includes('1123 checks'), '');
+    check('146: docs — ROADMAP 140-145 passés ✅ fait (146), SPEC 146 présent, 1126 checks', rm146.includes('| 140 |') && rm146.includes('✅ fait (146)') && !/\| 14[0-5] \|[^\n]*⬜/.test(rm146) && spec146.includes('146. Implémentation des 6 chantiers design/UX') && spec146.includes('1126 checks'), '');
   }
 
   // ---------- 147. Coins quasi rectangulaires : --radius 12px -> 2px, boutons pill -> var(--radius), styles inline aussi, TV inchangée ----------
@@ -3315,7 +3315,7 @@ async function nouveauTournoi(body) {
     check('147: la TV reste inchangée — tv.html garde ses 8 border-radius fixes (999px pour #tv-page et .tv-live-badge, 12px pour .tv-flash...) et aucun var(--radius) ; dans style.css les classes TV .tv-live-cell (12px) et .tv-qr (14px) sont conservées telles quelles', !tv147.includes('var(--radius)') && (tv147.match(/border-radius/g) || []).length === 9 && tv147.includes('border-radius:calc(999px * var(--tvres, 1))') && css147.includes('.tv-live-cell { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;') && css147.includes('border-radius: 14px; padding: 10px 12px; backdrop-filter: blur(6px);'), '');
     const rm147 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec147 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('147: styles inline passés en var(--radius) (common.js sans 99px ni 6px, index.html sans 8px ni 10px, admin.html lien tournoi, .node tournoi/tableau) + docs — ROADMAP 147 + SPEC 147 présents, 1123 checks', !cjs147.includes('border-radius:99px') && !cjs147.includes('border-radius:6px') && cjs147.includes('border-radius:var(--radius)') && !idx147.includes('border-radius:8px') && !idx147.includes('border-radius:10px') && idx147.includes('border-radius:var(--radius)') && adm147.includes('border-radius:var(--radius)') && tn147.includes('border-radius: var(--radius);') && tb147.includes('border-radius: var(--radius);') && rm147.includes('| 147 |') && spec147.includes('147. Coins quasi rectangulaires') && spec147.includes('1123 checks') && rm147.includes('1123 checks'), '');
+    check('147: styles inline passés en var(--radius) (common.js sans 99px ni 6px, index.html sans 8px ni 10px, admin.html lien tournoi, .node tournoi/tableau) + docs — ROADMAP 147 + SPEC 147 présents, 1126 checks', !cjs147.includes('border-radius:99px') && !cjs147.includes('border-radius:6px') && cjs147.includes('border-radius:var(--radius)') && !idx147.includes('border-radius:8px') && !idx147.includes('border-radius:10px') && idx147.includes('border-radius:var(--radius)') && adm147.includes('border-radius:var(--radius)') && tn147.includes('border-radius: var(--radius);') && tb147.includes('border-radius: var(--radius);') && rm147.includes('| 147 |') && spec147.includes('147. Coins quasi rectangulaires') && spec147.includes('1126 checks') && rm147.includes('1126 checks'), '');
   }
 
   // ---------- 148. Réouverture des inscriptions (inverse de la clôture 128) + 149. fix modale « Tirage manuel » vide (117) ----------
@@ -3347,7 +3347,7 @@ async function nouveauTournoi(body) {
     check('148: front + serveur + i18n — route POST /api/admin/tournoi/rouvrir (requireAdmin, UPDATE inscriptions_cloturees = 0, audit inscriptions_rouvrires, 409 déjà ouvertes / tirage lancé), bouton rouvrir148 + « Réouvrir les inscriptions » dans la branche clôturée de admin-tournoi.html, et les 2 libellés présents 4 fois chacun dans common.js (I18N EN + ES + IT + DE)', srv148.includes("app.post('/api/admin/tournoi/rouvrir'") && srv148.includes('UPDATE tournoi SET inscriptions_cloturees = 0') && srv148.includes('inscriptions_rouvrires') && adt148.includes('async function rouvrir148()') && adt148.includes('/api/admin/tournoi/rouvrir') && adt148.includes('onclick: rouvrir148') && adt148.includes('Réouvrir les inscriptions') && nbRouv148 === 8, 'nb=' + nbRouv148);
     const rm148 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec148 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('148: docs — SPEC 148 (rouvrir, 409/404, audit, bouton, i18n) + ROADMAP 148 présents, 1123 checks', spec148.includes('148. Réouverture des inscriptions') && rm148.includes('| 148 |') && spec148.includes('1123 checks') && rm148.includes('1123 checks'), '');
+    check('148: docs — SPEC 148 (rouvrir, 409/404, audit, bouton, i18n) + ROADMAP 148 présents, 1126 checks', spec148.includes('148. Réouverture des inscriptions') && rm148.includes('| 148 |') && spec148.includes('1126 checks') && rm148.includes('1126 checks'), '');
   }
 
   // ---------- 149. Fix modale « Tirage manuel » (117) : overlay.append(box) manquait ----------
@@ -3375,7 +3375,7 @@ async function nouveauTournoi(body) {
     check('149: vm — le VRAI ouvrirTirageManuel117 accroche la box à l overlay : l overlay est ajouté au body, overlay.children.length === 1 (la box), 16 selects tm117-j1/j2-1..8 enregistrés, chacun avec 5 options après majOptions117 (blanc + 4 payés)', !!overlay149 && overlay149.children.length === 1 && nbSel149 === 16 && optMin149 === 5, JSON.stringify({ overlay: !!overlay149, boxEnfants: overlay149 ? overlay149.children.length : -1, nbSel: nbSel149, optMin: optMin149 }));
     const rm149 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec149 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('149: docs — SPEC 149 (overlay.append(box) + vm) + ROADMAP 149 présents, 1123 checks', spec149.includes('149. Fix modale') && rm149.includes('| 149 |') && spec149.includes('1123 checks') && rm149.includes('1123 checks'), '');
+    check('149: docs — SPEC 149 (overlay.append(box) + vm) + ROADMAP 149 présents, 1126 checks', spec149.includes('149. Fix modale') && rm149.includes('| 149 |') && spec149.includes('1126 checks') && rm149.includes('1126 checks'), '');
   }
 
   // ---------- 150. Fix 409 « Plusieurs tournois actifs : précise lequel (tournoi_id) » sur la table de marque ----------
@@ -3418,7 +3418,7 @@ async function nouveauTournoi(body) {
     check('150: front — admin-tournoi.html épingle tournoi_id: tn.id sur les 15 appels avecTournoiCible19c (14 littéraux + 1 body via Object.assign), plus aucun appel nu ({} ou body) dans ce fichier : toutes les actions de la page ciblent le tournoi AFFICHÉ', nbPin150 === 14 && nbPinBody150 === 1 && !adt150.includes('avecTournoiCible19c({})') && !adt150.includes('avecTournoiCible19c(body)'), 'pin=' + nbPin150 + ' body=' + nbPinBody150);
     const rm150 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec150 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('150: docs — SPEC 150 (avecTournoiCible19c explicite-gagne + épinglage tn.id, 409 reproduit puis 200) + ROADMAP 150 présents, 1123 checks', spec150.includes('150.') && rm150.includes('| 150 |') && spec150.includes('1123 checks') && rm150.includes('1123 checks'), '');
+    check('150: docs — SPEC 150 (avecTournoiCible19c explicite-gagne + épinglage tn.id, 409 reproduit puis 200) + ROADMAP 150 présents, 1126 checks', spec150.includes('150.') && rm150.includes('| 150 |') && spec150.includes('1126 checks') && rm150.includes('1126 checks'), '');
   }
 
   // ---------- 151. Analyse concurrentielle elitebilliardscorer.com (docs) ----------
@@ -3426,10 +3426,10 @@ async function nouveauTournoi(body) {
   {
     const spec151 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const rm151 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
-    check('151: docs — SPEC 151 (analyse elitebilliardscorer.com : SPA Angular, API :8443, variantes basicPool/elitePool/nineball/upPool/snooker, hash embarquables OBS/referee/waitlist/sponsors, offline 2 mois, abonnements, ar) + ROADMAP lignes 151 à 159 présentes avec elitebilliardscorer cité, 1123 checks',
-      spec151.includes('151. Analyse concurrentielle elitebilliardscorer.com') && spec151.includes('1123 checks')
+    check('151: docs — SPEC 151 (analyse elitebilliardscorer.com : SPA Angular, API :8443, variantes basicPool/elitePool/nineball/upPool/snooker, hash embarquables OBS/referee/waitlist/sponsors, offline 2 mois, abonnements, ar) + ROADMAP lignes 151 à 159 présentes avec elitebilliardscorer cité, 1126 checks',
+      spec151.includes('151. Analyse concurrentielle elitebilliardscorer.com') && spec151.includes('1126 checks')
       && rm151.includes('| 151 |') && rm151.includes('| 159 |') && rm151.includes('elitebilliardscorer') && rm151.includes('| 152 |') && rm151.includes('| 158 |')
-      && rm151.toLowerCase().includes('obs') && rm151.includes('waitlist') && rm151.includes('referee') && rm151.includes('nineball') && rm151.includes('ar/') && rm151.includes('1123 checks'),
+      && rm151.toLowerCase().includes('obs') && rm151.includes('waitlist') && rm151.includes('referee') && rm151.includes('nineball') && rm151.includes('ar/') && rm151.includes('1126 checks'),
       '');
   }
 
@@ -3456,7 +3456,7 @@ async function nouveauTournoi(body) {
     const nbAucun160 = (cjs160.match(/Aucun tournoi actif/g) || []).length;
     const rm160 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec160 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('160: panneau admin « Overlays embarquables (OBS) » (renderOverlays160 appelé dans render, URLs /embed.html#... + /tableau.html?bare=1, query ?club=slug&tournoi_id=, #scoreboard?id= par match prêt/en cours, copie navigator.clipboard.writeText, boutons Copier/Copié) + i18n 9 libellés x4 langues dans common.js + docs : ROADMAP 152 passé ✅ fait (160), SPEC 160 présent, 1123 checks', adt160.includes('function renderOverlays160(etat)') && adt160.includes('renderOverlays160(t);') && adt160.includes('/embed.html') && adt160.includes('scoreboard?id=') && adt160.includes('bare=1') && adt160.includes('navigator.clipboard.writeText') && adt160.includes('club=') && adt160.includes('tournoi_id=') && nbOvl160 === 4 && nbRien160 === 4 && nbAucun160 >= 4 && rm160.includes('| 152 |') && rm160.includes('✅ fait (160)') && spec160.includes('160. Overlays embarquables') && spec160.includes('1123 checks') && rm160.includes('1123 checks'), 'ovl=' + nbOvl160 + ' rien=' + nbRien160 + ' aucun=' + nbAucun160);
+    check('160: panneau admin « Overlays embarquables (OBS) » (renderOverlays160 appelé dans render, URLs /embed.html#... + /tableau.html?bare=1, query ?club=slug&tournoi_id=, #scoreboard?id= par match prêt/en cours, copie navigator.clipboard.writeText, boutons Copier/Copié) + i18n 9 libellés x4 langues dans common.js + docs : ROADMAP 152 passé ✅ fait (160), SPEC 160 présent, 1126 checks', adt160.includes('function renderOverlays160(etat)') && adt160.includes('renderOverlays160(t);') && adt160.includes('/embed.html') && adt160.includes('scoreboard?id=') && adt160.includes('bare=1') && adt160.includes('navigator.clipboard.writeText') && adt160.includes('club=') && adt160.includes('tournoi_id=') && nbOvl160 === 4 && nbRien160 === 4 && nbAucun160 >= 4 && rm160.includes('| 152 |') && rm160.includes('✅ fait (160)') && spec160.includes('160. Overlays embarquables') && spec160.includes('1126 checks') && rm160.includes('1126 checks'), 'ovl=' + nbOvl160 + ' rien=' + nbRien160 + ' aucun=' + nbAucun160);
   }
 
   // ---------- 161 (prod). Rappel de paiement : push aux inscrits non payés depuis la table de marque ----------
@@ -3604,13 +3604,13 @@ async function nouveauTournoi(body) {
     const lig100 = rm165.split('\n').find(l => l.startsWith('| 100 |'));
     const nbGeo165 = (cjs165.match(/Clubs autour de moi/g) || []).length;
     const nbLat165 = (cjs165.match(/Partager la position du club/g) || []).length;
-    check('165 front + docs : hub index.html panneau geo (pJ20a supprimé en 185) (rayon-165, navigator.geolocation, timeout 10000, distanceKm165, tri par distance, lien club + tournoi_id, position jamais envoyée) + admin-apparence (pref-lat/pref-lon/pref-pos/partager_position + aide Google Maps) + confidentialite.html (RGPD géoloc JAMAIS envoyée + opt-in club) + i18n 11 libellés x4 dicts (Tournois autour de moi x4, Partager la position x4) + ROADMAP ligne 100 -> fait (165) + SPEC 165 + 1123 checks',
+    check('165 front + docs : hub index.html panneau geo (pJ20a supprimé en 185) (rayon-165, navigator.geolocation, timeout 10000, distanceKm165, tri par distance, lien club + tournoi_id, position jamais envoyée) + admin-apparence (pref-lat/pref-lon/pref-pos/partager_position + aide Google Maps) + confidentialite.html (RGPD géoloc JAMAIS envoyée + opt-in club) + i18n 11 libellés x4 dicts (Tournois autour de moi x4, Partager la position x4) + ROADMAP ligne 100 -> fait (165) + SPEC 165 + 1126 checks',
       idx165.includes('rayon-165') && idx165.includes('navigator.geolocation') && idx165.includes('timeout: 10000') && idx165.includes('distanceKm165') && idx165.includes('pGeo165') && idx165.includes('tournoi_id=') && idx165.indexOf('pGeo165') > -1 && idx165.indexOf('pJ20a') === -1
       && adm165.includes('pref-lat') && adm165.includes('pref-lon') && adm165.includes('pref-pos') && adm165.includes('partager_position') && adm165.includes('Google Maps')
       && conf165.includes('autour de moi') && conf165.includes('JAMAIS')
       && nbGeo165 === 4 && nbLat165 === 4
       && !!lig100 && lig100.split('|')[4].includes('fait (165)')
-      && spec165.includes('**165**') && spec165.includes('1123 checks') && rm165.includes('1123 checks'),
+      && spec165.includes('**165**') && spec165.includes('1126 checks') && rm165.includes('1126 checks'),
       'nbGeo=' + nbGeo165 + ' nbLat=' + nbLat165 + ' lig100=' + (lig100 && lig100.split('|')[4].trim()));
   }
 
@@ -3651,8 +3651,8 @@ async function nouveauTournoi(body) {
     const spec165b = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const lig100b = rm165b.split('\n').find(l => l.startsWith('| 100 |'));
     const nbGc165 = (cjs165b.match(/Géocoder l’adresse/g) || []).length;
-    check('165b front + docs : admin-apparence.html bouton btn-geocode-165 + fonction geocoderAdresse165 (POST /api/admin/club/geocode avec l’adresse du champ, préremplit pref-lat/pref-lon + label, n’écrit pas les prefs) + server.js : route + 4 providers (nominatim/google/stub/off) + GEOCODE_PROVIDER + GOOGLE_MAPS_API_KEY + rate-limit 429 + audit club_geocode + AbortController 8 s + User-Agent ; workflow CI batterie avec GEOCODE_PROVIDER=stub ; i18n 5 libellés x4 dicts ; ROADMAP 100 -> fait (165) ; SPEC 165b ; 1123 checks',
-      adm165b.includes('btn-geocode-165') && adm165b.includes('geocoderAdresse165') && adm165b.includes('/api/admin/club/geocode') && adm165b.includes("getElementById('pref-lat').value = String(rep.lat)") && srv165b.includes("app.post('/api/admin/club/geocode'") && srv165b.includes('GEOCODE_PROVIDER') && srv165b.includes('GOOGLE_MAPS_API_KEY') && srv165b.includes('nominatim.openstreetmap.org') && srv165b.includes('maps.googleapis.com') && srv165b.includes('429') && srv165b.includes('club_geocode') && srv165b.includes('AbortController') && wf165.includes('GEOCODE_PROVIDER=stub') && nbGc165 === 4 && !!lig100b && lig100b.split('|')[4].includes('fait (165') && spec165b.includes('**165b.') && spec165b.includes('1123 checks') && rm165b.includes('1123 checks'),
+    check('165b front + docs : admin-apparence.html bouton btn-geocode-165 + fonction geocoderAdresse165 (POST /api/admin/club/geocode avec l’adresse du champ, préremplit pref-lat/pref-lon + label, n’écrit pas les prefs) + server.js : route + 4 providers (nominatim/google/stub/off) + GEOCODE_PROVIDER + GOOGLE_MAPS_API_KEY + rate-limit 429 + audit club_geocode + AbortController 8 s + User-Agent ; workflow CI batterie avec GEOCODE_PROVIDER=stub ; i18n 5 libellés x4 dicts ; ROADMAP 100 -> fait (165) ; SPEC 165b ; 1126 checks',
+      adm165b.includes('btn-geocode-165') && adm165b.includes('geocoderAdresse165') && adm165b.includes('/api/admin/club/geocode') && adm165b.includes("getElementById('pref-lat').value = String(rep.lat)") && srv165b.includes("app.post('/api/admin/club/geocode'") && srv165b.includes('GEOCODE_PROVIDER') && srv165b.includes('GOOGLE_MAPS_API_KEY') && srv165b.includes('nominatim.openstreetmap.org') && srv165b.includes('maps.googleapis.com') && srv165b.includes('429') && srv165b.includes('club_geocode') && srv165b.includes('AbortController') && wf165.includes('GEOCODE_PROVIDER=stub') && nbGc165 === 4 && !!lig100b && lig100b.split('|')[4].includes('fait (165') && spec165b.includes('**165b.') && spec165b.includes('1126 checks') && rm165b.includes('1126 checks'),
       'nbGc=' + nbGc165 + ' lig100=' + (lig100b && lig100b.split('|')[4].trim()));
   }
 
@@ -3664,8 +3664,8 @@ async function nouveauTournoi(body) {
     const spec166 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const rm166 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const nbPos166 = (cjs166.match(/partagé sa position/g) || []).length;
-    check('166: index.html panneau geo — si aucun club n’a lat/lon (opt-in off, avecPos165 = 0), message explicite « Aucun club n’a partagé sa position… Admin → Apparence » au lieu de la liste vide ; i18n 1 libellé ×4 dicts ; SPEC 166 ; 1123 checks',
-      idx166.includes('avecPos165') && idx166.includes('Aucun club n’a partagé sa position') && nbPos166 === 4 && spec166.includes('**166.') && spec166.includes('1123 checks') && rm166.includes('1123 checks'),
+    check('166: index.html panneau geo — si aucun club n’a lat/lon (opt-in off, avecPos165 = 0), message explicite « Aucun club n’a partagé sa position… Admin → Apparence » au lieu de la liste vide ; i18n 1 libellé ×4 dicts ; SPEC 166 ; 1126 checks',
+      idx166.includes('avecPos165') && idx166.includes('Aucun club n’a partagé sa position') && nbPos166 === 4 && spec166.includes('**166.') && spec166.includes('1126 checks') && rm166.includes('1126 checks'),
       'nbPos=' + nbPos166);
   }
 
@@ -3683,8 +3683,8 @@ async function nouveauTournoi(body) {
     check('167 front : afficherGeo165 rendu PAR CLUB (clubsProches165 triés par distance, tParClub165 groupés par club, carte par club : badge km + nom + adresse + lien club + 1er tournoi, sous-lignes tournoi badge statut / inscrits-taille / lieu / date, « Aucun tournoi en cours ou planifié » si aucun), titre h2 « Clubs autour de moi », messages club-based, ancien rendu par tournoi supprimé',
       idx167.includes('clubsProches165') && idx167.includes('tParClub165') && idx167.includes('Aucun tournoi en cours ou planifié') && idx167.includes("t('Rechercher un club')") && idx167.includes('{n} club(s) trouvé(s) à moins de {km} km.') && idx167.includes('Aucun club à moins de {km} km.') && !idx167.includes('{n} tournoi(s) trouvé(s)') && idx167.includes('avecPos165'),
       '');
-    check('167 docs + i18n : clés « Clubs autour de moi » / « {n} club(s) trouvé(s)… » / « Aucun club à moins de {km} km. » / « Aucun tournoi en cours ou planifié » présentes ×4 dicts dans common.js (et plus aucune clé « Tournois autour de moi ») ; ROADMAP 100 panneau club ; SPEC 167 ; 1123 checks',
-      nbClubs167 === 4 && nbAucunT167 === 4 && nbAucunC167 === 4 && nbTrouves167 === 4 && (cjs167.match(/Tournois autour de moi/g) || []).length === 0 && rm167.includes('Clubs autour de moi') && spec167.includes('**167.') && spec167.includes('1123 checks') && rm167.includes('1123 checks'),
+    check('167 docs + i18n : clés « Clubs autour de moi » / « {n} club(s) trouvé(s)… » / « Aucun club à moins de {km} km. » / « Aucun tournoi en cours ou planifié » présentes ×4 dicts dans common.js (et plus aucune clé « Tournois autour de moi ») ; ROADMAP 100 panneau club ; SPEC 167 ; 1126 checks',
+      nbClubs167 === 4 && nbAucunT167 === 4 && nbAucunC167 === 4 && nbTrouves167 === 4 && (cjs167.match(/Tournois autour de moi/g) || []).length === 0 && rm167.includes('Clubs autour de moi') && spec167.includes('**167.') && spec167.includes('1126 checks') && rm167.includes('1126 checks'),
       'nbClubs=' + nbClubs167 + ' nbAucunT=' + nbAucunT167 + ' nbAucunC=' + nbAucunC167 + ' nbTrouves=' + nbTrouves167);
   }
 
@@ -3727,8 +3727,8 @@ async function nouveauTournoi(body) {
     const nbDem168 = (cjs168.match(/Demain/g) || []).length;
     const nbDtd168 = (cjs168.match(/Date à définir/g) || []).length;
     const nbEp168 = (cjs168.match(/Épinglée/g) || []).length;
-    check('168 front + docs : index.html panneau actus (panel-actus-168, actusPf168 depuis /api/plateforme, 📌 Épinglée, lien /?club=) + calendrier groupé (grouperParJour168 + h3 par jour + lien &tournoi_id= + heure seule) ; server.js /api/plateforme avec actus (FROM actu a JOIN club, epingle DESC LIMIT 12) ; i18n 5 libellés x4 dicts (Actus des clubs/Aujourd’hui/Demain/Date à définir/Épinglée) ; ROADMAP 103 -> fait (168) ; SPEC 168 ; 1123 checks',
-      idx168.includes('panel-actus-168') && idx168.includes('actusPf168') && idx168.includes('grouperParJour168') && idx168.includes('fmtJour168') && idx168.includes('&tournoi_id=') && srv168.includes('FROM actu a JOIN club') && srv168.includes('actus: actus20a') && nbActus168 === 4 && nbAuj168 === 4 && nbDem168 === 4 && nbDtd168 === 4 && nbEp168 === 4 && !!lig103 && lig103.split('|')[4].includes('fait (168)') && spec168.includes('**168**') && spec168.includes('1123 checks') && rm168.includes('1123 checks'),
+    check('168 front + docs : index.html panneau actus (panel-actus-168, actusPf168 depuis /api/plateforme, 📌 Épinglée, lien /?club=) + calendrier groupé (grouperParJour168 + h3 par jour + lien &tournoi_id= + heure seule) ; server.js /api/plateforme avec actus (FROM actu a JOIN club, epingle DESC LIMIT 12) ; i18n 5 libellés x4 dicts (Actus des clubs/Aujourd’hui/Demain/Date à définir/Épinglée) ; ROADMAP 103 -> fait (168) ; SPEC 168 ; 1126 checks',
+      idx168.includes('panel-actus-168') && idx168.includes('actusPf168') && idx168.includes('grouperParJour168') && idx168.includes('fmtJour168') && idx168.includes('&tournoi_id=') && srv168.includes('FROM actu a JOIN club') && srv168.includes('actus: actus20a') && nbActus168 === 4 && nbAuj168 === 4 && nbDem168 === 4 && nbDtd168 === 4 && nbEp168 === 4 && !!lig103 && lig103.split('|')[4].includes('fait (168)') && spec168.includes('**168**') && spec168.includes('1126 checks') && rm168.includes('1126 checks'),
       'actus=' + nbActus168 + ' auj=' + nbAuj168 + ' dem=' + nbDem168 + ' dtd=' + nbDtd168 + ' ep=' + nbEp168 + ' lig103=' + (lig103 && lig103.split('|')[4].trim().slice(0, 30)));
   }
 
@@ -3755,8 +3755,8 @@ async function nouveauTournoi(body) {
     const rm171 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec171 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const lig171 = rm171.split('\n').find(l => l.startsWith('| 171 |'));
-    check('171 docs : ROADMAP ligne 171 « Marque plateforme The Pool Corner » -> fait (171) avec domaine the-pool-corner.com noté ; SPEC 171 ; 1123 checks',
-      !!lig171 && lig171.split('|')[4].includes('fait (171)') && lig171.includes('the-pool-corner.com') && spec171.includes('**171.') && spec171.includes('1123 checks') && rm171.includes('1123 checks'), lig171 && lig171.split('|')[4].trim().slice(0, 30));
+    check('171 docs : ROADMAP ligne 171 « Marque plateforme The Pool Corner » -> fait (171) avec domaine the-pool-corner.com noté ; SPEC 171 ; 1126 checks',
+      !!lig171 && lig171.split('|')[4].includes('fait (171)') && lig171.includes('the-pool-corner.com') && spec171.includes('**171.') && spec171.includes('1126 checks') && rm171.includes('1126 checks'), lig171 && lig171.split('|')[4].trim().slice(0, 30));
   }
 
   // ---------- 172. ROADMAP 169 : favoris clubs ⭐ (compte privé + localStorage anonyme + hub) ----------
@@ -3800,8 +3800,8 @@ async function nouveauTournoi(body) {
     const rm172 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec172 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const lig169 = rm172.split('\n').find(l => l.startsWith('| 169 |'));
-    check('172 db + routes + docs : db.js CREATE TABLE favori (PK compte_id+club_id) ; comptes.js routes GET/POST/DELETE /api/compte/favoris (plafond 20, 401/404/409) ; server.js GET /api/admin/club/prefs + followers (compteur agrégé) ; ROADMAP 169 -> fait (172) ; SPEC 172 ; 1123 checks',
-      db172.includes('CREATE TABLE IF NOT EXISTS favori') && cp172.includes("app.get('/api/compte/favoris'") && cp172.includes("app.post('/api/compte/favoris'") && cp172.includes("app.delete('/api/compte/favoris/:club_id'") && cp172.includes('Maximum 20 favoris') && srv172.includes('followers:') && !!lig169 && lig169.split('|')[4].includes('fait (172') && spec172.includes('**172**') && spec172.includes('1123 checks') && rm172.includes('1123 checks'),
+    check('172 db + routes + docs : db.js CREATE TABLE favori (PK compte_id+club_id) ; comptes.js routes GET/POST/DELETE /api/compte/favoris (plafond 20, 401/404/409) ; server.js GET /api/admin/club/prefs + followers (compteur agrégé) ; ROADMAP 169 -> fait (172) ; SPEC 172 ; 1126 checks',
+      db172.includes('CREATE TABLE IF NOT EXISTS favori') && cp172.includes("app.get('/api/compte/favoris'") && cp172.includes("app.post('/api/compte/favoris'") && cp172.includes("app.delete('/api/compte/favoris/:club_id'") && cp172.includes('Maximum 20 favoris') && srv172.includes('followers:') && !!lig169 && lig169.split('|')[4].includes('fait (172') && spec172.includes('**172**') && spec172.includes('1126 checks') && rm172.includes('1126 checks'),
       lig169 && lig169.split('|')[4].trim().slice(0, 30));
   }
 
@@ -3846,13 +3846,13 @@ async function nouveauTournoi(body) {
     const spec173 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const conf173 = fs.readFileSync(path.join(__dirname, '..', 'public', 'confidentialite.html'), 'utf8');
     const lig170 = rm173.split('\n').find(l => l.startsWith('| 170 |'));
-    check('173 docs : ROADMAP 170 -> fait (173) ; SPEC 173 ; confidentialite opt-out CLUB PAR CLUB ; 1123 checks',
-      !!lig170 && lig170.split('|')[4].includes('fait (173') && spec173.includes('**173**') && spec173.includes('1123 checks') && rm173.includes('1123 checks') && conf173.includes('CLUB PAR CLUB'),
+    check('173 docs : ROADMAP 170 -> fait (173) ; SPEC 173 ; confidentialite opt-out CLUB PAR CLUB ; 1126 checks',
+      !!lig170 && lig170.split('|')[4].includes('fait (173') && spec173.includes('**173**') && spec173.includes('1126 checks') && rm173.includes('1126 checks') && conf173.includes('CLUB PAR CLUB'),
       lig170 && lig170.split('|')[4].trim().slice(0, 30));
   }
 
   // ---------- 174. Console super-admin au niveau plateforme : lien burger si role super_admin + retrait du raccourci admin.html ----------
-  sec('174. common.js nav() : lien « 🛡️ Console super-admin » (/console.html) dans le burger principal (toutes pages, hub inclus) + burger compte, UNIQUEMENT si compteNav.role === super_admin (rôle exposé par GET /api/compte/moi) ; admin.html : raccourci « Accès rapide » supprimé (plus de href /console.html ni superAdminMenu) ; API : promotion super_admin via POST /api/super/compte/:id/role (code global), GET /api/super/scan via=global (clé de secours sans compte), PUT /api/admin/club {pin} sans confirm_pin -> 401 / avec -> 200 ; i18n 1x4 ; ROADMAP 174 + SPEC 174 + GUIDE_ADMIN (récupération mdp + PIN club) ; 1123 checks');
+  sec('174. common.js nav() : lien « 🛡️ Console super-admin » (/console.html) dans le burger principal (toutes pages, hub inclus) + burger compte, UNIQUEMENT si compteNav.role === super_admin (rôle exposé par GET /api/compte/moi) ; admin.html : raccourci « Accès rapide » supprimé (plus de href /console.html ni superAdminMenu) ; API : promotion super_admin via POST /api/super/compte/:id/role (code global), GET /api/super/scan via=global (clé de secours sans compte), PUT /api/admin/club {pin} sans confirm_pin -> 401 / avec -> 200 ; i18n 1x4 ; ROADMAP 174 + SPEC 174 + GUIDE_ADMIN (récupération mdp + PIN club) ; 1126 checks');
   {
     const xhr174 = (p174, opts = {}) => fetch(BASE + p174, {
       method: opts.method || 'GET',
@@ -3883,13 +3883,13 @@ async function nouveauTournoi(body) {
     const spec174 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const ga174 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_ADMIN.md'), 'utf8');
     const lig174 = rm174.split('\n').find(l => l.startsWith('| 174 |'));
-    check('174 docs : ROADMAP 174 -> fait (174) ; SPEC 174 ; GUIDE_ADMIN §9.3 : récupération mdp super-admin (oubli email + code global = clé de secours /api/super sans compte) + changement de PIN club ; 1123 checks',
-      !!lig174 && lig174.split('|')[4].includes('fait (174') && spec174.includes('**174**') && spec174.includes('1123 checks') && rm174.includes('1123 checks') && ga174.includes('clé de secours') && ga174.includes('Changement de PIN'),
+    check('174 docs : ROADMAP 174 -> fait (174) ; SPEC 174 ; GUIDE_ADMIN §9.3 : récupération mdp super-admin (oubli email + code global = clé de secours /api/super sans compte) + changement de PIN club ; 1126 checks',
+      !!lig174 && lig174.split('|')[4].includes('fait (174') && spec174.includes('**174**') && spec174.includes('1126 checks') && rm174.includes('1126 checks') && ga174.includes('clé de secours') && ga174.includes('Changement de PIN'),
       lig174 && lig174.split('|')[4].trim().slice(0, 30));
   }
 
   // ---------- 175. ROADMAP 29 + 154 : PWA hors ligne (cache SW) + file d'attente des mutations (X-HL-Id idempotent) ----------
-  sec('175. ROADMAP 29+154 hors ligne : sw.js v175 (app shell precache, API GET network-first + repli cache + 503 JSON, assets cache-first, SSE /api/events et /sw.js exclus, mutations non interceptées) ; SW enregistré sur toutes les pages (common.js) ; common.js bloc 175 : apiHorsLigne file localStorage ebpc_horsligne_175 + rejeu au online + badge ; serveur middleware X-HL-Id table hl_op -> 409 {deja:true} sans réappliquer ; match.html bande/manche/runout/retirer via apiHorsLigne + reload après synchro ; i18n 3x4 ; ROADMAP 29+154 -> fait (175) ; 1123 checks');
+  sec('175. ROADMAP 29+154 hors ligne : sw.js v175 (app shell precache, API GET network-first + repli cache + 503 JSON, assets cache-first, SSE /api/events et /sw.js exclus, mutations non interceptées) ; SW enregistré sur toutes les pages (common.js) ; common.js bloc 175 : apiHorsLigne file localStorage ebpc_horsligne_175 + rejeu au online + badge ; serveur middleware X-HL-Id table hl_op -> 409 {deja:true} sans réappliquer ; match.html bande/manche/runout/retirer via apiHorsLigne + reload après synchro ; i18n 3x4 ; ROADMAP 29+154 -> fait (175) ; 1126 checks');
   {
     // A. idempotence serveur via X-HL-Id (inscription, IP fictive)
     const xhr175 = (p175, opts = {}) => fetch(BASE + p175, {
@@ -3909,7 +3909,7 @@ async function nouveauTournoi(body) {
     // B. sw.js
     const sw175 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('175 sw.js : caches v193 (bump 193 à chaque livraison front), SHELL precache avec /match.html + /common.js + /style.css, install precache + activate purge des vieux caches, fetch GET uniquement (mutations non interceptées), /api/events et /sw.js exclus, /api/* network-first + cache.put + repli cache/503 {offline:true}, assets cache-first + fallback navigate /index.html',
-      sw175.includes('tpc-app-v264') && sw175.includes('tpc-api-v264') && sw175.includes("'/match.html'") && sw175.includes("'/common.js'") && sw175.includes("'/style.css'") && sw175.includes('caches.delete') && sw175.includes("req.method !== 'GET'") && sw175.includes("url.pathname === '/api/events'") && sw175.includes("url.pathname === '/sw.js'") && sw175.includes("url.pathname.startsWith('/api/')") && sw175.includes('offline: true') && sw175.includes("cache.match('/index.html')"),
+      sw175.includes('tpc-app-v265') && sw175.includes('tpc-api-v265') && sw175.includes("'/match.html'") && sw175.includes("'/common.js'") && sw175.includes("'/style.css'") && sw175.includes('caches.delete') && sw175.includes("req.method !== 'GET'") && sw175.includes("url.pathname === '/api/events'") && sw175.includes("url.pathname === '/sw.js'") && sw175.includes("url.pathname.startsWith('/api/')") && sw175.includes('offline: true') && sw175.includes("cache.match('/index.html')"),
       '');
     // C. common.js bloc 175 (vm fonctionnel) + match.html + i18n
     const cjs175 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -3969,13 +3969,13 @@ async function nouveauTournoi(body) {
     const db175 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const lig29 = rm175.split('\n').find(l => l.startsWith('| 29 |'));
     const lig154 = rm175.split('\n').find(l => l.startsWith('| 154 |'));
-    check('175 db + middleware + docs : db.js CREATE TABLE hl_op (id PK) ; server.js middleware X-HL-Id -> 409 {deja:true} + INSERT au finish < 400 + purge 7 j ; ROADMAP 29 et 154 -> fait (175) ; SPEC 175 ; 1123 checks',
-      db175.includes('CREATE TABLE IF NOT EXISTS hl_op') && srv175.includes("req.headers['x-hl-id']") && srv175.includes('deja: true') && !!lig29 && lig29.split('|')[4].includes('fait (175') && !!lig154 && lig154.split('|')[4].includes('fait (175') && spec175.includes('**175**') && spec175.includes('1123 checks') && rm175.includes('1123 checks'),
+    check('175 db + middleware + docs : db.js CREATE TABLE hl_op (id PK) ; server.js middleware X-HL-Id -> 409 {deja:true} + INSERT au finish < 400 + purge 7 j ; ROADMAP 29 et 154 -> fait (175) ; SPEC 175 ; 1126 checks',
+      db175.includes('CREATE TABLE IF NOT EXISTS hl_op') && srv175.includes("req.headers['x-hl-id']") && srv175.includes('deja: true') && !!lig29 && lig29.split('|')[4].includes('fait (175') && !!lig154 && lig154.split('|')[4].includes('fait (175') && spec175.includes('**175**') && spec175.includes('1126 checks') && rm175.includes('1126 checks'),
       (lig29 && lig29.split('|')[4].trim().slice(0, 20)) + ' / ' + (lig154 && lig154.split('|')[4].trim().slice(0, 20)));
   }
 
   // ---------- 176. ROADMAP 138 : événement multi-catégories (tournoi.evenement + categorie) ----------
-  sec('176. ROADMAP 138 multi-catégories : POST /api/admin/tournoi {evenement,categorie} -> 200 et exposé dans /api/etat.actifs, /api/tournois, /api/plateforme ; categorie sans evenement -> 400 ; PUT modifie categorie en phase inscription ; front : champs admin + badges (index 128/168, admin.html) + sélecteur 19a [cat] ; i18n 2x4 ; ROADMAP 138 -> fait (176) ; 1123 checks');
+  sec('176. ROADMAP 138 multi-catégories : POST /api/admin/tournoi {evenement,categorie} -> 200 et exposé dans /api/etat.actifs, /api/tournois, /api/plateforme ; categorie sans evenement -> 400 ; PUT modifie categorie en phase inscription ; front : champs admin + badges (index 128/168, admin.html) + sélecteur 19a [cat] ; i18n 2x4 ; ROADMAP 138 -> fait (176) ; 1126 checks');
   {
     const rBad176 = await post('/api/admin/tournoi', { nom: 'SansEvent176', regle: 'blackball', taille: 16, format: 'simple', categorie: 'U23', notif_push: false });
     const rOk176 = await nouveauTournoi({ nom: 'GP176 U23', regle: 'blackball', taille: 16, format: 'simple', ajustement_auto: false, evenement: 'Grand Prix 176', categorie: 'U23', notif_push: false });
@@ -4006,13 +4006,13 @@ async function nouveauTournoi(body) {
     const rm176 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec176 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const lig138 = rm176.split('\n').find(l => l.startsWith('| 138 |'));
-    check('176 db + serveur + docs : db.js colonnes tournoi.evenement/categorie (CREATE frais + ALTER additif) ; server.js POST (validation 400 + INSERT), PUT (édition inscription, UPDATE categorie/evenement), /api/etat.actifs + map 409 + /api/plateforme avec categorie/evenement ; ROADMAP 138 -> fait (176) ; SPEC 176 ; 1123 checks',
-      db176.includes("ADD COLUMN evenement TEXT NOT NULL DEFAULT ''") && db176.includes("ADD COLUMN categorie TEXT NOT NULL DEFAULT ''") && srv176.includes('evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege, statut') && srv176.includes('categorie = ?, evenement = ?') && srv176.includes('cat176 && !ev176') && srv176.includes('inscriptions_cloturees, categorie, evenement, rating_officiel, rating_min FROM tournoi') && srv176.includes('t.categorie, t.evenement, c.slug AS club_slug') && !!lig138 && lig138.split('|')[4].includes('fait (176') && spec176.includes('**176**') && spec176.includes('1123 checks') && rm176.includes('1123 checks'),
+    check('176 db + serveur + docs : db.js colonnes tournoi.evenement/categorie (CREATE frais + ALTER additif) ; server.js POST (validation 400 + INSERT), PUT (édition inscription, UPDATE categorie/evenement), /api/etat.actifs + map 409 + /api/plateforme avec categorie/evenement ; ROADMAP 138 -> fait (176) ; SPEC 176 ; 1126 checks',
+      db176.includes("ADD COLUMN evenement TEXT NOT NULL DEFAULT ''") && db176.includes("ADD COLUMN categorie TEXT NOT NULL DEFAULT ''") && srv176.includes('evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege, statut') && srv176.includes('categorie = ?, evenement = ?') && srv176.includes('cat176 && !ev176') && srv176.includes('inscriptions_cloturees, categorie, evenement, rating_officiel, rating_min FROM tournoi') && srv176.includes('t.categorie, t.evenement, c.slug AS club_slug') && !!lig138 && lig138.split('|')[4].includes('fait (176') && spec176.includes('**176**') && spec176.includes('1126 checks') && rm176.includes('1126 checks'),
       lig138 && lig138.split('|')[4].trim().slice(0, 30));
   }
 
   // ---------- 177. ROADMAP 138 v2 : création d'événement multi-catégories en un coup + inscription rapide par catégorie ----------
-  sec('177. ROADMAP 138 v2 : POST /api/admin/evenement (transaction, 1 tournoi par catégorie cochée, nom « event · cat », 400 si nom vide / 0 cat / >12) -> 200 ids=3, exposé dans /api/etat.actifs + /api/tournois ; front : modale événement (CATS_EV_177 avec Double/Équipes, ?evenement=1, bouton admin.html), liste 128 groupée par événement + inscrireRapide177, chips autres catégories ; i18n 9x4 ; ROADMAP 138 + SPEC 177 ; 1123 checks');
+  sec('177. ROADMAP 138 v2 : POST /api/admin/evenement (transaction, 1 tournoi par catégorie cochée, nom « event · cat », 400 si nom vide / 0 cat / >12) -> 200 ids=3, exposé dans /api/etat.actifs + /api/tournois ; front : modale événement (CATS_EV_177 avec Double/Équipes, ?evenement=1, bouton admin.html), liste 128 groupée par événement + inscrireRapide177, chips autres catégories ; i18n 9x4 ; ROADMAP 138 + SPEC 177 ; 1126 checks');
   {
     const base177 = { regle: 'blackball', taille: 16, format: 'simple', ajustement_auto: false, notif_push: false };
     const rNoNom = await post('/api/admin/evenement', { ...base177, categories: ['U23'] });
@@ -4049,13 +4049,13 @@ async function nouveauTournoi(body) {
     const rm177 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec177 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const lig138b = rm177.split('\n').find(l => l.startsWith('| 138 |'));
-    check('177 serveur + docs : insererTournoi176 extrait (httpError + throw) + POST /api/admin/evenement en db.transaction + audit evenement_cree + push ; POST /api/admin/tournoi intact ; ROADMAP 138 mentionne 177 ; SPEC 177 ; 1123 checks',
-      srv177.includes('function insererTournoi176(club, body)') && srv177.includes('function httpError(status, message)') && srv177.includes("app.post('/api/admin/evenement', requireAdmin") && srv177.includes('db.transaction') && srv177.includes('evenement_cree') && srv177.includes("app.post('/api/admin/tournoi', requireAdmin") && !!lig138b && lig138b.includes('177') && spec177.includes('**177**') && spec177.includes('1123 checks') && rm177.includes('1123 checks'),
+    check('177 serveur + docs : insererTournoi176 extrait (httpError + throw) + POST /api/admin/evenement en db.transaction + audit evenement_cree + push ; POST /api/admin/tournoi intact ; ROADMAP 138 mentionne 177 ; SPEC 177 ; 1126 checks',
+      srv177.includes('function insererTournoi176(club, body)') && srv177.includes('function httpError(status, message)') && srv177.includes("app.post('/api/admin/evenement', requireAdmin") && srv177.includes('db.transaction') && srv177.includes('evenement_cree') && srv177.includes("app.post('/api/admin/tournoi', requireAdmin") && !!lig138b && lig138b.includes('177') && spec177.includes('**177**') && spec177.includes('1126 checks') && rm177.includes('1126 checks'),
       lig138b && lig138b.split('|')[4].trim().slice(-60));
   }
 
   // ---------- 178. ROADMAP 138 v3 : taille + nb de tables RÉGLABLES PAR catégorie dans un événement ----------
-  sec('178. POST /api/admin/evenement accepte categories en string (défauts du body) OU objets {nom,taille,nb_tables} : U23 taille 32 + 4 tables, Double en string -> défauts 16/8 -> 200 ids=2, /api/tournois reflète taille/nb_tables par tournoi ; {taille:999} par catégorie -> 400 + rollback (0 tournoi) ; modale : select .ev-cat-taille-178 + input .ev-cat-tables-178 par ligne, submit en objets via closest(label) ; i18n 1 libellé x4 ; ROADMAP 138 + SPEC 178 ; 1123 checks');
+  sec('178. POST /api/admin/evenement accepte categories en string (défauts du body) OU objets {nom,taille,nb_tables} : U23 taille 32 + 4 tables, Double en string -> défauts 16/8 -> 200 ids=2, /api/tournois reflète taille/nb_tables par tournoi ; {taille:999} par catégorie -> 400 + rollback (0 tournoi) ; modale : select .ev-cat-taille-178 + input .ev-cat-tables-178 par ligne, submit en objets via closest(label) ; i18n 1 libellé x4 ; ROADMAP 138 + SPEC 178 ; 1126 checks');
   {
     const base178 = { regle: 'blackball', taille: 16, format: 'simple', nb_tables: 8, ajustement_auto: false, notif_push: false };
     const r178 = await post('/api/admin/evenement', { ...base178, nom: 'Event178', categories: [{ nom: 'U23', taille: 32, nb_tables: 4 }, 'Double'] });
@@ -4078,13 +4078,13 @@ async function nouveauTournoi(body) {
     const rm178 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec178 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const lig138c = rm178.split('\n').find(l => l.startsWith('| 138 |'));
-    check('178 serveur + docs : normalisation categories (Map dédoublonnée par nom, taille/nb_tables surchargés par catégorie dans insererTournoi176), audit/push en noms de catégories ; ROADMAP 138 mentionne 178 ; SPEC 178 ; 1123 checks',
-      srv178.includes('cat.taille') && srv178.includes('cat.nb_tables') && srv178.includes('cats177.map((c) => c.nom)') && !!lig138c && lig138c.includes('178') && spec178.includes('**178**') && spec178.includes('1123 checks') && rm178.includes('1123 checks'),
+    check('178 serveur + docs : normalisation categories (Map dédoublonnée par nom, taille/nb_tables surchargés par catégorie dans insererTournoi176), audit/push en noms de catégories ; ROADMAP 138 mentionne 178 ; SPEC 178 ; 1126 checks',
+      srv178.includes('cat.taille') && srv178.includes('cat.nb_tables') && srv178.includes('cats177.map((c) => c.nom)') && !!lig138c && lig138c.includes('178') && spec178.includes('**178**') && spec178.includes('1126 checks') && rm178.includes('1126 checks'),
       '');
   }
 
   // ---------- 179. UX hub plateforme : « Choisis ton club » = favoris seuls, « Reprendre » supprimé, recherche « Rechercher un club » (ville géocodée) juste dessous ----------
-  sec('179. UX hub : plus de panneau « Reprendre <club> » ; « Choisis ton club » n affiche QUE les favoris (renderClubs179 : carte + badge tournoi + étoile, hint si vide) ; panneau geo renommé « Rechercher un club » et remonté juste après « Choisis ton club » (avant les tournois), input ville-179 -> GET /api/plateforme/geocode (q vide -> 400, stub Toulouse -> 200 lat/lon, inconnu -> 404, 11e requête/10min -> 429, provider off -> 503), filtre nom filtre-club-179, épingle data-fav172 sur les cartes résultats ; i18n 6 libellés x4 ; ROADMAP 179 ; SPEC 179 ; 1123 checks');
+  sec('179. UX hub : plus de panneau « Reprendre <club> » ; « Choisis ton club » n affiche QUE les favoris (renderClubs179 : carte + badge tournoi + étoile, hint si vide) ; panneau geo renommé « Rechercher un club » et remonté juste après « Choisis ton club » (avant les tournois), input ville-179 -> GET /api/plateforme/geocode (q vide -> 400, stub Toulouse -> 200 lat/lon, inconnu -> 404, 11e requête/10min -> 429, provider off -> 503), filtre nom filtre-club-179, épingle data-fav172 sur les cartes résultats ; i18n 6 libellés x4 ; ROADMAP 179 ; SPEC 179 ; 1126 checks');
   {
     const g400 = await api('/api/plateforme/geocode?q=');
     const gTls = await api('/api/plateforme/geocode?q=Toulouse');
@@ -4108,13 +4108,13 @@ async function nouveauTournoi(body) {
     const srv179 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const rm179 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec179 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('179 serveur + docs : GET /api/plateforme/geocode public (geocodeRate179 10/10min/IP -> 429, provider off -> 503, réutilise geocoder165 + providerGeocode165, aucune clé servie) ; ROADMAP ligne 179 ; SPEC 179 ; 1123 checks',
-      srv179.includes("app.get('/api/plateforme/geocode'") && srv179.includes('geocodeRate179') && srv179.includes('429') && srv179.includes('geocoder165(q179, provider)') && rm179.split('\n').some(l => l.startsWith('| 179 |')) && spec179.includes('**179**') && spec179.includes('1123 checks') && rm179.includes('1123 checks'),
+    check('179 serveur + docs : GET /api/plateforme/geocode public (geocodeRate179 10/10min/IP -> 429, provider off -> 503, réutilise geocoder165 + providerGeocode165, aucune clé servie) ; ROADMAP ligne 179 ; SPEC 179 ; 1126 checks',
+      srv179.includes("app.get('/api/plateforme/geocode'") && srv179.includes('geocodeRate179') && srv179.includes('429') && srv179.includes('geocoder165(q179, provider)') && rm179.split('\n').some(l => l.startsWith('| 179 |')) && spec179.includes('**179**') && spec179.includes('1126 checks') && rm179.includes('1126 checks'),
       '');
   }
 
   // ---------- 180. Fix régression 179 : /api/plateforme expose club.id -> étoile ☆ de « Rechercher un club » envoie un club_id valide (avant : undefined -> 404 « Club inconnu ou inactif ») ----------
-  sec('180. Fix 179 : /api/plateforme clubs exposent id (number) ; test fonctionnel avec compte (IP fictive 203.0.113.180 + cookie) : POST /api/compte/favoris {club_id: id lu dans /api/plateforme} -> 200 favoris à jour ; sans club_id -> 404 (inchangé) ; index.html : étoile des résultats geo -> toggleFavori172(f.cl.slug, f.cl.id) ; ROADMAP 180 ; SPEC 180 ; 1123 checks');
+  sec('180. Fix 179 : /api/plateforme clubs exposent id (number) ; test fonctionnel avec compte (IP fictive 203.0.113.180 + cookie) : POST /api/compte/favoris {club_id: id lu dans /api/plateforme} -> 200 favoris à jour ; sans club_id -> 404 (inchangé) ; index.html : étoile des résultats geo -> toggleFavori172(f.cl.slug, f.cl.id) ; ROADMAP 180 ; SPEC 180 ; 1126 checks');
   {
     const pf180 = await api('/api/plateforme', { pin: null });
     const cPf180 = (pf180.data.clubs || [])[0];
@@ -4134,13 +4134,13 @@ async function nouveauTournoi(body) {
     const srv180 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const rm180 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec180 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('180 front + serveur + docs : /api/plateforme -> return { id: c.id, slug, nom, adresse, … } ; index.html étoile des résultats geo -> toggleFavori172(f.cl.slug, f.cl.id) ; ROADMAP ligne 180 ; SPEC 180 ; 1123 checks',
-      srv180.includes('return { id: c.id, slug: c.slug') && idx180.includes('toggleFavori172(f.cl.slug, f.cl.id)') && rm180.split('\n').some(l => l.startsWith('| 180 |')) && spec180.includes('**180**') && spec180.includes('1123 checks') && rm180.includes('1123 checks'),
+    check('180 front + serveur + docs : /api/plateforme -> return { id: c.id, slug, nom, adresse, … } ; index.html étoile des résultats geo -> toggleFavori172(f.cl.slug, f.cl.id) ; ROADMAP ligne 180 ; SPEC 180 ; 1126 checks',
+      srv180.includes('return { id: c.id, slug: c.slug') && idx180.includes('toggleFavori172(f.cl.slug, f.cl.id)') && rm180.split('\n').some(l => l.startsWith('| 180 |')) && spec180.includes('**180**') && spec180.includes('1126 checks') && rm180.includes('1126 checks'),
       '');
   }
 
   // ---------- 181. Panneau « Mes matchs » en haut du hub (compte) : GET /api/compte/moi/matchs/historique paginé (10/page) ----------
-  sec('181. « Mes matchs » en haut du hub : GET /api/compte/moi/matchs/historique (401 anonyme) — matchs terminés/forfaits du compte sur toute la plateforme, tri id DESC, parPage 10 défaut (max 50), réponse {matchs, page, parPage, total, pages} avec adversaire/score/resultat/club ; fonctionnel : 2 matchs joués par le compte -> total=2, parPage=1 -> pages=2 (page 1 = récent, page 2 = ancien, page 9 vide) ; front : panel-matchs-181 après le hero et avant clubs-17v, chargerMatchs181(1), lignes (badge Gagné/Perdu, score, vs adversaire, tournoi, club, date) + pagination ; i18n 6 nouveaux x4 ; ROADMAP 181 ; SPEC 181 ; 1123 checks');
+  sec('181. « Mes matchs » en haut du hub : GET /api/compte/moi/matchs/historique (401 anonyme) — matchs terminés/forfaits du compte sur toute la plateforme, tri id DESC, parPage 10 défaut (max 50), réponse {matchs, page, parPage, total, pages} avec adversaire/score/resultat/club ; fonctionnel : 2 matchs joués par le compte -> total=2, parPage=1 -> pages=2 (page 1 = récent, page 2 = ancien, page 9 vide) ; front : panel-matchs-181 après le hero et avant clubs-17v, chargerMatchs181(1), lignes (badge Gagné/Perdu, score, vs adversaire, tournoi, club, date) + pagination ; i18n 6 nouveaux x4 ; ROADMAP 181 ; SPEC 181 ; 1126 checks');
   {
     const rAnon181 = await api('/api/compte/moi/matchs/historique');
     const xhr181 = (p181, opts = {}) => fetch(BASE + p181, {
@@ -4234,13 +4234,13 @@ async function nouveauTournoi(body) {
     const sw181 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm181 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec181 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('181 serveur + docs : GET /api/compte/moi/matchs/historique dans comptes.js (401 sans compte, parPage défaut 10 max 50, filtre joueur.compte_id, etat termine/forfait, ORDER BY m.id DESC LIMIT/OFFSET, champs adversaire/score/resultat/club_slug, matching pseudo LOWER, sw.js bump v193) ; ROADMAP 181 ; SPEC 181 ; 1123 checks',
-      (cp181.match(/app\.get\('\/api\/compte\/moi\/matchs',/g) || []).length === 1 && cp181.includes("app.get('/api/compte/moi/matchs/historique'") && cp181.includes('termine') && cp181.includes('ORDER BY m.id DESC') && cp181.includes('LOWER(pseudo)') && sw181.includes("'tpc-app-v264'") && sw181.includes("'tpc-api-v264'") && rm181.split('\n').some(l => l.startsWith('| 181 |')) && spec181.includes('**181**') && spec181.includes('1123 checks') && rm181.includes('1123 checks'),
+    check('181 serveur + docs : GET /api/compte/moi/matchs/historique dans comptes.js (401 sans compte, parPage défaut 10 max 50, filtre joueur.compte_id, etat termine/forfait, ORDER BY m.id DESC LIMIT/OFFSET, champs adversaire/score/resultat/club_slug, matching pseudo LOWER, sw.js bump v193) ; ROADMAP 181 ; SPEC 181 ; 1126 checks',
+      (cp181.match(/app\.get\('\/api\/compte\/moi\/matchs',/g) || []).length === 1 && cp181.includes("app.get('/api/compte/moi/matchs/historique'") && cp181.includes('termine') && cp181.includes('ORDER BY m.id DESC') && cp181.includes('LOWER(pseudo)') && sw181.includes("'tpc-app-v265'") && sw181.includes("'tpc-api-v265'") && rm181.split('\n').some(l => l.startsWith('| 181 |')) && spec181.includes('**181**') && spec181.includes('1126 checks') && rm181.includes('1126 checks'),
       '');
   }
 
   // ---------- 185. Hub plateforme UX : « Mes clubs favoris », ordre des panneaux, plus de hero/pJ20a, récap stats « Mes matchs » ----------
-  sec('185. Hub plateforme : « Les tournois en cours et à venir » remonté EN HAUT (main.append(pT20a) avant panel-matchs-181 avant main.append(boite20a) avant panel-geo-165) ; bannière hero + panneau pJ20a supprimés ; h2 clubs = t(Mes clubs favoris) (boîte 17v garde t(Choisis ton club)) ; récap stats sous « Mes matchs » : stats {joues,gagnes,perdus,winrate} dans GET /api/compte/moi/matchs/historique (tous les matchs, pas que la page) + chips stats-matchs-185 rendues par vm ; i18n Mes clubs favoris x4 ; sw.js bump v193 ; ROADMAP 185 ; SPEC 185 ; 1123 checks');
+  sec('185. Hub plateforme : « Les tournois en cours et à venir » remonté EN HAUT (main.append(pT20a) avant panel-matchs-181 avant main.append(boite20a) avant panel-geo-165) ; bannière hero + panneau pJ20a supprimés ; h2 clubs = t(Mes clubs favoris) (boîte 17v garde t(Choisis ton club)) ; récap stats sous « Mes matchs » : stats {joues,gagnes,perdus,winrate} dans GET /api/compte/moi/matchs/historique (tous les matchs, pas que la page) + chips stats-matchs-185 rendues par vm ; i18n Mes clubs favoris x4 ; sw.js bump v193 ; ROADMAP 185 ; SPEC 185 ; 1126 checks');
   {
     const log185 = await fetch(BASE + '/api/compte/connexion', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.187' }, body: JSON.stringify({ pseudo: 'Moi181', password: 'Passw0rd' }) }); // IP fictive: le rate-limit connexion est par IP
     cookie = (log185.headers.get('set-cookie') || '').split(';')[0];
@@ -4275,13 +4275,13 @@ async function nouveauTournoi(body) {
     const sw185 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm185 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec185 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('185 serveur + docs : /historique calcule stats sur tous les matchs (SELECT m.joueur1_id, m.joueur2_id, m.gagnant_id + base181, winrate = round(100*gagnes/joues), early return stats à 0, res.json avec stats) ; sw.js caches tpc-app-v264 / tpc-api-v264 ; ROADMAP ligne 185 ; SPEC 185 ; 1123 checks',
-      cp185.includes('const stats181') && cp185.includes('winrate') && cp185.includes('stats: { joues: 0, gagnes: 0, perdus: 0, winrate: 0 }') && cp185.includes('stats: stats181') && sw185.includes("'tpc-app-v264'") && sw185.includes("'tpc-api-v264'") && rm185.split('\n').some(l => l.startsWith('| 185 |')) && spec185.includes('**185**') && spec185.includes('1123 checks') && rm185.includes('1123 checks'),
+    check('185 serveur + docs : /historique calcule stats sur tous les matchs (SELECT m.joueur1_id, m.joueur2_id, m.gagnant_id + base181, winrate = round(100*gagnes/joues), early return stats à 0, res.json avec stats) ; sw.js caches tpc-app-v265 / tpc-api-v265 ; ROADMAP ligne 185 ; SPEC 185 ; 1126 checks',
+      cp185.includes('const stats181') && cp185.includes('winrate') && cp185.includes('stats: { joues: 0, gagnes: 0, perdus: 0, winrate: 0 }') && cp185.includes('stats: stats181') && sw185.includes("'tpc-app-v265'") && sw185.includes("'tpc-api-v265'") && rm185.split('\n').some(l => l.startsWith('| 185 |')) && spec185.includes('**185**') && spec185.includes('1126 checks') && rm185.includes('1126 checks'),
       '');
   }
 
   // ---------- 186. Fix régression 185 : initHub20a plantait (TDZ) -> seul le panneau « Les tournois en cours et à venir » s'affichait ----------
-  sec('186. Fix 185 : les appels renderFavoris172()/renderClubs179() restés collés au bloc pT20a déplacé (AVANT la déclaration const de renderClubs179) levaient un ReferenceError TDZ -> initHub20a mourait après main.append(pT20a) -> seul le panneau tournois apparaissait ; corrigé : appels retirés du bloc déplacé et remis en FIN d initHub20a ; vm : initHub20a exécuté en entier sans erreur, 4 panneaux appendés dans l ordre pT20a/panel-matchs-181/clubs-17v/panel-geo-165 ; statique : plus d appel avant déclaration + trio de rendu en fin de init ; ROADMAP 186 ; SPEC 186 ; 1123 checks');
+  sec('186. Fix 185 : les appels renderFavoris172()/renderClubs179() restés collés au bloc pT20a déplacé (AVANT la déclaration const de renderClubs179) levaient un ReferenceError TDZ -> initHub20a mourait après main.append(pT20a) -> seul le panneau tournois apparaissait ; corrigé : appels retirés du bloc déplacé et remis en FIN d initHub20a ; vm : initHub20a exécuté en entier sans erreur, 4 panneaux appendés dans l ordre pT20a/panel-matchs-181/clubs-17v/panel-geo-165 ; statique : plus d appel avant déclaration + trio de rendu en fin de init ; ROADMAP 186 ; SPEC 186 ; 1126 checks');
   {
     const idx186 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
     check('186 front statique : plus de renderFavoris172()/renderClubs179() entre la déclaration déplacée de renderCalendrier172 et le panneau 181 ; trio renderCalendrier172()+renderFavoris172()+renderClubs179() en FIN d initHub20a ; ordre main.append pT20a < pM181 < boite20a < pGeo165 ; chaque render appelé (niveau 2) APRÈS sa déclaration const',
@@ -4309,13 +4309,13 @@ async function nouveauTournoi(body) {
       'err=' + (err186 && err186.message) + ' kids=' + JSON.stringify(kids186));
     const rm186 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec186 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('186 docs : ROADMAP ligne 186 (fix régression 185) ; SPEC 186 ; 1123 checks',
-      rm186.split('\n').some(l => l.startsWith('| 186 |')) && spec186.includes('**186**') && spec186.includes('1123 checks') && rm186.includes('1123 checks'),
+    check('186 docs : ROADMAP ligne 186 (fix régression 185) ; SPEC 186 ; 1126 checks',
+      rm186.split('\n').some(l => l.startsWith('| 186 |')) && spec186.includes('**186**') && spec186.includes('1126 checks') && rm186.includes('1126 checks'),
       '');
   }
 
   // ---------- 187. Fix « nullnull » à côté du nom d'un tournoi sur le hub (chaînes littérales "null"/"undefined" stockées) ----------
-  sec('187. Fix « nullnull » : normTxt187(v, max) normalise categorie/evenement à TOUS les points d écriture serveur (insererTournoi176 + POST /api/admin/tournoi + PUT /api/admin/tournoi + POST /api/admin/evenement + import tournoi) et db.js nettoie les lignes existantes au boot (UPDATE ... IN ("null","undefined") -> "") ; fonctionnel : POST tournoi avec "null" -> 200 et stocké "" (vérifié via /api/plateforme ET /api/etat.actifs) ; PUT avec "undefined" -> "" ; POST evenement avec catégorie "null" -> filtrée (ids=1) ; ROADMAP 187 ; SPEC 187 ; 1123 checks');
+  sec('187. Fix « nullnull » : normTxt187(v, max) normalise categorie/evenement à TOUS les points d écriture serveur (insererTournoi176 + POST /api/admin/tournoi + PUT /api/admin/tournoi + POST /api/admin/evenement + import tournoi) et db.js nettoie les lignes existantes au boot (UPDATE ... IN ("null","undefined") -> "") ; fonctionnel : POST tournoi avec "null" -> 200 et stocké "" (vérifié via /api/plateforme ET /api/etat.actifs) ; PUT avec "undefined" -> "" ; POST evenement avec catégorie "null" -> filtrée (ids=1) ; ROADMAP 187 ; SPEC 187 ; 1126 checks');
   {
     const rN187 = await post('/api/admin/tournoi', { nom: 'T187', regle: 'blackball', taille: 16, format: 'simple', ajustement_auto: true, notif_push: false, evenement: 'null', categorie: 'null' }, { club: 'club183' });
     const tId187 = rN187.data && rN187.data.actif && rN187.data.actif.tournoi && rN187.data.actif.tournoi.id;
@@ -4338,13 +4338,13 @@ async function nouveauTournoi(body) {
       'norm=' + nbNorm187);
     const rm187 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec187 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('187 docs : ROADMAP ligne 187 (fix « nullnull » hub) ; SPEC 187 ; 1123 checks',
-      rm187.split('\n').some(l => l.startsWith('| 187 |')) && spec187.includes('**187**') && spec187.includes('1123 checks') && rm187.includes('1123 checks'),
+    check('187 docs : ROADMAP ligne 187 (fix « nullnull » hub) ; SPEC 187 ; 1126 checks',
+      rm187.split('\n').some(l => l.startsWith('| 187 |')) && spec187.includes('**187**') && spec187.includes('1126 checks') && rm187.includes('1126 checks'),
       '');
   }
 
   // ---------- 188. Durcissement front « nullnull » : txt187() filtre les chaînes littérales null/undefined à tous les rendus de tournoi ----------
-  sec('188. txt187(v) dans common.js (jamais de chaîne littérale "null"/"undefined" affichée, même avec un cache SW périmé ou une donnée sale) utilisé dans index.html (hub lig20a, liste 128, panneau événement + chips, prompt inscription rapide, Mes matchs, grouperEvenements177, memeEvent177), common.js (sélecteur 19a x2), admin.html ; import-club normalise aussi tournoi.categorie/evenement (normTxt187) ; sw.js bump v193 ; vm : initHub20a avec tournoi categorie/evenement="null" -> aucun "null" dans le texte rendu ; ROADMAP 188 ; SPEC 188 ; 1123 checks');
+  sec('188. txt187(v) dans common.js (jamais de chaîne littérale "null"/"undefined" affichée, même avec un cache SW périmé ou une donnée sale) utilisé dans index.html (hub lig20a, liste 128, panneau événement + chips, prompt inscription rapide, Mes matchs, grouperEvenements177, memeEvent177), common.js (sélecteur 19a x2), admin.html ; import-club normalise aussi tournoi.categorie/evenement (normTxt187) ; sw.js bump v193 ; vm : initHub20a avec tournoi categorie/evenement="null" -> aucun "null" dans le texte rendu ; ROADMAP 188 ; SPEC 188 ; 1126 checks');
   {
     const cjs188 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const idx188 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
@@ -4375,18 +4375,18 @@ async function nouveauTournoi(body) {
       'err=' + (err188 && err188.message) + ' def=' + nbTxtDef + ' texte=' + JSON.stringify(tout188.slice(0, 300)));
     const srv188 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const sw188 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
-    check('188 statique : txt187 appelé dans index.html (hub lig20a x4, liste 128, panneau événement, chips, prompt, Mes matchs, grouperEvenements177, memeEvent177), common.js (sélecteur 19a x2), admin.html ; import-club : normTxt187 sur tournoi.categorie/evenement avant INSERT ; sw.js caches tpc-app-v264 / tpc-api-v264',
-      nbUse >= 10 && idx188.includes('txt187(tn.categorie)') && idx188.includes('txt187(tn.evenement)') && idx188.includes('txt187(a.categorie)') && idx188.includes('txt187(m.categorie)') && idx188.includes('txt187(a.evenement)') && cjs188.includes('txt187(tn.categorie)') && cjs188.includes('txt187(courant19a.categorie)') && adm188.includes('txt187(a.categorie)') && srv188.includes("if (nom === 'tournoi') { row.categorie = normTxt187(row.categorie, 40);") && sw188.includes("'tpc-app-v264'") && sw188.includes("'tpc-api-v264'"),
+    check('188 statique : txt187 appelé dans index.html (hub lig20a x4, liste 128, panneau événement, chips, prompt, Mes matchs, grouperEvenements177, memeEvent177), common.js (sélecteur 19a x2), admin.html ; import-club : normTxt187 sur tournoi.categorie/evenement avant INSERT ; sw.js caches tpc-app-v265 / tpc-api-v265',
+      nbUse >= 10 && idx188.includes('txt187(tn.categorie)') && idx188.includes('txt187(tn.evenement)') && idx188.includes('txt187(a.categorie)') && idx188.includes('txt187(m.categorie)') && idx188.includes('txt187(a.evenement)') && cjs188.includes('txt187(tn.categorie)') && cjs188.includes('txt187(courant19a.categorie)') && adm188.includes('txt187(a.categorie)') && srv188.includes("if (nom === 'tournoi') { row.categorie = normTxt187(row.categorie, 40);") && sw188.includes("'tpc-app-v265'") && sw188.includes("'tpc-api-v265'"),
       'use=' + nbUse);
     const rm188 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec188 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('188 docs : ROADMAP ligne 188 ; SPEC 188 ; 1123 checks',
-      rm188.split('\n').some(l => l.startsWith('| 188 |')) && spec188.includes('**188**') && spec188.includes('1123 checks') && rm188.includes('1123 checks'),
+    check('188 docs : ROADMAP ligne 188 ; SPEC 188 ; 1126 checks',
+      rm188.split('\n').some(l => l.startsWith('| 188 |')) && spec188.includes('**188**') && spec188.includes('1126 checks') && rm188.includes('1126 checks'),
       '');
   }
 
   // ---------- 189. Fix géocodage par code postal : provider par défaut gouv (API Adresse data.gouv.fr) + nominatim countrycodes=fr ----------
-  sec('189. Géocodage CP : 31000 ne devait plus résoudre vers Oran (Nominatim sans countrycodes) — provider par défaut devient gouv (https://api-adresse.data.gouv.fr/search/, gratuit, sans clé, CP français exacts) avec parseGouv189 (GeoJSON coordinates [lon,lat]) ; nominatim conservé avec countrycodes=fr ; stub/off/google inchangés ; vm des 2 parsers ; ROADMAP 189 ; SPEC 189 ; GUIDE_DEPLOY ; 1123 checks');
+  sec('189. Géocodage CP : 31000 ne devait plus résoudre vers Oran (Nominatim sans countrycodes) — provider par défaut devient gouv (https://api-adresse.data.gouv.fr/search/, gratuit, sans clé, CP français exacts) avec parseGouv189 (GeoJSON coordinates [lon,lat]) ; nominatim conservé avec countrycodes=fr ; stub/off/google inchangés ; vm des 2 parsers ; ROADMAP 189 ; SPEC 189 ; GUIDE_DEPLOY ; 1126 checks');
   {
     const srv189 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     check('189 serveur statique : providerGeocode165 défaut = gouv ; geocoder165 branche gouv -> api-adresse.data.gouv.fr/search/ ; parseGouv189 (GeoJSON [lon,lat] + label/postcode) ; dispatch provider === "gouv" ? parseGouv189 : parseNominatim165 ; nominatim avec countrycodes=fr ; branches stub/off/google intactes',
@@ -4408,13 +4408,13 @@ async function nouveauTournoi(body) {
     const rm189 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec189 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const ga189 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_DEPLOY.md'), 'utf8');
-    check('189 docs : ROADMAP ligne 189 ; SPEC 189 ; GUIDE_DEPLOY mentionne gouv par défaut ; 1123 checks',
-      rm189.split('\n').some(l => l.startsWith('| 189 |')) && spec189.includes('**189**') && spec189.includes('1123 checks') && rm189.includes('1123 checks') && ga189.includes('data.gouv.fr'),
+    check('189 docs : ROADMAP ligne 189 ; SPEC 189 ; GUIDE_DEPLOY mentionne gouv par défaut ; 1126 checks',
+      rm189.split('\n').some(l => l.startsWith('| 189 |')) && spec189.includes('**189**') && spec189.includes('1126 checks') && rm189.includes('1126 checks') && ga189.includes('data.gouv.fr'),
       '');
   }
 
   // ---------- 190. « Disponible pour jouer » : annonces one-shot par club (créneau + message), visibles jusqu'à la fin du créneau ----------
-  sec('190. Disponibilités « jouer maintenant » : table disponibilite (expire_at = fin, purge boot + GET lazy), GET /api/dispos (ouvertes, non expirées), POST /api/dispo (compte ou pseudo, validations créneau : fin>début, fin non passée, <=48h, rate-limit 5/10min/IP, message 200) -> 201, POST /api/dispo/:id/accept (409 si prise, 410 si expirée, UPDATE atomique WHERE statut=ouverte, push auteur via notifierDispoPrise), DELETE auteur (403 sinon) + DELETE admin confirm_pin ; front index.html : panneauDispos190 dans init + SSE, formulaire De/à/message + Publier, liste avec data-accept-190 « Accepter de jouer » / badge « Prise par {p} », fmtUtc190 ; i18n 8 libellés x4 ; sw v188 ; ROADMAP 190 ; SPEC 190 ; 1123 checks');
+  sec('190. Disponibilités « jouer maintenant » : table disponibilite (expire_at = fin, purge boot + GET lazy), GET /api/dispos (ouvertes, non expirées), POST /api/dispo (compte ou pseudo, validations créneau : fin>début, fin non passée, <=48h, rate-limit 5/10min/IP, message 200) -> 201, POST /api/dispo/:id/accept (409 si prise, 410 si expirée, UPDATE atomique WHERE statut=ouverte, push auteur via notifierDispoPrise), DELETE auteur (403 sinon) + DELETE admin confirm_pin ; front index.html : panneauDispos190 dans init + SSE, formulaire De/à/message + Publier, liste avec data-accept-190 « Accepter de jouer » / badge « Prise par {p} », fmtUtc190 ; i18n 8 libellés x4 ; sw v188 ; ROADMAP 190 ; SPEC 190 ; 1126 checks');
   {
     const xhr190 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4463,13 +4463,13 @@ async function nouveauTournoi(body) {
     const sw190 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm190 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec190 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('190 serveur + db + push + docs : table disponibilite (CREATE IF NOT EXISTS + index + purge boot expire_at) ; routes GET /api/dispos (purge lazy + filtre expire_at > now), POST /api/dispo (rate-limit, pseudo, normDate190, fin>début, <=48h, expire_at=fin, audit dispo_cree), POST accept (404/410/409, UPDATE atomique, audit, push notifierDispoPrise), DELETE auteur (403) + /api/admin/dispo/:id (requireAdmin + requireConfirmPin) ; push.js exporte notifierDispoPrise (5 langues, MUTE_CLUB_173) ; sw.js v188 ; ROADMAP 190 ; SPEC 190 ; 1123 checks',
-      db190.includes('CREATE TABLE IF NOT EXISTS disponibilite') && db190.includes('idx_disponibilite_190') && db190.includes("DELETE FROM disponibilite WHERE expire_at <= datetime('now')") && srv190.includes("app.get('/api/dispos'") && srv190.includes("app.post('/api/dispo'") && srv190.includes("app.post('/api/dispo/:id/accept'") && srv190.includes("app.delete('/api/dispo/:id'") && srv190.includes("app.delete('/api/admin/dispo/:id', requireAdmin, requireConfirmPin") && srv190.includes('normDate190') && srv190.includes('dispoRate190') && srv190.includes('notifierDispoPrise') && push190.includes('notifierDispoPrise') && push190.includes('notifierDispoPrise,') && sw190.includes("'tpc-app-v264'") && rm190.split('\n').some(l => l.startsWith('| 190 |')) && spec190.includes('**190**') && spec190.includes('1123 checks') && rm190.includes('1123 checks'),
+    check('190 serveur + db + push + docs : table disponibilite (CREATE IF NOT EXISTS + index + purge boot expire_at) ; routes GET /api/dispos (purge lazy + filtre expire_at > now), POST /api/dispo (rate-limit, pseudo, normDate190, fin>début, <=48h, expire_at=fin, audit dispo_cree), POST accept (404/410/409, UPDATE atomique, audit, push notifierDispoPrise), DELETE auteur (403) + /api/admin/dispo/:id (requireAdmin + requireConfirmPin) ; push.js exporte notifierDispoPrise (5 langues, MUTE_CLUB_173) ; sw.js v188 ; ROADMAP 190 ; SPEC 190 ; 1126 checks',
+      db190.includes('CREATE TABLE IF NOT EXISTS disponibilite') && db190.includes('idx_disponibilite_190') && db190.includes("DELETE FROM disponibilite WHERE expire_at <= datetime('now')") && srv190.includes("app.get('/api/dispos'") && srv190.includes("app.post('/api/dispo'") && srv190.includes("app.post('/api/dispo/:id/accept'") && srv190.includes("app.delete('/api/dispo/:id'") && srv190.includes("app.delete('/api/admin/dispo/:id', requireAdmin, requireConfirmPin") && srv190.includes('normDate190') && srv190.includes('dispoRate190') && srv190.includes('notifierDispoPrise') && push190.includes('notifierDispoPrise') && push190.includes('notifierDispoPrise,') && sw190.includes("'tpc-app-v265'") && rm190.split('\n').some(l => l.startsWith('| 190 |')) && spec190.includes('**190**') && spec190.includes('1126 checks') && rm190.includes('1126 checks'),
       '');
   }
 
   // ---------- 191. Disponibilités visibles sur la PLATEFORME : GET /api/plateforme/dispos (tous clubs actifs, non expirées, limit 50) + panneau hub + page joueurs filtrée ----------
-  sec('191. « Qui est dispo pour jouer ? » au niveau plateforme : GET /api/plateforme/dispos (jointure club actif, expire_at > now, purge lazy, ORDER BY debut LIMIT 50, club_slug/club_nom) ; hub index.html : panneau panel-dispos-191 après panel-geo-165 avec chargerDispos191 (bouton Rafraîchir) + data-accept-191 + accept avec X-Club explicite ; joueurs.html : panel-dispos-191-joueurs avec filtre-dispos-191 pré-rempli par q (pseudo/message/club) ; i18n 4 libellés x4 ; sw v189 ; ROADMAP 191 ; SPEC 191 ; 1123 checks');
+  sec('191. « Qui est dispo pour jouer ? » au niveau plateforme : GET /api/plateforme/dispos (jointure club actif, expire_at > now, purge lazy, ORDER BY debut LIMIT 50, club_slug/club_nom) ; hub index.html : panneau panel-dispos-191 après panel-geo-165 avec chargerDispos191 (bouton Rafraîchir) + data-accept-191 + accept avec X-Club explicite ; joueurs.html : panel-dispos-191-joueurs avec filtre-dispos-191 pré-rempli par q (pseudo/message/club) ; i18n 4 libellés x4 ; sw v189 ; ROADMAP 191 ; SPEC 191 ; 1126 checks');
   {
     const xhr191 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4507,13 +4507,13 @@ async function nouveauTournoi(body) {
     const sw191 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm191 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec191 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('191 serveur + docs : GET /api/plateforme/dispos (purge lazy, JOIN club actif=1, expire_at > datetime(now), ORDER BY debut LIMIT 50, club_slug/club_nom) ; sw.js v189 ; ROADMAP 191 ; SPEC 191 ; 1123 checks',
-      srv191.includes("app.get('/api/plateforme/dispos'") && srv191.includes('FROM disponibilite d JOIN club c') && srv191.includes('LIMIT 50') && sw191.includes("'tpc-app-v264'") && sw191.includes("'tpc-api-v264'") && rm191.split('\n').some(l => l.startsWith('| 191 |')) && spec191.includes('**191**') && spec191.includes('1123 checks') && rm191.includes('1123 checks'),
+    check('191 serveur + docs : GET /api/plateforme/dispos (purge lazy, JOIN club actif=1, expire_at > datetime(now), ORDER BY debut LIMIT 50, club_slug/club_nom) ; sw.js v189 ; ROADMAP 191 ; SPEC 191 ; 1126 checks',
+      srv191.includes("app.get('/api/plateforme/dispos'") && srv191.includes('FROM disponibilite d JOIN club c') && srv191.includes('LIMIT 50') && sw191.includes("'tpc-app-v265'") && sw191.includes("'tpc-api-v265'") && rm191.split('\n').some(l => l.startsWith('| 191 |')) && spec191.includes('**191**') && spec191.includes('1126 checks') && rm191.includes('1126 checks'),
       '');
   }
 
   // ---------- 192. Dispos géolocalisées sur le hub (ticket « place to be » local) ----------
-  sec('192. Dispos géo sur le hub : GET /api/plateforme/dispos?lat=&lon=&rayon= (haversine serveur distanceKmServeur192, clamp rayon 1-200 défaut 50, lat/lon validés, filtre partage_position opt-in 165 -> jamais de fuite de position, distance_km ajouté, tri distance puis début, club_id jamais exposé) ; sans params = liste 191 inchangée ; hub : zone dispos-geo-192 dans afficherGeo165 + chargerDisposGeo192 (params lat/lon/rayon, badge km, data-accept-192 -> accepterDispo191 avec X-Club) ; i18n 2 libellés x4 ; sw v190 ; ROADMAP 192 ; SPEC 192 ; 1123 checks');
+  sec('192. Dispos géo sur le hub : GET /api/plateforme/dispos?lat=&lon=&rayon= (haversine serveur distanceKmServeur192, clamp rayon 1-200 défaut 50, lat/lon validés, filtre partage_position opt-in 165 -> jamais de fuite de position, distance_km ajouté, tri distance puis début, club_id jamais exposé) ; sans params = liste 191 inchangée ; hub : zone dispos-geo-192 dans afficherGeo165 + chargerDisposGeo192 (params lat/lon/rayon, badge km, data-accept-192 -> accepterDispo191 avec X-Club) ; i18n 2 libellés x4 ; sw v190 ; ROADMAP 192 ; SPEC 192 ; 1126 checks');
   {
     const xhr192 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4549,13 +4549,13 @@ async function nouveauTournoi(body) {
     const sw192 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm192 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec192 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('192 serveur + docs : distanceKmServeur192 (haversine) ; route avec avecPos192/rayon192 clamp Math.min(200, Math.max(1, ...|| 50)) ; filtre th.partager_position + th.lat/lon ; distance_km arrondi ; tri _d puis debut ; club_id strippé de la réponse ; sw.js v190 ; ROADMAP 192 ; SPEC 192 ; 1123 checks',
-      srv192.includes('function distanceKmServeur192(a, b)') && srv192.includes('avecPos192') && srv192.includes('Math.min(200, Math.max(1, Number(q192.rayon) || 50))') && srv192.includes('th.partager_position') && srv192.includes('distance_km: Math.round(d * 10) / 10') && srv192.includes('rows = rows.map(({ club_id, compte_id, ...pub }) => ({ ...pub, mine: !!(req.compte && compte_id === req.compte.id) }));') && sw192.includes("'tpc-app-v264'") && sw192.includes("'tpc-api-v264'") && rm192.split('\n').some(l => l.startsWith('| 192 |')) && spec192.includes('**192**') && spec192.includes('1123 checks') && rm192.includes('1123 checks'),
+    check('192 serveur + docs : distanceKmServeur192 (haversine) ; route avec avecPos192/rayon192 clamp Math.min(200, Math.max(1, ...|| 50)) ; filtre th.partager_position + th.lat/lon ; distance_km arrondi ; tri _d puis debut ; club_id strippé de la réponse ; sw.js v190 ; ROADMAP 192 ; SPEC 192 ; 1126 checks',
+      srv192.includes('function distanceKmServeur192(a, b)') && srv192.includes('avecPos192') && srv192.includes('Math.min(200, Math.max(1, Number(q192.rayon) || 50))') && srv192.includes('th.partager_position') && srv192.includes('distance_km: Math.round(d * 10) / 10') && srv192.includes('rows = rows.map(({ club_id, compte_id, ...pub }) => ({ ...pub, mine: !!(req.compte && compte_id === req.compte.id) }));') && sw192.includes("'tpc-app-v265'") && sw192.includes("'tpc-api-v265'") && rm192.split('\n').some(l => l.startsWith('| 192 |')) && spec192.includes('**192**') && spec192.includes('1126 checks') && rm192.includes('1126 checks'),
       '');
   }
 
   // ---------- 193. Anti-chevauchement des dispos + suppression de son annonce ----------
-  sec('193. Un joueur ne peut pas publier 2 dispos qui se chevauchent (même compte OU même pseudo insensible à la casse, SUR TOUS LES CLUBS -> 409 avec la dispo en conflit) ; non-chevauchant -> 201 ; GET ajoute le flag mine (compte) sans jamais exposer compte_id ; DELETE auteur (403 mauvais pseudo, 200 bon pseudo / compte) ; front : bouton 🗑 data-del-193 sur ses annonces dans les 3 listes du hub + data-del-193j sur la page joueurs, publish mémorise ebpc_mes_dispos + ebpc_dispo_pseudo, supprimerDispo193/rafraichirDispos193 ; i18n 3 libellés x4 ; sw v191 ; ROADMAP 193 ; SPEC 193 ; 1123 checks');
+  sec('193. Un joueur ne peut pas publier 2 dispos qui se chevauchent (même compte OU même pseudo insensible à la casse, SUR TOUS LES CLUBS -> 409 avec la dispo en conflit) ; non-chevauchant -> 201 ; GET ajoute le flag mine (compte) sans jamais exposer compte_id ; DELETE auteur (403 mauvais pseudo, 200 bon pseudo / compte) ; front : bouton 🗑 data-del-193 sur ses annonces dans les 3 listes du hub + data-del-193j sur la page joueurs, publish mémorise ebpc_mes_dispos + ebpc_dispo_pseudo, supprimerDispo193/rafraichirDispos193 ; i18n 3 libellés x4 ; sw v191 ; ROADMAP 193 ; SPEC 193 ; 1126 checks');
   {
     const xhr193 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4604,13 +4604,13 @@ async function nouveauTournoi(body) {
     const sw193 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm193 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec193 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('193 serveur + docs : requête chevauchement193 (d.debut < fin AND d.fin > debut, compte_id OU LOWER(pseudo), tout club, non expirées) -> 409 {error, dispo} ; GET /api/dispos et /api/plateforme/dispos ajoutent mine (compte) et stripent compte_id ; sw.js v191 ; ROADMAP 193 ; SPEC 193 ; 1123 checks',
-      srv193.includes('chevauchement193') && srv193.includes('d.debut < ? AND d.fin > ?') && srv193.includes('LOWER(d.pseudo) = LOWER(?)') && srv193.includes('mine: !!(req.compte && compte_id === req.compte.id)') && srv193.includes('status(409)') && sw193.includes("'tpc-app-v264'") && sw193.includes("'tpc-api-v264'") && rm193.split('\n').some(l => l.startsWith('| 193 |')) && spec193.includes('**193**') && spec193.includes('1123 checks') && rm193.includes('1123 checks'),
+    check('193 serveur + docs : requête chevauchement193 (d.debut < fin AND d.fin > debut, compte_id OU LOWER(pseudo), tout club, non expirées) -> 409 {error, dispo} ; GET /api/dispos et /api/plateforme/dispos ajoutent mine (compte) et stripent compte_id ; sw.js v191 ; ROADMAP 193 ; SPEC 193 ; 1126 checks',
+      srv193.includes('chevauchement193') && srv193.includes('d.debut < ? AND d.fin > ?') && srv193.includes('LOWER(d.pseudo) = LOWER(?)') && srv193.includes('mine: !!(req.compte && compte_id === req.compte.id)') && srv193.includes('status(409)') && sw193.includes("'tpc-app-v265'") && sw193.includes("'tpc-api-v265'") && rm193.split('\n').some(l => l.startsWith('| 193 |')) && spec193.includes('**193**') && spec193.includes('1126 checks') && rm193.includes('1126 checks'),
       '');
   }
 
   // ---------- 194. Encouragements dans le fil du tournoi (« Allez Seb ! 👏 ») ----------
-  sec('194. Fil d encouragements : table fil_msg (archivé avec le tournoi, 196) ; POST /api/fil/encourager (rate-limit 10/10min/IP, tournoi actif ciblé, cible = inscrit du tournoi sinon 400, texte 60 car max avec {pseudo} remplacé par le nom (ajouté si absent), emoji whitelist 👏🔥💪🎉🏆😄❤️ sinon 400, audit fil_encourage, push au joueur via notifierEncourage194, majEtBroadcast -> SSE) ; fil_msgs dans vueTournoiComplet (etat actif + /api/tournois/:id, 20 récents DESC) ; lignesFil les met en tête de fil ; panneauFil : compositeur (select joueur, input texte, select emoji, chips 7 mots, preview, POST) ; i18n 10 libellés x4 ; sw v193 ; ROADMAP 194 ; SPEC 194 ; 1123 checks');
+  sec('194. Fil d encouragements : table fil_msg (archivé avec le tournoi, 196) ; POST /api/fil/encourager (rate-limit 10/10min/IP, tournoi actif ciblé, cible = inscrit du tournoi sinon 400, texte 60 car max avec {pseudo} remplacé par le nom (ajouté si absent), emoji whitelist 👏🔥💪🎉🏆😄❤️ sinon 400, audit fil_encourage, push au joueur via notifierEncourage194, majEtBroadcast -> SSE) ; fil_msgs dans vueTournoiComplet (etat actif + /api/tournois/:id, 20 récents DESC) ; lignesFil les met en tête de fil ; panneauFil : compositeur (select joueur, input texte, select emoji, chips 7 mots, preview, POST) ; i18n 10 libellés x4 ; sw v193 ; ROADMAP 194 ; SPEC 194 ; 1126 checks');
   {
     const xhr194 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4651,14 +4651,14 @@ async function nouveauTournoi(body) {
     const sw194 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm194 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec194 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('194 serveur + db + push + docs : table fil_msg + index + purge des orphelins au boot (196) ; vueTournoiComplet.fil_msgs (20 DESC) ; route POST /api/fil/encourager (filRate194 10/10min/IP, tournoi actif, cible inscrite sinon 400, texte 60 + {pseudo} -> nom, EMOJIS_FIL_194 whitelist, audit fil_encourage, push notifierEncourage194, majEtBroadcast) ; push.js exporte notifierEncourage194 (5 langues) ; check 116 à 11 envois ; sw.js v193 ; ROADMAP 194 ; SPEC 194 ; 1123 checks',
-      db194.includes('CREATE TABLE IF NOT EXISTS fil_msg') && db194.includes('idx_fil_msg_194') && db194.includes('DELETE FROM fil_msg WHERE tournoi_id NOT IN') && srv194.includes('fil_msgs: db.prepare') && srv194.includes("app.post('/api/fil/encourager'") && srv194.includes('EMOJIS_FIL_194') && srv194.includes('replaceAll(\'{pseudo}\', cible)') && srv194.includes('majEtBroadcast();') && srv194.includes('notifierEncourage194') && push194.includes('async function notifierEncourage194(') && push194.includes('notifierDefiStatut216 };') && sw194.includes("'tpc-app-v264'") && rm194.split('\n').some(l => l.startsWith('| 194 |')) && spec194.includes('**194**') && spec194.includes('1123 checks') && rm194.includes('1123 checks'),
+    check('194 serveur + db + push + docs : table fil_msg + index + purge des orphelins au boot (196) ; vueTournoiComplet.fil_msgs (20 DESC) ; route POST /api/fil/encourager (filRate194 10/10min/IP, tournoi actif, cible inscrite sinon 400, texte 60 + {pseudo} -> nom, EMOJIS_FIL_194 whitelist, audit fil_encourage, push notifierEncourage194, majEtBroadcast) ; push.js exporte notifierEncourage194 (5 langues) ; check 116 à 11 envois ; sw.js v193 ; ROADMAP 194 ; SPEC 194 ; 1126 checks',
+      db194.includes('CREATE TABLE IF NOT EXISTS fil_msg') && db194.includes('idx_fil_msg_194') && db194.includes('DELETE FROM fil_msg WHERE tournoi_id NOT IN') && srv194.includes('fil_msgs: db.prepare') && srv194.includes("app.post('/api/fil/encourager'") && srv194.includes('EMOJIS_FIL_194') && srv194.includes('replaceAll(\'{pseudo}\', cible)') && srv194.includes('majEtBroadcast();') && srv194.includes('notifierEncourage194') && push194.includes('async function notifierEncourage194(') && push194.includes('notifierDefiStatut216 };') && sw194.includes("'tpc-app-v265'") && rm194.split('\n').some(l => l.startsWith('| 194 |')) && spec194.includes('**194**') && spec194.includes('1126 checks') && rm194.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 196. Réponses en thread dans le fil + archive du fil avec le tournoi ----------
-  sec('196. Encouragements en RÉPONSES sous la ligne du fil (style reply-to) + fil ARCHIVÉ avec le tournoi : colonne fil_msg.reply_to (clé client champion/m<id>/f<id>/s83-*, regex 1-40 sinon 400), POST /api/fil/encourager accepte/stocke/renvoie reply_to ; vueTournoiComplet.fil_msgs inclut reply_to ; lignesFil tague chaque ligne avec cle et propage reply_to/auteur sur les fil_msgs ; panneauFil rend les réponses indentées sous leur parent (récursif, data-cle-196/data-rep-196, boutons passent la cle -> reply_to dans le POST) ; PLUS de purge 7j : purge des orphelins au boot + DELETE fil_msg à la suppression du tournoi (supprimerTournoiComplet, cascade reset démo 84) ; le fil d un tournoi terminé reste servi par /api/tournois/:id (archive) ; sw v194 ; ROADMAP 196 ; SPEC 196 ; 1123 checks');
+  sec('196. Encouragements en RÉPONSES sous la ligne du fil (style reply-to) + fil ARCHIVÉ avec le tournoi : colonne fil_msg.reply_to (clé client champion/m<id>/f<id>/s83-*, regex 1-40 sinon 400), POST /api/fil/encourager accepte/stocke/renvoie reply_to ; vueTournoiComplet.fil_msgs inclut reply_to ; lignesFil tague chaque ligne avec cle et propage reply_to/auteur sur les fil_msgs ; panneauFil rend les réponses indentées sous leur parent (récursif, data-cle-196/data-rep-196, boutons passent la cle -> reply_to dans le POST) ; PLUS de purge 7j : purge des orphelins au boot + DELETE fil_msg à la suppression du tournoi (supprimerTournoiComplet, cascade reset démo 84) ; le fil d un tournoi terminé reste servi par /api/tournois/:id (archive) ; sw v194 ; ROADMAP 196 ; SPEC 196 ; 1126 checks');
   {
     const xhr196 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4730,14 +4730,14 @@ async function nouveauTournoi(body) {
     const sw196 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm196 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec196 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('196 serveur + db + docs : fil_msg.reply_to (CREATE + ALTER guard PRAGMA au boot) ; purge orphelins au boot et PLUS de DELETE sur created_at (fin de la purge 7j) ; route POST /api/fil/encourager : replyTo196 regex 1-40 sinon 400, INSERT avec reply_to, SELECT avec created_at + reply_to ; vueTournoiComplet.fil_msgs avec reply_to ; supprimerTournoiComplet : DELETE FROM fil_msg WHERE tournoi_id (cascade, reset démo 84 comprise) ; sw tpc-app-v264/tpc-api-v264 ; ROADMAP 196 ; SPEC 196 ; 1123 checks',
-      db196.includes('reply_to TEXT') && db196.includes('PRAGMA table_info(fil_msg)') && db196.includes('DELETE FROM fil_msg WHERE tournoi_id NOT IN (SELECT id FROM tournoi)') && !db196.includes('DELETE FROM fil_msg WHERE created_at') && srv196.includes('replyTo196') && srv196.includes('/^[A-Za-z0-9_-]{1,40}$/') && srv196.includes('texte, reply_to, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)') && srv196.includes('created_at, reply_to FROM fil_msg') && srv196.includes('DELETE FROM fil_msg WHERE tournoi_id = ?') && sw196.includes('tpc-app-v264') && sw196.includes('tpc-api-v264') && rm196.split('\n').some(l => l.startsWith('| 196 |')) && spec196.includes('**196**') && spec196.includes('1123 checks') && rm196.includes('1123 checks'),
+    check('196 serveur + db + docs : fil_msg.reply_to (CREATE + ALTER guard PRAGMA au boot) ; purge orphelins au boot et PLUS de DELETE sur created_at (fin de la purge 7j) ; route POST /api/fil/encourager : replyTo196 regex 1-40 sinon 400, INSERT avec reply_to, SELECT avec created_at + reply_to ; vueTournoiComplet.fil_msgs avec reply_to ; supprimerTournoiComplet : DELETE FROM fil_msg WHERE tournoi_id (cascade, reset démo 84 comprise) ; sw tpc-app-v265/tpc-api-v265 ; ROADMAP 196 ; SPEC 196 ; 1126 checks',
+      db196.includes('reply_to TEXT') && db196.includes('PRAGMA table_info(fil_msg)') && db196.includes('DELETE FROM fil_msg WHERE tournoi_id NOT IN (SELECT id FROM tournoi)') && !db196.includes('DELETE FROM fil_msg WHERE created_at') && srv196.includes('replyTo196') && srv196.includes('/^[A-Za-z0-9_-]{1,40}$/') && srv196.includes('texte, reply_to, token_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)') && srv196.includes('created_at, reply_to FROM fil_msg') && srv196.includes('DELETE FROM fil_msg WHERE tournoi_id = ?') && sw196.includes('tpc-app-v265') && sw196.includes('tpc-api-v265') && rm196.split('\n').some(l => l.startsWith('| 196 |')) && spec196.includes('**196**') && spec196.includes('1126 checks') && rm196.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 197. Suppression de ses propres encouragements + police normale + fil conservé sur l accueil ----------
-  sec('197. DELETE /api/fil/msg/:id (auteur uniquement : compte_id OU pseudo anonyme, 403 sinon, 404 inconnu, audit fil_supprime, majEtBroadcast SSE) + DELETE /api/admin/fil/msg/:id (requireAdmin + requireConfirmPin, audit fil_supprime_admin) ; vueTournoiComplet(t, compteMoi197) ajoute mine sur fil_msgs SANS exposer compte_id (etat + /api/tournois/:id) ; front : bouton 🗑 data-del-197 sur ses propres messages (mine OU ebpc_mes_msgs + ebpc_msg_pseudo), supprimerMsg197 (confirm + DELETE + render), publication mémorisée ; U194 live:false -> police normale (horodatage relatif, plus de fil-live gras rose) ; ajouterFil197 : fil de l actif seulement si en_cours, sinon fil du dernier terminé conservé sur l accueil (archive 196) ; i18n 2 libellés x4 ; sw v195 ; ROADMAP 197 ; SPEC 197 ; 1123 checks');
+  sec('197. DELETE /api/fil/msg/:id (auteur uniquement : compte_id OU pseudo anonyme, 403 sinon, 404 inconnu, audit fil_supprime, majEtBroadcast SSE) + DELETE /api/admin/fil/msg/:id (requireAdmin + requireConfirmPin, audit fil_supprime_admin) ; vueTournoiComplet(t, compteMoi197) ajoute mine sur fil_msgs SANS exposer compte_id (etat + /api/tournois/:id) ; front : bouton 🗑 data-del-197 sur ses propres messages (mine OU ebpc_mes_msgs + ebpc_msg_pseudo), supprimerMsg197 (confirm + DELETE + render), publication mémorisée ; U194 live:false -> police normale (horodatage relatif, plus de fil-live gras rose) ; ajouterFil197 : fil de l actif seulement si en_cours, sinon fil du dernier terminé conservé sur l accueil (archive 196) ; i18n 2 libellés x4 ; sw v195 ; ROADMAP 197 ; SPEC 197 ; 1126 checks');
   {
     const xhr197 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4783,14 +4783,14 @@ async function nouveauTournoi(body) {
     const sw197 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm197 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec197 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('197 serveur + docs : DELETE /api/fil/msg/:id (404, auteur compte OU pseudo, 403, DELETE, audit fil_supprime, majEtBroadcast) + DELETE /api/admin/fil/msg/:id (requireAdmin + requireConfirmPin, fil_supprime_admin) ; vueTournoiComplet(t, compteMoi197) : SELECT avec compte_id puis map -> mine SANS compte_id ; 2 sites d appel passent req.compte.id ; sw tpc-app-v264/tpc-api-v264 ; ROADMAP 197 ; SPEC 197 ; 1123 checks',
-      srv197.includes("app.delete('/api/fil/msg/:id'") && srv197.includes("app.delete('/api/admin/fil/msg/:id', requireAdmin, requireConfirmPin") && srv197.includes('fil_supprime') && srv197.includes('fil_supprime_admin') && srv197.includes('function vueTournoiComplet(t, compteMoi197)') && srv197.includes('compte_id, cible_pseudo, texte, created_at, reply_to FROM fil_msg') && srv197.includes('mine: mine197') && (srv197.match(/vueTournoiComplet\([\s\S]{0,80}req\.compte \? req\.compte\.id : null\)/g) || []).length === 2 && sw197.includes('tpc-app-v264') && sw197.includes('tpc-api-v264') && rm197.split('\n').some(l => l.startsWith('| 197 |')) && spec197.includes('**197**') && spec197.includes('1123 checks') && rm197.includes('1123 checks'),
+    check('197 serveur + docs : DELETE /api/fil/msg/:id (404, auteur compte OU pseudo, 403, DELETE, audit fil_supprime, majEtBroadcast) + DELETE /api/admin/fil/msg/:id (requireAdmin + requireConfirmPin, fil_supprime_admin) ; vueTournoiComplet(t, compteMoi197) : SELECT avec compte_id puis map -> mine SANS compte_id ; 2 sites d appel passent req.compte.id ; sw tpc-app-v265/tpc-api-v265 ; ROADMAP 197 ; SPEC 197 ; 1126 checks',
+      srv197.includes("app.delete('/api/fil/msg/:id'") && srv197.includes("app.delete('/api/admin/fil/msg/:id', requireAdmin, requireConfirmPin") && srv197.includes('fil_supprime') && srv197.includes('fil_supprime_admin') && srv197.includes('function vueTournoiComplet(t, compteMoi197)') && srv197.includes('compte_id, cible_pseudo, texte, created_at, reply_to FROM fil_msg') && srv197.includes('mine: mine197') && (srv197.match(/vueTournoiComplet\([\s\S]{0,80}req\.compte \? req\.compte\.id : null\)/g) || []).length === 2 && sw197.includes('tpc-app-v265') && sw197.includes('tpc-api-v265') && rm197.split('\n').some(l => l.startsWith('| 197 |')) && spec197.includes('**197**') && spec197.includes('1126 checks') && rm197.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 199. Lien arbitre du match (ROADMAP 6) : token secret ?ref= sur /match.html ouvre les opérations admin de CE match ----------
-  sec('199. Lien arbitre par match (ROADMAP 6) : colonne match.ref_token (ALTER boot + token à la création dans bracket.creerMatch, 24 car base64url) ; requireAdminOuRef199 sur lancer/joueurs/table/correction/rouvrir/suspendre/forfait + GET events (403 si ref invalide, 404 match inconnu, isolation club, sinon requireAdmin) ; GET /api/match/:id/arbitre?ref= (public, le token est le secret) ; GET /api/admin/match/:id/referee (requireAdmin -> url), POST .../referee/regenerer (nouveau token, ancien invalidé, audit ref_match_regenere) ; vueMatch n expose JAMAIS ref_token ; front match.html : panneau panel-arbitre-199 si ?ref= valide (lancer/table/suspendre/forfait/correction/rouvrir via /api/admin/match/:id/...?ref=) ; admin-tournoi.html modale 24a : boutons Lien arbitre (copie) + Régénérer ; i18n 14 libellés x4 ; sw v197 ; ROADMAP 6 fait (199) + row 199 ; SPEC 199 ; 1123 checks');
+  sec('199. Lien arbitre par match (ROADMAP 6) : colonne match.ref_token (ALTER boot + token à la création dans bracket.creerMatch, 24 car base64url) ; requireAdminOuRef199 sur lancer/joueurs/table/correction/rouvrir/suspendre/forfait + GET events (403 si ref invalide, 404 match inconnu, isolation club, sinon requireAdmin) ; GET /api/match/:id/arbitre?ref= (public, le token est le secret) ; GET /api/admin/match/:id/referee (requireAdmin -> url), POST .../referee/regenerer (nouveau token, ancien invalidé, audit ref_match_regenere) ; vueMatch n expose JAMAIS ref_token ; front match.html : panneau panel-arbitre-199 si ?ref= valide (lancer/table/suspendre/forfait/correction/rouvrir via /api/admin/match/:id/...?ref=) ; admin-tournoi.html modale 24a : boutons Lien arbitre (copie) + Régénérer ; i18n 14 libellés x4 ; sw v197 ; ROADMAP 6 fait (199) + row 199 ; SPEC 199 ; 1126 checks');
   {
     const xhr199 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4850,14 +4850,14 @@ async function nouveauTournoi(body) {
     const rm199 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec199 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const vueMatch199 = srv199.slice(srv199.indexOf('function vueMatch'), srv199.indexOf('function vueTournoiListe'));
-    check('199 serveur + db + docs : ALTER match.ref_token (PRAGMA guard boot) ; tokenRef199 (randomBytes 18 base64url) + refTokenMatch199 lazy ; requireAdminOuRef199 (403 ref invalide, 404, requireAdmin sinon) sur 8 routes match (lancer/joueurs/table/correction/rouvrir/suspendre/forfait/events) ; GET /api/match/:id/arbitre ; GET referee + POST regenerer (audit ref_match_regenere) ; bracket.creerMatch insère ref_token ; vueMatch sans ref_token ; sw v197 ; ROADMAP 6 fait (199) + row 199 ; SPEC 199 ; 1123 checks',
-      db199.includes('ref_token') && db199.includes('PRAGMA table_info(match)') && srv199.includes('function requireAdminOuRef199') && srv199.includes('function tokenRef199') && srv199.includes('function refTokenMatch199') && (srv199.match(/requireAdminOuRef199,/g) || []).length === 8 && srv199.includes("app.get('/api/match/:id/arbitre'") && srv199.includes("app.get('/api/admin/match/:id/referee', requireAdmin") && srv199.includes('referee/regenerer') && srv199.includes('ref_match_regenere') && br199.includes('ref_token') && !vueMatch199.includes('ref_token') && sw199.includes('tpc-app-v264') && sw199.includes('tpc-api-v264') && rm199.includes('✅ fait (199)') && rm199.split('\n').some(l => l.startsWith('| 199 |')) && spec199.includes('**199**') && spec199.includes('1123 checks') && rm199.includes('1123 checks'),
+    check('199 serveur + db + docs : ALTER match.ref_token (PRAGMA guard boot) ; tokenRef199 (randomBytes 18 base64url) + refTokenMatch199 lazy ; requireAdminOuRef199 (403 ref invalide, 404, requireAdmin sinon) sur 8 routes match (lancer/joueurs/table/correction/rouvrir/suspendre/forfait/events) ; GET /api/match/:id/arbitre ; GET referee + POST regenerer (audit ref_match_regenere) ; bracket.creerMatch insère ref_token ; vueMatch sans ref_token ; sw v197 ; ROADMAP 6 fait (199) + row 199 ; SPEC 199 ; 1126 checks',
+      db199.includes('ref_token') && db199.includes('PRAGMA table_info(match)') && srv199.includes('function requireAdminOuRef199') && srv199.includes('function tokenRef199') && srv199.includes('function refTokenMatch199') && (srv199.match(/requireAdminOuRef199,/g) || []).length === 8 && srv199.includes("app.get('/api/match/:id/arbitre'") && srv199.includes("app.get('/api/admin/match/:id/referee', requireAdmin") && srv199.includes('referee/regenerer') && srv199.includes('ref_match_regenere') && br199.includes('ref_token') && !vueMatch199.includes('ref_token') && sw199.includes('tpc-app-v265') && sw199.includes('tpc-api-v265') && rm199.includes('✅ fait (199)') && rm199.split('\n').some(l => l.startsWith('| 199 |')) && spec199.includes('**199**') && spec199.includes('1126 checks') && rm199.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 200. Fiche joueur publique optionnelle (ROADMAP 96) ----------
-  sec('200. Fiche publique (ROADMAP 96) : compte.profil_json (ALTER boot) {club<=60, pays<=40, cuescore URL http/https <=200} ; PUT /api/compte/profil (session -> 401 sinon, 400 invalide, champs vides = tout vider, PAS d audit = donnée perso RGPD) ; /api/compte/moi expose profil ; GET /api/joueur/:id/profil PUBLIC (isolation club 404, joueur sans compte -> null, champs non vides uniquement) ; front : compte-vues.js panneau panel-profil-200 (3 inputs + save PUT) + joueur.html panel-profil-public-200 (chip club en lien si match /api/clubs, lien CueScore externe) ; RGPD : confidentialite.html + suppression avec le compte ; i18n 7 libellés x4 ; sw v198 ; ROADMAP 96 fait (200) + row 200 ; SPEC 200 ; 1123 checks');
+  sec('200. Fiche publique (ROADMAP 96) : compte.profil_json (ALTER boot) {club<=60, pays<=40, cuescore URL http/https <=200} ; PUT /api/compte/profil (session -> 401 sinon, 400 invalide, champs vides = tout vider, PAS d audit = donnée perso RGPD) ; /api/compte/moi expose profil ; GET /api/joueur/:id/profil PUBLIC (isolation club 404, joueur sans compte -> null, champs non vides uniquement) ; front : compte-vues.js panneau panel-profil-200 (3 inputs + save PUT) + joueur.html panel-profil-public-200 (chip club en lien si match /api/clubs, lien CueScore externe) ; RGPD : confidentialite.html + suppression avec le compte ; i18n 7 libellés x4 ; sw v198 ; ROADMAP 96 fait (200) + row 200 ; SPEC 200 ; 1126 checks');
   {
     const xhr200 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4905,15 +4905,15 @@ async function nouveauTournoi(body) {
     const sw200 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm200 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec200 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('200 serveur + db + docs : ALTER compte.profil_json (PRAGMA guard) ; parseProfil200 + PUT /api/compte/profil (401 sans session, 400 cuescore non-URL/non-http, UPDATE profil_json, pas d audit, res profil) ; /api/compte/moi.profil ; GET /api/joueur/:id/profil (joueurDuClub 404, compte_id null -> null, champs non vides uniquement) ; sw v198 ; ROADMAP 96 fait (200) + row 200 ; SPEC 200 ; 1123 checks',
-      db200.includes('profil_json') && db200.includes('PRAGMA table_info(compte)') && cp200.includes("app.put('/api/compte/profil'") && cp200.includes('function parseProfil200') && cp200.includes("u200.protocol !== 'https:'") && cp200.includes("profil: parseProfil200(db.prepare('SELECT profil_json FROM compte WHERE id = ?').get(req.compte.id))") && !cp200.includes("logAuditReq(req, 'profil") && srv200.includes("app.get('/api/joueur/:id/profil'") && srv200.includes('joueurDuClub(req, req.params.id)') && sw200.includes('tpc-app-v264') && sw200.includes('tpc-api-v264') && rm200.includes('✅ fait (200)') && rm200.split('\n').some(l => l.startsWith('| 200 |')) && spec200.includes('**200**') && spec200.includes('1123 checks') && rm200.includes('1123 checks'),
+    check('200 serveur + db + docs : ALTER compte.profil_json (PRAGMA guard) ; parseProfil200 + PUT /api/compte/profil (401 sans session, 400 cuescore non-URL/non-http, UPDATE profil_json, pas d audit, res profil) ; /api/compte/moi.profil ; GET /api/joueur/:id/profil (joueurDuClub 404, compte_id null -> null, champs non vides uniquement) ; sw v198 ; ROADMAP 96 fait (200) + row 200 ; SPEC 200 ; 1126 checks',
+      db200.includes('profil_json') && db200.includes('PRAGMA table_info(compte)') && cp200.includes("app.put('/api/compte/profil'") && cp200.includes('function parseProfil200') && cp200.includes("u200.protocol !== 'https:'") && cp200.includes("profil: parseProfil200(db.prepare('SELECT profil_json FROM compte WHERE id = ?').get(req.compte.id))") && !cp200.includes("logAuditReq(req, 'profil") && srv200.includes("app.get('/api/joueur/:id/profil'") && srv200.includes('joueurDuClub(req, req.params.id)') && sw200.includes('tpc-app-v265') && sw200.includes('tpc-api-v265') && rm200.includes('✅ fait (200)') && rm200.split('\n').some(l => l.startsWith('| 200 |')) && spec200.includes('**200**') && spec200.includes('1126 checks') && rm200.includes('1126 checks'),
       '');
   }
 
 
 
   // ---------- 201. Classement ELO all-time par compte (ROADMAP 9) ----------
-  sec('201. ELO all-time (ROADMAP 9) : compte.elo (ALTER, défaut 1200) + match.elo_json (trace, ALTER) ; syncElo200 hooké x4 (terminerMatch/corrigerScore/declarerForfait/rouvrirMatch), K=32 zero-sum, idempotent (revert elo_json avant re-apply), ELO seulement si les 2 joueurs ont un compte ; GET /api/elo public (top 50, base/k, matchs) ; session SELECT + comptePublic + /api/joueur/:id/stats exposent elo ; front : panel-elo-201 classement.html, chip ELO joueur.html, Ton ELO compte-vues ; i18n 4 x4 ; sw v199 ; ROADMAP 9 fait (201) + row 201 ; SPEC 201 ; 1123 checks');
+  sec('201. ELO all-time (ROADMAP 9) : compte.elo (ALTER, défaut 1200) + match.elo_json (trace, ALTER) ; syncElo200 hooké x4 (terminerMatch/corrigerScore/declarerForfait/rouvrirMatch), K=32 zero-sum, idempotent (revert elo_json avant re-apply), ELO seulement si les 2 joueurs ont un compte ; GET /api/elo public (top 50, base/k, matchs) ; session SELECT + comptePublic + /api/joueur/:id/stats exposent elo ; front : panel-elo-201 classement.html, chip ELO joueur.html, Ton ELO compte-vues ; i18n 4 x4 ; sw v199 ; ROADMAP 9 fait (201) + row 201 ; SPEC 201 ; 1126 checks');
   {
     const xhr201 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -4975,14 +4975,14 @@ async function nouveauTournoi(body) {
     const sw201 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm201 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec201 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('201 serveur + db + docs : ALTER compte.elo (défaut 1200) + match.elo_json ; syncElo200 (K=32, revert elo_json puis apply si termine/forfait + gagnant et 2 comptes, zero-sum, elo_json stocké) hooké x4 (terminerMatch/corrigerScore/rouvrirMatch/declarerForfait) + exporté ; session SELECT c.elo + comptePublic.elo ; GET /api/elo (top 50, base/k) ; stats joueur -> elo ; sw v199 ; ROADMAP 9 fait (201) + row 201 ; SPEC 201 ; 1123 checks',
-      db201.includes('ADD COLUMN elo INTEGER NOT NULL DEFAULT 1200') && db201.includes('ADD COLUMN elo_json TEXT') && mt201.includes('function syncElo200') && (mt201.match(/syncElo200\(matchId\);/g) || []).length === 4 && mt201.includes('syncElo200,') && mt201.includes('const K = 32') && cp201.includes('c.elo, s.expires') && cp201.includes("elo: typeof c.elo === 'number'") && srv201.includes("app.get('/api/elo'") && srv201.includes('ORDER BY c.elo DESC') && srv201.includes('elo: (j.elo == null ? null : j.elo)') && sw201.includes('tpc-app-v264') && sw201.includes('tpc-api-v264') && rm201.includes('✅ fait (201)') && rm201.split('\n').some(l => l.startsWith('| 201 |')) && spec201.includes('**201**') && spec201.includes('1123 checks') && rm201.includes('1123 checks'),
+    check('201 serveur + db + docs : ALTER compte.elo (défaut 1200) + match.elo_json ; syncElo200 (K=32, revert elo_json puis apply si termine/forfait + gagnant et 2 comptes, zero-sum, elo_json stocké) hooké x4 (terminerMatch/corrigerScore/rouvrirMatch/declarerForfait) + exporté ; session SELECT c.elo + comptePublic.elo ; GET /api/elo (top 50, base/k) ; stats joueur -> elo ; sw v199 ; ROADMAP 9 fait (201) + row 201 ; SPEC 201 ; 1126 checks',
+      db201.includes('ADD COLUMN elo INTEGER NOT NULL DEFAULT 1200') && db201.includes('ADD COLUMN elo_json TEXT') && mt201.includes('function syncElo200') && (mt201.match(/syncElo200\(matchId\);/g) || []).length === 4 && mt201.includes('syncElo200,') && mt201.includes('const K = 32') && cp201.includes('c.elo, s.expires') && cp201.includes("elo: typeof c.elo === 'number'") && srv201.includes("app.get('/api/elo'") && srv201.includes('ORDER BY c.elo DESC') && srv201.includes('elo: (j.elo == null ? null : j.elo)') && sw201.includes('tpc-app-v265') && sw201.includes('tpc-api-v265') && rm201.includes('✅ fait (201)') && rm201.split('\n').some(l => l.startsWith('| 201 |')) && spec201.includes('**201**') && spec201.includes('1126 checks') && rm201.includes('1126 checks'),
       'hooks=' + (mt201.match(/syncElo200\(matchId\);/g) || []).length);
   }
 
 
   // ---------- 202. ELO optionnel par tournoi + seeding ELO + rating restreint (ROADMAP 101) ----------
-  sec('202. ELO optionnel par tournoi (ROADMAP 101) : tournoi.rating_officiel / rating_min (ALTER, défauts 1 / 0) ; verifRatingMin202 (409 si anonyme ou ELO < min) sur /api/joueur et /api/tournoi/inscrire ; syncElo200 ignore un tournoi rating_officiel = 0 (revert conservé) ; seeding auto par ELO au tirage si tetes_de_serie et pas de slots manuels 117 ; POST/PUT tournoi acceptent les 2 champs (verrouillés en_cours) ; front cases rating-off / rating-min x2 + édition + badges liste 128 ; i18n 4 x4 ; sw v200 ; ROADMAP 101 fait (202) + row 202 ; SPEC 202 ; 1123 checks');
+  sec('202. ELO optionnel par tournoi (ROADMAP 101) : tournoi.rating_officiel / rating_min (ALTER, défauts 1 / 0) ; verifRatingMin202 (409 si anonyme ou ELO < min) sur /api/joueur et /api/tournoi/inscrire ; syncElo200 ignore un tournoi rating_officiel = 0 (revert conservé) ; seeding auto par ELO au tirage si tetes_de_serie et pas de slots manuels 117 ; POST/PUT tournoi acceptent les 2 champs (verrouillés en_cours) ; front cases rating-off / rating-min x2 + édition + badges liste 128 ; i18n 4 x4 ; sw v200 ; ROADMAP 101 fait (202) + row 202 ; SPEC 202 ; 1126 checks');
   {
     const xhr202 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -5055,15 +5055,15 @@ async function nouveauTournoi(body) {
     const spec202 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const cles202 = ['Compte pour le rating ELO (officiel)', 'ELO min (0 = ouvert)', 'Amical (hors ELO)', 'Tournoi restreint : crée un compte (pseudo + email + mot de passe) pour t’inscrire'];
     const i18nOk202 = cles202.every(k => (cjs202.match(new RegExp('"' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '":', 'g')) || []).length === 4);
-    check('202 front + i18n + serveur + db + docs : ALTER tournoi.rating_officiel (défaut 1) + rating_min (défaut 0) ; verifRatingMin202 exportée + skip rating_officiel=0 dans syncElo200 (après le revert) ; POST tournoi x2 + PUT (champs verrouillés en_cours) + actifs /api/etat + seeding_elo202 au tirage + check anon /api/joueur ; inscrire compte 409 ; admin-tournoi.html cases rating-off/rating-min x2 formulaires + edit-rating-off/edit-rating-min + PUT majInfos ; index.html badges liste 128 x2 ; 4 libellés x4 dicts ; sw v200 ; ROADMAP 101 fait (202) + row 202 ; SPEC 202 ; 1123 checks',
-      db202.includes('ADD COLUMN rating_officiel INTEGER NOT NULL DEFAULT 1') && db202.includes('ADD COLUMN rating_min INTEGER NOT NULL DEFAULT 0') && mt202.includes('function verifRatingMin202') && mt202.includes('verifRatingMin202,') && mt202.includes('SELECT rating_officiel FROM tournoi') && cp202.includes('verifRatingMin202(t, req.compte.id)') && ((srv202.match(/rating_officiel, rating_min, validation_requise, statut/g) || []).length + (srv202.match(/rating_officiel, rating_min, validation_requise, score_protege, statut/g) || []).length) === 2 && srv202.includes('rating_officiel = ?, rating_min = ?, validation_requise = ?, score_protege = ? WHERE id = ?') && srv202.includes('rOffEdit202') && srv202.includes('inscriptions_cloturees, categorie, evenement, rating_officiel, rating_min FROM tournoi') && srv202.includes('seeding_elo202') && srv202.includes('COALESCE(c.elo, 1200)') && srv202.includes('M.verifRatingMin202(t, null)') && (at202.match(/id: 'rating-off'/g) || []).length === 2 && (at202.match(/id: 'rating-min'/g) || []).length === 2 && (at202.match(/rating_officiel: document\.getElementById\('rating-off'\)\.checked/g) || []).length === 2 && at202.includes('edit-rating-off') && at202.includes('edit-rating-min') && at202.includes("rating_officiel: document.getElementById('edit-rating-off').checked") && (idx202.match(/hors ELO/g) || []).length === 2 && i18nOk202 && sw202.includes('tpc-app-v264') && sw202.includes('tpc-api-v264') && rm202.includes('✅ fait (202)') && rm202.split('\n').some(l => l.startsWith('| 202 |')) && spec202.includes('**202**') && spec202.includes('1123 checks') && rm202.includes('1123 checks'),
+    check('202 front + i18n + serveur + db + docs : ALTER tournoi.rating_officiel (défaut 1) + rating_min (défaut 0) ; verifRatingMin202 exportée + skip rating_officiel=0 dans syncElo200 (après le revert) ; POST tournoi x2 + PUT (champs verrouillés en_cours) + actifs /api/etat + seeding_elo202 au tirage + check anon /api/joueur ; inscrire compte 409 ; admin-tournoi.html cases rating-off/rating-min x2 formulaires + edit-rating-off/edit-rating-min + PUT majInfos ; index.html badges liste 128 x2 ; 4 libellés x4 dicts ; sw v200 ; ROADMAP 101 fait (202) + row 202 ; SPEC 202 ; 1126 checks',
+      db202.includes('ADD COLUMN rating_officiel INTEGER NOT NULL DEFAULT 1') && db202.includes('ADD COLUMN rating_min INTEGER NOT NULL DEFAULT 0') && mt202.includes('function verifRatingMin202') && mt202.includes('verifRatingMin202,') && mt202.includes('SELECT rating_officiel FROM tournoi') && cp202.includes('verifRatingMin202(t, req.compte.id)') && ((srv202.match(/rating_officiel, rating_min, validation_requise, statut/g) || []).length + (srv202.match(/rating_officiel, rating_min, validation_requise, score_protege, statut/g) || []).length) === 2 && srv202.includes('rating_officiel = ?, rating_min = ?, validation_requise = ?, score_protege = ? WHERE id = ?') && srv202.includes('rOffEdit202') && srv202.includes('inscriptions_cloturees, categorie, evenement, rating_officiel, rating_min FROM tournoi') && srv202.includes('seeding_elo202') && srv202.includes('COALESCE(c.elo, 1200)') && srv202.includes('M.verifRatingMin202(t, null)') && (at202.match(/id: 'rating-off'/g) || []).length === 2 && (at202.match(/id: 'rating-min'/g) || []).length === 2 && (at202.match(/rating_officiel: document\.getElementById\('rating-off'\)\.checked/g) || []).length === 2 && at202.includes('edit-rating-off') && at202.includes('edit-rating-min') && at202.includes("rating_officiel: document.getElementById('edit-rating-off').checked") && (idx202.match(/hors ELO/g) || []).length === 2 && i18nOk202 && sw202.includes('tpc-app-v265') && sw202.includes('tpc-api-v265') && rm202.includes('✅ fait (202)') && rm202.split('\n').some(l => l.startsWith('| 202 |')) && spec202.includes('**202**') && spec202.includes('1126 checks') && rm202.includes('1126 checks'),
       'i18n=' + i18nOk202 + ' ins=' + (srv202.match(/rating_officiel, rating_min, validation_requise, statut/g) || []).length);
   }
 
 
 
   // ---------- 203. RSVP je participe / absent + rappel push la veille (ROADMAP 102) ----------
-  sec('203. RSVP (ROADMAP 102) : joueur.rsvp + tournoi.rappel_veille_envoye (ALTER) ; POST /api/tournoi/rsvp (compte via son joueur ou anonyme via pseudo ; 400 invalide, 404 non inscrit, 409 tournoi lance) + POST /api/admin/joueur/:id/rsvp ; rsvp expose dans /api/etat ; scan 5 min + POST /api/admin/tournoi/rappel-veille -> notifierRsvpVeille203 aux inscrits compte et rsvp != absent des tournois a moins de 24h, flag pose, audit rappel_veille ; front boutons + bilan + select fiche joueur ; i18n 8 x4 ; sw v201 ; ROADMAP 102 fait (203) + row 203 ; SPEC 203 ; 1123 checks');
+  sec('203. RSVP (ROADMAP 102) : joueur.rsvp + tournoi.rappel_veille_envoye (ALTER) ; POST /api/tournoi/rsvp (compte via son joueur ou anonyme via pseudo ; 400 invalide, 404 non inscrit, 409 tournoi lance) + POST /api/admin/joueur/:id/rsvp ; rsvp expose dans /api/etat ; scan 5 min + POST /api/admin/tournoi/rappel-veille -> notifierRsvpVeille203 aux inscrits compte et rsvp != absent des tournois a moins de 24h, flag pose, audit rappel_veille ; front boutons + bilan + select fiche joueur ; i18n 8 x4 ; sw v201 ; ROADMAP 102 fait (203) + row 203 ; SPEC 203 ; 1126 checks');
   {
     const xhr203 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -5127,15 +5127,15 @@ async function nouveauTournoi(body) {
     const spec203 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const cles203 = ['Je participe', 'Absent', 'RSVP : ta réponse', 'RSVP (réponse du joueur)', 'Bilan des réponses', 'sans réponse', 'Pas encore répondu', 'Réponse enregistrée'];
     const i18nOk203 = cles203.every(k => (cjs203.match(new RegExp('"' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '":', 'g')) || []).length === 4);
-    check('203 front + i18n + serveur + push + db + docs : ALTER joueur.rsvp + tournoi.rappel_veille_envoye ; routes POST /api/tournoi/rsvp + /api/admin/joueur/:id/rsvp + /api/admin/tournoi/rappel-veille + async verifierRappelsVeille203 + scan 5 min + rsvp dans le SELECT joueurs ; notifierRsvpVeille203 exportee (5 langues, tag rappel-veille-) ; index.html fonction rsvp203 + boutons participe/absent + etat RSVP sur la carte ; admin-tournoi.html bilan des reponses + select rsvp203 fiche joueur + marque ❌ sur les chips ; 8 libelles x4 dicts ; sw v201 ; ROADMAP 102 fait (203) + row 203 ; SPEC 203 ; 1123 checks',
-      db203.includes('ADD COLUMN rsvp TEXT') && db203.includes('rappel_veille_envoye INTEGER NOT NULL DEFAULT 0') && srv203.includes("app.post('/api/tournoi/rsvp'") && srv203.includes("app.post('/api/admin/joueur/:id/rsvp'") && srv203.includes("app.post('/api/admin/tournoi/rappel-veille'") && srv203.includes('async function verifierRappelsVeille203(') && srv203.includes("(rsvp IS NULL OR rsvp != 'absent')") && srv203.includes('rsvp FROM joueur WHERE tournoi_id = ?') && srv203.includes('rsvp_admin') && srv203.includes('rappel_veille') && srv203.includes('5 * 60 * 1000') && push203.includes('async function notifierRsvpVeille203(') && push203.includes('notifierDefiStatut216 };') && push203.includes('rappel-veille-') && idx203.includes('async function rsvp203(') && idx203.includes('/api/tournoi/rsvp') && idx203.includes("rsvp203('participe')") && idx203.includes("rsvp203('absent')") && idx203.includes('RSVP : ta réponse') && at203.includes('Bilan des réponses') && at203.includes("id: 'rsvp203'") && at203.includes('/rsvp`') && at203.includes("j.rsvp === 'absent'") && i18nOk203 && sw203.includes('tpc-app-v264') && sw203.includes('tpc-api-v264') && rm203.includes('✅ fait (203)') && rm203.split('\n').some(l => l.startsWith('| 203 |')) && spec203.includes('**203**') && spec203.includes('1123 checks') && rm203.includes('1123 checks'),
+    check('203 front + i18n + serveur + push + db + docs : ALTER joueur.rsvp + tournoi.rappel_veille_envoye ; routes POST /api/tournoi/rsvp + /api/admin/joueur/:id/rsvp + /api/admin/tournoi/rappel-veille + async verifierRappelsVeille203 + scan 5 min + rsvp dans le SELECT joueurs ; notifierRsvpVeille203 exportee (5 langues, tag rappel-veille-) ; index.html fonction rsvp203 + boutons participe/absent + etat RSVP sur la carte ; admin-tournoi.html bilan des reponses + select rsvp203 fiche joueur + marque ❌ sur les chips ; 8 libelles x4 dicts ; sw v201 ; ROADMAP 102 fait (203) + row 203 ; SPEC 203 ; 1126 checks',
+      db203.includes('ADD COLUMN rsvp TEXT') && db203.includes('rappel_veille_envoye INTEGER NOT NULL DEFAULT 0') && srv203.includes("app.post('/api/tournoi/rsvp'") && srv203.includes("app.post('/api/admin/joueur/:id/rsvp'") && srv203.includes("app.post('/api/admin/tournoi/rappel-veille'") && srv203.includes('async function verifierRappelsVeille203(') && srv203.includes("(rsvp IS NULL OR rsvp != 'absent')") && srv203.includes('rsvp FROM joueur WHERE tournoi_id = ?') && srv203.includes('rsvp_admin') && srv203.includes('rappel_veille') && srv203.includes('5 * 60 * 1000') && push203.includes('async function notifierRsvpVeille203(') && push203.includes('notifierDefiStatut216 };') && push203.includes('rappel-veille-') && idx203.includes('async function rsvp203(') && idx203.includes('/api/tournoi/rsvp') && idx203.includes("rsvp203('participe')") && idx203.includes("rsvp203('absent')") && idx203.includes('RSVP : ta réponse') && at203.includes('Bilan des réponses') && at203.includes("id: 'rsvp203'") && at203.includes('/rsvp`') && at203.includes("j.rsvp === 'absent'") && i18nOk203 && sw203.includes('tpc-app-v265') && sw203.includes('tpc-api-v265') && rm203.includes('✅ fait (203)') && rm203.split('\n').some(l => l.startsWith('| 203 |')) && spec203.includes('**203**') && spec203.includes('1126 checks') && rm203.includes('1126 checks'),
       'i18n=' + i18nOk203);
   }
 
 
 
   // ---------- 204. Préinscription à valider + liste d'attente (ROADMAP #8 + #131) ----------
-  sec('204. Préinscription a valider + liste d attente (ROADMAP #8/#131) : tournoi.validation_requise (ALTER, défaut 0) + rebuild joueur (CHECK élargi demande/liste_attente) ; anon /api/joueur et compte /api/tournoi/inscrire -> statut demande (validation_requise) ou liste_attente (tableau plein, plus de 409) ; POST /api/admin/joueur/:id/valider (demande -> en_attente ou liste_attente si plein, 409 sinon, push notifierStatutInscription204) ; promouvoirListeAttente204 hooké après DELETE admin joueur et self-desinscription (promotion auto + push + audit promotion_liste_attente) ; count places = hors demande/liste_attente ; front : case valreq x2 formulaires + édition, bilan demandes/file, chips ⏳/📋, fiche Valider/Refuser, index statut demande/file + compteur ; i18n 7 x4 ; sw v202 ; ROADMAP 8+131 fait (204) + row 204 ; SPEC 204 ; 1123 checks');
+  sec('204. Préinscription a valider + liste d attente (ROADMAP #8/#131) : tournoi.validation_requise (ALTER, défaut 0) + rebuild joueur (CHECK élargi demande/liste_attente) ; anon /api/joueur et compte /api/tournoi/inscrire -> statut demande (validation_requise) ou liste_attente (tableau plein, plus de 409) ; POST /api/admin/joueur/:id/valider (demande -> en_attente ou liste_attente si plein, 409 sinon, push notifierStatutInscription204) ; promouvoirListeAttente204 hooké après DELETE admin joueur et self-desinscription (promotion auto + push + audit promotion_liste_attente) ; count places = hors demande/liste_attente ; front : case valreq x2 formulaires + édition, bilan demandes/file, chips ⏳/📋, fiche Valider/Refuser, index statut demande/file + compteur ; i18n 7 x4 ; sw v202 ; ROADMAP 8+131 fait (204) + row 204 ; SPEC 204 ; 1126 checks');
   {
     const xhr204 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -5191,15 +5191,15 @@ async function nouveauTournoi(body) {
     const spec204 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const cles204 = ['Préinscriptions à valider par le club', 'Demande envoyée — en attente de validation du club', 'File d’attente', 'Refuser', 'demande en attente', 'en liste d’attente', 'demandes'];
     const i18nOk204 = cles204.every(k => (cjs204.match(new RegExp('"' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '":', 'g')) || []).length === 4);
-    check('204 front + i18n + serveur + push + db + docs : ALTER tournoi.validation_requise + rebuild joueur_mig_204 (CHECK avec demande/liste_attente) ; count places hors demande/liste_attente x2 ; anon INSERT avec statut ; route valider + promotion apres DELETE admin + self-desinscrire ; inscrire statut demande/liste_attente ; promouvoirListeAttente204 exportee (matchs) + notifierStatutInscription204 exportee (push, 5 langues, tag statut-insc-) ; admin-tournoi.html case valreq x2 + edit-valreq + bodies + bilan demandes/file + chips + fiche Valider/Refuser ; index.html statut demande/file + compteur places ; 7 libelles x4 ; sw v202 ; ROADMAP 8 et 131 fait (204) (x3 avec la row 204 elle-meme) + row 204 ; SPEC 204 ; 1123 checks',
-      db204.includes('validation_requise INTEGER NOT NULL DEFAULT 0') && db204.includes('joueur_mig_204') && db204.includes("'demande', 'liste_attente'") && (srv204.match(/statut NOT IN \('demande','liste_attente'\)/g) || []).length === 3 && srv204.includes("INSERT INTO joueur (tournoi_id, pseudo, statut) VALUES (?, ?, ?)") && srv204.includes("app.post('/api/admin/joueur/:id/valider'") && srv204.includes('M.promouvoirListeAttente204(t.id)') && srv204.includes('validation_requise, score_protege, statut') && cp204.includes('statutIns204') && cp204.includes("require('./matchs').promouvoirListeAttente204") && mt204.includes('function promouvoirListeAttente204') && mt204.includes('promouvoirListeAttente204,') && push204.includes('async function notifierStatutInscription204(') && push204.includes('notifierDefiStatut216 };') && push204.includes('statut-insc-') && (at204.match(/id: 'valreq'/g) || []).length === 2 && at204.includes('edit-valreq') && (at204.match(/validation_requise: document\.getElementById\('valreq'\)\.checked/g) || []).length === 2 && at204.includes("validation_requise: document.getElementById('edit-valreq').checked") && at204.includes("j.statut === 'demande' ? ' ⏳'") && at204.includes('/valider`') && at204.includes('demandes') && idx204.includes('File d’attente') && idx204.includes("j.statut === 'demande'") && idx204.includes('en liste d’attente') && i18nOk204 && sw204.includes('tpc-app-v264') && sw204.includes('tpc-api-v264') && (rm204.match(/✅ fait \(204\)/g) || []).length === 3 && rm204.split('\n').some(l => l.startsWith('| 204 |')) && spec204.includes('**204**') && spec204.includes('1123 checks') && rm204.includes('1123 checks'),
+    check('204 front + i18n + serveur + push + db + docs : ALTER tournoi.validation_requise + rebuild joueur_mig_204 (CHECK avec demande/liste_attente) ; count places hors demande/liste_attente x2 ; anon INSERT avec statut ; route valider + promotion apres DELETE admin + self-desinscrire ; inscrire statut demande/liste_attente ; promouvoirListeAttente204 exportee (matchs) + notifierStatutInscription204 exportee (push, 5 langues, tag statut-insc-) ; admin-tournoi.html case valreq x2 + edit-valreq + bodies + bilan demandes/file + chips + fiche Valider/Refuser ; index.html statut demande/file + compteur places ; 7 libelles x4 ; sw v202 ; ROADMAP 8 et 131 fait (204) (x3 avec la row 204 elle-meme) + row 204 ; SPEC 204 ; 1126 checks',
+      db204.includes('validation_requise INTEGER NOT NULL DEFAULT 0') && db204.includes('joueur_mig_204') && db204.includes("'demande', 'liste_attente'") && (srv204.match(/statut NOT IN \('demande','liste_attente'\)/g) || []).length === 3 && srv204.includes("INSERT INTO joueur (tournoi_id, pseudo, statut) VALUES (?, ?, ?)") && srv204.includes("app.post('/api/admin/joueur/:id/valider'") && srv204.includes('M.promouvoirListeAttente204(t.id)') && srv204.includes('validation_requise, score_protege, statut') && cp204.includes('statutIns204') && cp204.includes("require('./matchs').promouvoirListeAttente204") && mt204.includes('function promouvoirListeAttente204') && mt204.includes('promouvoirListeAttente204,') && push204.includes('async function notifierStatutInscription204(') && push204.includes('notifierDefiStatut216 };') && push204.includes('statut-insc-') && (at204.match(/id: 'valreq'/g) || []).length === 2 && at204.includes('edit-valreq') && (at204.match(/validation_requise: document\.getElementById\('valreq'\)\.checked/g) || []).length === 2 && at204.includes("validation_requise: document.getElementById('edit-valreq').checked") && at204.includes("j.statut === 'demande' ? ' ⏳'") && at204.includes('/valider`') && at204.includes('demandes') && idx204.includes('File d’attente') && idx204.includes("j.statut === 'demande'") && idx204.includes('en liste d’attente') && i18nOk204 && sw204.includes('tpc-app-v265') && sw204.includes('tpc-api-v265') && (rm204.match(/✅ fait \(204\)/g) || []).length === 3 && rm204.split('\n').some(l => l.startsWith('| 204 |')) && spec204.includes('**204**') && spec204.includes('1126 checks') && rm204.includes('1126 checks'),
       'i18n=' + i18nOk204 + ' places=' + (srv204.match(/statut NOT IN \('demande','liste_attente'\)/g) || []).length);
   }
 
 
 
   // ---------- 205. Signalements joueur/match -> file club (ROADMAP 135) ----------
-  sec('205. Signalements (ROADMAP 135) : table signalement (statut ouvert/resolu/rejete, commentaire, traite_at/traite_par) + index + purge orphelins + cascade suppression tournoi ; POST /api/signalement (anti-flood 3/10min/IP, motif 200 max, cible match_id ou joueur_id scopée club, auteur compte ou pseudo, 400/404/429, audit signalement_cree, push admins 5 langues) ; GET /api/admin/signalements (401 sans PIN, liste 50 avec cible) ; POST /api/admin/signalement/:id/traiter (resolu/rejete/ouvert + commentaire, audit signalement_traite, push notifierSignalementTraite205 à l auteur si compte) ; front : signalerCible205 (common.js) + boutons 🚩 match.html/joueur.html, panneau panel-signalements-205 admin-tournoi.html (Résoudre/Rejeter + commentaire) ; i18n 14 x4 ; sw v203 ; ROADMAP 135 fait (205) + row 205 ; SPEC 205 ; 1123 checks');
+  sec('205. Signalements (ROADMAP 135) : table signalement (statut ouvert/resolu/rejete, commentaire, traite_at/traite_par) + index + purge orphelins + cascade suppression tournoi ; POST /api/signalement (anti-flood 3/10min/IP, motif 200 max, cible match_id ou joueur_id scopée club, auteur compte ou pseudo, 400/404/429, audit signalement_cree, push admins 5 langues) ; GET /api/admin/signalements (401 sans PIN, liste 50 avec cible) ; POST /api/admin/signalement/:id/traiter (resolu/rejete/ouvert + commentaire, audit signalement_traite, push notifierSignalementTraite205 à l auteur si compte) ; front : signalerCible205 (common.js) + boutons 🚩 match.html/joueur.html, panneau panel-signalements-205 admin-tournoi.html (Résoudre/Rejeter + commentaire) ; i18n 14 x4 ; sw v203 ; ROADMAP 135 fait (205) + row 205 ; SPEC 205 ; 1126 checks');
   {
     const xhr205 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -5249,15 +5249,15 @@ async function nouveauTournoi(body) {
     const sw205 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm205 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec205 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('205 serveur + push + db + docs : CREATE TABLE signalement (CHECK ouvert/resolu/rejete) + idx_signalement_club_205 + purge orphelins + DELETE cascade dans supprimerTournoiComplet ; sigRate205 + POST /api/signalement (429, motif 200, 400, matchDuClub/joueurDuClub 404, audit signalement_cree, envoyerAdminsClub 5 langues) ; GET /api/admin/signalements + POST /api/admin/signalement/:id/traiter (statut, commentaire 300, traite_at/traite_par, audit signalement_traite, notifierSignalementTraite205) ; push.js notifierSignalementTraite205 exportée (5 langues, tag signalement-traite-) ; sw v203 ; ROADMAP 135 fait (205) + row 205 ; SPEC 205 ; 1123 checks',
-      db205.includes('CREATE TABLE IF NOT EXISTS signalement') && db205.includes('idx_signalement_club_205') && db205.includes('DELETE FROM signalement WHERE tournoi_id IS NOT NULL AND tournoi_id NOT IN') && srv205.includes("DELETE FROM signalement WHERE tournoi_id = ?") && srv205.includes('sigRate205') && srv205.includes("app.post('/api/signalement'") && srv205.includes('signalement_cree') && srv205.includes('envoyerAdminsClub') && srv205.includes("app.get('/api/admin/signalements'") && srv205.includes("app.post('/api/admin/signalement/:id/traiter'") && srv205.includes('signalement_traite') && push205.includes('async function notifierSignalementTraite205(') && push205.includes('notifierDefiStatut216 };') && push205.includes('signalement-traite-') && sw205.includes('tpc-app-v264') && sw205.includes('tpc-api-v264') && rm205.includes('✅ fait (205)') && rm205.split('\n').some(l => l.startsWith('| 205 |')) && spec205.includes('**205**') && spec205.includes('1123 checks') && rm205.includes('1123 checks'),
+    check('205 serveur + push + db + docs : CREATE TABLE signalement (CHECK ouvert/resolu/rejete) + idx_signalement_club_205 + purge orphelins + DELETE cascade dans supprimerTournoiComplet ; sigRate205 + POST /api/signalement (429, motif 200, 400, matchDuClub/joueurDuClub 404, audit signalement_cree, envoyerAdminsClub 5 langues) ; GET /api/admin/signalements + POST /api/admin/signalement/:id/traiter (statut, commentaire 300, traite_at/traite_par, audit signalement_traite, notifierSignalementTraite205) ; push.js notifierSignalementTraite205 exportée (5 langues, tag signalement-traite-) ; sw v203 ; ROADMAP 135 fait (205) + row 205 ; SPEC 205 ; 1126 checks',
+      db205.includes('CREATE TABLE IF NOT EXISTS signalement') && db205.includes('idx_signalement_club_205') && db205.includes('DELETE FROM signalement WHERE tournoi_id IS NOT NULL AND tournoi_id NOT IN') && srv205.includes("DELETE FROM signalement WHERE tournoi_id = ?") && srv205.includes('sigRate205') && srv205.includes("app.post('/api/signalement'") && srv205.includes('signalement_cree') && srv205.includes('envoyerAdminsClub') && srv205.includes("app.get('/api/admin/signalements'") && srv205.includes("app.post('/api/admin/signalement/:id/traiter'") && srv205.includes('signalement_traite') && push205.includes('async function notifierSignalementTraite205(') && push205.includes('notifierDefiStatut216 };') && push205.includes('signalement-traite-') && sw205.includes('tpc-app-v265') && sw205.includes('tpc-api-v265') && rm205.includes('✅ fait (205)') && rm205.split('\n').some(l => l.startsWith('| 205 |')) && spec205.includes('**205**') && spec205.includes('1126 checks') && rm205.includes('1126 checks'),
       '');
   }
 
 
 
   // ---------- 206. Chat live modéré du tournoi (ROADMAP 35) ----------
-  sec('206. Chat live modéré (ROADMAP 35) : tables chat_msg + chat_ban (purge orphelins/expirees, cascade tournoi) ; POST /api/chat (anti-flood 10/10min/IP 429, 400 vide/>280/sans pseudo, tournoi cible ou actif 409, ban actif 403, audit chat_msg, 201) ; chat_msgs dans vueTournoiComplet (mine sans compte_id) ; DELETE /api/chat/msg/:id auteur 403/404 + DELETE admin chat/msg (requireConfirmPin) ; GET /api/admin/chat (messages 50 + bans actifs) ; POST /api/admin/chat/ban (duree 1..10080, raison 200, upsert, audit chat_ban) + DELETE ban (chat_unban) ; front : panel-chat-206 index (composer + liste + 🗑 auteur/admin + 🔇 admin, brouillon SSE) + panneau modération admin-tournoi ; i18n 12 x4 ; sw v204 ; ROADMAP 35 fait (206) + row 206 ; SPEC 206 ; 1123 checks');
+  sec('206. Chat live modéré (ROADMAP 35) : tables chat_msg + chat_ban (purge orphelins/expirees, cascade tournoi) ; POST /api/chat (anti-flood 10/10min/IP 429, 400 vide/>280/sans pseudo, tournoi cible ou actif 409, ban actif 403, audit chat_msg, 201) ; chat_msgs dans vueTournoiComplet (mine sans compte_id) ; DELETE /api/chat/msg/:id auteur 403/404 + DELETE admin chat/msg (requireConfirmPin) ; GET /api/admin/chat (messages 50 + bans actifs) ; POST /api/admin/chat/ban (duree 1..10080, raison 200, upsert, audit chat_ban) + DELETE ban (chat_unban) ; front : panel-chat-206 index (composer + liste + 🗑 auteur/admin + 🔇 admin, brouillon SSE) + panneau modération admin-tournoi ; i18n 12 x4 ; sw v204 ; ROADMAP 35 fait (206) + row 206 ; SPEC 206 ; 1126 checks');
   {
     const xhr206 = (p, opts = {}) => fetch(BASE + p, {
       method: opts.method || 'GET',
@@ -5305,15 +5305,15 @@ async function nouveauTournoi(body) {
     const sw206 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm206 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec206 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('206 serveur + db + docs : CREATE TABLE chat_msg + chat_ban + index + purge orphelins (chat_msg) et expirés (chat_ban) + DELETE cascade tournoi ; chat_msgs dans vueTournoiComplet (mine, sans compte_id) ; chatRate206 + POST /api/chat (429/400/409/403 ban, audit chat_msg) ; DELETE /api/chat/msg/:id (403/404, chat_supprime) + DELETE admin (chat_supprime_admin) ; GET /api/admin/chat ; POST ban (upsert, audit chat_ban) + DELETE ban (chat_unban) ; sw v204 ; ROADMAP 35 fait (206) + row 206 ; SPEC 206 ; 1123 checks',
-      db206.includes('CREATE TABLE IF NOT EXISTS chat_msg') && db206.includes('CREATE TABLE IF NOT EXISTS chat_ban') && db206.includes('idx_chat_msg_tournoi_206') && db206.includes('idx_chat_ban_club_206') && db206.includes("DELETE FROM chat_ban WHERE jusqua <= datetime('now')") && srv206.includes("DELETE FROM chat_msg WHERE tournoi_id = ?") && srv206.includes('chat_msgs: db.prepare') && srv206.includes('chatRate206') && srv206.includes("app.post('/api/chat'") && srv206.includes('chat_msg') && srv206.includes("app.delete('/api/chat/msg/:id'") && srv206.includes('chat_supprime') && srv206.includes("app.delete('/api/admin/chat/msg/:id', requireAdmin, requireConfirmPin") && srv206.includes("app.get('/api/admin/chat'") && srv206.includes("app.post('/api/admin/chat/ban'") && srv206.includes('chat_ban') && srv206.includes('chat_unban') && sw206.includes('tpc-app-v264') && sw206.includes('tpc-api-v264') && rm206.includes('✅ fait (206)') && rm206.split('\n').some(l => l.startsWith('| 206 |')) && spec206.includes('**206**') && spec206.includes('1123 checks') && rm206.includes('1123 checks'),
+    check('206 serveur + db + docs : CREATE TABLE chat_msg + chat_ban + index + purge orphelins (chat_msg) et expirés (chat_ban) + DELETE cascade tournoi ; chat_msgs dans vueTournoiComplet (mine, sans compte_id) ; chatRate206 + POST /api/chat (429/400/409/403 ban, audit chat_msg) ; DELETE /api/chat/msg/:id (403/404, chat_supprime) + DELETE admin (chat_supprime_admin) ; GET /api/admin/chat ; POST ban (upsert, audit chat_ban) + DELETE ban (chat_unban) ; sw v204 ; ROADMAP 35 fait (206) + row 206 ; SPEC 206 ; 1126 checks',
+      db206.includes('CREATE TABLE IF NOT EXISTS chat_msg') && db206.includes('CREATE TABLE IF NOT EXISTS chat_ban') && db206.includes('idx_chat_msg_tournoi_206') && db206.includes('idx_chat_ban_club_206') && db206.includes("DELETE FROM chat_ban WHERE jusqua <= datetime('now')") && srv206.includes("DELETE FROM chat_msg WHERE tournoi_id = ?") && srv206.includes('chat_msgs: db.prepare') && srv206.includes('chatRate206') && srv206.includes("app.post('/api/chat'") && srv206.includes('chat_msg') && srv206.includes("app.delete('/api/chat/msg/:id'") && srv206.includes('chat_supprime') && srv206.includes("app.delete('/api/admin/chat/msg/:id', requireAdmin, requireConfirmPin") && srv206.includes("app.get('/api/admin/chat'") && srv206.includes("app.post('/api/admin/chat/ban'") && srv206.includes('chat_ban') && srv206.includes('chat_unban') && sw206.includes('tpc-app-v265') && sw206.includes('tpc-api-v265') && rm206.includes('✅ fait (206)') && rm206.split('\n').some(l => l.startsWith('| 206 |')) && spec206.includes('**206**') && spec206.includes('1126 checks') && rm206.includes('1126 checks'),
       '');
   }
 
 
 
   // ---------- 207. Fix régression : bouton ⚙️ Gérer d un match de la table de marque (paramètre t de renderTournoi masquait la fonction i18n t()) ----------
-  sec('207. Fix bouton ⚙️ Gérer de la table de marque (ROADMAP bug 199) : openGestion24a imbriquée dans renderTournoi(t) appelait t(\'…\') avec t = objet tournoi -> TypeError à la construction de la modale (libellés 199 évalués tout de suite) ; fix globalThis.t(...) aux 7 sites + clé i18n courte ajoutée x4 + vm qui rejoue le vrai openGestion24a avec t masqué et clique Lien arbitre ; sw v205 ; ROADMAP row 207 ; SPEC 207 ; 1123 checks');
+  sec('207. Fix bouton ⚙️ Gérer de la table de marque (ROADMAP bug 199) : openGestion24a imbriquée dans renderTournoi(t) appelait t(\'…\') avec t = objet tournoi -> TypeError à la construction de la modale (libellés 199 évalués tout de suite) ; fix globalThis.t(...) aux 7 sites + clé i18n courte ajoutée x4 + vm qui rejoue le vrai openGestion24a avec t masqué et clique Lien arbitre ; sw v205 ; ROADMAP row 207 ; SPEC 207 ; 1126 checks');
   {
     const at207 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const cjs207 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -5362,14 +5362,14 @@ async function nouveauTournoi(body) {
       JSON.stringify({ errOpen207, overlays: overlays207.length, btnLien: btnLien207.length, errs207, errClick207 }));
     const cles207 = ['Lien arbitre du match', 'Lien arbitre copié !', 'Copier le lien arbitre', 'Régénérer le lien arbitre', 'Régénérer le lien arbitre (ancien lien invalidé) ?'];
     const i18nOk207 = cles207.every(k => (cjs207.match(new RegExp('"' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '":', 'g')) || []).length === 4);
-    check('207-C sw + i18n + docs : sw.js tpc-app-v264 / tpc-api-v264 ; 5 libellés lien arbitre x4 dicts (clé courte Régénérer le lien arbitre ajoutée) ; ROADMAP row 207 + ✅ fait (207) ; SPEC **207** ; 1123 checks',
-      sw207.includes('tpc-app-v264') && sw207.includes('tpc-api-v264') && i18nOk207 && rm207.split('\n').some(l => l.startsWith('| 207 |')) && rm207.includes('✅ fait (207)') && spec207.includes('**207**') && spec207.includes('1123 checks') && rm207.includes('1123 checks'),
+    check('207-C sw + i18n + docs : sw.js tpc-app-v265 / tpc-api-v265 ; 5 libellés lien arbitre x4 dicts (clé courte Régénérer le lien arbitre ajoutée) ; ROADMAP row 207 + ✅ fait (207) ; SPEC **207** ; 1126 checks',
+      sw207.includes('tpc-app-v265') && sw207.includes('tpc-api-v265') && i18nOk207 && rm207.split('\n').some(l => l.startsWith('| 207 |')) && rm207.includes('✅ fait (207)') && spec207.includes('**207**') && spec207.includes('1126 checks') && rm207.includes('1126 checks'),
       'i18n=' + i18nOk207);
   }
 
 
   // ---------- 208. Modale Gérer de la table de marque : score +/- sur une ligne par joueur (mobile) ----------
-  sec('208. Modale ⚙️ Gérer (match en cours) : le bloc score rapide +/- passe d une seule ligne flex-wrap (illisible sur mobile) à UNE LIGNE PAR JOUEUR (flex-direction:column, pseudo tronqué ellipsis, boutons − score + à droite) ; refs lblS1/lblS2/btnM1/btnM2 conservées (rafraichissement live 108 intact) ; vm rejoue openGestion24a et clique +1 -> correction envoyée avec le nouveau score ; sw v206 ; ROADMAP row 208 ; SPEC 208 ; 1123 checks');
+  sec('208. Modale ⚙️ Gérer (match en cours) : le bloc score rapide +/- passe d une seule ligne flex-wrap (illisible sur mobile) à UNE LIGNE PAR JOUEUR (flex-direction:column, pseudo tronqué ellipsis, boutons − score + à droite) ; refs lblS1/lblS2/btnM1/btnM2 conservées (rafraichissement live 108 intact) ; vm rejoue openGestion24a et clique +1 -> correction envoyée avec le nouveau score ; sw v206 ; ROADMAP row 208 ; SPEC 208 ; 1126 checks');
   {
     const at208 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const sw208 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
@@ -5419,14 +5419,14 @@ async function nouveauTournoi(body) {
     check('208-B vm : openGestion24a rejoué (t masqué) ouvre la modale ; la zone score contient exactement 2 lignes (1 par joueur, pseudo en premier enfant : Alice / Bob) ; clic sur + du joueur 1 -> POST /api/admin/match/10/correction avec score1=2 score2=0 et lblS1 rafraîchi à 2, sans exception',
       !errOpen208 && overlays208.length === 1 && zone208.length === 1 && rows208.length === 2 && rowJ1 && txt208(rowJ1.children[0]).includes('Alice') && rowJ2 && txt208(rowJ2.children[0]).includes('Bob') && !errClick208 && errs208.length === 0 && !!corr208 && corr208[1] && corr208[1].score1 === 2 && corr208[1].score2 === 0 && lblS1_208 && lblS1_208.textContent === '2',
       JSON.stringify({ errOpen208, overlays: overlays208.length, zones: zone208.length, rows: rows208.length, errClick208, errs208, corr: corr208 && corr208[1], lbl: lblS1_208 && lblS1_208.textContent }));
-    check('208-C sw + docs : sw.js tpc-app-v264 / tpc-api-v264 ; ROADMAP row 208 + ✅ fait (208) ; SPEC **208** ; 1123 checks',
-      sw208.includes('tpc-app-v264') && sw208.includes('tpc-api-v264') && rm208.split('\n').some(l => l.startsWith('| 208 |')) && rm208.includes('✅ fait (208)') && spec208.includes('**208**') && spec208.includes('1123 checks') && rm208.includes('1123 checks'),
+    check('208-C sw + docs : sw.js tpc-app-v265 / tpc-api-v265 ; ROADMAP row 208 + ✅ fait (208) ; SPEC **208** ; 1126 checks',
+      sw208.includes('tpc-app-v265') && sw208.includes('tpc-api-v265') && rm208.split('\n').some(l => l.startsWith('| 208 |')) && rm208.includes('✅ fait (208)') && spec208.includes('**208**') && spec208.includes('1126 checks') && rm208.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 209. Admin aussi joueur : pages publiques = navigation match classique, modale admin reservee aux pages admin ----------
-  sec('209. matchCard gagne l opt adminEdit (defaut true) : adminEdit:false sur accueil (En direct), page tournoi, suivi.html x2 et mes matchs (compte-vues.js) -> clic = /match.html comme tout le monde, plus de modale openMatchEditor ni de title éditer ; table de marque (admin-tournoi.html) et tableau.html gardent la modale ; handler des noeuds renderBracket aussi garde ; vm 209-B rejoue matchCard avec estAdmin110()=true ; sw v207 ; ROADMAP row 209 ; SPEC 209 ; 1123 checks');
+  sec('209. matchCard gagne l opt adminEdit (defaut true) : adminEdit:false sur accueil (En direct), page tournoi, suivi.html x2 et mes matchs (compte-vues.js) -> clic = /match.html comme tout le monde, plus de modale openMatchEditor ni de title éditer ; table de marque (admin-tournoi.html) et tableau.html gardent la modale ; handler des noeuds renderBracket aussi garde ; vm 209-B rejoue matchCard avec estAdmin110()=true ; sw v207 ; ROADMAP row 209 ; SPEC 209 ; 1126 checks');
   {
     const cjs209 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const idx209 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
@@ -5479,14 +5479,14 @@ async function nouveauTournoi(body) {
     check('209-B vm : matchCard rejoué avec estAdmin110()=true et openMatchEditor dispo — card { adminEdit:false } : clic -> location.href = /match.html?id=10, AUCUNE modale (admin joueur navigue comme tout le monde) ; card par defaut {} : clic -> modale ouverte, pas de navigation ; aucune exception',
       !err209 && navPub209 === true && modalAdm209 === true && errs209.length === 0,
       JSON.stringify({ err209, navPub209, modalAdm209, modal: sb209.__modal, href: sb209.location.href, errs209 }));
-    check('209-C sw + docs : sw.js tpc-app-v264 / tpc-api-v264 ; ROADMAP row 209 + ✅ fait (209) ; SPEC **209** ; 1123 checks',
-      sw209.includes('tpc-app-v264') && sw209.includes('tpc-api-v264') && rm209.split('\n').some(l => l.startsWith('| 209 |')) && rm209.includes('✅ fait (209)') && spec209.includes('**209**') && spec209.includes('1123 checks') && rm209.includes('1123 checks'),
+    check('209-C sw + docs : sw.js tpc-app-v265 / tpc-api-v265 ; ROADMAP row 209 + ✅ fait (209) ; SPEC **209** ; 1126 checks',
+      sw209.includes('tpc-app-v265') && sw209.includes('tpc-api-v265') && rm209.split('\n').some(l => l.startsWith('| 209 |')) && rm209.includes('✅ fait (209)') && spec209.includes('**209**') && spec209.includes('1126 checks') && rm209.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 210. Page dédiée « disponibles pour jouer » (/dispos.html) + lien depuis Compte ; plus de panneaux dispo sur l accueil ----------
-  sec('210. Page dispo dédiée : /dispos.html regroupe publish+liste club (190), liste plateforme (191) et géo (192) ; index.html ne les rend plus (ni panneauDispos190 dans init/SSE, ni zone dispos-geo-192 dans afficherGeo165) ; encart-lien 🎯 sur compte.html ; /dispos.html ajouté au SHELL_175 du SW ; checks 190-193 front repointés sur dispos.html + négatifs sur index.html ; vm 210-B rejoue la page (listes rendues, clic Accepter -> POST /api/dispo/:id/accept avec X-Club, 🗑 sur sa propre annonce) ; i18n 1 libellé x4 ; sw v208 ; ROADMAP row 210 ; SPEC 210 ; 1123 checks');
+  sec('210. Page dispo dédiée : /dispos.html regroupe publish+liste club (190), liste plateforme (191) et géo (192) ; index.html ne les rend plus (ni panneauDispos190 dans init/SSE, ni zone dispos-geo-192 dans afficherGeo165) ; encart-lien 🎯 sur compte.html ; /dispos.html ajouté au SHELL_175 du SW ; checks 190-193 front repointés sur dispos.html + négatifs sur index.html ; vm 210-B rejoue la page (listes rendues, clic Accepter -> POST /api/dispo/:id/accept avec X-Club, 🗑 sur sa propre annonce) ; i18n 1 libellé x4 ; sw v208 ; ROADMAP row 210 ; SPEC 210 ; 1126 checks');
   {
     const dsp210 = fs.readFileSync(path.join(__dirname, '..', 'public', 'dispos.html'), 'utf8');
     const idx210 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
@@ -5550,14 +5550,14 @@ async function nouveauTournoi(body) {
       !err210 && !!registry210['panel-dispos-190'] && !!registry210['panel-dispos-191'] && !!registry210['panel-geo-dispos-210'] && rows190.length === 1 && rows191.length === 2 && btnAcc.length === 1 && btnDel.length === 1 && !!accCall && accCall[1].method === 'POST' && accCall[1].headers && accCall[1].headers['X-Club'] === 'dmo',
       JSON.stringify({ err210, r190: rows190.length, r191: rows191.length, acc: btnAcc.length, del: btnDel.length, call: accCall && [accCall[0], accCall[1].method, accCall[1].headers && accCall[1].headers['X-Club']] }));
     const nbNew210 = (cjs210.match(/"Publie ta dispo et vois qui est disponible pour jouer\.":/g) || []).length;
-    check('210-C sw + i18n + docs : sw.js tpc-app-v264 / tpc-api-v264 + /dispos.html dans SHELL_175 ; libellé « Publie ta dispo... » x4 dicts ; ROADMAP row 210 + ✅ fait (210) ; SPEC **210** ; 1123 checks',
-      sw210.includes('tpc-app-v264') && sw210.includes('tpc-api-v264') && sw210.includes("'/dispos.html'") && nbNew210 === 4 && rm210.split('\n').some(l => l.startsWith('| 210 |')) && rm210.includes('✅ fait (210)') && spec210.includes('**210**') && spec210.includes('1123 checks') && rm210.includes('1123 checks'),
+    check('210-C sw + i18n + docs : sw.js tpc-app-v265 / tpc-api-v265 + /dispos.html dans SHELL_175 ; libellé « Publie ta dispo... » x4 dicts ; ROADMAP row 210 + ✅ fait (210) ; SPEC **210** ; 1126 checks',
+      sw210.includes('tpc-app-v265') && sw210.includes('tpc-api-v265') && sw210.includes("'/dispos.html'") && nbNew210 === 4 && rm210.split('\n').some(l => l.startsWith('| 210 |')) && rm210.includes('✅ fait (210)') && spec210.includes('**210**') && spec210.includes('1126 checks') && rm210.includes('1126 checks'),
       'i18n=' + nbNew210);
   }
 
 
   // ---------- 211. Fix régression multi-club : api()/adminApi()/adminCall() perdaient X-Club quand opts.headers était présent (spread ...opts APRÈS headers:) -> apiHorsLigne (X-HL-Id) envoyait les mutations SANS X-Club -> 404 « Match introuvable » sur tout club non défaut (ex: bouton « X casse » /api/match/:id/bande sur match.html) ----------
-  sec('211. Fix headers perdus (X-Club) dans api()/adminApi()/adminCall() quand opts.headers present : ...opts passe AVANT headers: et les headers sont fusionnes (base + clubHeaders()/adminHeaders() + opts.headers, opts prioritaire) ; apiHorsLigne (X-HL-Id) envoie donc bien X-Club ; regression API sur club non défaut (bande 200 propre club / 404 autre club / 404 sans club) + vm du merge de headers ; sw v209 ; ROADMAP row 211 ; SPEC 211 ; 1123 checks');
+  sec('211. Fix headers perdus (X-Club) dans api()/adminApi()/adminCall() quand opts.headers present : ...opts passe AVANT headers: et les headers sont fusionnes (base + clubHeaders()/adminHeaders() + opts.headers, opts prioritaire) ; apiHorsLigne (X-HL-Id) envoie donc bien X-Club ; regression API sur club non défaut (bande 200 propre club / 404 autre club / 404 sans club) + vm du merge de headers ; sw v209 ; ROADMAP row 211 ; SPEC 211 ; 1126 checks');
   {
     const cjs211 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const acjs211 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-common.js'), 'utf8');
@@ -5594,14 +5594,14 @@ async function nouveauTournoi(body) {
     await sb211.__api('/api/match/1/bande', { method: 'POST', headers: { 'X-HL-Id': 'hl-1' }, body: '{}' });
     await sb211.__api('/api/x', { method: 'POST', headers: { 'X-Club': 'autre' }, body: '{}' });
     const h211a = captures211[0][1].headers, h211b = captures211[1][1].headers;
-    check('211-C vm + docs : api() rejouée avec opts.headers (X-HL-Id, comme apiHorsLigne) conserve X-Club dmo + Content-Type + X-Lang ; un X-Club explicite dans opts.headers reste prioritaire (override) ; sw v209 ; ROADMAP row 211 + ✅ fait (211) ; SPEC **211** ; 1123 checks',
-      h211a['X-Club'] === 'dmo' && h211a['X-HL-Id'] === 'hl-1' && h211a['Content-Type'] === 'application/json' && h211a['X-Lang'] === 'fr' && h211b['X-Club'] === 'autre' && sw211.includes('tpc-app-v264') && sw211.includes('tpc-api-v264') && rm211.split('\n').some(l => l.startsWith('| 211 |')) && rm211.includes('✅ fait (211)') && spec211.includes('**211**') && spec211.includes('1123 checks') && rm211.includes('1123 checks'),
+    check('211-C vm + docs : api() rejouée avec opts.headers (X-HL-Id, comme apiHorsLigne) conserve X-Club dmo + Content-Type + X-Lang ; un X-Club explicite dans opts.headers reste prioritaire (override) ; sw v209 ; ROADMAP row 211 + ✅ fait (211) ; SPEC **211** ; 1126 checks',
+      h211a['X-Club'] === 'dmo' && h211a['X-HL-Id'] === 'hl-1' && h211a['Content-Type'] === 'application/json' && h211a['X-Lang'] === 'fr' && h211b['X-Club'] === 'autre' && sw211.includes('tpc-app-v265') && sw211.includes('tpc-api-v265') && rm211.split('\n').some(l => l.startsWith('| 211 |')) && rm211.includes('✅ fait (211)') && spec211.includes('**211**') && spec211.includes('1126 checks') && rm211.includes('1126 checks'),
       JSON.stringify({ hA: h211a, hB: h211b }));
   }
 
 
   // ---------- 212. Lien « Je suis dispo aussi » sur la page recherche de partenaire (/joueurs.html) vers /dispos.html (publish, 210) ----------
-  sec('212. joueurs.html : le panneau dispos panel-dispos-191-joueurs gagne un bouton-lien 🙋 « Je suis dispo aussi » -> /dispos.html dans l en-tête (à côté de Rafraîchir) + dans l état vide ; libellé i18n x4 ; vm rejoue la page (lien présent, annonce rendue, data-accept-191j) ; sw v210 ; ROADMAP row 212 ; SPEC 212 ; 1123 checks');
+  sec('212. joueurs.html : le panneau dispos panel-dispos-191-joueurs gagne un bouton-lien 🙋 « Je suis dispo aussi » -> /dispos.html dans l en-tête (à côté de Rafraîchir) + dans l état vide ; libellé i18n x4 ; vm rejoue la page (lien présent, annonce rendue, data-accept-191j) ; sw v210 ; ROADMAP row 212 ; SPEC 212 ; 1126 checks');
   {
     const jj212 = fs.readFileSync(path.join(__dirname, '..', 'public', 'joueurs.html'), 'utf8');
     const cjs212 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -5655,14 +5655,14 @@ async function nouveauTournoi(body) {
     check('212-B vm : joueurs.html rejouée en bac à sable — le panneau panel-dispos-191-joueurs contient le lien <a href="/dispos.html"> « Je suis dispo aussi » ; l annonce fixture (Zed212) est rendue avec son bouton data-accept-191j=9',
       !!panel212 && liens212.length === 1 && rows212.length === 1 && btnAcc212.length === 1,
       JSON.stringify({ panel: !!panel212, liens: liens212.length, rows: rows212.length, acc: btnAcc212.length }));
-    check('212-C sw + docs : sw.js tpc-app-v264 / tpc-api-v264 ; ROADMAP row 212 + ✅ fait (212) ; SPEC **212** ; 1123 checks',
-      sw212.includes('tpc-app-v264') && sw212.includes('tpc-api-v264') && rm212.split('\n').some(l => l.startsWith('| 212 |')) && rm212.includes('✅ fait (212)') && spec212.includes('**212**') && spec212.includes('1123 checks') && rm212.includes('1123 checks'),
+    check('212-C sw + docs : sw.js tpc-app-v265 / tpc-api-v265 ; ROADMAP row 212 + ✅ fait (212) ; SPEC **212** ; 1126 checks',
+      sw212.includes('tpc-app-v265') && sw212.includes('tpc-api-v265') && rm212.split('\n').some(l => l.startsWith('| 212 |')) && rm212.includes('✅ fait (212)') && spec212.includes('**212**') && spec212.includes('1126 checks') && rm212.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 213. Mise à jour de toute la documentation (README, guides, SPEC, aide in-app, ROADMAP) + checks de cohérence ----------
-  sec('213. Doc à jour : README (marque The Pool Corner, features 190-212, table des pages incl /dispos.html, env GEOCODE_PROVIDER, archi, tests 1123 checks) ; GUIDE_UTILISATEUR (dispos /dispos.html, chat live, RSVP, préinscription/file, signalements, ELO, encouragements, note 209) ; GUIDE_ADMIN (champs 202/204, RSVP+file 203/204, modale Gérer 208 + liens arbitre 199 + note 209, panneaux 205/206) ; GUIDE_DEPLOY (compteur batterie, routine recharge 2x apres bump SW, snapshot volume au go prod) ; SPEC (flux staging->main, multi-tournois/multi-club, inscriptions 203/204) ; aide.html in-app ; 3 checks de cohérence (plus de « un seul tournoi actif »/« batterie 316 »/« 203 checks », compteurs 871, toutes les pages du SHELL_175 citées dans le README) ; sw v211 ; ROADMAP row 213 ; 1123 checks');
+  sec('213. Doc à jour : README (marque The Pool Corner, features 190-212, table des pages incl /dispos.html, env GEOCODE_PROVIDER, archi, tests 1126 checks) ; GUIDE_UTILISATEUR (dispos /dispos.html, chat live, RSVP, préinscription/file, signalements, ELO, encouragements, note 209) ; GUIDE_ADMIN (champs 202/204, RSVP+file 203/204, modale Gérer 208 + liens arbitre 199 + note 209, panneaux 205/206) ; GUIDE_DEPLOY (compteur batterie, routine recharge 2x apres bump SW, snapshot volume au go prod) ; SPEC (flux staging->main, multi-tournois/multi-club, inscriptions 203/204) ; aide.html in-app ; 3 checks de cohérence (plus de « un seul tournoi actif »/« batterie 316 »/« 203 checks », compteurs 871, toutes les pages du SHELL_175 citées dans le README) ; sw v211 ; ROADMAP row 213 ; 1126 checks');
   {
     const readme213 = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
     const gu213 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_UTILISATEUR.md'), 'utf8');
@@ -5677,8 +5677,8 @@ async function nouveauTournoi(body) {
       '');
     const bat213 = fs.readFileSync(path.join(__dirname, '..', 'test', 'batterie.js'), 'utf8');
     const rap213 = fs.readFileSync(path.join(__dirname, '..', 'test', 'rapport.md'), 'utf8');
-    check('213-B compteurs + versions + rows : plus aucun ancien compteur 868 accolé à « checks » dans batterie/ROADMAP/SPEC/rapport ; « 1123 checks » présent dans chacun ; sw.js tpc-app-v264 / tpc-api-v264 et batterie idem ; ROADMAP row 213 + ✅ fait (213) ; SPEC **213**',
-      !bat213.includes('868' + ' checks') && !rm213.includes('868' + ' checks') && !spec213.includes('868' + ' checks') && !rap213.includes('868' + ' checks') && bat213.includes('1123 checks') && rm213.includes('1123 checks') && spec213.includes('1123 checks') && rap213.includes('1123 checks') && sw213.includes('tpc-app-v264') && sw213.includes('tpc-api-v264') && bat213.includes('tpc-app-v264') && rm213.split('\n').some(l => l.startsWith('| 213 |')) && rm213.includes('✅ fait (213)') && spec213.includes('**213**'),
+    check('213-B compteurs + versions + rows : plus aucun ancien compteur 868 accolé à « checks » dans batterie/ROADMAP/SPEC/rapport ; « 1126 checks » présent dans chacun ; sw.js tpc-app-v265 / tpc-api-v265 et batterie idem ; ROADMAP row 213 + ✅ fait (213) ; SPEC **213**',
+      !bat213.includes('868' + ' checks') && !rm213.includes('868' + ' checks') && !spec213.includes('868' + ' checks') && !rap213.includes('868' + ' checks') && bat213.includes('1126 checks') && rm213.includes('1126 checks') && spec213.includes('1126 checks') && rap213.includes('1126 checks') && sw213.includes('tpc-app-v265') && sw213.includes('tpc-api-v265') && bat213.includes('tpc-app-v265') && rm213.split('\n').some(l => l.startsWith('| 213 |')) && rm213.includes('✅ fait (213)') && spec213.includes('**213**'),
       '');
     const shell213 = (sw213.match(/const SHELL_175 = \[([\s\S]*?)\];/) || [])[1] || '';
     const pages213 = (shell213.match(/'[^']+\.html'/g) || []).map(x => x.slice(1, -1)).filter(u => u !== '/index.html');
@@ -5690,7 +5690,7 @@ async function nouveauTournoi(body) {
 
 
   // ---------- 214. Dispo : rester sur la plateforme + recherche de club par les premieres lettres ----------
-  sec('214. Liens club des annonces dispo (dispos.html x2, joueurs.html) en target=_blank rel=noopener + « ↗ » : le club s ouvre dans un nouvel onglet, on reste sur la page plateforme ; hub index.html : autocomplétion « Nom du club » (rech-club-214) dès 2 lettres sur clubsGeo165 (nom+adresse, max 8, étoile favori cliquable), « Aucun club trouvé » sinon ; la ville/adresse reste un champ libre (admin-apparence pref-adresse = input libre, pas de select/datalist) ; i18n 2 libellés x4 ; vm 214-B rejoue joueurs.html (lien club en _blank) ; sw v212 ; ROADMAP row 214 ; SPEC 214 ; 1123 checks');
+  sec('214. Liens club des annonces dispo (dispos.html x2, joueurs.html) en target=_blank rel=noopener + « ↗ » : le club s ouvre dans un nouvel onglet, on reste sur la page plateforme ; hub index.html : autocomplétion « Nom du club » (rech-club-214) dès 2 lettres sur clubsGeo165 (nom+adresse, max 8, étoile favori cliquable), « Aucun club trouvé » sinon ; la ville/adresse reste un champ libre (admin-apparence pref-adresse = input libre, pas de select/datalist) ; i18n 2 libellés x4 ; vm 214-B rejoue joueurs.html (lien club en _blank) ; sw v212 ; ROADMAP row 214 ; SPEC 214 ; 1126 checks');
   {
     const dsp214 = fs.readFileSync(path.join(__dirname, '..', 'public', 'dispos.html'), 'utf8');
     const jj214 = fs.readFileSync(path.join(__dirname, '..', 'public', 'joueurs.html'), 'utf8');
@@ -5742,14 +5742,14 @@ async function nouveauTournoi(body) {
     check('214-B vm : joueurs.html rejouée — la ligne dispo rendue a son lien club avec href /?club=dmo ET target=_blank + rel=noopener (nouvel onglet, on reste sur la page) ; bouton Accepter présent',
       lienClub214.length === 1 && lienClub214[0].attrs.target === '_blank' && lienClub214[0].attrs.rel === 'noopener' && (walk214(liste214, (n) => n.attrs['data-accept-191j'] === '9') || []).length === 1,
       JSON.stringify({ lien: lienClub214.length && { href: lienClub214[0].attrs.href, target: lienClub214[0].attrs.target, rel: lienClub214[0].attrs.rel } }));
-    check('214-C sw + docs : sw.js tpc-app-v264 / tpc-api-v264 ; ROADMAP row 214 + ✅ fait (214) ; SPEC **214** ; 1123 checks',
-      sw214.includes('tpc-app-v264') && sw214.includes('tpc-api-v264') && rm214.split('\n').some(l => l.startsWith('| 214 |')) && rm214.includes('✅ fait (214)') && spec214.includes('**214**') && spec214.includes('1123 checks') && rm214.includes('1123 checks'),
+    check('214-C sw + docs : sw.js tpc-app-v265 / tpc-api-v265 ; ROADMAP row 214 + ✅ fait (214) ; SPEC **214** ; 1126 checks',
+      sw214.includes('tpc-app-v265') && sw214.includes('tpc-api-v265') && rm214.split('\n').some(l => l.startsWith('| 214 |')) && rm214.includes('✅ fait (214)') && spec214.includes('**214**') && spec214.includes('1126 checks') && rm214.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 215. Fix : /dispos.html reste une page PLATEFORME (comme /joueurs.html) — plus de redirection/contexte club au clic « Je suis dispo aussi » ----------
-  sec('215. pageSansClub20a (common.js) : /dispos.html ajouté à PAGES_HUB20a + cas « toujours plateforme » (miroir de /joueurs.html) -> l intercepteur de liens 17s n injecte plus ?club= sur cette page et aucun thème/badge de club ne s y applique, même avec un club mémorisé ; les appels API continuent d envoyer X-Club (clubHeaders inchangé) donc le panneau club 190 publie bien dans le club courant ; vm 215-B rejoue pageSansClub20a sur une matrice (dispos.html avec/sans ?club= et club mémorisé = true ; match.html avec club mémorisé = false inchangé ; hub / = true) ; sw v213 ; ROADMAP row 215 ; SPEC 215 ; 1123 checks');
+  sec('215. pageSansClub20a (common.js) : /dispos.html ajouté à PAGES_HUB20a + cas « toujours plateforme » (miroir de /joueurs.html) -> l intercepteur de liens 17s n injecte plus ?club= sur cette page et aucun thème/badge de club ne s y applique, même avec un club mémorisé ; les appels API continuent d envoyer X-Club (clubHeaders inchangé) donc le panneau club 190 publie bien dans le club courant ; vm 215-B rejoue pageSansClub20a sur une matrice (dispos.html avec/sans ?club= et club mémorisé = true ; match.html avec club mémorisé = false inchangé ; hub / = true) ; sw v213 ; ROADMAP row 215 ; SPEC 215 ; 1126 checks');
   {
     const cjs215 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw215 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
@@ -5778,14 +5778,14 @@ async function nouveauTournoi(body) {
     check('215-B vm : pageSansClub20a rejouée sur matrice — /dispos.html = true (plateforme) SANS ?club= même avec ebpc_club=dmo mémorisé, et AUSSI avec ?club=dmo (miroir de joueurs.html) ; /match.html avec club mémorisé = false (comportement club inchangé) ; hub / sans club = true, /?club=dmo = false',
       cas215['dispos sans club, club mémo dmo'] === true && cas215['dispos ?club=dmo'] === true && cas215['joueurs.html (inchangé)'] === true && cas215['match.html + club mémo (inchangé = false)'] === false && cas215['hub / sans club (inchangé = true)'] === true && cas215['/ ?club=dmo (inchangé = false)'] === false,
       JSON.stringify(cas215));
-    check('215-C sw + docs : sw.js tpc-app-v264 / tpc-api-v264 ; ROADMAP row 215 + ✅ fait (215) ; SPEC **215** ; 1123 checks',
-      sw215.includes('tpc-app-v264') && sw215.includes('tpc-api-v264') && rm215.split('\n').some(l => l.startsWith('| 215 |')) && rm215.includes('✅ fait (215)') && spec215.includes('**215**') && spec215.includes('1123 checks') && rm215.includes('1123 checks'),
+    check('215-C sw + docs : sw.js tpc-app-v265 / tpc-api-v265 ; ROADMAP row 215 + ✅ fait (215) ; SPEC **215** ; 1126 checks',
+      sw215.includes('tpc-app-v265') && sw215.includes('tpc-api-v265') && rm215.split('\n').some(l => l.startsWith('| 215 |')) && rm215.includes('✅ fait (215)') && spec215.includes('**215**') && spec215.includes('1126 checks') && rm215.includes('1126 checks'),
       '');
   }
 
 
   // ---------- 216. Défis / matchs amicaux (défier depuis la recherche joueur, distance au choix, annulation) ----------
-  sec('216. Défi depuis /joueurs.html (bouton ⚔️ + modale race-to 3/5/7, POST /api/defi compte requis, anti-flood 5/10min, 409 doublon/match en cours) ; cible accepte -> match créé dans le tournoi amical plateforme (statut amical, lazy, rating_officiel=0, inscriptions clôturées) en etat en_cours avec tirage à la bande sur la card ; /api/etat expose amical à part (jamais actif/historique/actifs) ; match hors stats (stats-joueurs, joueur stats, h2h), hors ELO (syncElo200 + verifierFinTournoi guards), tournoi amical jamais terminé ; annulation: DELETE /api/defi/:id (créateur, en_attente) + POST /api/match/:id/annuler216 (joueur/admin, même joué 217) ; push notifierDefiRecu216/notifierDefiStatut216 ; front: chip ⚔️ matchCard, monMatch fallback amical, En direct inclut amical, panneau Défis sur mes-matchs ; vm 216-C rejoue joueurs.html (bouton ⚔️ -> modale -> POST sans X-Club (plateforme) + manches) ; nbSend116 14->16 ; sw v214 ; ROADMAP row 216 ; SPEC 216 ; 1123 checks');
+  sec('216. Défi depuis /joueurs.html (bouton ⚔️ + modale race-to 3/5/7, POST /api/defi compte requis, anti-flood 5/10min, 409 doublon/match en cours) ; cible accepte -> match créé dans le tournoi amical plateforme (statut amical, lazy, rating_officiel=0, inscriptions clôturées) en etat en_cours avec tirage à la bande sur la card ; /api/etat expose amical à part (jamais actif/historique/actifs) ; match hors stats (stats-joueurs, joueur stats, h2h), hors ELO (syncElo200 + verifierFinTournoi guards), tournoi amical jamais terminé ; annulation: DELETE /api/defi/:id (créateur, en_attente) + POST /api/match/:id/annuler216 (joueur/admin, même joué 217) ; push notifierDefiRecu216/notifierDefiStatut216 ; front: chip ⚔️ matchCard, monMatch fallback amical, En direct inclut amical, panneau Défis sur mes-matchs ; vm 216-C rejoue joueurs.html (bouton ⚔️ -> modale -> POST sans X-Club (plateforme) + manches) ; nbSend116 14->16 ; sw v214 ; ROADMAP row 216 ; SPEC 216 ; 1126 checks');
   {
     const db216 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const mt216 = fs.readFileSync(path.join(__dirname, '..', 'src', 'matchs.js'), 'utf8');
@@ -5895,12 +5895,12 @@ async function nouveauTournoi(body) {
     check('216-C vm : joueurs.html?q=bo rejouée — le résultat Bob216 (club dmo) a le bouton data-defier-216=42 ; clic -> modale avec select defi-manches-216 (3/5/7) ; « Défier » avec 5 -> POST /api/defi, sans X-Club (plateforme 217), body { joueur_id: 42, manches: 5 } ; aucune exception',
       !err216 && btnDefi216.length === 1 && !!overlay216 && sel216.length === 1 && btnEnv216.length === 1 && !!callDefi216 && callDefi216[1].method === 'POST' && !(callDefi216[1].headers && callDefi216[1].headers['X-Club']) && JSON.parse(callDefi216[1].body).joueur_id === 42 && JSON.parse(callDefi216[1].body).manches === 5,
       JSON.stringify({ err216, btn: btnDefi216.length, overlay: !!overlay216, sel: sel216.length, env: btnEnv216.length, call: callDefi216 && [callDefi216[1].method, callDefi216[1].headers && callDefi216[1].headers['X-Club'], callDefi216[1].body] }));
-    check('216-D sw + push + docs : sw v214 ; nbSend116 = 16 (2 nouveaux notificateurs defi) ; export tail notifierDefiStatut216 }; ; ROADMAP row 216 + ✅ fait (216) ; SPEC **216** ; 1123 checks',
-      sw216.includes('tpc-app-v264') && sw216.includes('tpc-api-v264') && (push216.match(/webpush\.sendNotification\(/g) || []).length === 16 && rm216.split('\n').some(l => l.startsWith('| 216 |')) && rm216.includes('✅ fait (216)') && spec216.includes('**216**') && spec216.includes('1123 checks') && rm216.includes('1123 checks'),
+    check('216-D sw + push + docs : sw v214 ; nbSend116 = 16 (2 nouveaux notificateurs defi) ; export tail notifierDefiStatut216 }; ; ROADMAP row 216 + ✅ fait (216) ; SPEC **216** ; 1126 checks',
+      sw216.includes('tpc-app-v265') && sw216.includes('tpc-api-v265') && (push216.match(/webpush\.sendNotification\(/g) || []).length === 16 && rm216.split('\n').some(l => l.startsWith('| 216 |')) && rm216.includes('✅ fait (216)') && spec216.includes('**216**') && spec216.includes('1126 checks') && rm216.includes('1126 checks'),
       'nbSend=' + (push216.match(/webpush\.sendNotification\(/g) || []).length);
   }
 
-  sec('217. Matchs amicaux au niveau PLATEFORME + suppression même joué + lien compte — defi.club_id nullable (defi_mig_217, club_id NULL) + tournoi amical club_id NULL (UPDATE au boot) ; routes defi sans filtre club (defiParId217, lookup joueur par id, INSERT club_id NULL, 409 sur les lignes plateforme des 2 comptes) ; GET /api/defis sans club_id ; etat.amical = vueAmical216() plateforme, visible depuis tous les clubs ; matchDuClub élargi (OR t.statut = amical) ; annuler216 SANS garde 0-0 (suppression même joué, 403 si tournoi non amical) ; push notifs defi en plateforme (WHERE s.compte_id = ? seul) ; front : compte.html carte ⚔️ -> /mes-matchs.html, joueurs.html POST /api/defi sans X-Club ; i18n 2x4 ; sw v215 ; ROADMAP row 217 ; SPEC 217 ; 1123 checks');
+  sec('217. Matchs amicaux au niveau PLATEFORME + suppression même joué + lien compte — defi.club_id nullable (defi_mig_217, club_id NULL) + tournoi amical club_id NULL (UPDATE au boot) ; routes defi sans filtre club (defiParId217, lookup joueur par id, INSERT club_id NULL, 409 sur les lignes plateforme des 2 comptes) ; GET /api/defis sans club_id ; etat.amical = vueAmical216() plateforme, visible depuis tous les clubs ; matchDuClub élargi (OR t.statut = amical) ; annuler216 SANS garde 0-0 (suppression même joué, 403 si tournoi non amical) ; push notifs defi en plateforme (WHERE s.compte_id = ? seul) ; front : compte.html carte ⚔️ -> /mes-matchs.html, joueurs.html POST /api/defi sans X-Club ; i18n 2x4 ; sw v215 ; ROADMAP row 217 ; SPEC 217 ; 1126 checks');
   {
     const db217 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const srv217 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -5994,11 +5994,11 @@ async function nouveauTournoi(body) {
     check('217-C vm : compte.html rejouée (compte connecté) — entrée ⚔️ Défis (panneauDefis216, opts.entree en 218) rendue dans main avec le défi reçu #5 et son bouton accepter ; aucune exception',
       !err217 && panel217.length === 1 && btnAcc217.length === 1 && txt217.includes('⚔️'),
       JSON.stringify({ err217, panel: panel217.length, btn: btnAcc217.length }));
-    check('217-D sw + docs : sw v215 ; nbSend116 = 16 (inchangé) ; ROADMAP row 217 + ✅ fait (217) ; SPEC **217** ; 1123 checks',
-      sw217.includes('tpc-app-v264') && sw217.includes('tpc-api-v264') && (push217.match(/webpush\.sendNotification\(/g) || []).length === 16 && rm217.split('\n').some(l => l.startsWith('| 217 |')) && rm217.includes('✅ fait (217)') && spec217.includes('**217**') && spec217.includes('1123 checks') && rm217.includes('1123 checks'),
+    check('217-D sw + docs : sw v215 ; nbSend116 = 16 (inchangé) ; ROADMAP row 217 + ✅ fait (217) ; SPEC **217** ; 1126 checks',
+      sw217.includes('tpc-app-v265') && sw217.includes('tpc-api-v265') && (push217.match(/webpush\.sendNotification\(/g) || []).length === 16 && rm217.split('\n').some(l => l.startsWith('| 217 |')) && rm217.includes('✅ fait (217)') && spec217.includes('**217**') && spec217.includes('1126 checks') && rm217.includes('1126 checks'),
       'nbSend=' + (push217.match(/webpush\.sendNotification\(/g) || []).length);
   }
-  sec('218. Entrée « Défis » dans le compte plateforme + matchs amicaux visibles partout en compte — compte.html charge compte-vues.js et rend panneauDefis216(main, { entree: true }) (état vide + lien /joueurs.html) à la place du simple lien 217 ; /api/compte/moi/matchs inclut les matchs amicaux plateforme ((t.club_id = ? OR t.statut = amical)) même avec un X-Club autre ; « En direct » (index.html) n affiche les matchs amicaux que sur le hub (pageSansClub20a()), plus dans les pages club ; i18n 2x4 ; sw v216 ; ROADMAP row 218 ; SPEC 218 ; 1123 checks');
+  sec('218. Entrée « Défis » dans le compte plateforme + matchs amicaux visibles partout en compte — compte.html charge compte-vues.js et rend panneauDefis216(main, { entree: true }) (état vide + lien /joueurs.html) à la place du simple lien 217 ; /api/compte/moi/matchs inclut les matchs amicaux plateforme ((t.club_id = ? OR t.statut = amical)) même avec un X-Club autre ; « En direct » (index.html) n affiche les matchs amicaux que sur le hub (pageSansClub20a()), plus dans les pages club ; i18n 2x4 ; sw v216 ; ROADMAP row 218 ; SPEC 218 ; 1126 checks');
   {
     const cp218 = fs.readFileSync(path.join(__dirname, '..', 'public', 'compte.html'), 'utf8');
     const cv218 = fs.readFileSync(path.join(__dirname, '..', 'public', 'compte-vues.js'), 'utf8');
@@ -6068,11 +6068,11 @@ async function nouveauTournoi(body) {
     check('218-C API : défi plateforme -> match amical ; GET /api/compte/moi/matchs avec le cookie du joueur : le match amical (tournoi club_id NULL) y figure AUSSI avec X-Club=c217 (autre club) et sans X-Club — mes matchs = plateforme pour les amicaux',
       rD218.status === 200 && rAcc218.status === 200 && m218.amical === true && (mmC218.data.matchs || []).some(x => x.id === m218.id) && (mmD218.data.matchs || []).some(x => x.id === m218.id),
       JSON.stringify({ defi: rD218.status, acc: rAcc218.status, amical: m218.amical, dansC: (mmC218.data.matchs || []).some(x => x.id === m218.id), dansDef: (mmD218.data.matchs || []).some(x => x.id === m218.id) }));
-    check('218-D sw + docs : sw v216 ; nbSend116 = 16 (inchangé) ; ROADMAP row 218 + ✅ fait (218) ; SPEC **218** ; 1123 checks',
-      sw218.includes('tpc-app-v264') && sw218.includes('tpc-api-v264') && rm218.split('\n').some(l => l.startsWith('| 218 |')) && rm218.includes('✅ fait (218)') && spec218.includes('**218**') && spec218.includes('1123 checks') && rm218.includes('1123 checks'),
+    check('218-D sw + docs : sw v216 ; nbSend116 = 16 (inchangé) ; ROADMAP row 218 + ✅ fait (218) ; SPEC **218** ; 1126 checks',
+      sw218.includes('tpc-app-v265') && sw218.includes('tpc-api-v265') && rm218.split('\n').some(l => l.startsWith('| 218 |')) && rm218.includes('✅ fait (218)') && spec218.includes('**218**') && spec218.includes('1126 checks') && rm218.includes('1126 checks'),
       '');
   }
-  sec('219. Pages compte toujours plateforme + entrée Défis uniquement sur compte.html — pageSansClub20a() renvoie true en dur pour /compte.html, /parametres.html, /amis.html, /mes-matchs.html même avec ?club= (miroir de /dispos.html 215) : plus de thème club ni de ?club= propagé depuis ces pages ; vueMesMatchs (mes-matchs.html) n appelle plus panneauDefis216 — l entrée ⚔️ Défis n existe que sur compte.html (218) ; SHELL_175 contient /compte-vues.js ; sw v217 ; ROADMAP row 219 ; SPEC 219 ; 1123 checks');
+  sec('219. Pages compte toujours plateforme + entrée Défis uniquement sur compte.html — pageSansClub20a() renvoie true en dur pour /compte.html, /parametres.html, /amis.html, /mes-matchs.html même avec ?club= (miroir de /dispos.html 215) : plus de thème club ni de ?club= propagé depuis ces pages ; vueMesMatchs (mes-matchs.html) n appelle plus panneauDefis216 — l entrée ⚔️ Défis n existe que sur compte.html (218) ; SHELL_175 contient /compte-vues.js ; sw v217 ; ROADMAP row 219 ; SPEC 219 ; 1126 checks');
   {
     const cjs219 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const cv219 = fs.readFileSync(path.join(__dirname, '..', 'public', 'compte-vues.js'), 'utf8');
@@ -6144,11 +6144,11 @@ async function nouveauTournoi(body) {
     check('219-C vm : mes-matchs.html rejouée (vueMesMatchs) avec un défi en fixture (/api/defis) — AUCUN panel-defis-216 rendu dans Mes matchs (l entrée ⚔️ Défis a quitté cette page, elle est sur compte.html) ; panneau « Mes matchs » présent ; aucune exception',
       !err219 && panel219.length === 0 && txt219.includes('Mes matchs'),
       JSON.stringify({ err219, panel: panel219.length }));
-    check('219-D sw + docs : sw v217 ; nbSend116 = 16 (inchangé) ; ROADMAP row 219 + ✅ fait (219) ; SPEC **219** ; 1123 checks',
-      sw219.includes('tpc-app-v264') && sw219.includes('tpc-api-v264') && rm219.split('\n').some(l => l.startsWith('| 219 |')) && rm219.includes('✅ fait (219)') && spec219.includes('**219**') && spec219.includes('1123 checks') && rm219.includes('1123 checks'),
+    check('219-D sw + docs : sw v217 ; nbSend116 = 16 (inchangé) ; ROADMAP row 219 + ✅ fait (219) ; SPEC **219** ; 1126 checks',
+      sw219.includes('tpc-app-v265') && sw219.includes('tpc-api-v265') && rm219.split('\n').some(l => l.startsWith('| 219 |')) && rm219.includes('✅ fait (219)') && spec219.includes('**219**') && spec219.includes('1126 checks') && rm219.includes('1126 checks'),
       '');
   }
-  sec('220. Entrée menu « ⚔️ Défis » partout — nav() : lien /compte.html#panel-defis-216 dans le menu principal (compte connecté) ET dans le burger Compte (même sur le hub) ; compte.html : ancre #panel-defis-216 -> scrollIntoView direct sur le panneau ; la page compte reste plateforme même avec ?club= (219) ; i18n « Défis » déjà x4 ; sw v218 ; ROADMAP row 220 ; SPEC 220 ; 1123 checks');
+  sec('220. Entrée menu « ⚔️ Défis » partout — nav() : lien /compte.html#panel-defis-216 dans le menu principal (compte connecté) ET dans le burger Compte (même sur le hub) ; compte.html : ancre #panel-defis-216 -> scrollIntoView direct sur le panneau ; la page compte reste plateforme même avec ?club= (219) ; i18n « Défis » déjà x4 ; sw v218 ; ROADMAP row 220 ; SPEC 220 ; 1126 checks');
   {
     const cjs220 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const cp220 = fs.readFileSync(path.join(__dirname, '..', 'public', 'compte.html'), 'utf8');
@@ -6204,11 +6204,11 @@ async function nouveauTournoi(body) {
     check('220-C vm (maj 278) : pageSansClub20a — /compte.html?club=dmo = false (page CLUB depuis 278, les liens gardent le club) ; /?club=dmo reste false (page club)',
       cA === false && cB === false,
       JSON.stringify({ compteClub: cA, hubClub: cB }));
-    check('220-D sw + docs : sw v218 ; nbSend116 = 16 (inchangé) ; ROADMAP row 220 + ✅ fait (220) ; SPEC **220** ; 1123 checks',
-      sw220.includes('tpc-app-v264') && sw220.includes('tpc-api-v264') && rm220.split('\n').some(l => l.startsWith('| 220 |')) && rm220.includes('✅ fait (220, ajusté 224') && spec220.includes('**220**') && spec220.includes('1123 checks') && rm220.includes('1123 checks'),
+    check('220-D sw + docs : sw v218 ; nbSend116 = 16 (inchangé) ; ROADMAP row 220 + ✅ fait (220) ; SPEC **220** ; 1126 checks',
+      sw220.includes('tpc-app-v265') && sw220.includes('tpc-api-v265') && rm220.split('\n').some(l => l.startsWith('| 220 |')) && rm220.includes('✅ fait (220, ajusté 224') && spec220.includes('**220**') && spec220.includes('1126 checks') && rm220.includes('1126 checks'),
       '');
   }
-  sec('221. Page dédiée /defis.html (plateforme) : recherche joueur à défier (⚔️ sur chaque résultat), accepter/refuser/annuler, « ▶ Lancer le match » vers la card, historique des défis traités (avec score si match terminé) — GET /api/defis gagne match_etat/m_score1/m_score2 (LEFT JOIN match) ; page dans PAGES_HUB20a + return true en dur + SHELL_175 + README ; nav : les 2 entrées ⚔️ Défis mènent à /defis.html ; i18n 5x4 ; sw v219 ; ROADMAP row 221 ; SPEC 221 ; 1123 checks');
+  sec('221. Page dédiée /defis.html (plateforme) : recherche joueur à défier (⚔️ sur chaque résultat), accepter/refuser/annuler, « ▶ Lancer le match » vers la card, historique des défis traités (avec score si match terminé) — GET /api/defis gagne match_etat/m_score1/m_score2 (LEFT JOIN match) ; page dans PAGES_HUB20a + return true en dur + SHELL_175 + README ; nav : les 2 entrées ⚔️ Défis mènent à /defis.html ; i18n 5x4 ; sw v219 ; ROADMAP row 221 ; SPEC 221 ; 1126 checks');
   {
     const df221 = fs.readFileSync(path.join(__dirname, '..', 'public', 'defis.html'), 'utf8');
     const cjs221 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -6305,11 +6305,11 @@ async function nouveauTournoi(body) {
     check('221-C API : après acceptation + bande + 3 manches, GET /api/defis renvoie le défi avec match_etat=termine et le score (m_score1=3, m_score2=0, match_id renseigné) des deux côtés (envoyés côté créateur, reçus côté cible) — alimente l historique de /defis.html',
       rD221.status === 200 && rAcc221.status === 200 && eA221 && eA221.match_etat === 'termine' && eA221.m_score1 === 3 && eA221.m_score2 === 0 && !!eA221.match_id && rB221 && rB221.match_etat === 'termine' && rB221.match_id === m221.id,
       JSON.stringify({ defi: rD221.status, acc: rAcc221.status, eA: eA221 && { etat: eA221.match_etat, s1: eA221.m_score1, s2: eA221.m_score2, mid: eA221.match_id }, rB: rB221 && { etat: rB221.match_etat, mid: rB221.match_id } }));
-    check('221-D sw + docs : sw v219 + /defis.html dans SHELL_175 ; nbSend116 = 16 (inchangé) ; ROADMAP row 221 + ✅ fait (221) ; SPEC **221** ; 1123 checks',
-      sw221.includes('tpc-app-v264') && sw221.includes('tpc-api-v264') && sw221.includes("'/defis.html'") && rm221.split('\n').some(l => l.startsWith('| 221 |')) && rm221.includes('✅ fait (221)') && spec221.includes('**221**') && spec221.includes('1123 checks') && rm221.includes('1123 checks'),
+    check('221-D sw + docs : sw v219 + /defis.html dans SHELL_175 ; nbSend116 = 16 (inchangé) ; ROADMAP row 221 + ✅ fait (221) ; SPEC **221** ; 1126 checks',
+      sw221.includes('tpc-app-v265') && sw221.includes('tpc-api-v265') && sw221.includes("'/defis.html'") && rm221.split('\n').some(l => l.startsWith('| 221 |')) && rm221.includes('✅ fait (221)') && spec221.includes('**221**') && spec221.includes('1126 checks') && rm221.includes('1126 checks'),
       '');
   }
-  sec('222. Distances élargies (3/4/5/6/7/8) pour tournois, événements et défis + défi terminé retiré des listes — CHECK élargis (tournoi.distance_speciale, distance_round.manches, defi.manches) + migration elargirCheck222 (rebuild, index conservés) ; whitelists serveur [3,4,5,6,7,8] / [2,3,4,5,6,7,8] ; selects front admin-tournoi x4, modales défi joueurs.html + defis.html ; panneauDefis216 : défi accepté+match terminé retiré de recus/envoyes (déjà dans l historique 221), « ▶ Lancer le match » affiché seulement si match_etat != termine (aussi côté reçus) ; sw v220 ; ROADMAP row 222 ; SPEC 222 ; 1123 checks');
+  sec('222. Distances élargies (3/4/5/6/7/8) pour tournois, événements et défis + défi terminé retiré des listes — CHECK élargis (tournoi.distance_speciale, distance_round.manches, defi.manches) + migration elargirCheck222 (rebuild, index conservés) ; whitelists serveur [3,4,5,6,7,8] / [2,3,4,5,6,7,8] ; selects front admin-tournoi x4, modales défi joueurs.html + defis.html ; panneauDefis216 : défi accepté+match terminé retiré de recus/envoyes (déjà dans l historique 221), « ▶ Lancer le match » affiché seulement si match_etat != termine (aussi côté reçus) ; sw v220 ; ROADMAP row 222 ; SPEC 222 ; 1126 checks');
   {
     const db222 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const srv222 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -6387,11 +6387,11 @@ async function nouveauTournoi(body) {
     check('222-C vm : panneauDefis216 rejoué — défi #7 en attente (bouton accepter) ; défi accepté EN COURS #8 -> lien « ▶ Lancer le match » /match.html?id=55 ; défis acceptés TERMINÉS #9/#10 -> retirés de la liste et AUCUN lien lancer (plus dans l historique 221) ; aucune exception',
       !err222 && panel222.length === 1 && btnAcc222.length === 1 && lienEnCours222.length >= 1 && lienTermine222.length === 0 && !txt222.includes('Old222'),
       JSON.stringify({ err222, panel: panel222.length, acc: btnAcc222.length, lien55: lienEnCours222.length, lienTerm: lienTermine222.length, old: txt222.includes('Old222') }));
-    check('222-D sw + docs : sw v220 ; ROADMAP row 222 + ✅ fait (222) ; SPEC **222** ; 1123 checks',
-      sw222.includes('tpc-app-v264') && sw222.includes('tpc-api-v264') && rm222.split('\n').some(l => l.startsWith('| 222 |')) && rm222.includes('✅ fait (222)') && spec222.includes('**222**') && spec222.includes('1123 checks') && rm222.includes('1123 checks'),
+    check('222-D sw + docs : sw v220 ; ROADMAP row 222 + ✅ fait (222) ; SPEC **222** ; 1126 checks',
+      sw222.includes('tpc-app-v265') && sw222.includes('tpc-api-v265') && rm222.split('\n').some(l => l.startsWith('| 222 |')) && rm222.includes('✅ fait (222)') && spec222.includes('**222**') && spec222.includes('1126 checks') && rm222.includes('1126 checks'),
       '');
   }
-  sec('223. Historique des défis en tableau + victoire/défaite + heure locale — GET /api/defis renvoie m_gagnant_id + victoire222 (CASE: 1 si le compte connecté a gagné le match) des 2 côtés ; defis.html : historique en <table> (Adversaire/Distance/Résultat/Statut/Date), résultat « ✅ Victoire 7-2 » ou « ❌ Défaite 2-7 », date via fmtDateHeureSql (dateSqlUtc -> heure LOCALE, plus de décalage UTC) ; i18n Statut/Date x4 (Victoire/Défaite/Adversaire/Résultat/Distance déjà x4) ; sw v221 ; ROADMAP row 223 ; SPEC 223 ; 1123 checks');
+  sec('223. Historique des défis en tableau + victoire/défaite + heure locale — GET /api/defis renvoie m_gagnant_id + victoire222 (CASE: 1 si le compte connecté a gagné le match) des 2 côtés ; defis.html : historique en <table> (Adversaire/Distance/Résultat/Statut/Date), résultat « ✅ Victoire 7-2 » ou « ❌ Défaite 2-7 », date via fmtDateHeureSql (dateSqlUtc -> heure LOCALE, plus de décalage UTC) ; i18n Statut/Date x4 (Victoire/Défaite/Adversaire/Résultat/Distance déjà x4) ; sw v221 ; ROADMAP row 223 ; SPEC 223 ; 1126 checks');
   {
     const srv223 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const df223 = fs.readFileSync(path.join(__dirname, '..', 'public', 'defis.html'), 'utf8');
@@ -6459,11 +6459,11 @@ async function nouveauTournoi(body) {
     check('223-C vm : panneauHistoDefis221 rejoué — historique rendu en <table class=audit> dans panel-defis-histo-221 ; ligne « Envoyé à Old223 » avec « ✅ Victoire 7-2 » (victoire222=1) ; date au format local JJ/MM/AAAA à HHhMM (fmtDateHeureSql), plus de brut UTC « 2026-01-15 11:30 » ; aucune exception',
       !err223 && histo223.length === 1 && table223.length === 1 && txt223.includes('Victoire') && txt223.includes('7-2') && txt223.includes('Old223') && /\d{2}\/\d{2}\/\d{4} à \d{2}h\d{2}/.test(txt223) && !txt223.includes('2026-01-15 11:30'),
       JSON.stringify({ err223, histo: histo223.length, table: table223.length, txt: txt223.slice(0, 160) }));
-    check('223-D sw + docs : sw v221 ; ROADMAP row 223 + ✅ fait (223) ; SPEC **223** ; 1123 checks',
-      sw223.includes('tpc-app-v264') && sw223.includes('tpc-api-v264') && rm223.split('\n').some(l => l.startsWith('| 223 |')) && rm223.includes('✅ fait (223)') && spec223.includes('**223**') && spec223.includes('1123 checks') && rm223.includes('1123 checks'),
+    check('223-D sw + docs : sw v221 ; ROADMAP row 223 + ✅ fait (223) ; SPEC **223** ; 1126 checks',
+      sw223.includes('tpc-app-v265') && sw223.includes('tpc-api-v265') && rm223.split('\n').some(l => l.startsWith('| 223 |')) && rm223.includes('✅ fait (223)') && spec223.includes('**223**') && spec223.includes('1126 checks') && rm223.includes('1126 checks'),
       '');
   }
-  sec('224. Visibilité du lien ⚔️ Défis : plus dans le menu principal ☰, burger Compte UNIQUEMENT sur la plateforme — nav() : l entree /defis.html du menu principal est supprimée (plus de active===defis), celle du burger Compte est gardée par if (sansClub92) (masquée sur les pages club, comme Mes matchs) ; pageSansClub20a(/defis.html, ?club=dmo) = true (la page défis reste plateforme même avec ?club=) ; sw v222 ; ROADMAP row 224 ; SPEC 224 ; 1123 checks');
+  sec('224. Visibilité du lien ⚔️ Défis : plus dans le menu principal ☰, burger Compte UNIQUEMENT sur la plateforme — nav() : l entree /defis.html du menu principal est supprimée (plus de active===defis), celle du burger Compte est gardée par if (sansClub92) (masquée sur les pages club, comme Mes matchs) ; pageSansClub20a(/defis.html, ?club=dmo) = true (la page défis reste plateforme même avec ?club=) ; sw v222 ; ROADMAP row 224 ; SPEC 224 ; 1126 checks');
   {
     const cjs224 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw224 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
@@ -6489,11 +6489,11 @@ async function nouveauTournoi(body) {
     check('224-C statique : le bouton ⚔️ Défier n existe que sur les pages plateforme (joueurs.html data-defier-216 + defis.html data-defier-221), et index.html « En direct » n inclut les matchs amicaux que si pageSansClub20a() (218)',
       fs.readFileSync(path.join(__dirname, '..', 'public', 'joueurs.html'), 'utf8').includes('data-defier-216') && fs.readFileSync(path.join(__dirname, '..', 'public', 'defis.html'), 'utf8').includes('data-defier-221') && fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8').includes('pageSansClub20a() ? ((state && state.amical && state.amical.matchs) || []) : []'),
       '');
-    check('224-D sw + docs : sw v222 ; ROADMAP row 224 + ✅ fait (224) ; SPEC **224** ; 1123 checks',
-      sw224.includes('tpc-app-v264') && sw224.includes('tpc-api-v264') && rm224.split('\n').some(l => l.startsWith('| 224 |')) && rm224.includes('✅ fait (224)') && spec224.includes('**224**') && spec224.includes('1123 checks') && rm224.includes('1123 checks'),
+    check('224-D sw + docs : sw v222 ; ROADMAP row 224 + ✅ fait (224) ; SPEC **224** ; 1126 checks',
+      sw224.includes('tpc-app-v265') && sw224.includes('tpc-api-v265') && rm224.split('\n').some(l => l.startsWith('| 224 |')) && rm224.includes('✅ fait (224)') && spec224.includes('**224**') && spec224.includes('1126 checks') && rm224.includes('1126 checks'),
       '');
   }
-  sec('225. Aide contextuelle : contenu plateforme separe du contenu club — aide.html branche sur pageSansClub20a() : sur le hub, panel-aide-plateforme-225 (hub multi-clubs + recherche joueurs plateforme + ⚔️ Défis & matchs amicaux /defis.html + dispos /dispos.html) ; dans un club (?club=), panel-aide-club-225 (RSVP, tableau/TV/suivi, jouer un match, chat, lien guide admin /admin-aide.html) ; panneau commun (compte, notifs, mdp, amis, historique, signaler) dans les 2 contextes ; i18n 6 nouvelles clés x4 ; sw v223 ; ROADMAP row 225 ; SPEC 225 ; GUIDE_UTILISATEUR section défis ; 1123 checks');
+  sec('225. Aide contextuelle : contenu plateforme separe du contenu club — aide.html branche sur pageSansClub20a() : sur le hub, panel-aide-plateforme-225 (hub multi-clubs + recherche joueurs plateforme + ⚔️ Défis & matchs amicaux /defis.html + dispos /dispos.html) ; dans un club (?club=), panel-aide-club-225 (RSVP, tableau/TV/suivi, jouer un match, chat, lien guide admin /admin-aide.html) ; panneau commun (compte, notifs, mdp, amis, historique, signaler) dans les 2 contextes ; i18n 6 nouvelles clés x4 ; sw v223 ; ROADMAP row 225 ; SPEC 225 ; GUIDE_UTILISATEUR section défis ; 1126 checks');
   {
     const aide225 = fs.readFileSync(path.join(__dirname, '..', 'public', 'aide.html'), 'utf8');
     const cjs225 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -6542,11 +6542,11 @@ async function nouveauTournoi(body) {
     const nbCles225 = ['"🏠 Aide plateforme":', '"🎱 Aide du club":', '"⚔️ Défis & matchs amicaux":', '"Le hub (accueil sans club) liste tous les clubs de la plateforme', '"Depuis /joueurs.html ou /defis.html, clique sur ⚔️ Défier', '"Côté club : le bouton « Guide admin » de la table de marque'].map(k => (cjs225.match(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length);
     check('225-C i18n : les 6 nouvelles clés de aide.html sont présentes x4 (EN/ES/IT/DE)',
       nbCles225.every(n => n === 4), JSON.stringify(nbCles225));
-    check('225-D sw + docs : sw v223 ; ROADMAP row 225 + ✅ fait (225) ; SPEC **225** ; GUIDE_UTILISATEUR section « ⚔️ Défier un joueur » ; 1123 checks',
-      sw225.includes('tpc-app-v264') && sw225.includes('tpc-api-v264') && rm225.split('\n').some(l => l.startsWith('| 225 |')) && rm225.includes('✅ fait (225)') && spec225.includes('**225**') && spec225.includes('1123 checks') && rm225.includes('1123 checks') && fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_UTILISATEUR.md'), 'utf8').includes('⚔️ Défier un joueur'),
+    check('225-D sw + docs : sw v223 ; ROADMAP row 225 + ✅ fait (225) ; SPEC **225** ; GUIDE_UTILISATEUR section « ⚔️ Défier un joueur » ; 1126 checks',
+      sw225.includes('tpc-app-v265') && sw225.includes('tpc-api-v265') && rm225.split('\n').some(l => l.startsWith('| 225 |')) && rm225.includes('✅ fait (225)') && spec225.includes('**225**') && spec225.includes('1126 checks') && rm225.includes('1126 checks') && fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_UTILISATEUR.md'), 'utf8').includes('⚔️ Défier un joueur'),
       '');
   }
-  sec('226. Identité plateforme « The Pool Corner » (cuivre #d97b3f) sur le hub + indicateur de compte connecté — common.js : ACCENT_PLATEFORME_226, accentDepuisCache applique le cuivre sur pageSansClub20a, rafraichirThemeClub branche hub -> appliquerThemePlateforme226 (manifeste /manifest-plateforme.webmanifest, icône /icon-plateforme-192.png, favicon /favicon-plateforme.svg, theme-color) ; nav : wordmark logo-plateforme(-clair).svg sur le hub (classe large-226), bouton Compte = pastille verte connecte226 + pseudo si connecté, « Connexion » sinon ; server.js : manifestePlateforme226 + routes (manifest.webmanifest sans club -> plateforme, /manifest-plateforme.webmanifest, slug plateforme pour splash ?club=plateforme et /splash/plateforme/..), middleware 115 hub -> liens splash plateforme ; assets : logo-plateforme.svg, logo-plateforme-clair.svg, favicon-plateforme.svg, icon-plateforme-192/512.png (bille 8 cuivre, générés par recoloration) ; SHELL_175 + sw v224 ; i18n « Compte connecté » x4 ; ROADMAP row 226 ; SPEC 226 ; 1123 checks');
+  sec('226. Identité plateforme « The Pool Corner » (cuivre #d97b3f) sur le hub + indicateur de compte connecté — common.js : ACCENT_PLATEFORME_226, accentDepuisCache applique le cuivre sur pageSansClub20a, rafraichirThemeClub branche hub -> appliquerThemePlateforme226 (manifeste /manifest-plateforme.webmanifest, icône /icon-plateforme-192.png, favicon /favicon-plateforme.svg, theme-color) ; nav : wordmark logo-plateforme(-clair).svg sur le hub (classe large-226), bouton Compte = pastille verte connecte226 + pseudo si connecté, « Connexion » sinon ; server.js : manifestePlateforme226 + routes (manifest.webmanifest sans club -> plateforme, /manifest-plateforme.webmanifest, slug plateforme pour splash ?club=plateforme et /splash/plateforme/..), middleware 115 hub -> liens splash plateforme ; assets : logo-plateforme.svg, logo-plateforme-clair.svg, favicon-plateforme.svg, icon-plateforme-192/512.png (bille 8 cuivre, générés par recoloration) ; SHELL_175 + sw v224 ; i18n « Compte connecté » x4 ; ROADMAP row 226 ; SPEC 226 ; 1126 checks');
   {
     const cjs226 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const srv226 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -6621,11 +6621,11 @@ async function nouveauTournoi(body) {
       JSON.stringify({ hubCo: navHubCo, hubAnon: { t: navHubAnon.btnText, c: navHubAnon.btnClass }, club: { img: navClub.imgSrc }, accHub, accClub }));
     const nbCle226 = (cjs226.match(/"Compte connecté":/g) || []).length;
     check('226-C i18n : la clé « Compte connecté » est présente x4 (EN/ES/IT/DE)', nbCle226 === 4, 'nb=' + nbCle226);
-    check('226-D sw + docs : sw v224 + 5 assets plateforme dans SHELL_175 ; ROADMAP row 226 + ✅ fait (226) ; SPEC **226** ; 1123 checks',
-      sw226.includes('tpc-app-v264') && sw226.includes('tpc-api-v264') && sw226.includes("'/logo-plateforme-clair.svg'") && sw226.includes("'/icon-plateforme-192.png'") && rm226.split('\n').some(l => l.startsWith('| 226 |')) && rm226.includes('✅ fait (226)') && spec226.includes('**226**') && spec226.includes('1123 checks') && rm226.includes('1123 checks'),
+    check('226-D sw + docs : sw v224 + 5 assets plateforme dans SHELL_175 ; ROADMAP row 226 + ✅ fait (226) ; SPEC **226** ; 1126 checks',
+      sw226.includes('tpc-app-v265') && sw226.includes('tpc-api-v265') && sw226.includes("'/logo-plateforme-clair.svg'") && sw226.includes("'/icon-plateforme-192.png'") && rm226.split('\n').some(l => l.startsWith('| 226 |')) && rm226.includes('✅ fait (226)') && spec226.includes('**226**') && spec226.includes('1126 checks') && rm226.includes('1126 checks'),
       '');
   }
-  sec('227. Fix doublon de marque dans le bandeau du hub — sur le hub (sansClub92), si le h1 du bandeau est la marque « The Pool Corner » (pages d accueil type index/joueurs/compte/defis…), son texte est vidé : le wordmark logo-plateforme-226 (226) porte seul la marque ; les h1 descriptifs (« ❓ Aide »…) et les pages club (h1 = nom du club) sont inchangés ; sw v225 ; ROADMAP row 227 ; SPEC 227 ; 1123 checks');
+  sec('227. Fix doublon de marque dans le bandeau du hub — sur le hub (sansClub92), si le h1 du bandeau est la marque « The Pool Corner » (pages d accueil type index/joueurs/compte/defis…), son texte est vidé : le wordmark logo-plateforme-226 (226) porte seul la marque ; les h1 descriptifs (« ❓ Aide »…) et les pages club (h1 = nom du club) sont inchangés ; sw v225 ; ROADMAP row 227 ; SPEC 227 ; 1126 checks');
   {
     const cjs227 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw227 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
@@ -6674,11 +6674,11 @@ async function nouveauTournoi(body) {
     check('227-B vm : nav() rejouée — hub accueil (h1 « 🎱 The Pool Corner ») : h1 vidé, wordmark logo-plateforme.svg présent ; hub page « ❓ Aide » : h1 conservé + wordmark ; club ?club=dmo (h1 « 🎱 Démo ») : h1 inchangé, img /favicon.svg sans wordmark',
       hubIndex.h1 === '' && hubIndex.imgSrc === '/logo-plateforme.svg' && hubIndex.imgClass.indexOf('logo-plateforme-226') >= 0 && hubAide.h1 === '❓ Aide' && hubAide.imgSrc === '/logo-plateforme.svg' && club.h1 === '🎱 Démo' && club.imgSrc === '/favicon.svg' && club.imgClass.indexOf('logo-plateforme-226') < 0,
       JSON.stringify({ hubIndex, hubAide, club }));
-    check('227-C sw + docs : sw v225 ; ROADMAP row 227 + ✅ fait (227) ; SPEC **227** ; 1123 checks',
-      sw227.includes('tpc-app-v264') && sw227.includes('tpc-api-v264') && rm227.split('\n').some(l => l.startsWith('| 227 |')) && rm227.includes('✅ fait (227)') && spec227.includes('**227**') && spec227.includes('1123 checks') && rm227.includes('1123 checks'),
+    check('227-C sw + docs : sw v225 ; ROADMAP row 227 + ✅ fait (227) ; SPEC **227** ; 1126 checks',
+      sw227.includes('tpc-app-v265') && sw227.includes('tpc-api-v265') && rm227.split('\n').some(l => l.startsWith('| 227 |')) && rm227.includes('✅ fait (227)') && spec227.includes('**227**') && spec227.includes('1126 checks') && rm227.includes('1126 checks'),
       '');
   }
-  sec('228. Fix \u00ab nullnull \u00bb dans la liste hub \u00ab Les tournois en cours et \u00e0 venir \u00bb \u2014 cause : cache SW p\u00e9rim\u00e9 cote client (index.html ancien sans garde txt187, categorie/evenement SQL NULL rendus tels quels) ; correctifs : coalesce serveur /api/plateforme (categorie/evenement/lieu jamais null en JSON) + gardes txt187 du hub (188) + el() ignore les enfants null + sw v232 pour purger le cache ; ROADMAP row 228 ; SPEC 228 ; 1123 checks');
+  sec('228. Fix \u00ab nullnull \u00bb dans la liste hub \u00ab Les tournois en cours et \u00e0 venir \u00bb \u2014 cause : cache SW p\u00e9rim\u00e9 cote client (index.html ancien sans garde txt187, categorie/evenement SQL NULL rendus tels quels) ; correctifs : coalesce serveur /api/plateforme (categorie/evenement/lieu jamais null en JSON) + gardes txt187 du hub (188) + el() ignore les enfants null + sw v232 pour purger le cache ; ROADMAP row 228 ; SPEC 228 ; 1126 checks');
   {
     const cjs228 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const idx228 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
@@ -6711,18 +6711,18 @@ async function nouveauTournoi(body) {
     check('228-C API live : GET /api/plateforme 200 \u2014 chaque tournoi a categorie/evenement/lieu de type string (jamais null, coalesce 228 serveur)',
       pf228.status === 200 && tns228.every(tn => typeof tn.categorie === 'string' && typeof tn.evenement === 'string' && typeof tn.lieu === 'string'),
       JSON.stringify(tns228.map(tn => [tn.nom, typeof tn.categorie, typeof tn.evenement, typeof tn.lieu])));
-    check('228-D sw + docs : sw v232 ; ROADMAP row 228 + \u2705 fait (228) ; SPEC **228** ; 1123 checks',
-      sw228.includes('tpc-app-v264') && sw228.includes('tpc-api-v264') && rm228.split('\n').some(l => l.startsWith('| 228 |')) && rm228.includes('\u2705 fait (228)') && spec228.includes('**228**') && spec228.includes('1123 checks') && rm228.includes('1123 checks'),
+    check('228-D sw + docs : sw v232 ; ROADMAP row 228 + \u2705 fait (228) ; SPEC **228** ; 1126 checks',
+      sw228.includes('tpc-app-v265') && sw228.includes('tpc-api-v265') && rm228.split('\n').some(l => l.startsWith('| 228 |')) && rm228.includes('\u2705 fait (228)') && spec228.includes('**228**') && spec228.includes('1126 checks') && rm228.includes('1126 checks'),
       '');
   }
 
-  sec('229. SW : navigations HTML en network-first \u2014 plus jamais de shell p\u00e9rim\u00e9 servi quand en ligne (cause racine du \u00ab nullnull \u00bb persistant : vieux SW en cache-first qui servait un index.html ancien) ; assets restent cache-first + revalidation ; hors ligne : repli cache puis shell /index.html ; sw v232 ; ROADMAP row 229 ; SPEC 229 ; 1123 checks');
+  sec('229. SW : navigations HTML en network-first \u2014 plus jamais de shell p\u00e9rim\u00e9 servi quand en ligne (cause racine du \u00ab nullnull \u00bb persistant : vieux SW en cache-first qui servait un index.html ancien) ; assets restent cache-first + revalidation ; hors ligne : repli cache puis shell /index.html ; sw v232 ; ROADMAP row 229 ; SPEC 229 ; 1126 checks');
   {
     const sw229 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm229 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec229 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     check('229-A statique : sw.js \u2014 branche navigate network-first (req.mode === navigate : fetch d abord, repli cache puis shell /index.html), assets cache-first conserv\u00e9, activate purge les vieux caches, skipWaiting + clients.claim, caches v227',
-      sw229.includes("if (req.mode === 'navigate')") && sw229.includes('tpc-app-v264') && sw229.includes('tpc-api-v264') && sw229.includes('caches.delete') && sw229.includes('skipWaiting') && sw229.includes('clients.claim') && sw229.includes("cache.match('/index.html')"),
+      sw229.includes("if (req.mode === 'navigate')") && sw229.includes('tpc-app-v265') && sw229.includes('tpc-api-v265') && sw229.includes('caches.delete') && sw229.includes('skipWaiting') && sw229.includes('clients.claim') && sw229.includes("cache.match('/index.html')"),
       '');
     const vm229 = require('vm');
     const mkRes229 = (body, status) => { const st = status || 200; const r = { body, status: st, ok: st >= 200 && st < 300, headers: {}, clone() { return mkRes229(body, st); } }; return r; };
@@ -6740,27 +6740,27 @@ async function nouveauTournoi(body) {
     let pA229; sb229.__h_activate({ waitUntil: (p) => { pA229 = p; } }); await pA229;
     const callF229 = async (req) => { let out = null, err = null; sb229.__h_fetch({ request: req, respondWith: (p) => { p.then((r) => { out = r; }, (e) => { err = e; }); } }); await new Promise((r) => setTimeout(r, 20)); if (err) throw err; return out; };
     const nav229 = { method: 'GET', url: 'https://t/index.html?hub=1', mode: 'navigate' };
-    await (await sb229.caches.open('tpc-app-v264')).put(nav229, mkRes229('STALE', 200)); // vieux shell en cache
+    await (await sb229.caches.open('tpc-app-v265')).put(nav229, mkRes229('STALE', 200)); // vieux shell en cache
     fetchMode229 = 'online';
     const rNavOn229 = await callF229(nav229);
-    await (await sb229.caches.open('tpc-app-v264')).put(nav229, mkRes229('STALE', 200)); // re-semer le vieux shell (le navigate online l a revalidé)
+    await (await sb229.caches.open('tpc-app-v265')).put(nav229, mkRes229('STALE', 200)); // re-semer le vieux shell (le navigate online l a revalidé)
     fetchMode229 = 'offline';
     const rNavOff229 = await callF229(nav229);
     fetchMode229 = 'online';
     const asset229 = { method: 'GET', url: 'https://t/style.css', mode: 'cors' };
-    await (await sb229.caches.open('tpc-app-v264')).put(asset229, mkRes229('css-stale', 200));
+    await (await sb229.caches.open('tpc-app-v265')).put(asset229, mkRes229('css-stale', 200));
     const rAsset229 = await callF229(asset229);
     fetchMode229 = 'offline';
     const rApiOff229 = await callF229({ method: 'GET', url: 'https://t/api/plateforme', mode: 'cors' });
     check('229-B vm : sw.js rejou\u00e9 \u2014 install precache v227 + activate purge le vieux cache v226 ; navigate EN LIGNE = r\u00e9ponse r\u00e9seau fraîche (jamais le shell p\u00e9rim\u00e9 du cache) ; navigate HORS LIGNE = repli cache ; asset = cache-first ; /api hors ligne sans cache = 503 {offline:true}',
-      !!(store229['tpc-app-v264'] && store229['tpc-app-v264']['/index.html']) && store229['tpc-app-v226'] === undefined && rNavOn229.body === 'fresh:https://t/index.html?hub=1' && rNavOff229.body === 'STALE' && rAsset229.body === 'css-stale' && rApiOff229.status === 503 && JSON.parse(rApiOff229.body).offline === true,
+      !!(store229['tpc-app-v265'] && store229['tpc-app-v265']['/index.html']) && store229['tpc-app-v226'] === undefined && rNavOn229.body === 'fresh:https://t/index.html?hub=1' && rNavOff229.body === 'STALE' && rAsset229.body === 'css-stale' && rApiOff229.status === 503 && JSON.parse(rApiOff229.body).offline === true,
       JSON.stringify({ navOn: rNavOn229 && rNavOn229.body, navOff: rNavOff229 && rNavOff229.body, asset: rAsset229 && rAsset229.body, apiOff: rApiOff229 && rApiOff229.status, caches: Object.keys(store229) }));
-    check('229-C sw + docs : sw v232 ; ROADMAP row 229 + \u2705 fait (229) ; SPEC **229** ; 1123 checks',
-      sw229.includes('tpc-app-v264') && sw229.includes('tpc-api-v264') && rm229.split('\n').some(l => l.startsWith('| 229 |')) && rm229.includes('\u2705 fait (229)') && spec229.includes('**229**') && spec229.includes('1123 checks') && rm229.includes('1123 checks'),
+    check('229-C sw + docs : sw v232 ; ROADMAP row 229 + \u2705 fait (229) ; SPEC **229** ; 1126 checks',
+      sw229.includes('tpc-app-v265') && sw229.includes('tpc-api-v265') && rm229.split('\n').some(l => l.startsWith('| 229 |')) && rm229.includes('\u2705 fait (229)') && spec229.includes('**229**') && spec229.includes('1126 checks') && rm229.includes('1126 checks'),
       '');
   }
 
-  sec('230. Smoke test hub en CI \u2014 test/smoke-hub.js rejoue le VRAI renderCalendrier172 (index.html servi) avec le VRAI el/txt187/t (common.js servi) sur les donn\u00e9es live de /api/plateforme + un fixture null (vieux serveur pr\u00e9-228) : exit 1 si le moindre \u00ab null \u00bb/\u00ab undefined \u00bb est rendu ; step CI \u00ab Smoke hub \u00bb (port 4106) ; ROADMAP row 230 ; SPEC 230 ; 1123 checks');
+  sec('230. Smoke test hub en CI \u2014 test/smoke-hub.js rejoue le VRAI renderCalendrier172 (index.html servi) avec le VRAI el/txt187/t (common.js servi) sur les donn\u00e9es live de /api/plateforme + un fixture null (vieux serveur pr\u00e9-228) : exit 1 si le moindre \u00ab null \u00bb/\u00ab undefined \u00bb est rendu ; step CI \u00ab Smoke hub \u00bb (port 4106) ; ROADMAP row 230 ; SPEC 230 ; 1126 checks');
   {
     const sm230 = fs.readFileSync(path.join(__dirname, '..', 'test', 'smoke-hub.js'), 'utf8');
     const tw230 = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'tests.yml'), 'utf8');
@@ -6776,26 +6776,26 @@ async function nouveauTournoi(body) {
     } catch (e) { smokeOut230 = 'THROW: ' + (e.message || '') + ' || ' + String(e.stdout || ''); }
     check('230-B live : node test/smoke-hub.js contre le serveur courant de la batterie (BASE) \u2014 rendu r\u00e9el du hub sur donn\u00e9es live + fixture null : PASS, aucun \u00ab null \u00bb rendu',
       smokeOk230, smokeOut230.slice(0, 500));
-    check('230-C docs : ROADMAP row 230 + \u2705 fait (230) ; SPEC **230** ; 1123 checks',
-      rm230.split('\n').some(l => l.startsWith('| 230 |')) && rm230.includes('\u2705 fait (230)') && spec230.includes('**230**') && spec230.includes('1123 checks') && rm230.includes('1123 checks'),
+    check('230-C docs : ROADMAP row 230 + \u2705 fait (230) ; SPEC **230** ; 1126 checks',
+      rm230.split('\n').some(l => l.startsWith('| 230 |')) && rm230.includes('\u2705 fait (230)') && spec230.includes('**230**') && spec230.includes('1126 checks') && rm230.includes('1126 checks'),
       '');
   }
 
-  sec('231. Panneau de diagnostic visuel ?diag=1 sur le hub \u2014 aucune console requise (PWA mobile) : affiche URL, SW actif, tournois /api/plateforme avec categorie/evenement, pr\u00e9sence de txt187 dans le common.js servi (no-store), et si le DOM rendu contient "null" ; sw v232 ; ROADMAP row 231 ; SPEC 231 ; 1123 checks');
+  sec('231. Panneau de diagnostic visuel ?diag=1 sur le hub \u2014 aucune console requise (PWA mobile) : affiche URL, SW actif, tournois /api/plateforme avec categorie/evenement, pr\u00e9sence de txt187 dans le common.js servi (no-store), et si le DOM rendu contient "null" ; sw v232 ; ROADMAP row 231 ; SPEC 231 ; 1126 checks');
   {
     const idx231 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
     const sw231 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const rm231 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec231 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     check('231-A statique : index.html \u2014 bloc diag apr\u00e8s \u00ab if (CLUB_EXPLICITE_20A) init(); else initHub20a(); \u00bb : get(\'diag\'), sonde SW + /api/plateforme + common.js txt187 + test /null/i sur le DOM, panneau pre#diag-231 en t\u00eate de main ; sw v232',
-      idx231.includes("new URLSearchParams(location.search).get('diag')") && idx231.includes("id: 'diag-231'") && idx231.includes("fetch('/api/plateforme', { cache: 'no-store' })") && idx231.includes("includes('function txt187')") && idx231.includes('/null/i.test(txt231)') && idx231.includes('if (CLUB_EXPLICITE_20A) init(); else initHub20a();') && sw231.includes('tpc-app-v264') && sw231.includes('tpc-api-v264'),
+      idx231.includes("new URLSearchParams(location.search).get('diag')") && idx231.includes("id: 'diag-231'") && idx231.includes("fetch('/api/plateforme', { cache: 'no-store' })") && idx231.includes("includes('function txt187')") && idx231.includes('/null/i.test(txt231)') && idx231.includes('if (CLUB_EXPLICITE_20A) init(); else initHub20a();') && sw231.includes('tpc-app-v265') && sw231.includes('tpc-api-v265'),
       '');
-    check('231-B sw + docs : sw v232 ; ROADMAP row 231 + \u2705 fait (231) ; SPEC **231** ; 1123 checks',
-      sw231.includes('tpc-app-v264') && sw231.includes('tpc-api-v264') && rm231.split('\n').some(l => l.startsWith('| 231 |')) && rm231.includes('\u2705 fait (231)') && spec231.includes('**231**') && spec231.includes('1123 checks') && rm231.includes('1123 checks'),
+    check('231-B sw + docs : sw v232 ; ROADMAP row 231 + \u2705 fait (231) ; SPEC **231** ; 1126 checks',
+      sw231.includes('tpc-app-v265') && sw231.includes('tpc-api-v265') && rm231.split('\n').some(l => l.startsWith('| 231 |')) && rm231.includes('\u2705 fait (231)') && spec231.includes('**231**') && spec231.includes('1126 checks') && rm231.includes('1126 checks'),
       '');
   }
 
-  sec('232. Patch DOM anti « nullnull » — cause réelle trouvée (diag 231: API propre + txt187 servi mais DOM avec nullnull) : les `append(... ? el() : null)` passaient null au DOM, qui rend la chaîne "null" ; fix = Element.prototype.append/appendChild/prepend filtrent désormais null/false (appliquerPatchDom232 top-level dans common.js + patch inline en tête de index.html pour un vieux common.js en cache) + wrapper var el qui filtre les enfants de el ; sw v232 ; ROADMAP row 232 ; SPEC 232 ; 1123 checks');
+  sec('232. Patch DOM anti « nullnull » — cause réelle trouvée (diag 231: API propre + txt187 servi mais DOM avec nullnull) : les `append(... ? el() : null)` passaient null au DOM, qui rend la chaîne "null" ; fix = Element.prototype.append/appendChild/prepend filtrent désormais null/false (appliquerPatchDom232 top-level dans common.js + patch inline en tête de index.html pour un vieux common.js en cache) + wrapper var el qui filtre les enfants de el ; sw v232 ; ROADMAP row 232 ; SPEC 232 ; 1126 checks');
   {
     const idx232 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
     const cjs232 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -6803,7 +6803,7 @@ async function nouveauTournoi(body) {
     const rm232 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec232 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     check('232-A statique : common.js a appliquerPatchDom232 (flag __patch232, append/appendChild/prepend filtrent c != null && c !== false) appelé au top level ; index.html a le patch inline en tête + le wrapper var el ; sw v232',
-      cjs232.includes('function appliquerPatchDom232()') && cjs232.includes('Element.prototype.__patch232 = true;') && cjs232.includes('appliquerPatchDom232();') && idx232.includes("if (typeof Element !== 'undefined' && !Element.prototype.__patch232)") && idx232.includes('var __elBase232 = el;') && idx232.includes('var el = (...a232) => __elBase232(a232[0], a232[1], ...a232.slice(2).flat().filter(c => c != null && c !== false));') && sw232.includes('tpc-app-v264') && sw232.includes('tpc-api-v264'),
+      cjs232.includes('function appliquerPatchDom232()') && cjs232.includes('Element.prototype.__patch232 = true;') && cjs232.includes('appliquerPatchDom232();') && idx232.includes("if (typeof Element !== 'undefined' && !Element.prototype.__patch232)") && idx232.includes('var __elBase232 = el;') && idx232.includes('var el = (...a232) => __elBase232(a232[0], a232[1], ...a232.slice(2).flat().filter(c => c != null && c !== false));') && sw232.includes('tpc-app-v265') && sw232.includes('tpc-api-v265'),
       '');
     const vm232 = require('vm');
     const fn232 = (src, marker) => { const i = src.indexOf(marker); if (i < 0) return ''; let p = src.indexOf('(', i), d = 0, k = p; while (k < src.length) { if (src[k] === '(') d++; else if (src[k] === ')') { d--; if (!d) break; } k++; } const j = src.indexOf('{', k); let b = 0, m = j; while (m < src.length) { if (src[m] === '{') b++; else if (src[m] === '}') { b--; if (!b) break; } m++; } return src.slice(i, m + 1); };
@@ -6829,12 +6829,12 @@ async function nouveauTournoi(body) {
     check('232-B vm : DOM fidèle (append(null) -> "null") — contrôle avant patch = "nullnull" ; après appliquerPatchDom232 + wrapper el + VRAI renderCalendrier172 (fixture categorie/evenement/lieu null) : aucun « null », nom et club présents',
       ctrl232 === 'nullnull' && txt232.indexOf('null') < 0 && txt232.indexOf('Tournoi Démo') >= 0 && txt232.indexOf('Démo') >= 0,
       JSON.stringify({ ctrl: ctrl232, rendu: txt232 }));
-    check('232-C sw + docs : sw v232 ; ROADMAP row 232 + ✅ fait (232) ; SPEC **232** ; 1123 checks',
-      sw232.includes('tpc-app-v264') && sw232.includes('tpc-api-v264') && rm232.split('\n').some(l => l.startsWith('| 232 |')) && rm232.includes('✅ fait (232)') && spec232.includes('**232**') && spec232.includes('1123 checks') && rm232.includes('1123 checks'),
+    check('232-C sw + docs : sw v232 ; ROADMAP row 232 + ✅ fait (232) ; SPEC **232** ; 1126 checks',
+      sw232.includes('tpc-app-v265') && sw232.includes('tpc-api-v265') && rm232.split('\n').some(l => l.startsWith('| 232 |')) && rm232.includes('✅ fait (232)') && spec232.includes('**232**') && spec232.includes('1126 checks') && rm232.includes('1126 checks'),
       '');
   }
 
-  sec('233. ROADMAP 99 slice 1 — effets waouh : confettis couleur club à la victoire perso (match.html) et au champion (TV), vibration navigator.vibrate + bip optionnel à l\u2019appel à la table (hook connectSSE + overlay plein écran sur match.html), QR pulsant sur l\u2019écran d\u2019attente TV, toggle « son » coupé par défaut (paramètres), prefers-reduced-motion respecté globalement (CSS + motionOK99) ; i18n 4 clés x4 ; sw v232 ; ROADMAP row 99 ; SPEC 233 ; 1123 checks');
+  sec('233. ROADMAP 99 slice 1 — effets waouh : confettis couleur club à la victoire perso (match.html) et au champion (TV), vibration navigator.vibrate + bip optionnel à l\u2019appel à la table (hook connectSSE + overlay plein écran sur match.html), QR pulsant sur l\u2019écran d\u2019attente TV, toggle « son » coupé par défaut (paramètres), prefers-reduced-motion respecté globalement (CSS + motionOK99) ; i18n 4 clés x4 ; sw v232 ; ROADMAP row 99 ; SPEC 233 ; 1126 checks');
   {
     const cjs233 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const mch233 = fs.readFileSync(path.join(__dirname, '..', 'public', 'match.html'), 'utf8');
@@ -6846,7 +6846,7 @@ async function nouveauTournoi(body) {
     const spec233 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const nbCle233 = (cjs233.match(/"Appel à la table":/g) || []).length + (cjs233.match(/"Va à la table n° {n} maintenant":/g) || []).length + (cjs233.match(/"C’est parti !":/g) || []).length + (cjs233.match(/"Son des notifications \(bip\)":/g) || []).length;
     check('233-A statique : common.js — motionOK99/confettis99/vibrer99/bip99 + vuAppelTable99 + hook appel-à-la-table dans connecterSSE (table + pret/en_cours + compte_id) ; match.html — confettis victoire + overlay appel table ; tv.html — confettis slide champion ; style.css — qrpulse233 + @media prefers-reduced-motion ; compte-vues.js — toggle pref-son-233 (ebpc_son_notif, off défaut) ; i18n 4 clés x4 ; sw v232',
-      cjs233.includes('function motionOK99()') && cjs233.includes('function confettis99(n)') && cjs233.includes('function vibrer99()') && cjs233.includes('function bip99()') && cjs233.includes('vuAppelTable99.add(m.id); vibrer99(); bip99();') && mch233.includes('confettis99(140); vibrer99();') && mch233.includes("t('Appel à la table')") && tv233.includes("confettis99(220)") && css233.includes('qrpulse233') && css233.includes('@media (prefers-reduced-motion: reduce)') && cv233.includes("id: 'pref-son-233'") && nbCle233 === 16 && sw233.includes('tpc-app-v264') && sw233.includes('tpc-api-v264'),
+      cjs233.includes('function motionOK99()') && cjs233.includes('function confettis99(n)') && cjs233.includes('function vibrer99()') && cjs233.includes('function bip99()') && cjs233.includes('vuAppelTable99.add(m.id); vibrer99(); bip99();') && mch233.includes('confettis99(140); vibrer99();') && mch233.includes("t('Appel à la table')") && tv233.includes("confettis99(220)") && css233.includes('qrpulse233') && css233.includes('@media (prefers-reduced-motion: reduce)') && cv233.includes("id: 'pref-son-233'") && nbCle233 === 16 && sw233.includes('tpc-app-v265') && sw233.includes('tpc-api-v265'),
       'nbCle=' + nbCle233);
     const vm233 = require('vm');
     const fn233 = (src, marker) => { const i = src.indexOf(marker); if (i < 0) return ''; let p = src.indexOf('(', i), d = 0, k = p; while (k < src.length) { if (src[k] === '(') d++; else if (src[k] === ')') { d--; if (!d) break; } k++; } const j = src.indexOf('{', k); let b = 0, m = j; while (m < src.length) { if (src[m] === '{') b++; else if (src[m] === '}') { b--; if (!b) break; } m++; } return src.slice(i, m + 1); };
@@ -6876,12 +6876,12 @@ async function nouveauTournoi(body) {
     check('233-B vm : helpers 99 rejoués — confettis99 crée un canvas plein écran si motion OK, retourne null si prefers-reduced-motion ; vibrer99 appelle navigator.vibrate([200,100,200,100,300]) ; bip99 ne crée AUCUN AudioContext si pref off, en crée un si ebpc_son_notif=1',
       !!cvOn && nbAppendedOn === 1 && cvOff === null && Array.isArray(vib233) && vib233.join(',') === '200,100,200,100,300' && acOff === 0 && acOn === 1,
       JSON.stringify({ cvOn: !!cvOn, appended: nbAppendedOn, cvOff, vib: vib233, acOff, acOn }));
-    check('233-C sw + docs : sw v232 ; ROADMAP row 99 ✅ fait (233 slice 1 + 241 slice 2) ; SPEC **233** ; 1123 checks',
-      sw233.includes('tpc-app-v264') && sw233.includes('tpc-api-v264') && rm233.includes('✅ fait (233 slice 1 + 241 slice 2') && spec233.includes('**233**') && spec233.includes('1123 checks') && rm233.includes('1123 checks'),
+    check('233-C sw + docs : sw v232 ; ROADMAP row 99 ✅ fait (233 slice 1 + 241 slice 2) ; SPEC **233** ; 1126 checks',
+      sw233.includes('tpc-app-v265') && sw233.includes('tpc-api-v265') && rm233.includes('✅ fait (233 slice 1 + 241 slice 2') && spec233.includes('**233**') && spec233.includes('1126 checks') && rm233.includes('1126 checks'),
       '');
   }
 
-  sec('234. ROADMAP 156 — stats club + stats par match : GET /api/club/stats (matchs/terminés/forfaits/durée moyenne/tables/par jour 30j/par table/top joueur/tournois/joueurs) + GET /api/match/:id/stats depuis match_event (points, run-outs casse/reprise, série max, temps moyen entre points) ; stats.html panneau « Stats du club » en tête (puces + barres 30j + par table) ; match.html panneau « Stats du match » quand terminé ; i18n 9 clés x4 ; sw v232 ; ROADMAP row 156 ; SPEC 234 ; 1123 checks');
+  sec('234. ROADMAP 156 — stats club + stats par match : GET /api/club/stats (matchs/terminés/forfaits/durée moyenne/tables/par jour 30j/par table/top joueur/tournois/joueurs) + GET /api/match/:id/stats depuis match_event (points, run-outs casse/reprise, série max, temps moyen entre points) ; stats.html panneau « Stats du club » en tête (puces + barres 30j + par table) ; match.html panneau « Stats du match » quand terminé ; i18n 9 clés x4 ; sw v232 ; ROADMAP row 156 ; SPEC 234 ; 1126 checks');
   {
     const srv234 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const st234 = fs.readFileSync(path.join(__dirname, '..', 'public', 'stats.html'), 'utf8');
@@ -6892,7 +6892,7 @@ async function nouveauTournoi(body) {
     const spec234 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const nbCle234 = ['"Stats du club":', '"Stats du match":', '"Joueur le plus actif":', '"Matchs (30 derniers jours)":', '"Par table":', '"Tables utilisées":', '"Temps moyen entre points":', '"Série max":', '"Forfaits":'].reduce((a, k) => a + (cjs234.match(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 0);
     check('234-A statique : server.js a GET /api/club/stats (resume/parJour/parTable/topJoueur/tournois/joueurs) et GET /api/match/:id/stats (match_event, parJoueur points/runouts/serie_max, tps_moyen_s) ; stats.html panneau panel-stats-club-234 ; match.html panel-stats-match-234 sur termine/forfait ; i18n 9 clés x4 (36) ; sw v232',
-      srv234.includes("app.get('/api/club/stats'") && srv234.includes("app.get('/api/match/:id/stats'") && srv234.includes('runouts_casse') && srv234.includes('tps_moyen_s') && st234.includes("id: 'panel-stats-club-234'") && mch234.includes("id: 'panel-stats-match-234'") && nbCle234 === 36 && sw234.includes('tpc-app-v264') && sw234.includes('tpc-api-v264'),
+      srv234.includes("app.get('/api/club/stats'") && srv234.includes("app.get('/api/match/:id/stats'") && srv234.includes('runouts_casse') && srv234.includes('tps_moyen_s') && st234.includes("id: 'panel-stats-club-234'") && mch234.includes("id: 'panel-stats-match-234'") && nbCle234 === 36 && sw234.includes('tpc-app-v265') && sw234.includes('tpc-api-v265'),
       'nbCle=' + nbCle234);
     // 234-B live : tournoi frais, 1 match joué (manches + runout) puis forfait -> stats club + stats match
     await del('/api/admin/tournoi').catch(() => {});
@@ -6920,12 +6920,12 @@ async function nouveauTournoi(body) {
       ms234.status === 200 && pj234.length === 2 && j1s234.points === 2 && (j1s234.serie_max || 0) >= 2 && j2s234.runouts === 1 && j2s234.runouts_reprise === 1 && (ms234.data.nb_events || 0) > 0 && ms234.data.etat === 'forfait' &&
       (await api('/api/match/999999/stats', { pin: null })).status === 404,
       JSON.stringify({ cs: cs234.data && cs234.data.resume, ms: ms234.data && { parJoueur: pj234, nb: ms234.data.nb_events, etat: ms234.data.etat } }));
-    check('234-C sw + docs : sw v232 ; ROADMAP row 156 ✅ fait (234) ; SPEC **234** ; 1123 checks',
-      sw234.includes('tpc-app-v264') && sw234.includes('tpc-api-v264') && rm234.includes('✅ fait (234)') && spec234.includes('**234**') && spec234.includes('1123 checks') && rm234.includes('1123 checks'),
+    check('234-C sw + docs : sw v232 ; ROADMAP row 156 ✅ fait (234) ; SPEC **234** ; 1126 checks',
+      sw234.includes('tpc-app-v265') && sw234.includes('tpc-api-v265') && rm234.includes('✅ fait (234)') && spec234.includes('**234**') && spec234.includes('1126 checks') && rm234.includes('1126 checks'),
       '');
   }
 
-  sec('235. ROADMAP 159a — galerie de polices scoreboard au choix par club : 3 polices OFL auto-hébergées (Orbitron, Rajdhani 700, Audiowide) en plus de Big Shoulders, @font-face + html[data-font] sur --font-display (TV/scoreboard/embed) ; whitelist POLICES_DISPLAY_235 côté serveur, themeDuClub().font, PUT /api/admin/club/prefs {font}, exposé via /api/club-theme et /api/etat ; appliquerPoliceClub235 dans common.js (hub = bigshoulders) ; select pref-police dans admin-apparence (aperçu immédiat + save) ; 3 woff2 en precache SHELL_175 ; i18n « Police du scoreboard » x4 ; sw v232 ; ROADMAP row 159 ; SPEC 235 ; 1123 checks');
+  sec('235. ROADMAP 159a — galerie de polices scoreboard au choix par club : 3 polices OFL auto-hébergées (Orbitron, Rajdhani 700, Audiowide) en plus de Big Shoulders, @font-face + html[data-font] sur --font-display (TV/scoreboard/embed) ; whitelist POLICES_DISPLAY_235 côté serveur, themeDuClub().font, PUT /api/admin/club/prefs {font}, exposé via /api/club-theme et /api/etat ; appliquerPoliceClub235 dans common.js (hub = bigshoulders) ; select pref-police dans admin-apparence (aperçu immédiat + save) ; 3 woff2 en precache SHELL_175 ; i18n « Police du scoreboard » x4 ; sw v232 ; ROADMAP row 159 ; SPEC 235 ; 1126 checks');
   {
     const css235 = fs.readFileSync(path.join(__dirname, '..', 'public', 'style.css'), 'utf8');
     const cjs235 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -6937,7 +6937,7 @@ async function nouveauTournoi(body) {
     const nbPolice235 = (cjs235.match(/"Police du scoreboard":/g) || []).length;
     const fontsOK235 = ['orbitron-latin.woff2', 'rajdhani-latin-700.woff2', 'audiowide-latin.woff2'].every(f => { try { const b = fs.readFileSync(path.join(__dirname, '..', 'public', 'fonts', f)); return b.slice(0, 4).toString('latin1') === 'wOF2'; } catch (e) { return false; } });
     check('235-A statique : style.css 3 @font-face + 3 règles html[data-font] ; common.js appliquerPoliceClub235 + hub bigshoulders + hook rafraichirThemeClub ; server.js whitelist POLICES_DISPLAY_235 + themeDuClub.font + PUT prefs {font} + /api/club-theme font + /api/etat font ; admin-apparence select pref-police + populate + save + aperçu ; 3 woff2 présents (wOF2) et en SHELL_175 ; i18n x4 ; sw v232',
-      css235.includes("font-family: 'Orbitron'") && css235.includes("font-family: 'Rajdhani'") && css235.includes("font-family: 'Audiowide'") && css235.includes("html[data-font='orbitron']") && css235.includes("html[data-font='rajdhani']") && css235.includes("html[data-font='audiowide']") && cjs235.includes('function appliquerPoliceClub235(f)') && cjs235.includes("appliquerPoliceClub235(th.font || 'bigshoulders')") && cjs235.includes("dataset.font = 'bigshoulders'") && srv235.includes("const POLICES_DISPLAY_235 = ['bigshoulders', 'orbitron', 'rajdhani', 'audiowide'];") && srv235.includes('font: POLICES_DISPLAY_235.includes(p.font)') && srv235.includes("if ('font' in req.body) prefs.font =") && srv235.includes('font: th17k.font') && ap235.includes("id: 'pref-police'") && ap235.includes("font: document.getElementById('pref-police').value") && ap235.includes("appliquerPoliceClub235(rep.prefs.font)") && fontsOK235 && sw235.includes("'/fonts/orbitron-latin.woff2'") && nbPolice235 === 4 && sw235.includes('tpc-app-v264') && sw235.includes('tpc-api-v264'),
+      css235.includes("font-family: 'Orbitron'") && css235.includes("font-family: 'Rajdhani'") && css235.includes("font-family: 'Audiowide'") && css235.includes("html[data-font='orbitron']") && css235.includes("html[data-font='rajdhani']") && css235.includes("html[data-font='audiowide']") && cjs235.includes('function appliquerPoliceClub235(f)') && cjs235.includes("appliquerPoliceClub235(th.font || 'bigshoulders')") && cjs235.includes("dataset.font = 'bigshoulders'") && srv235.includes("const POLICES_DISPLAY_235 = ['bigshoulders', 'orbitron', 'rajdhani', 'audiowide'];") && srv235.includes('font: POLICES_DISPLAY_235.includes(p.font)') && srv235.includes("if ('font' in req.body) prefs.font =") && srv235.includes('font: th17k.font') && ap235.includes("id: 'pref-police'") && ap235.includes("font: document.getElementById('pref-police').value") && ap235.includes("appliquerPoliceClub235(rep.prefs.font)") && fontsOK235 && sw235.includes("'/fonts/orbitron-latin.woff2'") && nbPolice235 === 4 && sw235.includes('tpc-app-v265') && sw235.includes('tpc-api-v265'),
       'nbPolice=' + nbPolice235 + ' fontsOK=' + fontsOK235);
     const pr235 = await put('/api/admin/club/prefs', { font: 'orbitron' });
     const th235 = await api('/api/club-theme', { pin: null });
@@ -6947,13 +6947,13 @@ async function nouveauTournoi(body) {
     check('235-B API live : PUT prefs {font:"orbitron"} -> 200 prefs.font=orbitron et /api/club-theme font=orbitron et /api/etat.club.font=orbitron ; PUT {font:"police-pirate"} (hors whitelist) -> repli bigshoulders ; /api/club-theme font=bigshoulders',
       pr235.status === 200 && pr235.data.prefs && pr235.data.prefs.font === 'orbitron' && th235.data.font === 'orbitron' && et235.data.club && et235.data.club.font === 'orbitron' && pr235b.status === 200 && pr235b.data.prefs.font === 'bigshoulders' && th235b.data.font === 'bigshoulders',
       JSON.stringify({ pr: pr235.data.prefs && pr235.data.prefs.font, th: th235.data.font, et: et235.data.club && et235.data.club.font, prB: pr235b.data.prefs && pr235b.data.prefs.font, thB: th235b.data.font }));
-    check('235-C sw + docs : sw v232 ; ROADMAP row 159 ✅ fait (235, 159a) ; SPEC **235** ; 1123 checks',
-      sw235.includes('tpc-app-v264') && sw235.includes('tpc-api-v264') && rm235.includes('✅ fait (235, 159a') && spec235.includes('**235**') && spec235.includes('1123 checks') && rm235.includes('1123 checks'),
+    check('235-C sw + docs : sw v232 ; ROADMAP row 159 ✅ fait (235, 159a) ; SPEC **235** ; 1126 checks',
+      sw235.includes('tpc-app-v265') && sw235.includes('tpc-api-v265') && rm235.includes('✅ fait (235, 159a') && spec235.includes('**235**') && spec235.includes('1126 checks') && rm235.includes('1126 checks'),
       '');
   }
 
   // ---------- 236. ROADMAP 98 : corriger un match TERMINÉ depuis le tableau ----------
-  sec('236. ROADMAP 98 — correction d\'un match terminé depuis le tableau : éditeur admin UNIQUE dans common.js (doublure admin-common.js supprimée), clic bracket via estAdmin110 (PIN ou compte admin), 🔄 Inverser le vainqueur (gagnant_id, 400 si hors match), motif obligatoire sur termine/forfait (400 serveur + blocage client), confirmation listant l\'aval recalculé, re-propagation d\'un forfait corrigé, adminCall envoie X-Club, bouton Éditer (admin) sur match.html ; i18n 7 clés x4 ; sw v233 ; ROADMAP 98 ✅ + row 236 ; SPEC 236 ; 1123 checks');
+  sec('236. ROADMAP 98 — correction d\'un match terminé depuis le tableau : éditeur admin UNIQUE dans common.js (doublure admin-common.js supprimée), clic bracket via estAdmin110 (PIN ou compte admin), 🔄 Inverser le vainqueur (gagnant_id, 400 si hors match), motif obligatoire sur termine/forfait (400 serveur + blocage client), confirmation listant l\'aval recalculé, re-propagation d\'un forfait corrigé, adminCall envoie X-Club, bouton Éditer (admin) sur match.html ; i18n 7 clés x4 ; sw v233 ; ROADMAP 98 ✅ + row 236 ; SPEC 236 ; 1126 checks');
   {
     const cjs236 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const ac236 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-common.js'), 'utf8');
@@ -7082,13 +7082,13 @@ async function nouveauTournoi(body) {
     const navPub236 = sb236.location.href === '/match.html?id=10' && sb236.__modal236 === 1;
     check('236-J vm (régression du bug) : matchCard — estAdmin110()=true (compte admin, hasAdminPin()=false) -> clic ouvre l\'éditeur, PAS de navigation ; estAdmin110()=false -> navigation /match.html?id=10 sans modale ; aucune exception',
       modalAdmin236 && navPub236 && errs236.length === 0, JSON.stringify({ modalAdmin236, navPub236, href: sb236.location.href, modal: sb236.__modal236, errs236 }));
-    check('236-K sw + docs : sw v233 (tpc-app-v264 / tpc-api-v264) ; ROADMAP row 98 ✅ fait (236) + row 236 présente ; SPEC **236** ; 1123 checks dans SPEC + ROADMAP',
-      sw236.includes('tpc-app-v264') && sw236.includes('tpc-api-v264') && rm236.includes('✅ fait (236)') && rm236.split('\n').some(l => l.startsWith('| 236 |')) && spec236.includes('**236**') && spec236.includes('1123 checks') && rm236.includes('1123 checks'),
+    check('236-K sw + docs : sw v233 (tpc-app-v265 / tpc-api-v265) ; ROADMAP row 98 ✅ fait (236) + row 236 présente ; SPEC **236** ; 1126 checks dans SPEC + ROADMAP',
+      sw236.includes('tpc-app-v265') && sw236.includes('tpc-api-v265') && rm236.includes('✅ fait (236)') && rm236.split('\n').some(l => l.startsWith('| 236 |')) && spec236.includes('**236**') && spec236.includes('1126 checks') && rm236.includes('1126 checks'),
       '');
   }
 
   // ---------- 237. Annuaire public des salles de billard (billard-passion.fr) : import géocodé + API + page /annuaire.html ----------
-  sec('237. Annuaire des salles (ROADMAP 108 géo) : scripts/annuaire-import.js (parse CSV, dédoublonne, salles fermées -> actif=0, flags FFB/commercial, disciplines avec nb tables, géocode API Adresse + cache) -> data/annuaire.json embarqué ; table club_externe + seed au boot + POST /api/super/annuaire/refresh ; GET /api/annuaire public (q/discipline/ffb/commercial/lat-lon-rayon -> distance_km triée, salles vivantes uniquement) ; page /annuaire.html (hub) + lien hub + annuaire_total dans /api/plateforme ; i18n 12 clés x4 ; sw v234 ; ROADMAP row 237 ; SPEC 237 ; 1123 checks');
+  sec('237. Annuaire des salles (ROADMAP 108 géo) : scripts/annuaire-import.js (parse CSV, dédoublonne, salles fermées -> actif=0, flags FFB/commercial, disciplines avec nb tables, géocode API Adresse + cache) -> data/annuaire.json embarqué ; table club_externe + seed au boot + POST /api/super/annuaire/refresh ; GET /api/annuaire public (q/discipline/ffb/commercial/lat-lon-rayon -> distance_km triée, salles vivantes uniquement) ; page /annuaire.html (hub) + lien hub + annuaire_total dans /api/plateforme ; i18n 12 clés x4 ; sw v234 ; ROADMAP row 237 ; SPEC 237 ; 1126 checks');
   {
     const db237 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const srv237 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -7155,13 +7155,13 @@ async function nouveauTournoi(body) {
     check('237-E API plateforme + refresh : /api/plateforme expose annuaire_total >= 750 ; POST /api/super/annuaire/refresh (PIN global) -> 200 {lignes: 823} et l\'annuaire reste servi après refresh',
       p237.data.annuaire_total >= 750 && rs237.status === 200 && rs237.data.lignes === 823 && (await api('/api/annuaire?limit=1', { pin: null })).data.total >= 750,
       JSON.stringify({ annuaire_total: p237.data.annuaire_total, refresh: rs237.status, lignes: rs237.data.lignes }));
-    check('237-F sw + docs : sw v234 (tpc-app-v264/tpc-api-v264) + /annuaire.html en precache ; ROADMAP row 237 + ✅ fait (237) ; SPEC **237** ; README `/annuaire.html` ; 1123 checks',
-      sw237.includes('tpc-app-v264') && sw237.includes('tpc-api-v264') && sw237.includes("'/annuaire.html'") && rm237.split('\n').some(l => l.startsWith('| 237 |')) && rm237.includes('✅ fait (237)') && spec237.includes('**237**') && spec237.includes('1123 checks') && rm237.includes('1123 checks') && readme237.includes('`/annuaire.html`'),
+    check('237-F sw + docs : sw v234 (tpc-app-v265/tpc-api-v265) + /annuaire.html en precache ; ROADMAP row 237 + ✅ fait (237) ; SPEC **237** ; README `/annuaire.html` ; 1126 checks',
+      sw237.includes('tpc-app-v265') && sw237.includes('tpc-api-v265') && sw237.includes("'/annuaire.html'") && rm237.split('\n').some(l => l.startsWith('| 237 |')) && rm237.includes('✅ fait (237)') && spec237.includes('**237**') && spec237.includes('1126 checks') && rm237.includes('1126 checks') && readme237.includes('`/annuaire.html`'),
       '');
   }
 
   // ---------- 238. Fusion annuaire <-> recherche club du hub + CRUD super-admin + source retirée ----------
-  sec('238. Annuaire fusionné à la recherche du hub + gestion super-admin + source retirée : index.html — résultats géo et autocomplétion interrogent aussi /api/annuaire (ligneSalle238 : lien Google Maps, badges 🏛️/🏢, distance) ; super-clubs.html — panelAnnuaire238 (liste, filtre, ajout géocodé auto, suppression avec confirm_pin, refresh) ; serveur — GET/POST /api/super/annuaire + DELETE /api/super/annuaire/:id (requireSuperZone, requireConfirmGlobal, audit annuaire_ajout/suppression, dédoublonnage 409, géocode auto via geocoder165) ; reloadAnnuaire237 préserve les salles source=manuel ; API publique /api/annuaire ne sert plus la source ; i18n 10 clés x4, clé source supprimée ; sw v235 ; ROADMAP row 238 ; SPEC 238 ; 1123 checks');
+  sec('238. Annuaire fusionné à la recherche du hub + gestion super-admin + source retirée : index.html — résultats géo et autocomplétion interrogent aussi /api/annuaire (ligneSalle238 : lien Google Maps, badges 🏛️/🏢, distance) ; super-clubs.html — panelAnnuaire238 (liste, filtre, ajout géocodé auto, suppression avec confirm_pin, refresh) ; serveur — GET/POST /api/super/annuaire + DELETE /api/super/annuaire/:id (requireSuperZone, requireConfirmGlobal, audit annuaire_ajout/suppression, dédoublonnage 409, géocode auto via geocoder165) ; reloadAnnuaire237 préserve les salles source=manuel ; API publique /api/annuaire ne sert plus la source ; i18n 10 clés x4, clé source supprimée ; sw v235 ; ROADMAP row 238 ; SPEC 238 ; 1126 checks');
   {
     const srv238 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const db238 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
@@ -7226,13 +7226,13 @@ async function nouveauTournoi(body) {
     check('238-D vm : ligneSalle238 (ligne salle externe dans la recherche du hub) -> badge 🗺️ + distance « 12 km » + nom + badge 🏛️ Club FFB + adresse/ville + lien href maps ; aucun « null »',
       lig238.attrs.href === 'https://www.google.com/maps/search/?api=1&query=x' && lig238.attrs.target === '_blank' && t238.includes('12 km') && t238.includes('Le 147') && t238.includes('Club FFB') && t238.includes('12 rue des Amidonniers') && !/null|undefined/.test(t238),
       t238.slice(0, 200));
-    check('238-E sw + docs : sw v235 (tpc-app-v264/tpc-api-v264) ; ROADMAP row 238 + ✅ fait (238) ; SPEC **238** ; 1123 checks',
-      sw238.includes('tpc-app-v264') && sw238.includes('tpc-api-v264') && rm238.split('\n').some(l => l.startsWith('| 238 |')) && rm238.includes('✅ fait (238)') && spec238.includes('**238**') && spec238.includes('1123 checks') && rm238.includes('1123 checks'),
+    check('238-E sw + docs : sw v235 (tpc-app-v265/tpc-api-v265) ; ROADMAP row 238 + ✅ fait (238) ; SPEC **238** ; 1126 checks',
+      sw238.includes('tpc-app-v265') && sw238.includes('tpc-api-v265') && rm238.split('\n').some(l => l.startsWith('| 238 |')) && rm238.includes('✅ fait (238)') && spec238.includes('**238**') && spec238.includes('1126 checks') && rm238.includes('1126 checks'),
       '');
   }
 
   // ---------- 239. Édition des salles de l'annuaire en super-admin (PUT /api/super/annuaire/:id + mode édition UI) ----------
-  sec('239. Édition des salles (super-admin) : PUT /api/super/annuaire/:id (requireSuperZone) — champs partiels ou complets, re-géocode auto si l\'adresse a changé et pas de lat/lon fournis, dédoublonnage 409 (id != self), actif 0/1 (salle fermée = plus servie publiquement), audit annuaire_edition avant/après ; super-clubs.html — panelAnnuaire238 en mode édition (bouton ✏️ pré-remplit le formulaire, 💾 Enregistrer la salle -> PUT, Annuler, checkbox « salle vivante ») ; i18n 3 clés x4 ; sw v236 ; ROADMAP row 239 ; SPEC 239 ; 1123 checks');
+  sec('239. Édition des salles (super-admin) : PUT /api/super/annuaire/:id (requireSuperZone) — champs partiels ou complets, re-géocode auto si l\'adresse a changé et pas de lat/lon fournis, dédoublonnage 409 (id != self), actif 0/1 (salle fermée = plus servie publiquement), audit annuaire_edition avant/après ; super-clubs.html — panelAnnuaire238 en mode édition (bouton ✏️ pré-remplit le formulaire, 💾 Enregistrer la salle -> PUT, Annuler, checkbox « salle vivante ») ; i18n 3 clés x4 ; sw v236 ; ROADMAP row 239 ; SPEC 239 ; 1126 checks');
   {
     const srv239 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const cjs239 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -7271,13 +7271,13 @@ async function nouveauTournoi(body) {
     // cleanup : suppression des 2 salles de test
     await api('/api/super/annuaire/' + idA239, { method: 'DELETE', pin: PIN, body: { confirm_pin: PIN } });
     await api('/api/super/annuaire/' + idB239, { method: 'DELETE', pin: PIN, body: { confirm_pin: PIN } });
-    check('239-D sw + docs : sw v236 (tpc-app-v264/tpc-api-v264) ; ROADMAP row 239 + ✅ fait (239) ; SPEC **239** ; 1123 checks',
-      sw239.includes('tpc-app-v264') && sw239.includes('tpc-api-v264') && rm239.split('\n').some(l => l.startsWith('| 239 |')) && rm239.includes('✅ fait (239)') && spec239.includes('**239**') && spec239.includes('1123 checks') && rm239.includes('1123 checks'),
+    check('239-D sw + docs : sw v236 (tpc-app-v265/tpc-api-v265) ; ROADMAP row 239 + ✅ fait (239) ; SPEC **239** ; 1126 checks',
+      sw239.includes('tpc-app-v265') && sw239.includes('tpc-api-v265') && rm239.split('\n').some(l => l.startsWith('| 239 |')) && rm239.includes('✅ fait (239)') && spec239.includes('**239**') && spec239.includes('1126 checks') && rm239.includes('1126 checks'),
       '');
   }
 
   // ---------- 240. Agent LLM du club (chatbot admin, actions en propositions cliquables) ----------
-  sec('240. Agent LLM du club : src/agent.js (provider abstrait LLM_PROVIDER=mistral|groq|openrouter|gemini|ollama|stub|off + LLM_API_KEY/LLM_MODEL, stub déterministe sans réseau en CI via tests.yml) ; table agent_msg (scopée club) ; routes POST /api/agent/message (compte requis, anti-flood 10/10min, 202 + boucle async), GET /api/agent/messages?since= (scopé club), POST /api/agent/exec (admin requis via agentPeutAgir240 = session admin/rôle club/PIN, prop -> fait=true, audit agent_action) ; tools lecture (lire_etat, lire_joueurs, exécutés dans la boucle) + actions JAMAIS auto-exécutées (creer_tournoi, inscrire_joueur, faire_tirage, lancer_match, corriger_match avec motif obligatoire si terminé + gagnant_id, forfait_match, rouvrir_match, suspendre_match) proposées en chips cliquables dédoublonnées ; page /agent.html (burger club, polling 1,5 s) ; i18n 9 clés x4 ; sw v241 ; ROADMAP row 240 ; SPEC 240 ; 1123 checks');
+  sec('240. Agent LLM du club : src/agent.js (provider abstrait LLM_PROVIDER=mistral|groq|openrouter|gemini|ollama|stub|off + LLM_API_KEY/LLM_MODEL, stub déterministe sans réseau en CI via tests.yml) ; table agent_msg (scopée club) ; routes POST /api/agent/message (compte requis, anti-flood 10/10min, 202 + boucle async), GET /api/agent/messages?since= (scopé club), POST /api/agent/exec (admin requis via agentPeutAgir240 = session admin/rôle club/PIN, prop -> fait=true, audit agent_action) ; tools lecture (lire_etat, lire_joueurs, exécutés dans la boucle) + actions JAMAIS auto-exécutées (creer_tournoi, inscrire_joueur, faire_tirage, lancer_match, corriger_match avec motif obligatoire si terminé + gagnant_id, forfait_match, rouvrir_match, suspendre_match) proposées en chips cliquables dédoublonnées ; page /agent.html (burger club, polling 1,5 s) ; i18n 9 clés x4 ; sw v241 ; ROADMAP row 240 ; SPEC 240 ; 1126 checks');
   {
     const ag240 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const db240 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
@@ -7344,12 +7344,12 @@ async function nouveauTournoi(body) {
     check('240-D API correction via agent : match joué à terme (gagnant j1) ; message « corrige le match <id> à 0-3 motif test inverser » -> proposition corriger_match {score1:0, score2:manches, motif:"test", gagnant_id: j2} ; exec PIN -> 200 et le gagnant est inversé (j2), audit agent_corriger_match',
       cur240 && pm240 && pm240.props[0] && pm240.props[0].tool === 'corriger_match' && pm240.props[0].args.score1 === 0 && pm240.props[0].args.score2 === m240.manches && pm240.props[0].args.motif === 'test' && pm240.props[0].args.gagnant_id === j2240 && execCorr240.status === 200 && cur240.gagnant_id === j2240 && JSON.stringify((await api('/api/admin/audit', { pin: PIN })).data).includes('agent_corriger_match'),
       JSON.stringify({ prop: pm240 && pm240.props[0] && pm240.props[0].args, exec: execCorr240.status, gagnant: cur240 && cur240.gagnant_id, attendu: j2240 }));
-    check('240-E sw + docs : sw v241 (tpc-app-v264/tpc-api-v264) + /agent.html en precache ; ROADMAP row 240 + ✅ fait (240) ; SPEC **240** ; 1123 checks',
-      sw240.includes('tpc-app-v264') && sw240.includes('tpc-api-v264') && sw240.includes("'/agent.html'") && rm240.split('\n').some(l => l.startsWith('| 240 |')) && rm240.includes('✅ fait (240)') && spec240.includes('**240**') && spec240.includes('1123 checks') && rm240.includes('1123 checks'),
+    check('240-E sw + docs : sw v241 (tpc-app-v265/tpc-api-v265) + /agent.html en precache ; ROADMAP row 240 + ✅ fait (240) ; SPEC **240** ; 1126 checks',
+      sw240.includes('tpc-app-v265') && sw240.includes('tpc-api-v265') && sw240.includes("'/agent.html'") && rm240.split('\n').some(l => l.startsWith('| 240 |')) && rm240.includes('✅ fait (240)') && spec240.includes('**240**') && spec240.includes('1126 checks') && rm240.includes('1126 checks'),
       '');
   }
 
-  sec('241. ROADMAP 99 slice 2 — empochage animé d’une boule par manche (TV + page match, thème blackball) : activerEmpochage99() (tv.html/match.html) + majScores99(s) diff des scores entre états SSE + empochage99(ev) canvas plein écran (boule accent/blanc, noire 8 à la manche décisive en blackball, roule dans une poche de coin, no-op si prefers-reduced-motion) ; hook connecterSSE ; sw v241 ; ROADMAP row 99 ✅ (233 slice 1 + 241 slice 2) + row 241 ; SPEC 241 ; 1123 checks');
+  sec('241. ROADMAP 99 slice 2 — empochage animé d’une boule par manche (TV + page match, thème blackball) : activerEmpochage99() (tv.html/match.html) + majScores99(s) diff des scores entre états SSE + empochage99(ev) canvas plein écran (boule accent/blanc, noire 8 à la manche décisive en blackball, roule dans une poche de coin, no-op si prefers-reduced-motion) ; hook connecterSSE ; sw v241 ; ROADMAP row 99 ✅ (233 slice 1 + 241 slice 2) + row 241 ; SPEC 241 ; 1126 checks');
   {
     const cjs241 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const tv241 = fs.readFileSync(path.join(__dirname, '..', 'public', 'tv.html'), 'utf8');
@@ -7358,7 +7358,7 @@ async function nouveauTournoi(body) {
     const rm241 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec241 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     check('241-A statique : common.js activerEmpochage99/majScores99/empochage99 (matchPoint, noire 8 blackball) + hook connecterSSE (empochageActif99) ; tv.html + match.html appellent activerEmpochage99() ; sw v241',
-      cjs241.includes('function activerEmpochage99()') && cjs241.includes('function majScores99(s)') && cjs241.includes('function empochage99(ev)') && cjs241.includes('if (empochageActif99 && s && s.actif)') && cjs241.includes('matchPoint') && cjs241.includes("ev.regle === 'blackball' && ev.matchPoint") && tv241.includes('activerEmpochage99()') && mt241.includes('activerEmpochage99()') && sw241.includes('tpc-app-v264') && sw241.includes('tpc-api-v264'),
+      cjs241.includes('function activerEmpochage99()') && cjs241.includes('function majScores99(s)') && cjs241.includes('function empochage99(ev)') && cjs241.includes('if (empochageActif99 && s && s.actif)') && cjs241.includes('matchPoint') && cjs241.includes("ev.regle === 'blackball' && ev.matchPoint") && tv241.includes('activerEmpochage99()') && mt241.includes('activerEmpochage99()') && sw241.includes('tpc-app-v265') && sw241.includes('tpc-api-v265'),
       '');
     const vm241 = require('vm');
     const fn241 = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, k = src.indexOf('(', i); while (k < src.length) { if (src[k] === '(') d++; else if (src[k] === ')') { d--; if (!d) break; } k++; } const j = src.indexOf('{', k); let bb = 0, m = j; while (m < src.length) { if (src[m] === '{') bb++; else if (src[m] === '}') { bb--; if (!bb) break; } m++; } return src.slice(i, m + 1); };
@@ -7399,12 +7399,12 @@ async function nouveauTournoi(body) {
     check('241-B2 vm majScores99 : init -> 0 événement ; score1 0->1 -> {cote:1,num:1,matchPoint:false} ; 1->3 (manches=3) -> matchPoint:true ; changement de tournoi -> reset (0) puis détection cote 2 regle ultimate matchPoint',
       res241.d0 === 0 && res241.d1.length === 1 && res241.d1[0].cote === 1 && res241.d1[0].num === 1 && res241.d1[0].matchPoint === false && res241.d2.length === 1 && res241.d2[0].matchPoint === true && res241.d3 === 0 && res241.d4.length === 1 && res241.d4[0].cote === 2 && res241.d4[0].regle === 'ultimate' && res241.d4[0].matchPoint === true && res241.actif === true,
       JSON.stringify(res241));
-    check('241-C sw + docs : sw v241 (tpc-app/tpc-api) ; ROADMAP row 99 ✅ fait (233 slice 1 + 241 slice 2) + row 241 + ✅ fait (241) ; SPEC **241** ; 1123 checks dans ROADMAP + SPEC',
-      sw241.includes('tpc-app-v264') && sw241.includes('tpc-api-v264') && rm241.includes('✅ fait (233 slice 1 + 241 slice 2') && rm241.split('\n').some(l => l.startsWith('| 241 |')) && rm241.includes('✅ fait (241)') && spec241.includes('**241**') && rm241.includes('1123 checks') && spec241.includes('1123 checks'),
+    check('241-C sw + docs : sw v241 (tpc-app/tpc-api) ; ROADMAP row 99 ✅ fait (233 slice 1 + 241 slice 2) + row 241 + ✅ fait (241) ; SPEC **241** ; 1126 checks dans ROADMAP + SPEC',
+      sw241.includes('tpc-app-v265') && sw241.includes('tpc-api-v265') && rm241.includes('✅ fait (233 slice 1 + 241 slice 2') && rm241.split('\n').some(l => l.startsWith('| 241 |')) && rm241.includes('✅ fait (241)') && spec241.includes('**241**') && rm241.includes('1126 checks') && spec241.includes('1126 checks'),
       '');
   }
 
-  sec('242. Agent dans la table de marque + fix « JSON invalide » : monterPanneauAgent240 (common.js) montée par /agent.html ET bouton 🤖 dans admin-tournoi.html (panneau panel-agent-242 dépliable, re-monté à chaque rendu SSE) ; fix envoi : api()/adminCall()/adminApi() normalisent un body objet en JSON.stringify (avant fetch envoyait « [object Object] » -> 400 « JSON invalide ») ; parseArgs240 robuste (balises ```json, texte autour, ok:false -> « arguments illisibles, reformule » au lieu d’une prop vide) + r.json() protégé (« Réponse LLM non JSON ») ; sw v241 ; ROADMAP row 242 ; SPEC 242 ; 1123 checks');
+  sec('242. Agent dans la table de marque + fix « JSON invalide » : monterPanneauAgent240 (common.js) montée par /agent.html ET bouton 🤖 dans admin-tournoi.html (panneau panel-agent-242 dépliable, re-monté à chaque rendu SSE) ; fix envoi : api()/adminCall()/adminApi() normalisent un body objet en JSON.stringify (avant fetch envoyait « [object Object] » -> 400 « JSON invalide ») ; parseArgs240 robuste (balises ```json, texte autour, ok:false -> « arguments illisibles, reformule » au lieu d’une prop vide) + r.json() protégé (« Réponse LLM non JSON ») ; sw v241 ; ROADMAP row 242 ; SPEC 242 ; 1126 checks');
   {
     const ag242 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const cjs242 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -7439,12 +7439,12 @@ async function nouveauTournoi(body) {
     check('242-C live : POST /api/agent/message avec body non-JSON -> 400 { error: « JSON invalide » } (le bug de l’envoi) ; body propre (stub) -> 202 puis proposition creer_tournoi { nom: « T242 », taille: 32, regle: blackball }',
       bad242.status === 400 && bad242d.error === 'JSON invalide' && r242.status === 202 && !!am242 && am242.props[0].tool === 'creer_tournoi' && am242.props[0].args.nom === 'T242' && am242.props[0].args.taille === 32 && am242.props[0].args.regle === 'blackball',
       JSON.stringify({ bad: [bad242.status, bad242d.error], post: r242.status, props: am242 && am242.props[0] && am242.props[0].args }));
-    check('242-D sw + docs : sw v241 (tpc-app/tpc-api) ; ROADMAP row 242 + ✅ fait (242) ; SPEC **242** ; 1123 checks',
-      sw242.includes('tpc-app-v264') && sw242.includes('tpc-api-v264') && rm242.split('\n').some(l => l.startsWith('| 242 |')) && rm242.includes('✅ fait (242)') && spec242.includes('**242**') && rm242.includes('1123 checks') && spec242.includes('1123 checks'),
+    check('242-D sw + docs : sw v241 (tpc-app/tpc-api) ; ROADMAP row 242 + ✅ fait (242) ; SPEC **242** ; 1126 checks',
+      sw242.includes('tpc-app-v265') && sw242.includes('tpc-api-v265') && rm242.split('\n').some(l => l.startsWith('| 242 |')) && rm242.includes('✅ fait (242)') && spec242.includes('**242**') && rm242.includes('1126 checks') && spec242.includes('1126 checks'),
       '');
   }
 
-  sec('243. Fix page admin-tournoi.html VIDE (bouton « Gérer le tournoi ») + raccourci agent sur la page admin : bug — le bouton 🤖 de render() appelait t(’Assistant’) AVANT le « const t = adminTournoiActif(); » de la même fonction -> ReferenceError (TDZ) -> render() plantait -> main vide ; fix : globalThis.t(’Assistant’) + garde-fou batterie (aucun appel t( avant le const t dans render) + vm qui exécute vraiment render() ; le raccourci agent sort du burger (common.js) et entre dans « Accès rapide » de admin.html (bouton /agent.html, panneau dépliable conservé dans la table de marque) ; sw v241 ; ROADMAP row 243 ; SPEC 243 ; 1123 checks');
+  sec('243. Fix page admin-tournoi.html VIDE (bouton « Gérer le tournoi ») + raccourci agent sur la page admin : bug — le bouton 🤖 de render() appelait t(’Assistant’) AVANT le « const t = adminTournoiActif(); » de la même fonction -> ReferenceError (TDZ) -> render() plantait -> main vide ; fix : globalThis.t(’Assistant’) + garde-fou batterie (aucun appel t( avant le const t dans render) + vm qui exécute vraiment render() ; le raccourci agent sort du burger (common.js) et entre dans « Accès rapide » de admin.html (bouton /agent.html, panneau dépliable conservé dans la table de marque) ; sw v241 ; ROADMAP row 243 ; SPEC 243 ; 1126 checks');
   {
     const att243 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const cjs243 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -7483,12 +7483,12 @@ async function nouveauTournoi(body) {
     check('243-B vm : render() de admin-tournoi.html s’exécute sans erreur avec des stubs (avant 243 : t(’Assistant’) avant le const t local -> ReferenceError TDZ -> page vide derrière « Gérer le tournoi ») — 4 append (bouton agent, signalements, chat admin, panneau agent)',
       err243 === null && sb243.main.appended === 4,
       'err=' + err243 + ' appended=' + sb243.main.appended);
-    check('243-C sw + docs + admin : sw v241 ; burger sans /agent.html mais SHELL_175 garde /agent.html ; admin.html bouton /agent.html ; ROADMAP row 243 + ✅ fait (243) ; SPEC **243** ; 1123 checks',
-      sw243.includes('tpc-app-v264') && sw243.includes('tpc-api-v264') && sw243.includes("'/agent.html'") && !cjs243.includes("['/agent.html', 'agent'") && adm243.includes("href: '/agent.html'") && rm243.split('\n').some(l => l.startsWith('| 243 |')) && rm243.includes('✅ fait (243)') && spec243.includes('**243**') && rm243.includes('1123 checks') && spec243.includes('1123 checks'),
+    check('243-C sw + docs + admin : sw v241 ; burger sans /agent.html mais SHELL_175 garde /agent.html ; admin.html bouton /agent.html ; ROADMAP row 243 + ✅ fait (243) ; SPEC **243** ; 1126 checks',
+      sw243.includes('tpc-app-v265') && sw243.includes('tpc-api-v265') && sw243.includes("'/agent.html'") && !cjs243.includes("['/agent.html', 'agent'") && adm243.includes("href: '/agent.html'") && rm243.split('\n').some(l => l.startsWith('| 243 |')) && rm243.includes('✅ fait (243)') && spec243.includes('**243**') && rm243.includes('1126 checks') && spec243.includes('1126 checks'),
       '');
   }
 
-  sec('244. Guide LLM (docs/GUIDE_LLM.md) + erreurs 402/429 explicites : agent.js distingue HTTP 402 (« Crédits LLM insuffisants (provider / model) — active la facturation prépayée ou provider gratuit (Groq, OpenRouter :free, Gemini), voir docs/GUIDE_LLM.md ») et HTTP 429 (« Limite de débit LLM atteinte — réessaie dans quelques secondes »), provider+modèle dans le message ; guide complet (tableau providers + statut gratuit déc 2026 — Mistral Free mode sans API -> 402, commandes fly secrets test/prod, dépannage, RGPD, sécurité) lié depuis README ; ROADMAP row 244 ; SPEC 244 ; 1123 checks');
+  sec('244. Guide LLM (docs/GUIDE_LLM.md) + erreurs 402/429 explicites : agent.js distingue HTTP 402 (« Crédits LLM insuffisants (provider / model) — active la facturation prépayée ou provider gratuit (Groq, OpenRouter :free, Gemini), voir docs/GUIDE_LLM.md ») et HTTP 429 (« Limite de débit LLM atteinte — réessaie dans quelques secondes »), provider+modèle dans le message ; guide complet (tableau providers + statut gratuit déc 2026 — Mistral Free mode sans API -> 402, commandes fly secrets test/prod, dépannage, RGPD, sécurité) lié depuis README ; ROADMAP row 244 ; SPEC 244 ; 1126 checks');
   {
     const ag244 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const guide244 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_LLM.md'), 'utf8');
@@ -7498,12 +7498,12 @@ async function nouveauTournoi(body) {
     check('244-A statique : agent.js — 402 et 429 séparés (plus de « 429 || 402 » commun) avec provider+modèle et pointeur docs/GUIDE_LLM.md ; GUIDE_LLM.md existe avec tableau providers (mistral 402 déc 2026, groq, openrouter :free, gemini), « fly secrets set » test + prod, dépannage 401/402/429/404',
       !ag244.includes('r.status === 429 || r.status === 402') && ag244.includes('Crédits LLM insuffisants (') && ag244.includes('HTTP 402') && ag244.includes('docs/GUIDE_LLM.md') && ag244.includes('Limite de débit LLM atteinte (') && ag244.includes('HTTP 429') && ag244.includes("' + model + '") && guide244.includes('fly secrets set') && guide244.includes('-a ebpc-tournoi-billard-test') && guide244.includes('-a ebpc-tournoi-billard') && guide244.includes('HTTP 402') && guide244.includes('Groq') && guide244.includes('OpenRouter') && guide244.includes('Gemini') && guide244.includes('stub'),
       '');
-    check('244-B docs : README lien `docs/GUIDE_LLM.md` ; ROADMAP row 244 + ✅ fait (244) ; SPEC **244** ; 1123 checks',
-      readme244.includes('docs/GUIDE_LLM.md') && rm244.split('\n').some(l => l.startsWith('| 244 |')) && rm244.includes('✅ fait (244)') && spec244.includes('**244**') && rm244.includes('1123 checks') && spec244.includes('1123 checks'),
+    check('244-B docs : README lien `docs/GUIDE_LLM.md` ; ROADMAP row 244 + ✅ fait (244) ; SPEC **244** ; 1126 checks',
+      readme244.includes('docs/GUIDE_LLM.md') && rm244.split('\n').some(l => l.startsWith('| 244 |')) && rm244.includes('✅ fait (244)') && spec244.includes('**244**') && rm244.includes('1126 checks') && spec244.includes('1126 checks'),
       '');
   }
 
-  sec('245. Agent : un match se désigne par son CODE affiché (wb1-002) comme dans l’UI — bug : l’agent proposait « match #2 » (id interne) et l’exec répondait 404 « Match introuvable » alors que wb1-002 existe ; fix : matchDuClubAgent240(clubId, ref) résout id numérique OU code bracket+tour+position (tournoi actif préféré, isolation club conservée, 404 explicite avec exemple wb1-002), les 5 tools match passent par m0.id, descriptions match_id + systemPrompt + labels refM245, stub accepte les codes (score lu après la réf) ; live : correction via code -> exec 200 + gagnant inversé, régression id numérique, code bidon -> 404 ; ROADMAP row 245 ; SPEC 245 ; 1123 checks');
+  sec('245. Agent : un match se désigne par son CODE affiché (wb1-002) comme dans l’UI — bug : l’agent proposait « match #2 » (id interne) et l’exec répondait 404 « Match introuvable » alors que wb1-002 existe ; fix : matchDuClubAgent240(clubId, ref) résout id numérique OU code bracket+tour+position (tournoi actif préféré, isolation club conservée, 404 explicite avec exemple wb1-002), les 5 tools match passent par m0.id, descriptions match_id + systemPrompt + labels refM245, stub accepte les codes (score lu après la réf) ; live : correction via code -> exec 200 + gagnant inversé, régression id numérique, code bidon -> 404 ; ROADMAP row 245 ; SPEC 245 ; 1126 checks');
   {
     const ag245 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const rm245 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
@@ -7555,12 +7555,12 @@ async function nouveauTournoi(body) {
       pm245c = (rr.data.messages || []).filter(m => m.role === 'assistant' && m.props && m.props.some(p => !p.fait)).pop();
     }
     const exec245c = pm245c && pm245c.props[0] ? await api('/api/agent/exec', { method: 'POST', pin: PIN, useCookie: true, body: { msg_id: pm245c.id, index: 0 } }) : { status: 0, data: {} };
-    check('245-C live + docs : code bidon wb9-999 -> exec 404 avec le message « Match introuvable dans ce club — indique le code affiché (ex. wb1-002) » ; ROADMAP row 245 + ✅ fait (245) ; SPEC **245** ; 1123 checks',
-      exec245c.status === 404 && String(exec245c.data && exec245c.data.error || '').includes('wb1-002') && rm245.split('\n').some(l => l.startsWith('| 245 |')) && rm245.includes('✅ fait (245)') && spec245.includes('**245**') && rm245.includes('1123 checks') && spec245.includes('1123 checks'),
+    check('245-C live + docs : code bidon wb9-999 -> exec 404 avec le message « Match introuvable dans ce club — indique le code affiché (ex. wb1-002) » ; ROADMAP row 245 + ✅ fait (245) ; SPEC **245** ; 1126 checks',
+      exec245c.status === 404 && String(exec245c.data && exec245c.data.error || '').includes('wb1-002') && rm245.split('\n').some(l => l.startsWith('| 245 |')) && rm245.includes('✅ fait (245)') && spec245.includes('**245**') && rm245.includes('1126 checks') && spec245.includes('1126 checks'),
       JSON.stringify({ exec404: [exec245c.status, exec245c.data && exec245c.data.error] }));
   }
 
-  sec('246. Agent : vider la conversation pour en redémarrer une autre — bouton « 🗑 Nouvelle conversation » dans monterPanneauAgent240 (common.js, présent sur /agent.html ET dans la table de marque) -> confirm -> DELETE /api/agent/messages (compte requis 401, admin requis 403 via agentPeutAgir240, scopé club_id, audit agent_conversation_effacee, majEtBroadcast) -> zone vidée, dernierId=0 ; i18n 3 clés x4 ; sw v241 ; ROADMAP row 246 ; SPEC 246 ; 1123 checks');
+  sec('246. Agent : vider la conversation pour en redémarrer une autre — bouton « 🗑 Nouvelle conversation » dans monterPanneauAgent240 (common.js, présent sur /agent.html ET dans la table de marque) -> confirm -> DELETE /api/agent/messages (compte requis 401, admin requis 403 via agentPeutAgir240, scopé club_id, audit agent_conversation_effacee, majEtBroadcast) -> zone vidée, dernierId=0 ; i18n 3 clés x4 ; sw v241 ; ROADMAP row 246 ; SPEC 246 ; 1126 checks');
   {
     const srv246 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const cjs246 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -7570,7 +7570,7 @@ async function nouveauTournoi(body) {
     const cles246 = ["Nouvelle conversation", "Vider toute la conversation de l’agent pour ce club ?", "Conversation vidée ✅"];
     const nb246 = cles246.map(k => cjs246.split('"' + k + '":').length - 1);
     check('246-A statique : route DELETE /api/agent/messages (401 sans compte, 403 agentPeutAgir240, DELETE FROM agent_msg WHERE club_id = ?, audit agent_conversation_effacee, majEtBroadcast) ; common.js bouton btn-vider-agent-246 + confirmer + adminCall DELETE + zone vidée/dernierId=0 ; i18n 3 clés x4 ; sw v241',
-      srv246.includes("app.delete('/api/agent/messages'") && srv246.includes("DELETE FROM agent_msg WHERE club_id = ?") && srv246.includes('agent_conversation_effacee') && srv246.includes('agentPeutAgir240(req)') && cjs246.includes("id: 'btn-vider-agent-246'") && cjs246.includes("adminCall('/api/agent/messages', { method: 'DELETE' })") && cjs246.includes('zone.innerHTML = \'\'; dernierId = 0;') && nb246.every(n => n === 4) && sw246.includes('tpc-app-v264') && sw246.includes('tpc-api-v264'),
+      srv246.includes("app.delete('/api/agent/messages'") && srv246.includes("DELETE FROM agent_msg WHERE club_id = ?") && srv246.includes('agent_conversation_effacee') && srv246.includes('agentPeutAgir240(req)') && cjs246.includes("id: 'btn-vider-agent-246'") && cjs246.includes("adminCall('/api/agent/messages', { method: 'DELETE' })") && cjs246.includes('zone.innerHTML = \'\'; dernierId = 0;') && nb246.every(n => n === 4) && sw246.includes('tpc-app-v265') && sw246.includes('tpc-api-v265'),
       'i18n=' + JSON.stringify(nb246));
     const av246 = await api('/api/agent/messages?since=0', { pin: null, useCookie: true });
     const nbAv246 = (av246.data.messages || []).length;
@@ -7582,12 +7582,12 @@ async function nouveauTournoi(body) {
     check('246-B live : DELETE sans compte -> 401 ; avec compte non-admin -> 403 ; avec PIN+compte -> 200 { supprimes: N = nb messages avant } ; GET après -> 0 message ; audit contient agent_conversation_effacee',
       delSansCompte246.status === 401 && delSansAdmin246.status === 403 && delOk246.status === 200 && delOk246.data.supprimes === nbAv246 && nbAv246 >= 2 && (ap246.data.messages || []).length === 0 && JSON.stringify(audit246.data).includes('agent_conversation_effacee'),
       JSON.stringify({ nbAv: nbAv246, s401: delSansCompte246.status, s403: delSansAdmin246.status, ok: [delOk246.status, delOk246.data && delOk246.data.supprimes], apres: (ap246.data.messages || []).length }));
-    check('246-C sw + docs : sw v241 ; ROADMAP row 246 + ✅ fait (246) ; SPEC **246** ; 1123 checks',
-      sw246.includes('tpc-app-v264') && sw246.includes('tpc-api-v264') && rm246.split('\n').some(l => l.startsWith('| 246 |')) && rm246.includes('✅ fait (246)') && spec246.includes('**246**') && rm246.includes('1123 checks') && spec246.includes('1123 checks'),
+    check('246-C sw + docs : sw v241 ; ROADMAP row 246 + ✅ fait (246) ; SPEC **246** ; 1126 checks',
+      sw246.includes('tpc-app-v265') && sw246.includes('tpc-api-v265') && rm246.split('\n').some(l => l.startsWith('| 246 |')) && rm246.includes('✅ fait (246)') && spec246.includes('**246**') && rm246.includes('1126 checks') && spec246.includes('1126 checks'),
       '');
   }
 
-  sec('247. Suite de non-régression read-only test/regression.js : contrats API (health, plateforme, annuaire >=750 sans champ source + geo distance_km triée, clubs, etat, 404 Club inconnu, agent 401, 404 JSON), pages 200, SHELL_175 complet extrait du sw.js -> 200, sw vNNN app==api + agent/annuaire en precache, wrapper 232 + txt187 servis, boutons agent (243), manifest plateforme « The Pool Corner » ; lancée en CI en local (4107) ET contre https://ebpc-tournoi-billard-test.fly.dev après deploy ; exécutée live ici contre le serveur batterie ; README ; ROADMAP row 247 ; SPEC 247 ; 1123 checks');
+  sec('247. Suite de non-régression read-only test/regression.js : contrats API (health, plateforme, annuaire >=750 sans champ source + geo distance_km triée, clubs, etat, 404 Club inconnu, agent 401, 404 JSON), pages 200, SHELL_175 complet extrait du sw.js -> 200, sw vNNN app==api + agent/annuaire en precache, wrapper 232 + txt187 servis, boutons agent (243), manifest plateforme « The Pool Corner » ; lancée en CI en local (4107) ET contre https://ebpc-tournoi-billard-test.fly.dev après deploy ; exécutée live ici contre le serveur batterie ; README ; ROADMAP row 247 ; SPEC 247 ; 1126 checks');
   {
     const reg247 = fs.readFileSync(path.join(__dirname, '..', 'test', 'regression.js'), 'utf8');
     const wf247 = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'tests.yml'), 'utf8');
@@ -7604,12 +7604,12 @@ async function nouveauTournoi(body) {
     check('247-B live : node test/regression.js contre le serveur de la batterie (BASE=' + BASE + ') -> 0 ÉCHEC et au moins 15 checks',
       !!m247 && Number(m247[2]) === 0 && Number(m247[1]) >= 15,
       m247 ? m247[0] : out247.slice(-400));
-    check('247-C docs : ROADMAP row 247 + ✅ fait (247) ; SPEC **247** ; 1123 checks',
-      rm247.split('\n').some(l => l.startsWith('| 247 |')) && rm247.includes('✅ fait (247)') && spec247.includes('**247**') && rm247.includes('1123 checks') && spec247.includes('1123 checks'),
+    check('247-C docs : ROADMAP row 247 + ✅ fait (247) ; SPEC **247** ; 1126 checks',
+      rm247.split('\n').some(l => l.startsWith('| 247 |')) && rm247.includes('✅ fait (247)') && spec247.includes('**247**') && rm247.includes('1126 checks') && spec247.includes('1126 checks'),
       '');
   }
 
-  sec('248. Agent : l’état du club courant, pas celui du 1er club — bug : resumeClub240 faisait club_id = (SELECT MIN(id) FROM club) -> sur un 2e club, réponse « aucun tournoi actif » alors qu’un tournoi est en cours ; fix : ctx transmis au stub (callLLM240(messages, tools, ctx) -> callStub240(messages, ctx) -> resumeClub240(ctx.club.id)), MIN(id) seulement en fallback ; + règle systemPrompt : TOUJOURS lire_etat avant de répondre sur l’état (anti hallucination « aucun tournoi actif ») ; live : club c248 + tournoi T248, message « etat du tournoi » -> réponse avec Tournoi #<id T248> (pas ebpc) ; ROADMAP row 248 ; SPEC 248 ; 1123 checks');
+  sec('248. Agent : l’état du club courant, pas celui du 1er club — bug : resumeClub240 faisait club_id = (SELECT MIN(id) FROM club) -> sur un 2e club, réponse « aucun tournoi actif » alors qu’un tournoi est en cours ; fix : ctx transmis au stub (callLLM240(messages, tools, ctx) -> callStub240(messages, ctx) -> resumeClub240(ctx.club.id)), MIN(id) seulement en fallback ; + règle systemPrompt : TOUJOURS lire_etat avant de répondre sur l’état (anti hallucination « aucun tournoi actif ») ; live : club c248 + tournoi T248, message « etat du tournoi » -> réponse avec Tournoi #<id T248> (pas ebpc) ; ROADMAP row 248 ; SPEC 248 ; 1126 checks');
   {
     const ag248 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const rm248 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
@@ -7631,12 +7631,12 @@ async function nouveauTournoi(body) {
     check('248-B live : club c248 + tournoi T248 en cours ; message « etat du tournoi » (stub) -> réponse avec « Tournoi #' + 'T248» du club c248 (id=' + 'TID' + '), PAS « Aucun tournoi actif » et pas le tournoi du 1er club (avant 248: MIN(id))',
       !!am248 && am248.contenu.includes('Tournoi #' + tid248) && am248.contenu.includes('T248') && !/Aucun tournoi actif/.test(am248.contenu),
       JSON.stringify({ tid: tid248, rep: am248 && am248.contenu }));
-    check('248-C docs : ROADMAP row 248 + ✅ fait (248) ; SPEC **248** ; 1123 checks',
-      rm248.split('\n').some(l => l.startsWith('| 248 |')) && rm248.includes('✅ fait (248)') && spec248.includes('**248**') && rm248.includes('1123 checks') && spec248.includes('1123 checks'),
+    check('248-C docs : ROADMAP row 248 + ✅ fait (248) ; SPEC **248** ; 1126 checks',
+      rm248.split('\n').some(l => l.startsWith('| 248 |')) && rm248.includes('✅ fait (248)') && spec248.includes('**248**') && rm248.includes('1126 checks') && spec248.includes('1126 checks'),
       '');
   }
 
-  sec('249. Agent : correction d’un match terminé avec inversion du vainqueur — nouveau param inverser: true (gagnant_id calculé SERVEUR = l’autre joueur, plus de 400 « gagnant_id doit être l’un des 2 joueurs »), validation claire avec les ids des 2 joueurs ; motif nettoyé serveur (« inverser le vainqueur (…) » retiré) ; règles systemPrompt (inverser: true, motif = raison courte) ; une erreur d’exec (hors 409) est réinjectée dans la conversation (⚠ Proposition non exécutée) pour que le LLM re-propose ; live : corrige wb1-xxx à 1-3 motif "t249" inverser -> prop {inverser:true, motif:“t249”, gagnant_id=j2} -> exec 200, gagnant inversé ; code bidon -> exec 404 + warning dans la conversation ; ROADMAP row 249 ; SPEC 249 ; 1123 checks');
+  sec('249. Agent : correction d’un match terminé avec inversion du vainqueur — nouveau param inverser: true (gagnant_id calculé SERVEUR = l’autre joueur, plus de 400 « gagnant_id doit être l’un des 2 joueurs »), validation claire avec les ids des 2 joueurs ; motif nettoyé serveur (« inverser le vainqueur (…) » retiré) ; règles systemPrompt (inverser: true, motif = raison courte) ; une erreur d’exec (hors 409) est réinjectée dans la conversation (⚠ Proposition non exécutée) pour que le LLM re-propose ; live : corrige wb1-xxx à 1-3 motif "t249" inverser -> prop {inverser:true, motif:“t249”, gagnant_id=j2} -> exec 200, gagnant inversé ; code bidon -> exec 404 + warning dans la conversation ; ROADMAP row 249 ; SPEC 249 ; 1126 checks');
   {
     const ag249 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const srv249 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -7684,12 +7684,12 @@ async function nouveauTournoi(body) {
     await new Promise(r2 => setTimeout(r2, 300));
     const msgs249 = await api('/api/agent/messages?since=0', { pin: null, useCookie: true });
     const lastAsst249 = (msgs249.data.messages || []).filter(m => m.role === 'assistant').pop();
-    check('249-C live + docs : exec d’une prop invalide (code wb9-998) -> 404 { Match introuvable … wb1-002 } + message assistant « ⚠ Proposition non exécutée » réinjecté dans la conversation ; ROADMAP row 249 + ✅ fait (249) ; SPEC **249** ; 1123 checks',
-      exec249b.status === 404 && String(exec249b.data.error || '').includes('wb1-002') && !!lastAsst249 && lastAsst249.contenu.includes('Proposition non exécutée') && rm249.split('\n').some(l => l.startsWith('| 249 |')) && rm249.includes('✅ fait (249)') && spec249.includes('**249**') && rm249.includes('1123 checks') && spec249.includes('1123 checks'),
+    check('249-C live + docs : exec d’une prop invalide (code wb9-998) -> 404 { Match introuvable … wb1-002 } + message assistant « ⚠ Proposition non exécutée » réinjecté dans la conversation ; ROADMAP row 249 + ✅ fait (249) ; SPEC **249** ; 1126 checks',
+      exec249b.status === 404 && String(exec249b.data.error || '').includes('wb1-002') && !!lastAsst249 && lastAsst249.contenu.includes('Proposition non exécutée') && rm249.split('\n').some(l => l.startsWith('| 249 |')) && rm249.includes('✅ fait (249)') && spec249.includes('**249**') && rm249.includes('1126 checks') && spec249.includes('1126 checks'),
       JSON.stringify({ exec: [exec249b.status, exec249b.data && exec249b.data.error], last: lastAsst249 && lastAsst249.contenu }));
   }
 
-  sec('250. Agent : outil de lecture lire_matchs_joueur — chercher les matchs d’un joueur par PSEUDO (avant: le LLM devait joindre ids->pseudos lui-même et répondait « aucun match » à tort, ex. SebM dans wb1-011) ; tool avec LEFT JOIN joueur, filtre pseudo insensible à la casse, renvoie {code, id, etat, score, j1, j2, table} ; stub: branche « cherche les matchs de X » + réponse après outil de lecture (sinon boucle d’appels) ; systemPrompt: lire_matchs_joueur pour chercher par pseudo ; live: « cherche les matchs du joueur <pseudo> » -> réponse avec le pseudo et un code wbN-xxx, pas « aucun match » ; ROADMAP row 250 ; SPEC 250 ; 1123 checks');
+  sec('250. Agent : outil de lecture lire_matchs_joueur — chercher les matchs d’un joueur par PSEUDO (avant: le LLM devait joindre ids->pseudos lui-même et répondait « aucun match » à tort, ex. SebM dans wb1-011) ; tool avec LEFT JOIN joueur, filtre pseudo insensible à la casse, renvoie {code, id, etat, score, j1, j2, table} ; stub: branche « cherche les matchs de X » + réponse après outil de lecture (sinon boucle d’appels) ; systemPrompt: lire_matchs_joueur pour chercher par pseudo ; live: « cherche les matchs du joueur <pseudo> » -> réponse avec le pseudo et un code wbN-xxx, pas « aucun match » ; ROADMAP row 250 ; SPEC 250 ; 1126 checks');
   {
     const ag250 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const rm250 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
@@ -7717,13 +7717,13 @@ async function nouveauTournoi(body) {
     check('250-B live : « cherche les matchs du joueur <pseudo> » (stub) -> lire_matchs_joueur -> réponse assistant contenant le pseudo ET un code wbN-xxx (pas « aucun match »)',
       !!am250 && am250.contenu.includes(pseudo250) && /wb\d+-\d{3}/.test(am250.contenu) && !/aucun match/i.test(am250.contenu),
       JSON.stringify({ pseudo: pseudo250, rep: am250 && am250.contenu.slice(0, 300) }));
-    check('250-C docs : ROADMAP row 250 + ✅ fait (250) ; SPEC **250** ; 1123 checks',
-      rm250.split('\n').some(l => l.startsWith('| 250 |')) && rm250.includes('✅ fait (250)') && spec250.includes('**250**') && rm250.includes('1123 checks') && spec250.includes('1123 checks'),
+    check('250-C docs : ROADMAP row 250 + ✅ fait (250) ; SPEC **250** ; 1126 checks',
+      rm250.split('\n').some(l => l.startsWith('| 250 |')) && rm250.includes('✅ fait (250)') && spec250.includes('**250**') && rm250.includes('1126 checks') && spec250.includes('1126 checks'),
       '');
   }
 
 
-  sec('251. Fix remontée LB→F après correction d’un match amont (bye en cascade) : setJoueurDansSuivant rouvre en ‘prevu’ une cible terminée dont le gagnant n’est plus dans le match, retirerJoueurDuCible idem (jamais sur un match en cours), annulerEnAval lit la cible AVANT le retrait et retire le bon perdant (ancienPerdant), rafraichirPrets() après correction/forfait/rouvrir/joueurs admin ; live DKO k=1 taille 32 avec blancs : SebM perd WB1 -> bye LB1 -> F1 ; inversion du WB1 -> LB1 re-bye avec le nouveau perdant -> F1 rempli + invariant « gagnant ∈ match » ; ROADMAP row 251 ; SPEC 251 ; 1123 checks');
+  sec('251. Fix remontée LB→F après correction d’un match amont (bye en cascade) : setJoueurDansSuivant rouvre en ‘prevu’ une cible terminée dont le gagnant n’est plus dans le match, retirerJoueurDuCible idem (jamais sur un match en cours), annulerEnAval lit la cible AVANT le retrait et retire le bon perdant (ancienPerdant), rafraichirPrets() après correction/forfait/rouvrir/joueurs admin ; live DKO k=1 taille 32 avec blancs : SebM perd WB1 -> bye LB1 -> F1 ; inversion du WB1 -> LB1 re-bye avec le nouveau perdant -> F1 rempli + invariant « gagnant ∈ match » ; ROADMAP row 251 ; SPEC 251 ; 1126 checks');
   {
     const mjs251 = fs.readFileSync(path.join(__dirname, '..', 'src', 'matchs.js'), 'utf8');
     const rm251 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
@@ -7764,13 +7764,13 @@ async function nouveauTournoi(body) {
     check('251-C live : après inversion du vainqueur du WB1, invariant « tout match terminé a un gagnant parmi ses 2 joueurs » respecté, le LB1 est re-bye (gagnant = nouveau perdant) et le match F suivant reçoit ce joueur',
       r251.status === 200 && bad251.length === 0 && lbA251.etat === 'termine' && lbA251.gagnant_id === adv251.id && ((fA251.joueur1 && fA251.joueur1.id === adv251.id) || (fA251.joueur2 && fA251.joueur2.id === adv251.id)),
       JSON.stringify({ r: r251.status, bad: bad251.map(m => m.id), lb: lbA251 && [lbA251.etat, lbA251.gagnant_id, lbA251.joueur1 && lbA251.joueur1.id, lbA251.joueur2 && lbA251.joueur2.id], f: fA251 && [fA251.joueur1 && fA251.joueur1.id, fA251.joueur2 && fA251.joueur2.id, fA251.etat] }));
-    check('251-D docs : ROADMAP row 251 + ✅ fait (251) ; SPEC **251** ; 1123 checks',
-      rm251.split('\n').some(l => l.startsWith('| 251 |')) && rm251.includes('✅ fait (251)') && spec251.includes('**251**') && rm251.includes('1123 checks') && spec251.includes('1123 checks'),
+    check('251-D docs : ROADMAP row 251 + ✅ fait (251) ; SPEC **251** ; 1126 checks',
+      rm251.split('\n').some(l => l.startsWith('| 251 |')) && rm251.includes('✅ fait (251)') && spec251.includes('**251**') && rm251.includes('1126 checks') && spec251.includes('1126 checks'),
       '');
   }
 
 
-  sec('252. Agent : NUMÉRO de table (pas l’id interne 979) dans lire_etat/lire_matchs_joueur + pseudos joints dans lire_etat + recherche joueur INSENSIBLE À LA CASSE (lire_joueurs gagne un filtre pseudo, stub extrait le pseudo depuis raw pour conserver la casse, branche « détail des matchs » -> lire_etat) ; systemPrompt règle casse/numéro ; live : match lancé sur table 1 -> lire_etat renvoie "table":1 + pseudos ; « cherche le joueur <pseudo en minuscules> » -> match malgré la casse ; ROADMAP row 252 ; SPEC 252 ; 1123 checks');
+  sec('252. Agent : NUMÉRO de table (pas l’id interne 979) dans lire_etat/lire_matchs_joueur + pseudos joints dans lire_etat + recherche joueur INSENSIBLE À LA CASSE (lire_joueurs gagne un filtre pseudo, stub extrait le pseudo depuis raw pour conserver la casse, branche « détail des matchs » -> lire_etat) ; systemPrompt règle casse/numéro ; live : match lancé sur table 1 -> lire_etat renvoie "table":1 + pseudos ; « cherche le joueur <pseudo en minuscules> » -> match malgré la casse ; ROADMAP row 252 ; SPEC 252 ; 1126 checks');
   {
     const ag252 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const rm252 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
@@ -7813,13 +7813,13 @@ async function nouveauTournoi(body) {
     check('252-C live : « cherche le joueur <pseudo en minuscules> » -> lire_joueurs insensible à la casse, réponse avec le pseudo en casse d’origine (' + pseudo252 + ')',
       !!repC252 && pseudo252.toLowerCase() !== pseudo252 && repC252.contenu.includes(pseudo252),
       JSON.stringify({ pseudo: pseudo252, rep: repC252 && repC252.contenu.slice(0, 300) }));
-    check('252-D docs : ROADMAP row 252 + ✅ fait (252) ; SPEC **252** ; 1123 checks',
-      rm252.split('\n').some(l => l.startsWith('| 252 |')) && rm252.includes('✅ fait (252)') && spec252.includes('**252**') && rm252.includes('1123 checks') && spec252.includes('1123 checks'),
+    check('252-D docs : ROADMAP row 252 + ✅ fait (252) ; SPEC **252** ; 1126 checks',
+      rm252.split('\n').some(l => l.startsWith('| 252 |')) && rm252.includes('✅ fait (252)') && spec252.includes('**252**') && rm252.includes('1126 checks') && spec252.includes('1126 checks'),
       '');
   }
 
 
-  sec('253. Réparation au boot des matchs incohérents (gagnant hors match, héritage bug 251) : reparerMatchsIncoherents253() rouvre en prevu (audit reparation_boot_253), appelé au boot dans server.js puis rafraichirPrets() re-joue les byes ; idempotent ; byes valides (gagnant dans le match) jamais touchés ; test unitaire test/repair-unit.js en CI (step repair-unit + ci-rapport) ; batterie 253-B live ; ROADMAP row 253 ; SPEC 253 ; 1123 checks');
+  sec('253. Réparation au boot des matchs incohérents (gagnant hors match, héritage bug 251) : reparerMatchsIncoherents253() rouvre en prevu (audit reparation_boot_253), appelé au boot dans server.js puis rafraichirPrets() re-joue les byes ; idempotent ; byes valides (gagnant dans le match) jamais touchés ; test unitaire test/repair-unit.js en CI (step repair-unit + ci-rapport) ; batterie 253-B live ; ROADMAP row 253 ; SPEC 253 ; 1126 checks');
   {
     const mjs253 = fs.readFileSync(path.join(__dirname, '..', 'src', 'matchs.js'), 'utf8');
     const srv253 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -7835,13 +7835,13 @@ async function nouveauTournoi(body) {
     check('253-B live : node test/repair-unit.js -> exit 0, 0 FAIL (corruption -> réparation -> byes conservés -> invariant OK -> idempotent)',
       code253 === 0 && !/FAIL/.test(out253) && /OK/.test(out253),
       out253.slice(-500));
-    check('253-C docs : ROADMAP row 253 + ✅ fait (253) ; SPEC **253** ; 1123 checks',
-      rm253.split(String.fromCharCode(10)).some(l => l.startsWith('| 253 |')) && rm253.includes('✅ fait (253)') && spec253.includes('**253**') && rm253.includes('1123 checks') && spec253.includes('1123 checks'),
+    check('253-C docs : ROADMAP row 253 + ✅ fait (253) ; SPEC **253** ; 1126 checks',
+      rm253.split(String.fromCharCode(10)).some(l => l.startsWith('| 253 |')) && rm253.includes('✅ fait (253)') && spec253.includes('**253**') && rm253.includes('1126 checks') && spec253.includes('1126 checks'),
       '');
   }
 
 
-  sec('254. Suite de non-régression élargie (test/regression.js, read-only, CI local + post-deploy) : sécurité (injection SQL/XSS en query annuaire, id NaN -> 404, body > 256ko -> 413, headers nosniff/CSP/DENY), agent exec/messages DELETE 401, isolation club (?club= et X-Club), parité i18n des 4 dicts de common.js, PWA plateforme (manifest-plateforme + icon-plateforme-192) ; live : regression.js contre le serveur de la batterie -> 0 ÉCHEC et >= 30 checks ; ROADMAP row 254 ; SPEC 254 ; 1123 checks');
+  sec('254. Suite de non-régression élargie (test/regression.js, read-only, CI local + post-deploy) : sécurité (injection SQL/XSS en query annuaire, id NaN -> 404, body > 256ko -> 413, headers nosniff/CSP/DENY), agent exec/messages DELETE 401, isolation club (?club= et X-Club), parité i18n des 4 dicts de common.js, PWA plateforme (manifest-plateforme + icon-plateforme-192) ; live : regression.js contre le serveur de la batterie -> 0 ÉCHEC et >= 30 checks ; ROADMAP row 254 ; SPEC 254 ; 1126 checks');
   {
     const rg254 = fs.readFileSync(path.join(__dirname, 'regression.js'), 'utf8');
     const rm254 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
@@ -7855,13 +7855,13 @@ async function nouveauTournoi(body) {
     check('254-B live : node test/regression.js contre le serveur de la batterie (BASE=' + BASE + ') -> 0 ÉCHEC et >= 30 checks (19 de 247 + 14 de 254)',
       !!m254 && Number(m254[2]) === 0 && Number(m254[1]) >= 30,
       m254 ? m254[0] : out254.slice(-400));
-    check('254-C docs : ROADMAP row 254 + ✅ fait (254) ; SPEC **254** ; 1123 checks',
-      rm254.split(String.fromCharCode(10)).some(l => l.startsWith('| 254 |')) && rm254.includes('✅ fait (254)') && spec254.includes('**254**') && rm254.includes('1123 checks') && spec254.includes('1123 checks'),
+    check('254-C docs : ROADMAP row 254 + ✅ fait (254) ; SPEC **254** ; 1126 checks',
+      rm254.split(String.fromCharCode(10)).some(l => l.startsWith('| 254 |')) && rm254.includes('✅ fait (254)') && spec254.includes('**254**') && rm254.includes('1126 checks') && spec254.includes('1126 checks'),
       '');
   }
 
 
-  sec('255. Cas limites structurels : DKO k=3 taille 128 (structureBracket WB=112 / LB 4 tours / F 5 tours, câblage perdant WB(t,p)->LB(2t-2,p) slot 2, simu complète -> terminé + champion), consolante 3 tours taille 32 (lb1..lb4 + f1..f2, PUT consolante_tours en cours -> 409, 2 tournois terminés avec champion, invariant gagnant∈match pendant toute la simu) ; ROADMAP row 255 ; SPEC 255 ; 1123 checks');
+  sec('255. Cas limites structurels : DKO k=3 taille 128 (structureBracket WB=112 / LB 4 tours / F 5 tours, câblage perdant WB(t,p)->LB(2t-2,p) slot 2, simu complète -> terminé + champion), consolante 3 tours taille 32 (lb1..lb4 + f1..f2, PUT consolante_tours en cours -> 409, 2 tournois terminés avec champion, invariant gagnant∈match pendant toute la simu) ; ROADMAP row 255 ; SPEC 255 ; 1126 checks');
   {
     const br255 = require('../src/bracket');
     const st255 = br255.structureBracket({ taille: 128, format: 'double', dko_tours: 3 }, {});
@@ -7929,13 +7929,13 @@ async function nouveauTournoi(body) {
 
     const rm255 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec255 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('255-D docs : ROADMAP row 255 + ✅ fait (255) ; SPEC **255** ; 1123 checks',
-      rm255.split(String.fromCharCode(10)).some(l => l.startsWith('| 255 |')) && rm255.includes('✅ fait (255)') && spec255.includes('**255**') && rm255.includes('1123 checks') && spec255.includes('1123 checks'),
+    check('255-D docs : ROADMAP row 255 + ✅ fait (255) ; SPEC **255** ; 1126 checks',
+      rm255.split(String.fromCharCode(10)).some(l => l.startsWith('| 255 |')) && rm255.includes('✅ fait (255)') && spec255.includes('**255**') && rm255.includes('1126 checks') && spec255.includes('1126 checks'),
       '');
   }
 
 
-  sec('256. Audit sécurité des routes : scan statique (0 route mutante /api/admin|/api/super sans middleware require*, 12 routes publiques mutantes toutes rate-limitées via ratePublic256, headers nosniff/CSP/DENY, blocage progressif du PIN, rate limits compte insc/conn/oubli/reinit/email) ; live : 429 atteints sur /api/joueur (60), /api/tournoi/rsvp (30), /api/match/:id/manche (60/match/IP) et /api/compte/reinit (10) avec IP fake dédiées, et PAS de 429 sur une autre IP ; ROADMAP row 256 ; SPEC 256 ; 1123 checks');
+  sec('256. Audit sécurité des routes : scan statique (0 route mutante /api/admin|/api/super sans middleware require*, 12 routes publiques mutantes toutes rate-limitées via ratePublic256, headers nosniff/CSP/DENY, blocage progressif du PIN, rate limits compte insc/conn/oubli/reinit/email) ; live : 429 atteints sur /api/joueur (60), /api/tournoi/rsvp (30), /api/match/:id/manche (60/match/IP) et /api/compte/reinit (10) avec IP fake dédiées, et PAS de 429 sur une autre IP ; ROADMAP row 256 ; SPEC 256 ; 1126 checks');
   {
     const srv256 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const cpt256 = fs.readFileSync(path.join(__dirname, '..', 'src', 'comptes.js'), 'utf8');
@@ -7973,30 +7973,30 @@ async function nouveauTournoi(body) {
 
     const rm256 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec256 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('256-C docs : ROADMAP row 256 + ✅ fait (256) ; SPEC **256** ; 1123 checks',
-      rm256.split(LF256).some(l => l.startsWith('| 256 |')) && rm256.includes('✅ fait (256)') && spec256.includes('**256**') && rm256.includes('1123 checks') && spec256.includes('1123 checks'),
+    check('256-C docs : ROADMAP row 256 + ✅ fait (256) ; SPEC **256** ; 1126 checks',
+      rm256.split(LF256).some(l => l.startsWith('| 256 |')) && rm256.includes('✅ fait (256)') && spec256.includes('**256**') && rm256.includes('1126 checks') && spec256.includes('1126 checks'),
       '');
   }
 
-  sec('257. Mise à jour de la documentation : GUIDE_ADMIN (section 14 agent LLM 240-252 + bloc tests §12 à jour avec repair-unit/regression), GUIDE_UTILISATEUR (format du tournoi : double KO, consolante, tableau final, blanc/bye, codes wb1-002), GUIDE_DEPLOY (section variables d’environnement : LLM_*/AGENT_RATE_*/RATE_*_MAX, note réparation boot 253, artefacts ci-rapport, anti-flood 256 dans Sécurité), README (bullet consolante + repair-unit dans les tests) ; ROADMAP row 257 ; SPEC 257 ; 1123 checks');
+  sec('257. Mise à jour de la documentation : GUIDE_ADMIN (section 14 agent LLM 240-252 + bloc tests §12 à jour avec repair-unit/regression), GUIDE_UTILISATEUR (format du tournoi : double KO, consolante, tableau final, blanc/bye, codes wb1-002), GUIDE_DEPLOY (section variables d’environnement : LLM_*/AGENT_RATE_*/RATE_*_MAX, note réparation boot 253, artefacts ci-rapport, anti-flood 256 dans Sécurité), README (bullet consolante + repair-unit dans les tests) ; ROADMAP row 257 ; SPEC 257 ; 1126 checks');
   {
     const ga257 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_ADMIN.md'), 'utf8');
     const gu257 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_UTILISATEUR.md'), 'utf8');
     const gd257 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_DEPLOY.md'), 'utf8');
     const rd257 = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
-    check('257-A docs : GUIDE_ADMIN §14 agent (## 14. 🤖, lien docs/GUIDE_LLM.md, AGENT_RATE_MAX, 1123 checks + node test/repair-unit.js + node test/regression.js dans le bloc tests) ; GUIDE_UTILISATEUR (Consolante, wb1-002, blanc) ; GUIDE_DEPLOY (AGENT_RATE_MAX, RATE_JOUEUR_MAX, reparation_boot_253, ci-rapport) ; README (Consolante automatique)',
-      ga257.includes('## 14. 🤖 Assistant IA du club') && ga257.includes('docs/GUIDE_LLM.md') && ga257.includes('AGENT_RATE_MAX') && ga257.includes('1123 checks') && ga257.includes('node test/repair-unit.js') && ga257.includes('node test/regression.js') && gu257.includes('Consolante') && gu257.includes('wb1-002') && gu257.includes('blanc') && gd257.includes('AGENT_RATE_MAX') && gd257.includes('RATE_JOUEUR_MAX') && gd257.includes('reparation_boot_253') && gd257.includes('ci-rapport') && rd257.includes('Consolante automatique'),
+    check('257-A docs : GUIDE_ADMIN §14 agent (## 14. 🤖, lien docs/GUIDE_LLM.md, AGENT_RATE_MAX, 1126 checks + node test/repair-unit.js + node test/regression.js dans le bloc tests) ; GUIDE_UTILISATEUR (Consolante, wb1-002, blanc) ; GUIDE_DEPLOY (AGENT_RATE_MAX, RATE_JOUEUR_MAX, reparation_boot_253, ci-rapport) ; README (Consolante automatique)',
+      ga257.includes('## 14. 🤖 Assistant IA du club') && ga257.includes('docs/GUIDE_LLM.md') && ga257.includes('AGENT_RATE_MAX') && ga257.includes('1126 checks') && ga257.includes('node test/repair-unit.js') && ga257.includes('node test/regression.js') && gu257.includes('Consolante') && gu257.includes('wb1-002') && gu257.includes('blanc') && gd257.includes('AGENT_RATE_MAX') && gd257.includes('RATE_JOUEUR_MAX') && gd257.includes('reparation_boot_253') && gd257.includes('ci-rapport') && rd257.includes('Consolante automatique'),
       '');
     const rm257 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec257 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const LF257 = String.fromCharCode(10);
-    check('257-B docs : ROADMAP row 257 + ✅ fait (257) ; SPEC **257** ; 1123 checks',
-      rm257.split(LF257).some(l => l.startsWith('| 257 |')) && rm257.includes('✅ fait (257)') && spec257.includes('**257**') && rm257.includes('1123 checks') && spec257.includes('1123 checks'),
+    check('257-B docs : ROADMAP row 257 + ✅ fait (257) ; SPEC **257** ; 1126 checks',
+      rm257.split(LF257).some(l => l.startsWith('| 257 |')) && rm257.includes('✅ fait (257)') && spec257.includes('**257**') && rm257.includes('1126 checks') && spec257.includes('1126 checks'),
       '');
   }
 
 
-  sec('258. Série chaos (simu-chaos.js en sous-processus, config réduite) : toutes les actions publiques + table de marque, invariants après chaque mutation (0x500, gagnant dans le match, unicité des tables en_cours, anti-rematch) + fix libererTableSiReattribuee258 ; statique (marqueurs + étape CI + ci-rapport) ; ROADMAP row 258 ; SPEC 258 ; 1123 checks');
+  sec('258. Série chaos (simu-chaos.js en sous-processus, config réduite) : toutes les actions publiques + table de marque, invariants après chaque mutation (0x500, gagnant dans le match, unicité des tables en_cours, anti-rematch) + fix libererTableSiReattribuee258 ; statique (marqueurs + étape CI + ci-rapport) ; ROADMAP row 258 ; SPEC 258 ; 1126 checks');
   {
     const chaos258 = fs.readFileSync(path.join(__dirname, '..', 'test', 'simu-chaos.js'), 'utf8');
     const mt258 = fs.readFileSync(path.join(__dirname, '..', 'src', 'matchs.js'), 'utf8');
@@ -8014,13 +8014,13 @@ async function nouveauTournoi(body) {
     const rm258 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec258 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const LF258 = String.fromCharCode(10);
-    check('258-C docs : ROADMAP row 258 + ✅ fait (258) ; SPEC **258** ; 1123 checks',
-      rm258.split(LF258).some(l => l.startsWith('| 258 |')) && rm258.includes('✅ fait (258)') && spec258.includes('**258**') && rm258.includes('1123 checks') && spec258.includes('1123 checks'),
+    check('258-C docs : ROADMAP row 258 + ✅ fait (258) ; SPEC **258** ; 1126 checks',
+      rm258.split(LF258).some(l => l.startsWith('| 258 |')) && rm258.includes('✅ fait (258)') && spec258.includes('**258**') && rm258.includes('1126 checks') && spec258.includes('1126 checks'),
       '');
   }
 
 
-  sec('259. Sécurité de la saisie des scores (code d’accès par match + tournoi score_protege, 403 sans code) + anti-spoof des suppressions de messages anonymes (token hashé sha256, plus de check pseudo) + audit des 429 reinit ; front : &k= dans matchUrl/push, badge code, X-Match-Acces, tpc_msgtok_, cases création/édition ; sw v242 ; ROADMAP row 259 ; SPEC 259 ; 1123 checks');
+  sec('259. Sécurité de la saisie des scores (code d’accès par match + tournoi score_protege, 403 sans code) + anti-spoof des suppressions de messages anonymes (token hashé sha256, plus de check pseudo) + audit des 429 reinit ; front : &k= dans matchUrl/push, badge code, X-Match-Acces, tpc_msgtok_, cases création/édition ; sw v242 ; ROADMAP row 259 ; SPEC 259 ; 1126 checks');
   {
     const db259 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const br259 = fs.readFileSync(path.join(__dirname, '..', 'src', 'bracket.js'), 'utf8');
@@ -8033,7 +8033,7 @@ async function nouveauTournoi(body) {
     const mch259 = fs.readFileSync(path.join(__dirname, '..', 'public', 'match.html'), 'utf8');
     const sw259 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('259-A statique : migrations db.js (code_acces + remplissage boot, score_protege, token_hash x2) ; creerMatch génère le code ; accesMatch259 + 4 routes match instrumentées ; vueMatch expose acces ; chat/fil POST renvoient un token hashé ; DELETE vérifie le hash ; reinit 429 audité ; push &k= ; front X-Match-Acces + matchUrl &k= + badge + tpc_msgtok_ + cases ; sw v242',
-      db259.includes('code_acces') && db259.includes('score_protege') && (db259.match(/token_hash/g) || []).length >= 2 && br259.includes('code_acces') && srv259.includes('function accesMatch259(') && (srv259.match(/accesMatch259\(req,/g) || []).length >= 4 && srv259.includes('acces: m.code_acces') && (srv259.match(/token: tok259/g) || []).length >= 2 && srv259.includes('m.token_hash === hashBody259') && cpt259.includes('reinit_429') && push259.includes("&k=' + encodeURIComponent(m.code_acces)") && cjs259.includes('X-Match-Acces') && cjs259.includes("'&k=' + encodeURIComponent(m.acces)") && idx259.includes('tpc_msgtok_') && adm259.includes('scoreprotege') && adm259.includes('edit-scoreprotege') && mch259.includes('__matchK259') && sw259.includes('tpc-app-v264') && sw259.includes('tpc-api-v264'),
+      db259.includes('code_acces') && db259.includes('score_protege') && (db259.match(/token_hash/g) || []).length >= 2 && br259.includes('code_acces') && srv259.includes('function accesMatch259(') && (srv259.match(/accesMatch259\(req,/g) || []).length >= 4 && srv259.includes('acces: m.code_acces') && (srv259.match(/token: tok259/g) || []).length >= 2 && srv259.includes('m.token_hash === hashBody259') && cpt259.includes('reinit_429') && push259.includes("&k=' + encodeURIComponent(m.code_acces)") && cjs259.includes('X-Match-Acces') && cjs259.includes("'&k=' + encodeURIComponent(m.acces)") && idx259.includes('tpc_msgtok_') && adm259.includes('scoreprotege') && adm259.includes('edit-scoreprotege') && mch259.includes('__matchK259') && sw259.includes('tpc-app-v265') && sw259.includes('tpc-api-v265'),
       '');
 
     await del('/api/admin/tournoi').catch(() => {});
@@ -8080,13 +8080,13 @@ async function nouveauTournoi(body) {
     const rm259 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec259 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const LF259 = String.fromCharCode(10);
-    check('259-D docs : ROADMAP row 259 + ✅ fait (259) ; SPEC **259** ; 1123 checks',
-      rm259.split(LF259).some(l => l.startsWith('| 259 |')) && rm259.includes('✅ fait (259)') && spec259.includes('**259**') && rm259.includes('1123 checks') && spec259.includes('1123 checks'),
+    check('259-D docs : ROADMAP row 259 + ✅ fait (259) ; SPEC **259** ; 1126 checks',
+      rm259.split(LF259).some(l => l.startsWith('| 259 |')) && rm259.includes('✅ fait (259)') && spec259.includes('**259**') && rm259.includes('1126 checks') && spec259.includes('1126 checks'),
       '');
   }
 
 
-  sec('260. Agent renforcé : SSE (/api/agent/sse) + quota LLM mensuel par club (agent_usage, AGENT_QUOTA_MSGS / quotas_json.agent_msgs, 429 audité) + GET /api/agent/usage + 4 nouveaux outils (lire_dispos, lire_actus, publier_actu, terminer_tournoi) + tokens LLM remontés ; front : EventSource + ligne quota ; sw v243 ; ROADMAP row 260 ; SPEC 260 ; 1123 checks');
+  sec('260. Agent renforcé : SSE (/api/agent/sse) + quota LLM mensuel par club (agent_usage, AGENT_QUOTA_MSGS / quotas_json.agent_msgs, 429 audité) + GET /api/agent/usage + 4 nouveaux outils (lire_dispos, lire_actus, publier_actu, terminer_tournoi) + tokens LLM remontés ; front : EventSource + ligne quota ; sw v243 ; ROADMAP row 260 ; SPEC 260 ; 1126 checks');
   {
     const db260 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const srv260 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -8094,7 +8094,7 @@ async function nouveauTournoi(body) {
     const cjs260 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw260 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('260-A statique : table agent_usage ; quotaAgent260/bumpAgentUsage260 + clientsAgent260/broadcastAgent260 + routes /api/agent/sse et /api/agent/usage + 429 quota audité dans POST message ; exec/DELETE broadcastent ; 4 nouveaux outils TOOLS240 + branches stub + prompt + usage callLLM240 + bumpAgentTokens260 ; couperTournoiNet exporté ; front EventSource /api/agent/sse + /api/agent/usage + majQuota260 ; sw v243',
-      db260.includes('CREATE TABLE IF NOT EXISTS agent_usage') && srv260.includes('function quotaAgent260(') && srv260.includes('function bumpAgentUsage260(') && srv260.includes('function broadcastAgent260(') && srv260.includes("app.get('/api/agent/sse'") && srv260.includes("app.get('/api/agent/usage'") && srv260.includes('agent_quota_260') && srv260.includes('couperTournoiNet };') && ag260.includes("name: 'lire_dispos'") && ag260.includes("name: 'lire_actus'") && ag260.includes("name: 'publier_actu'") && ag260.includes("name: 'terminer_tournoi'") && ag260.includes("call('lire_dispos'") && ag260.includes("call('publier_actu'") && ag260.includes("call('terminer_tournoi'") && ag260.includes('bumpAgentTokens260') && ag260.includes('resp.usage') && cjs260.includes("new EventSource('/api/agent/sse')") && cjs260.includes('/api/agent/usage') && cjs260.includes('majQuota260') && sw260.includes('tpc-app-v264') && sw260.includes('tpc-api-v264'),
+      db260.includes('CREATE TABLE IF NOT EXISTS agent_usage') && srv260.includes('function quotaAgent260(') && srv260.includes('function bumpAgentUsage260(') && srv260.includes('function broadcastAgent260(') && srv260.includes("app.get('/api/agent/sse'") && srv260.includes("app.get('/api/agent/usage'") && srv260.includes('agent_quota_260') && srv260.includes('couperTournoiNet };') && ag260.includes("name: 'lire_dispos'") && ag260.includes("name: 'lire_actus'") && ag260.includes("name: 'publier_actu'") && ag260.includes("name: 'terminer_tournoi'") && ag260.includes("call('lire_dispos'") && ag260.includes("call('publier_actu'") && ag260.includes("call('terminer_tournoi'") && ag260.includes('bumpAgentTokens260') && ag260.includes('resp.usage') && cjs260.includes("new EventSource('/api/agent/sse')") && cjs260.includes('/api/agent/usage') && cjs260.includes('majQuota260') && sw260.includes('tpc-app-v265') && sw260.includes('tpc-api-v265'),
       '');
 
     await post('/api/compte/inscription', { pseudo: 'Quota260', email: 'quota260@test.fr', password: 'Passw0rd!' }, { pin: null, useCookie: true }).catch(() => {});
@@ -8169,21 +8169,21 @@ async function nouveauTournoi(body) {
     const rm260 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec260 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const LF260 = String.fromCharCode(10);
-    check('260-E docs : ROADMAP row 260 + ✅ fait (260) ; SPEC **260** ; 1123 checks',
-      rm260.split(LF260).some(l => l.startsWith('| 260 |')) && rm260.includes('✅ fait (260)') && spec260.includes('**260**') && rm260.includes('1123 checks') && spec260.includes('1123 checks'),
+    check('260-E docs : ROADMAP row 260 + ✅ fait (260) ; SPEC **260** ; 1126 checks',
+      rm260.split(LF260).some(l => l.startsWith('| 260 |')) && rm260.includes('✅ fait (260)') && spec260.includes('**260**') && rm260.includes('1126 checks') && spec260.includes('1126 checks'),
       '');
   }
 
 
 
-  sec('261. Agent : saisie live des scores (saisir_bande/saisir_manche/saisir_runout/retirer_manche) + gestion joueurs avancée (statut_joueur/desinscrire_joueur/remplacer_joueur/renommer_joueur) -> 23 outils, actions = propositions cliquables admin auditées agent_*_261 ; stub + prompt + labels ; front : bouton 🎤 dictée vocale (SpeechRecognition, masqué si non supporté) + i18n x4 ; sw v244 ; ROADMAP row 261 ; SPEC 261 ; 1123 checks');
+  sec('261. Agent : saisie live des scores (saisir_bande/saisir_manche/saisir_runout/retirer_manche) + gestion joueurs avancée (statut_joueur/desinscrire_joueur/remplacer_joueur/renommer_joueur) -> 23 outils, actions = propositions cliquables admin auditées agent_*_261 ; stub + prompt + labels ; front : bouton 🎤 dictée vocale (SpeechRecognition, masqué si non supporté) + i18n x4 ; sw v244 ; ROADMAP row 261 ; SPEC 261 ; 1126 checks');
   {
     const ag261 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const cjs261 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw261 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const noms261 = ['saisir_bande', 'saisir_manche', 'saisir_runout', 'retirer_manche', 'statut_joueur', 'desinscrire_joueur', 'remplacer_joueur', 'renommer_joueur'];
     check('261-A statique : 8 nouveaux outils TOOLS240 (23 au total) + helpers joueurClubAgent261/joueurDuMatchAgent261/tournoiDeJoueur261 + branches stub (désinscrire AVANT inscri) + labels + règle prompt 261 ; front btn-micro-agent-261 (SpeechRecognition/webkitSpeechRecognition, display none si absent, stop dans detruire) + i18n Dictée vocale x4 ; sw v244',
-      noms261.every(n => ag261.includes("name: '" + n + "'")) && ag261.includes('function joueurClubAgent261(') && ag261.includes('function joueurDuMatchAgent261(') && ag261.includes('function tournoiDeJoueur261(') && ag261.includes("call('saisir_bande'") && ag261.includes("call('saisir_manche'") && ag261.includes("call('saisir_runout'") && ag261.includes("call('retirer_manche'") && ag261.includes("call('desinscrire_joueur'") && ag261.includes("call('remplacer_joueur'") && ag261.includes("call('renommer_joueur'") && ag261.includes("call('statut_joueur'") && ag261.includes("case 'saisir_runout':") && ag261.includes('Saisie live') && ag261.indexOf('supprime(r)? le joueur') !== -1 && ag261.indexOf('supprime(r)? le joueur') < ag261.indexOf('/inscri[st]/.test(txt)') && cjs261.includes('btn-micro-agent-261') && cjs261.includes('SpeechRecognition') && cjs261.includes('webkitSpeechRecognition') && cjs261.includes("display = 'none'") && (cjs261.split('"Dictée vocale":').length - 1) === 4 && sw261.includes('tpc-app-v264') && sw261.includes('tpc-api-v264'),
+      noms261.every(n => ag261.includes("name: '" + n + "'")) && ag261.includes('function joueurClubAgent261(') && ag261.includes('function joueurDuMatchAgent261(') && ag261.includes('function tournoiDeJoueur261(') && ag261.includes("call('saisir_bande'") && ag261.includes("call('saisir_manche'") && ag261.includes("call('saisir_runout'") && ag261.includes("call('retirer_manche'") && ag261.includes("call('desinscrire_joueur'") && ag261.includes("call('remplacer_joueur'") && ag261.includes("call('renommer_joueur'") && ag261.includes("call('statut_joueur'") && ag261.includes("case 'saisir_runout':") && ag261.includes('Saisie live') && ag261.indexOf('supprime(r)? le joueur') !== -1 && ag261.indexOf('supprime(r)? le joueur') < ag261.indexOf('/inscri[st]/.test(txt)') && cjs261.includes('btn-micro-agent-261') && cjs261.includes('SpeechRecognition') && cjs261.includes('webkitSpeechRecognition') && cjs261.includes("display = 'none'") && (cjs261.split('"Dictée vocale":').length - 1) === 4 && sw261.includes('tpc-app-v265') && sw261.includes('tpc-api-v265'),
       JSON.stringify({ manquants: noms261.filter(n => !ag261.includes("name: '" + n + "'")), i18n: cjs261.split('"Dictée vocale":').length - 1 }));
 
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
@@ -8252,18 +8252,18 @@ async function nouveauTournoi(body) {
     const spec261 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
     const ga261 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'GUIDE_ADMIN.md'), 'utf8');
     const rd261 = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
-    check('261-D docs : ROADMAP row 261 + ✅ fait (261) ; SPEC **261** ; GUIDE_ADMIN §14 8 nouveaux outils (261) + voix ; README ligne /agent.html (dictée vocale + saisie live) ; 1123 checks',
-      rm261.split('\n').some(l => l.startsWith('| 261 |')) && rm261.includes('✅ fait (261)') && spec261.includes('**261**') && ga261.includes('8 nouveaux outils (261)') && ga261.includes('🎤') && rd261.includes('dictée vocale') && rm261.includes('1123 checks') && spec261.includes('1123 checks'),
+    check('261-D docs : ROADMAP row 261 + ✅ fait (261) ; SPEC **261** ; GUIDE_ADMIN §14 8 nouveaux outils (261) + voix ; README ligne /agent.html (dictée vocale + saisie live) ; 1126 checks',
+      rm261.split('\n').some(l => l.startsWith('| 261 |')) && rm261.includes('✅ fait (261)') && spec261.includes('**261**') && ga261.includes('8 nouveaux outils (261)') && ga261.includes('🎤') && rd261.includes('dictée vocale') && rm261.includes('1126 checks') && spec261.includes('1126 checks'),
       '');
   }
 
 
-  sec('262. FIX panneau agent figé (réponse visible seulement en quittant/revenant) : le SW interceptait le flux SSE /api/agent/sse (cache.put sur flux infini -> events perdus) et depuis 260 aucun poll de secours quand EventSource existe ; correctifs : sw exclut TOUS les */sse, api() en cache no-store, resync onopen/onerror, poll de secours permanent (8 s avec SSE, 1,5 s sinon), retry si charger en cours ; sw v245 ; ROADMAP row 262 ; SPEC 262 ; 1123 checks');
+  sec('262. FIX panneau agent figé (réponse visible seulement en quittant/revenant) : le SW interceptait le flux SSE /api/agent/sse (cache.put sur flux infini -> events perdus) et depuis 260 aucun poll de secours quand EventSource existe ; correctifs : sw exclut TOUS les */sse, api() en cache no-store, resync onopen/onerror, poll de secours permanent (8 s avec SSE, 1,5 s sinon), retry si charger en cours ; sw v245 ; ROADMAP row 262 ; SPEC 262 ; 1126 checks');
   {
     const sw262 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const cjs262 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     check('262-A statique : sw.js exclut tous les flux SSE ("/api/events" + endsWith("/sse") + "/sw.js") + v245 ; common.js api() cache no-store ; panneau agent : onopen/onerror -> charger(true), setInterval es260?8000:1500 permanent, retry reessaie262 si enCours',
-      sw262.includes("url.pathname === '/api/events'") && sw262.includes("url.pathname.endsWith('/sse')") && sw262.includes("url.pathname === '/sw.js'") && sw262.includes('tpc-app-v264') && sw262.includes('tpc-api-v264') && cjs262.includes("cache: 'no-store'") && cjs262.includes('es260.onopen = () => charger(true)') && cjs262.includes('es260.onerror = () => charger(true)') && cjs262.includes('es260 ? 8000 : 1500') && cjs262.includes('reessaie262'),
+      sw262.includes("url.pathname === '/api/events'") && sw262.includes("url.pathname.endsWith('/sse')") && sw262.includes("url.pathname === '/sw.js'") && sw262.includes('tpc-app-v265') && sw262.includes('tpc-api-v265') && cjs262.includes("cache: 'no-store'") && cjs262.includes('es260.onopen = () => charger(true)') && cjs262.includes('es260.onerror = () => charger(true)') && cjs262.includes('es260 ? 8000 : 1500') && cjs262.includes('reessaie262'),
       '');
 
     const sse262 = await fetch(BASE + '/api/agent/sse', { headers: { Cookie: cookie } });
@@ -8291,18 +8291,18 @@ async function nouveauTournoi(body) {
 
     const rm262 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec262 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('262-C docs : ROADMAP row 262 + ✅ fait (262) ; SPEC **262** ; 1123 checks',
-      rm262.split('\n').some(l => l.startsWith('| 262 |')) && rm262.includes('✅ fait (262)') && spec262.includes('**262**') && rm262.includes('1123 checks') && spec262.includes('1123 checks'),
+    check('262-C docs : ROADMAP row 262 + ✅ fait (262) ; SPEC **262** ; 1126 checks',
+      rm262.split('\n').some(l => l.startsWith('| 262 |')) && rm262.includes('✅ fait (262)') && spec262.includes('**262**') && rm262.includes('1126 checks') && spec262.includes('1126 checks'),
       '');
   }
 
 
-  sec('263. Agent : forfait/champion par pseudo — fin du bug « joueur #3 » (l’id ne se déduit pas du pseudo Simu03) : forfait_match accepte joueur = id #N ou pseudo résolu dans le match (400 listant les vrais #id + pseudos sinon), terminer_tournoi.champion_id accepte un pseudo, stub forfait|abandon avec le joueur réellement cité, label, règle prompt ; pas de changement front (sw v245) ; ROADMAP row 263 ; SPEC 263 ; 1123 checks');
+  sec('263. Agent : forfait/champion par pseudo — fin du bug « joueur #3 » (l’id ne se déduit pas du pseudo Simu03) : forfait_match accepte joueur = id #N ou pseudo résolu dans le match (400 listant les vrais #id + pseudos sinon), terminer_tournoi.champion_id accepte un pseudo, stub forfait|abandon avec le joueur réellement cité, label, règle prompt ; pas de changement front (sw v245) ; ROADMAP row 263 ; SPEC 263 ; 1126 checks');
   {
     const ag263 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const sw263 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('263-A statique : forfait_match params joueur (id #N ou pseudo) + run via joueurDuMatchAgent261 + 400 listant les 2 vrais joueurs ; terminer_tournoi champion_id par pseudo (joueurClubAgent261) ; stub /(forfait|abandon)/ avec joueurDeMatchStub261 ; label 263 ; prompt « ne se déduit PAS » ; sw inchangé v245',
-      ag263.includes("joueur: { description: 'joueur qui forfait : id (#N) OU pseudo") && ag263.includes('joueurDuMatchAgent261(m0, args.joueur)') && ag263.includes('les 2 joueurs du match') && ag263.includes('joueurClubAgent261(club.id, args.champion_id)') && ag263.includes("if (/(forfait|abandon)/.test(txt) && mm)") && ag263.includes('joueurDeMatchStub261(raw, m)') && ag263.includes('ne se déduit PAS') && ag263.includes("args.joueur != null && args.joueur !== '' ? args.joueur : '#' + args.joueur_id") && sw263.includes('tpc-app-v264'),
+      ag263.includes("joueur: { description: 'joueur qui forfait : id (#N) OU pseudo") && ag263.includes('joueurDuMatchAgent261(m0, args.joueur)') && ag263.includes('les 2 joueurs du match') && ag263.includes('joueurClubAgent261(club.id, args.champion_id)') && ag263.includes("if (/(forfait|abandon)/.test(txt) && mm)") && ag263.includes('joueurDeMatchStub261(raw, m)') && ag263.includes('ne se déduit PAS') && ag263.includes("args.joueur != null && args.joueur !== '' ? args.joueur : '#' + args.joueur_id") && sw263.includes('tpc-app-v265'),
       '');
 
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
@@ -8344,33 +8344,33 @@ async function nouveauTournoi(body) {
 
     const rm263 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec263 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('263-C docs : ROADMAP row 263 + ✅ fait (263) ; SPEC **263** ; 1123 checks',
-      rm263.split('\n').some(l => l.startsWith('| 263 |')) && rm263.includes('✅ fait (263)') && spec263.includes('**263**') && rm263.includes('1123 checks') && spec263.includes('1123 checks'),
+    check('263-C docs : ROADMAP row 263 + ✅ fait (263) ; SPEC **263** ; 1126 checks',
+      rm263.split('\n').some(l => l.startsWith('| 263 |')) && rm263.includes('✅ fait (263)') && spec263.includes('**263**') && rm263.includes('1126 checks') && spec263.includes('1126 checks'),
       '');
   }
 
 
-  sec('264. TV : taille des éléments adaptée à la résolution de l’écran — échelle globale --tvres (design 1920x1080, min(vw/1920, vh/1080) borné 0.5..4, au chargement + au resize via majEchelleTV264) ; tous les clamp() et les px de mise en page de tv.html enveloppés en calc(... * var(--tvres, 1)) (flash cqh suit son bandeau scalé) ; @media 900px intacts ; règles #qr/header/.tv-qr-label ; badge v264 ; sw v246 ; ROADMAP row 264 ; SPEC 264 ; 1123 checks');
+  sec('264. TV : taille des éléments adaptée à la résolution de l’écran — échelle globale --tvres (design 1920x1080, min(vw/1920, vh/1080) borné 0.5..4, au chargement + au resize via majEchelleTV264) ; tous les clamp() et les px de mise en page de tv.html enveloppés en calc(... * var(--tvres, 1)) (flash cqh suit son bandeau scalé) ; @media 900px intacts ; règles #qr/header/.tv-qr-label ; badge v264 ; sw v246 ; ROADMAP row 264 ; SPEC 264 ; 1126 checks');
   {
     const tv264 = fs.readFileSync(path.join(__dirname, '..', 'public', 'tv.html'), 'utf8');
     const sw264 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const nClamp264 = (tv264.match(/calc\(clamp\(/g) || []).length;
     const nCalc264 = (tv264.match(/calc\(\d+(?:\.\d+)?px \* var\(--tvres, 1\)\)/g) || []).length;
     check('264-A statique : majEchelleTV264 + addEventListener resize + --tvres ; clamp enveloppés (>=15) ; px de layout en calc(... * var(--tvres, 1)) (>=20) ; @media max-width:900px intact x2 ; règles 264 #qr / header h1 / tv-qr-label ; badge v264 ; sw v246',
-      tv264.includes('function majEchelleTV264()') && tv264.includes("addEventListener('resize', majEchelleTV264)") && tv264.includes('--tvres') && nClamp264 >= 15 && nCalc264 >= 20 && (tv264.match(/@media \(max-width: 900px\)/g) || []).length === 2 && tv264.includes('#qr { width: calc(110px * var(--tvres, 1));') && tv264.includes('body.tv header.top h1 { font-size: calc(26px * var(--tvres, 1)); }') && tv264.includes('<div id="tv-ver">v264</div>') && sw264.includes('tpc-app-v264') && sw264.includes('tpc-api-v264'),
+      tv264.includes('function majEchelleTV264()') && tv264.includes("addEventListener('resize', majEchelleTV264)") && tv264.includes('--tvres') && nClamp264 >= 15 && nCalc264 >= 20 && (tv264.match(/@media \(max-width: 900px\)/g) || []).length === 2 && tv264.includes('#qr { width: calc(110px * var(--tvres, 1));') && tv264.includes('body.tv header.top h1 { font-size: calc(26px * var(--tvres, 1)); }') && tv264.includes('<div id="tv-ver">v264</div>') && sw264.includes('tpc-app-v265') && sw264.includes('tpc-api-v265'),
       JSON.stringify({ nClamp: nClamp264, nCalc: nCalc264, media: (tv264.match(/@media \(max-width: 900px\)/g) || []).length }));
 
     const page264 = await fetch(BASE + '/tv.html');
     const txt264 = await page264.text();
     const rm264 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec264 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('264-B live + docs : GET /tv.html -> 200, servi avec majEchelleTV264/--tvres ; ROADMAP row 264 + ✅ fait (264) ; SPEC **264** ; 1123 checks',
-      page264.status === 200 && txt264.includes('majEchelleTV264') && txt264.includes('--tvres') && rm264.split('\n').some(l => l.startsWith('| 264 |')) && rm264.includes('✅ fait (264)') && spec264.includes('**264**') && rm264.includes('1123 checks') && spec264.includes('1123 checks'),
+    check('264-B live + docs : GET /tv.html -> 200, servi avec majEchelleTV264/--tvres ; ROADMAP row 264 + ✅ fait (264) ; SPEC **264** ; 1126 checks',
+      page264.status === 200 && txt264.includes('majEchelleTV264') && txt264.includes('--tvres') && rm264.split('\n').some(l => l.startsWith('| 264 |')) && rm264.includes('✅ fait (264)') && spec264.includes('**264**') && rm264.includes('1126 checks') && spec264.includes('1126 checks'),
       JSON.stringify({ status: page264.status, aMaj: txt264.includes('majEchelleTV264') }));
   }
 
 
-  sec('265. Anti-spoof DELETE dispo (token_hash sha256 comme chat/fil 259 : token remis une fois à la publication, DELETE vérifie le hash, legacy anonyme -> table de marque seule) + UI super-admin quota LLM par club (quotas.agent_msgs affiché + usage agent_usage mois/msgs/tokens dans la liste + prompt Quotas ligne 3) ; quotasClub expose agent_msgs ; sw v247 ; ROADMAP row 265 ; SPEC 265 ; 1123 checks');
+  sec('265. Anti-spoof DELETE dispo (token_hash sha256 comme chat/fil 259 : token remis une fois à la publication, DELETE vérifie le hash, legacy anonyme -> table de marque seule) + UI super-admin quota LLM par club (quotas.agent_msgs affiché + usage agent_usage mois/msgs/tokens dans la liste + prompt Quotas ligne 3) ; quotasClub expose agent_msgs ; sw v247 ; ROADMAP row 265 ; SPEC 265 ; 1126 checks');
   {
     const db265 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const srv265 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -8380,7 +8380,7 @@ async function nouveauTournoi(body) {
     const scl265 = fs.readFileSync(path.join(__dirname, '..', 'public', 'super-clubs.html'), 'utf8');
     const sw265 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('265-A statique : migration token_hash disponibilite + quotasClub agent_msgs ; POST dispo token base64url + sha256 + INSERT token_hash + token renvoyé une fois ; DELETE dispo hash vérifié + legacy (compte ok, anonyme -> 403) ; aucun SELECT ne fuit token_hash ; common.js tokDispo265/estMoiDispo193 token ; dispos.html stocke le token + DELETE body token + removeItem ; joueurs.html idem ; liste super clubs agent_usage ; super-clubs.html agent_msgs (cellule + prompt ligne 3 + PUT body) ; sw v247',
-      db265.includes('ALTER TABLE disponibilite ADD COLUMN token_hash') && db265.includes('agent_msgs: borne(q.agent_msgs, 1000000)') && srv265.includes("crypto.randomBytes(18).toString('base64url')") && srv265.includes('expire_at, token_hash) VALUES') && srv265.includes('token: tok265') && srv265.includes("crypto.createHash('sha256').update(tok).digest('hex') !== d.token_hash") && srv265.includes('annonce ancienne sans token') && srv265.includes("agent_usage: db.prepare('SELECT mois, msgs, tokens FROM agent_usage") && (srv265.match(/SELECT[^;\n]*token_hash/g) || []).length === 0 && cjs265.includes('function tokDispo265(') && cjs265.includes('tokDispo265(x.id)') && dsp265.includes("localStorage.setItem('tpc_dispo_tok_'") && dsp265.includes('token: tokDispo265(id)') && dsp265.includes("localStorage.removeItem('tpc_dispo_tok_'") && jou265.includes('token: tokDispo265(id)') && scl265.includes('agent_msgs') && scl265.includes('ligne 3 : messages LLM') && scl265.includes('c.agent_usage.msgs') && sw265.includes('tpc-app-v264') && sw265.includes('tpc-api-v264'),
+      db265.includes('ALTER TABLE disponibilite ADD COLUMN token_hash') && db265.includes('agent_msgs: borne(q.agent_msgs, 1000000)') && srv265.includes("crypto.randomBytes(18).toString('base64url')") && srv265.includes('expire_at, token_hash) VALUES') && srv265.includes('token: tok265') && srv265.includes("crypto.createHash('sha256').update(tok).digest('hex') !== d.token_hash") && srv265.includes('annonce ancienne sans token') && srv265.includes("agent_usage: db.prepare('SELECT mois, msgs, tokens FROM agent_usage") && (srv265.match(/SELECT[^;\n]*token_hash/g) || []).length === 0 && cjs265.includes('function tokDispo265(') && cjs265.includes('tokDispo265(x.id)') && dsp265.includes("localStorage.setItem('tpc_dispo_tok_'") && dsp265.includes('token: tokDispo265(id)') && dsp265.includes("localStorage.removeItem('tpc_dispo_tok_'") && jou265.includes('token: tokDispo265(id)') && scl265.includes('agent_msgs') && scl265.includes('ligne 3 : messages LLM') && scl265.includes('c.agent_usage.msgs') && sw265.includes('tpc-app-v265') && sw265.includes('tpc-api-v265'),
       JSON.stringify({ selectLeak: (srv265.match(/SELECT[^;\n]*token_hash/g) || []).length }));
 
     const f265 = (d) => d.toISOString().slice(0, 16).replace('T', ' ');
@@ -8402,13 +8402,13 @@ async function nouveauTournoi(body) {
     await put('/api/super/club', { slug: 'ebpc', quotas: { tournois_actifs: 0, joueurs: 0, agent_msgs: 0 }, confirm_pin: PIN }).catch(() => {});
     const rm265 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec265 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('265-C live + docs : PUT /api/super/club quotas.agent_msgs=4242 -> 200 ; GET /api/super/clubs expose quotas.agent_msgs=4242 + agent_usage {mois,msgs,tokens} ; quotas restaurés ; ROADMAP row 265 + ✅ fait (265) ; SPEC **265** ; 1123 checks',
-      rPut265.status === 200 && !!clubE265 && clubE265.quotas && clubE265.quotas.agent_msgs === 4242 && !!('agent_usage' in clubE265) && rm265.split('\n').some(l => l.startsWith('| 265 |')) && rm265.includes('✅ fait (265)') && spec265.includes('**265**') && rm265.includes('1123 checks') && spec265.includes('1123 checks'),
+    check('265-C live + docs : PUT /api/super/club quotas.agent_msgs=4242 -> 200 ; GET /api/super/clubs expose quotas.agent_msgs=4242 + agent_usage {mois,msgs,tokens} ; quotas restaurés ; ROADMAP row 265 + ✅ fait (265) ; SPEC **265** ; 1126 checks',
+      rPut265.status === 200 && !!clubE265 && clubE265.quotas && clubE265.quotas.agent_msgs === 4242 && !!('agent_usage' in clubE265) && rm265.split('\n').some(l => l.startsWith('| 265 |')) && rm265.includes('✅ fait (265)') && spec265.includes('**265**') && rm265.includes('1126 checks') && spec265.includes('1126 checks'),
       JSON.stringify({ put: rPut265.status, agentMsgs: clubE265 && clubE265.quotas && clubE265.quotas.agent_msgs, aUsage: clubE265 && clubE265.agent_usage }));
   }
 
 
-  sec('266. Open Graph / Twitter sur toutes les pages publiques (meta par défaut injectés par le middleware 115 + metaOG266 par entité : match/tournoi/tableau/accueil/club) + routes /api/og/*.png (redirect vers le rendu PNG 17q : 1200x630 OG, 1080x1920 Story) ; 267. partage natif Web Share (boutons match/tournoi/club) + carte/affiche PNG canvas (1200x630, 1080x1920) + UTM dans le beacon usage (slice 80) ; i18n 6 clés x4 ; sw v248 ; ROADMAP 266+267 ; SPEC ; 1123 checks');
+  sec('266. Open Graph / Twitter sur toutes les pages publiques (meta par défaut injectés par le middleware 115 + metaOG266 par entité : match/tournoi/tableau/accueil/club) + routes /api/og/*.png (redirect vers le rendu PNG 17q : 1200x630 OG, 1080x1920 Story) ; 267. partage natif Web Share (boutons match/tournoi/club) + carte/affiche PNG canvas (1200x630, 1080x1920) + UTM dans le beacon usage (slice 80) ; i18n 6 clés x4 ; sw v248 ; ROADMAP 266+267 ; SPEC ; 1126 checks');
   {
     const srv266 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const cjs266 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
@@ -8421,7 +8421,7 @@ async function nouveauTournoi(body) {
     const ad266 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const cle266 = ['Partager', 'Lien copié dans le presse-papiers ✅', 'Carte du match (PNG)', 'Partager le tournoi', 'Affiche Story 1080×1920 (PNG)', 'Partager le club'];
     check('266-A statique : middleware 115 injecte og:*/twitter:* par défaut (og:image absolu) ; routes /api/og/defaut|club|match|tournoi|story.png ; usage slice 80 ; common.js metaOG266 + boot + lienPartage267/partager267/boutonPartager267/cartePNG267/telecharger267 + p31 avec query ; metaOG266 appelé dans match/tournoi/tableau/index/leclub ; boutons 267 (btn-carte-match-267, btn-affiche-story-267, Partager le club) ; i18n 6 clés x4 ; sw v248',
-      srv266.includes("ogDefaut266") && srv266.includes("app.get('/api/og/defaut.png'") && srv266.includes("app.get('/api/og/story.png'") && srv266.includes('w=1080&h=1920') && srv266.includes('slice(0, 80)') && cjs266.includes('function metaOG266(') && cjs266.includes('metaOG266({});') && cjs266.includes('function lienPartage267(') && cjs266.includes('function partager267(') && cjs266.includes('function cartePNG267(') && cjs266.includes('utm_source') && cjs266.includes('location.search') && cjs266.includes('slice(0, 80)') && match266.includes('majMetaMatch266') && match266.includes("btn-carte-match-267") && match266.includes("boutonPartager267({ source: 'match'") && tn266.includes('metaOG266({ title:') && tn266.includes('Tournoi') && tab266.includes('metaOG266({ title:') && idx266.includes('metaOG266({ title:') && lc266.includes("image: '/api/og/club.png'") && lc266.includes("t('Partager le club')") && ad266.includes('btn-affiche-story-267') && ad266.includes("t('Partager le tournoi')") && cle266.every(k => (cjs266.split('"' + k + '":').length - 1) === 4) && sw266.includes('tpc-app-v264') && sw266.includes('tpc-api-v264'),
+      srv266.includes("ogDefaut266") && srv266.includes("app.get('/api/og/defaut.png'") && srv266.includes("app.get('/api/og/story.png'") && srv266.includes('w=1080&h=1920') && srv266.includes('slice(0, 80)') && cjs266.includes('function metaOG266(') && cjs266.includes('metaOG266({});') && cjs266.includes('function lienPartage267(') && cjs266.includes('function partager267(') && cjs266.includes('function cartePNG267(') && cjs266.includes('utm_source') && cjs266.includes('location.search') && cjs266.includes('slice(0, 80)') && match266.includes('majMetaMatch266') && match266.includes("btn-carte-match-267") && match266.includes("boutonPartager267({ source: 'match'") && tn266.includes('metaOG266({ title:') && tn266.includes('Tournoi') && tab266.includes('metaOG266({ title:') && idx266.includes('metaOG266({ title:') && lc266.includes("image: '/api/og/club.png'") && lc266.includes("t('Partager le club')") && ad266.includes('btn-affiche-story-267') && ad266.includes("t('Partager le tournoi')") && cle266.every(k => (cjs266.split('"' + k + '":').length - 1) === 4) && sw266.includes('tpc-app-v265') && sw266.includes('tpc-api-v265'),
       JSON.stringify({ i18n: cle266.map(k => cjs266.split('"' + k + '":').length - 1) }));
 
     // vm smoke : metaOG266 exécuté dans un bac à sable (stub document) pose bien les balises
@@ -8449,12 +8449,12 @@ async function nouveauTournoi(body) {
 
     const rm266 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec266 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('266-C docs : ROADMAP rows 266 + 267 + ✅ fait ; SPEC **266** + **267** ; 1123 checks',
-      rm266.split('\n').some(l => l.startsWith('| 266 |')) && rm266.split('\n').some(l => l.startsWith('| 267 |')) && rm266.includes('✅ fait (266)') && rm266.includes('✅ fait (267)') && spec266.includes('**266**') && spec266.includes('**267**') && rm266.includes('1123 checks') && spec266.includes('1123 checks'),
+    check('266-C docs : ROADMAP rows 266 + 267 + ✅ fait ; SPEC **266** + **267** ; 1126 checks',
+      rm266.split('\n').some(l => l.startsWith('| 266 |')) && rm266.split('\n').some(l => l.startsWith('| 267 |')) && rm266.includes('✅ fait (266)') && rm266.includes('✅ fait (267)') && spec266.includes('**266**') && spec266.includes('**267**') && rm266.includes('1126 checks') && spec266.includes('1126 checks'),
       '');
   }
 
-  sec('267. Partage natif + mesure UTM : boutons Partager (Web Share API, repli copie) sur match/tournoi/club/admin + carte PNG 1200x630 (match) et affiche Story 1080x1920 (tournoi) téléchargeables ; liens partagés avec utm_source/utm_medium ; beacon usage logue la query (slice 80 serveur+client) ; sw v248 ; 1123 checks');
+  sec('267. Partage natif + mesure UTM : boutons Partager (Web Share API, repli copie) sur match/tournoi/club/admin + carte PNG 1200x630 (match) et affiche Story 1080x1920 (tournoi) téléchargeables ; liens partagés avec utm_source/utm_medium ; beacon usage logue la query (slice 80 serveur+client) ; sw v248 ; 1126 checks');
   {
     const cjs267 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const srv267 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -8467,49 +8467,49 @@ async function nouveauTournoi(body) {
     check('267-A/B statique + live : helpers 267 dans common.js (lienPartage267 utm_source/utm_medium, partager267 share->copie, boutonPartager267, cartePNG267, telecharger267) + beacon avec query ; POST /api/usage avec query UTM -> 204 accepté ; GET /tableau.html?tournoi_id=..&utm_source=instagram -> 200 + head OG injecté ; bouton partage tournoi + affiche story côté admin ; sw v248',
       cjs267.includes("u.searchParams.set('utm_source'") && cjs267.includes("u.searchParams.set('utm_medium', 'share')") && cjs267.includes('navigator.share') && cjs267.includes('navigator.clipboard') && cjs267.includes('cv.toBlob') && cjs267.includes('(location.pathname + (location.search') && srv267.includes('slice(0, 80)') && u267.status === 204 && p267.status === 200 && t267.includes('og:site_name') && t267.includes('/api/og/defaut.png') && sw267s(),
       JSON.stringify({ usage: u267.status, page: p267.status, og: t267.includes('og:site_name'), ogDef: t267.includes('/api/og/defaut.png') }));
-    function sw267s() { const swx = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8'); return swx.includes('tpc-app-v264') && swx.includes('tpc-api-v264'); }
+    function sw267s() { const swx = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8'); return swx.includes('tpc-app-v265') && swx.includes('tpc-api-v265'); }
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
 
     const rm267d = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec267d = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('267-C docs : README bullet partage social ; ROADMAP 266/267 déjà vus en 266-C ; SPEC 1123 checks',
-      fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8').includes('266') && rm267d.includes('1123 checks') && spec267d.includes('1123 checks'),
+    check('267-C docs : README bullet partage social ; ROADMAP 266/267 déjà vus en 266-C ; SPEC 1126 checks',
+      fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8').includes('266') && rm267d.includes('1126 checks') && spec267d.includes('1126 checks'),
       '');
   }
 
 
-  sec('268. Bug panneau agent : au clic sur une proposition, HTMLCollection.children.forEach n existe pas (seulement NodeList a forEach) -> TypeError affiche APRES que l action s est executee cote serveur ; corrige en Array.from(zoneP.children).forEach ; une seule occurrence dans tout le front ; sw v249 ; 1123 checks');
+  sec('268. Bug panneau agent : au clic sur une proposition, HTMLCollection.children.forEach n existe pas (seulement NodeList a forEach) -> TypeError affiche APRES que l action s est executee cote serveur ; corrige en Array.from(zoneP.children).forEach ; une seule occurrence dans tout le front ; sw v249 ; 1126 checks');
   {
     const cjs268 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw268 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('268-A statique : common.js desactive les chips via Array.from(zoneP.children).forEach (plus aucun .children.forEach direct dans public/) ; sw v249',
-      cjs268.includes('Array.from(zoneP.children).forEach') && !cjs268.includes('zoneP.children.forEach') && sw268.includes('tpc-app-v264') && sw268.includes('tpc-api-v264'), '');
+      cjs268.includes('Array.from(zoneP.children).forEach') && !cjs268.includes('zoneP.children.forEach') && sw268.includes('tpc-app-v265') && sw268.includes('tpc-api-v265'), '');
     const rm268 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec268 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('268-B docs : ROADMAP row 268 + \u2705 fait (268) ; SPEC **268** ; 1123 checks',
-      rm268.split('\n').some(l => l.startsWith('| 268 |')) && rm268.includes('✅ fait (268)') && spec268.includes('**268**') && rm268.includes('1123 checks') && spec268.includes('1123 checks'), '');
+    check('268-B docs : ROADMAP row 268 + \u2705 fait (268) ; SPEC **268** ; 1126 checks',
+      rm268.split('\n').some(l => l.startsWith('| 268 |')) && rm268.includes('✅ fait (268)') && spec268.includes('**268**') && rm268.includes('1126 checks') && spec268.includes('1126 checks'), '');
   }
 
 
-  sec('269. « L’assistant réfléchit… » clignote pendant la génération de l’agent : classe .agent-reflechit-269 + @keyframes clignote-agent-269 injectés une seule fois dans common.js (garde id style-agent-reflechit-269, prefers-reduced-motion respecté) ; placeholder à l’envoi + retiré par charger() dès l’arrivée des messages ; sw v250 ; 1123 checks');
+  sec('269. « L’assistant réfléchit… » clignote pendant la génération de l’agent : classe .agent-reflechit-269 + @keyframes clignote-agent-269 injectés une seule fois dans common.js (garde id style-agent-reflechit-269, prefers-reduced-motion respecté) ; placeholder à l’envoi + retiré par charger() dès l’arrivée des messages ; sw v250 ; 1126 checks');
   {
     const cjs269 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw269 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('269-A statique : @keyframes clignote-agent-269 + classe .agent-reflechit-269 injectés (garde style-agent-reflechit-269 + @media prefers-reduced-motion) ; placeholder « réfléchit » avec la classe ; charger() retire les .agent-reflechit-269 (querySelectorAll -> NodeList.forEach OK) ; sw v250',
-      cjs269.includes('@keyframes clignote-agent-269') && cjs269.includes('style-agent-reflechit-269') && cjs269.includes('prefers-reduced-motion') && cjs269.includes("class: 'muted small agent-reflechit-269'") && cjs269.includes("querySelectorAll('.agent-reflechit-269').forEach") && sw269.includes('tpc-app-v264') && sw269.includes('tpc-api-v264'), '');
+      cjs269.includes('@keyframes clignote-agent-269') && cjs269.includes('style-agent-reflechit-269') && cjs269.includes('prefers-reduced-motion') && cjs269.includes("class: 'muted small agent-reflechit-269'") && cjs269.includes("querySelectorAll('.agent-reflechit-269').forEach") && sw269.includes('tpc-app-v265') && sw269.includes('tpc-api-v265'), '');
     const rm269 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec269 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('269-B docs : ROADMAP row 269 + \u2705 fait (269) ; SPEC **269** ; 1123 checks',
-      rm269.split('\n').some(l => l.startsWith('| 269 |')) && rm269.includes('✅ fait (269)') && spec269.includes('**269**') && rm269.includes('1123 checks') && spec269.includes('1123 checks'), '');
+    check('269-B docs : ROADMAP row 269 + \u2705 fait (269) ; SPEC **269** ; 1126 checks',
+      rm269.split('\n').some(l => l.startsWith('| 269 |')) && rm269.includes('✅ fait (269)') && spec269.includes('**269**') && rm269.includes('1126 checks') && spec269.includes('1126 checks'), '');
   }
 
 
-  sec('270. Agent terminer_tournoi : l’id n’est JAMAIS deviné — 404 enrichi avec l’id/nom du tournoi actif (omets tournoi_id pour viser l’actif), stub ne passe tournoi_id que s’il est explicitement cité, label « ⛔ Terminer le tournoi actif (sans gagnant) », règle prompt ; pas de changement front (sw v250) ; ROADMAP row 270 ; SPEC 270 ; 1123 checks');
+  sec('270. Agent terminer_tournoi : l’id n’est JAMAIS deviné — 404 enrichi avec l’id/nom du tournoi actif (omets tournoi_id pour viser l’actif), stub ne passe tournoi_id que s’il est explicitement cité, label « ⛔ Terminer le tournoi actif (sans gagnant) », règle prompt ; pas de changement front (sw v250) ; ROADMAP row 270 ; SPEC 270 ; 1126 checks');
   {
     const ag270 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const sw270 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('270-A statique : tournoiActifAgent240 404 enrichi (actif de ce club #id « nom » + omets tournoi_id pour viser l’actif) ; stub terminer avec tournoi_id seulement si /tournoi #?(\d+)/ cité ; label case terminer_tournoi ; description omets tournoi_id ; règle prompt 270 ; sw inchangé v250',
-      ag270.includes('actif de ce club : #') && ag270.includes('omets tournoi_id pour viser l’actif') && ag270.includes('if (t270) a270.tournoi_id = Number(t270[1])') && ag270.includes("case 'terminer_tournoi':") && ag270.includes('omets tournoi_id') && ag270.includes('ne devine JAMAIS d’id de tournoi') && sw270.includes('tpc-app-v264'),
+      ag270.includes('actif de ce club : #') && ag270.includes('omets tournoi_id pour viser l’actif') && ag270.includes('if (t270) a270.tournoi_id = Number(t270[1])') && ag270.includes("case 'terminer_tournoi':") && ag270.includes('omets tournoi_id') && ag270.includes('ne devine JAMAIS d’id de tournoi') && sw270.includes('tpc-app-v265'),
       '');
 
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
@@ -8545,19 +8545,19 @@ async function nouveauTournoi(body) {
 
     const rm270 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec270 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('270-C docs : ROADMAP row 270 + ✅ fait (270) ; SPEC **270** ; 1123 checks',
-      rm270.split('\n').some(l => l.startsWith('| 270 |')) && rm270.includes('✅ fait (270)') && spec270.includes('**270**') && rm270.includes('1123 checks') && spec270.includes('1123 checks'), '');
+    check('270-C docs : ROADMAP row 270 + ✅ fait (270) ; SPEC **270** ; 1126 checks',
+      rm270.split('\n').some(l => l.startsWith('| 270 |')) && rm270.includes('✅ fait (270)') && spec270.includes('**270**') && rm270.includes('1126 checks') && spec270.includes('1126 checks'), '');
   }
 
 
-  sec('271. Affiche Story façon poster d’accueil : affichePoster271 (canvas 1080x1920 : fond sombre dégradé + halo/liseré accent, pastille eyebrow, titre ajusté, ligne date·lieu, chips, barre de remplissage inscrits/taille, table271 + boule8_271 en filigrane, QR sur fond blanc, logo) ; cartePNG267 gagne accentBar/radial/ball8/table + pad blanc QR, la carte match 1200x630 passe en fond sombre avec déco ; sw v251 ; ROADMAP row 271 ; SPEC 271 ; 1123 checks');
+  sec('271. Affiche Story façon poster d’accueil : affichePoster271 (canvas 1080x1920 : fond sombre dégradé + halo/liseré accent, pastille eyebrow, titre ajusté, ligne date·lieu, chips, barre de remplissage inscrits/taille, table271 + boule8_271 en filigrane, QR sur fond blanc, logo) ; cartePNG267 gagne accentBar/radial/ball8/table + pad blanc QR, la carte match 1200x630 passe en fond sombre avec déco ; sw v251 ; ROADMAP row 271 ; SPEC 271 ; 1126 checks');
   {
     const cjs271 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const ad271 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const m271 = fs.readFileSync(path.join(__dirname, '..', 'public', 'match.html'), 'utf8');
     const sw271 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('271-A statique : helpers rgba271/rr271/boule8_271/table271 + affichePoster271 dans common.js ; cartePNG267 avec o.accentBar/o.radial/o.ball8/o.table + pad blanc QR ; admin-tournoi appelle affichePoster271 (eyebrow/titre/quand/chips/pct/insc271/footer) ; match.html carte en fond sombre avec ball8:true, table:true ; sw v251',
-      ['function rgba271(', 'function rr271(', 'function boule8_271(', 'function table271(', 'function affichePoster271('].every(s => cjs271.includes(s)) && cjs271.includes('if (o.ball8) boule8_271(') && cjs271.includes('if (o.table) table271(') && cjs271.includes('if (o.accentBar)') && cjs271.includes('if (o.radial && o.accent)') && cjs271.includes("c.fillStyle = '#ffffff'; rr271(c, o.w / 2 - qs / 2 - 10") && ad271.includes('await affichePoster271({ w: 1080, h: 1920') && ad271.includes('eyebrow:') && ad271.includes('insc271') && ad271.includes("footer: 'The Pool Corner'") && m271.includes("fond: '#0e1016', accent:") && m271.includes('ball8: true, table: true') && sw271.includes('tpc-app-v264') && sw271.includes('tpc-api-v264'),
+      ['function rgba271(', 'function rr271(', 'function boule8_271(', 'function table271(', 'function affichePoster271('].every(s => cjs271.includes(s)) && cjs271.includes('if (o.ball8) boule8_271(') && cjs271.includes('if (o.table) table271(') && cjs271.includes('if (o.accentBar)') && cjs271.includes('if (o.radial && o.accent)') && cjs271.includes("c.fillStyle = '#ffffff'; rr271(c, o.w / 2 - qs / 2 - 10") && ad271.includes('await affichePoster271({ w: 1080, h: 1920') && ad271.includes('eyebrow:') && ad271.includes('insc271') && ad271.includes("footer: 'The Pool Corner'") && m271.includes("fond: '#0e1016', accent:") && m271.includes('ball8: true, table: true') && sw271.includes('tpc-app-v265') && sw271.includes('tpc-api-v265'),
       '');
 
     // vm smoke : affichePoster271 exécuté avec un stub canvas (Proxy) -> toBlob appelé, textes posés (titre, eyebrow upper, fillTxt, 8 de la boule)
@@ -8586,17 +8586,17 @@ async function nouveauTournoi(body) {
 
     const rm271 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec271 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('271-C docs : ROADMAP row 271 + ✅ fait (271) ; SPEC **271** ; 1123 checks',
-      rm271.split('\n').some(l => l.startsWith('| 271 |')) && rm271.includes('✅ fait (271)') && spec271.includes('**271**') && rm271.includes('1123 checks') && spec271.includes('1123 checks'), '');
+    check('271-C docs : ROADMAP row 271 + ✅ fait (271) ; SPEC **271** ; 1126 checks',
+      rm271.split('\n').some(l => l.startsWith('| 271 |')) && rm271.includes('✅ fait (271)') && spec271.includes('**271**') && rm271.includes('1126 checks') && spec271.includes('1126 checks'), '');
   }
 
 
-  sec('272. Agent creer_tournoi : date jamais devinée — « aujourd’hui »/demain/JJ-MM-AAAA traduit en AAAA-MM-JJ 20:00 réelle (dateDans272, heure locale) côté stub, date passée ou invalide REFUSÉE 400 côté serveur (fin du bug 14/06/2024), date+lieu dans le label, règle prompt ; back-only (sw v251) ; ROADMAP row 272 ; SPEC 272 ; 1123 checks');
+  sec('272. Agent creer_tournoi : date jamais devinée — « aujourd’hui »/demain/JJ-MM-AAAA traduit en AAAA-MM-JJ 20:00 réelle (dateDans272, heure locale) côté stub, date passée ou invalide REFUSÉE 400 côté serveur (fin du bug 14/06/2024), date+lieu dans le label, règle prompt ; back-only (sw v251) ; ROADMAP row 272 ; SPEC 272 ; 1126 checks');
   {
     const ag272 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const sw272 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('272-A statique : dateDans272 + stub traduit aujourd’hui/demain/JJ/MM/AAAA-MM-JJ en date_heure ; run() refuse date passée/invalide (400 « date_heure invalide ou passée ») ; label avec date/lieu ; règle prompt 272 ; sw inchangé v251',
-      ag272.includes('function dateDans272(') && ag272.includes("/aujourd['’]hui|ce soir/i.test(txt)") && ag272.includes('a272.date_heure = dh272') && ag272.includes('date_heure invalide ou passée') && ag272.includes('isNaN(ts272)') && ag272.includes("args.date_heure ? ' — ' + args.date_heure") && ag272.includes('ne devine JAMAIS de date') && sw272.includes('tpc-app-v264'),
+      ag272.includes('function dateDans272(') && ag272.includes("/aujourd['’]hui|ce soir/i.test(txt)") && ag272.includes('a272.date_heure = dh272') && ag272.includes('date_heure invalide ou passée') && ag272.includes('isNaN(ts272)') && ag272.includes("args.date_heure ? ' — ' + args.date_heure") && ag272.includes('ne devine JAMAIS de date') && sw272.includes('tpc-app-v265'),
       '');
 
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
@@ -8628,17 +8628,17 @@ async function nouveauTournoi(body) {
 
     const rm272 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec272 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('272-C docs : ROADMAP row 272 + ✅ fait (272) ; SPEC **272** ; 1123 checks',
-      rm272.split('\n').some(l => l.startsWith('| 272 |')) && rm272.includes('✅ fait (272)') && spec272.includes('**272**') && rm272.includes('1123 checks') && spec272.includes('1123 checks'), '');
+    check('272-C docs : ROADMAP row 272 + ✅ fait (272) ; SPEC **272** ; 1126 checks',
+      rm272.split('\n').some(l => l.startsWith('| 272 |')) && rm272.includes('✅ fait (272)') && spec272.includes('**272**') && rm272.includes('1126 checks') && spec272.includes('1126 checks'), '');
   }
 
 
-  sec('273. Date/heure RÉELLES du serveur injectées dans le prompt système à chaque appel (systemPrompt240 calcule aj273/dem273/jours273 et pose « Date et heure actuelles du serveur (heure locale) : AAAA-MM-JJ HH:MM — <jour> » + « aujourd’hui » = <date>, « demain » = <date+1> ; la règle 272 utilise ${aj273}) -> le LLM résout les dates relatives sans rien inventer ; back-only (sw v251) ; ROADMAP row 273 ; SPEC 273 ; 1123 checks');
+  sec('273. Date/heure RÉELLES du serveur injectées dans le prompt système à chaque appel (systemPrompt240 calcule aj273/dem273/jours273 et pose « Date et heure actuelles du serveur (heure locale) : AAAA-MM-JJ HH:MM — <jour> » + « aujourd’hui » = <date>, « demain » = <date+1> ; la règle 272 utilise ${aj273}) -> le LLM résout les dates relatives sans rien inventer ; back-only (sw v251) ; ROADMAP row 273 ; SPEC 273 ; 1126 checks');
   {
     const ag273 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const sw273 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('273-A statique : systemPrompt240 calcule m273/aj273/dem273/jours273 et injecte « Date et heure actuelles du serveur (heure locale) : ${aj273} … » + « aujourd’hui » = ${aj273}, « demain » = ${dem273} ; règle 272 -> ${aj273} 20:00 (date injectée en haut) ; commentaire doublon 272 nettoyé ; sw v251',
-      ag273.includes('const m273 = new Date()') && ag273.includes('Date et heure actuelles du serveur (heure locale) : ${aj273}') && ag273.includes("« aujourd'hui » = ${aj273}, « demain » = ${dem273}") && ag273.includes('${aj273} 20:00 (date injectée en haut)') && !ag273.includes("n'est pas un nom // 272") && sw273.includes('tpc-app-v264'),
+      ag273.includes('const m273 = new Date()') && ag273.includes('Date et heure actuelles du serveur (heure locale) : ${aj273}') && ag273.includes("« aujourd'hui » = ${aj273}, « demain » = ${dem273}") && ag273.includes('${aj273} 20:00 (date injectée en haut)') && !ag273.includes("n'est pas un nom // 272") && sw273.includes('tpc-app-v265'),
       '');
 
     // 273-B vm : systemPrompt240 renvoie bien la date du jour du test dans le prompt
@@ -8677,19 +8677,19 @@ async function nouveauTournoi(body) {
 
     const rm273 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec273 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('273-D docs : ROADMAP row 273 + ✅ fait (273) ; SPEC **273** ; 1123 checks',
-      rm273.split('\n').some(l => l.startsWith('| 273 |')) && rm273.includes('✅ fait (273)') && spec273.includes('**273**') && rm273.includes('1123 checks') && spec273.includes('1123 checks'), '');
+    check('273-D docs : ROADMAP row 273 + ✅ fait (273) ; SPEC **273** ; 1126 checks',
+      rm273.split('\n').some(l => l.startsWith('| 273 |')) && rm273.includes('✅ fait (273)') && spec273.includes('**273**') && rm273.includes('1126 checks') && spec273.includes('1126 checks'), '');
   }
 
 
-  sec('274. Icône de notif par club — plus jamais le logo EBPC par défaut : `/icone-<slug>.png` slug inconnu/inactif -> 302 `/icon-192.png` (générique) au lieu du club par défaut (avant : logo d’EBPC sur les notifs des autres clubs, vérifié en live : /icone-inconnu == /icone-ebpc) ; payload push `icon`/`badge` en URL absolue si `TPC_PUBLIC_URL` est posé ; `pushInit()` injecte manifeste par CHEMIN du club courant (`/manifest-<slug>.webmanifest`) + apple-touch-icon `/icone-<slug>.png` -> l’app installée depuis une page club a les bonnes icônes (iOS lit l’icône de la PWA installée, pas celle du payload) ; sw v252 ; ROADMAP row 274 ; SPEC 274 ; 1123 checks');
+  sec('274. Icône de notif par club — plus jamais le logo EBPC par défaut : `/icone-<slug>.png` slug inconnu/inactif -> 302 `/icon-192.png` (générique) au lieu du club par défaut (avant : logo d’EBPC sur les notifs des autres clubs, vérifié en live : /icone-inconnu == /icone-ebpc) ; payload push `icon`/`badge` en URL absolue si `TPC_PUBLIC_URL` est posé ; `pushInit()` injecte manifeste par CHEMIN du club courant (`/manifest-<slug>.webmanifest`) + apple-touch-icon `/icone-<slug>.png` -> l’app installée depuis une page club a les bonnes icônes (iOS lit l’icône de la PWA installée, pas celle du payload) ; sw v252 ; ROADMAP row 274 ; SPEC 274 ; 1126 checks');
   {
     const srv274 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const push274 = fs.readFileSync(path.join(__dirname, '..', 'src', 'push.js'), 'utf8');
     const pc274 = fs.readFileSync(path.join(__dirname, '..', 'public', 'push-client.js'), 'utf8');
     const sw274 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('274-A statique : route /icone-:slug17t.png sans repli clubParDefaut (cl274 -> icône générique 302) ; avecIcone116 icon/badge absolus via TPC_PUBLIC_URL (BASE_URL_274) ; pushInit : manifest par chemin du club courant + apple-touch-icon /icone-<slug>.png ; sw v252',
-      !srv274.includes("iconeClub17o(clubParSlug(String(req.params.slug17t || '').trim()) || clubParDefaut())") && srv274.includes('const cl274 = clubParSlug(') && srv274.includes('const ic17t = cl274 ? iconeClub17o(cl274) : null;') && push274.includes('const BASE_URL_274 = String(process.env.TPC_PUBLIC_URL') && push274.includes('p.icon = icAbs274') && pc274.includes("'/manifest-' + encodeURIComponent(slug274) + '.webmanifest'") && pc274.includes("a.href = slug274 ? '/icone-' + encodeURIComponent(slug274) + '.png'") && sw274.includes('tpc-app-v264') && sw274.includes('tpc-api-v264'),
+      !srv274.includes("iconeClub17o(clubParSlug(String(req.params.slug17t || '').trim()) || clubParDefaut())") && srv274.includes('const cl274 = clubParSlug(') && srv274.includes('const ic17t = cl274 ? iconeClub17o(cl274) : null;') && push274.includes('const BASE_URL_274 = String(process.env.TPC_PUBLIC_URL') && push274.includes('p.icon = icAbs274') && pc274.includes("'/manifest-' + encodeURIComponent(slug274) + '.webmanifest'") && pc274.includes("a.href = slug274 ? '/icone-' + encodeURIComponent(slug274) + '.png'") && sw274.includes('tpc-app-v265') && sw274.includes('tpc-api-v265'),
       '');
 
     // 274-B live : on pose une icône sur le club PAR DÉFAUT, puis slug inconnu -> 302 générique (jamais le logo du défaut)
@@ -8711,12 +8711,12 @@ async function nouveauTournoi(body) {
 
     const rm274 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec274 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('274-C docs : ROADMAP row 274 + ✅ fait (274) ; SPEC **274** ; 1123 checks',
-      rm274.split('\n').some(l => l.startsWith('| 274 |')) && rm274.includes('✅ fait (274)') && spec274.includes('**274**') && rm274.includes('1123 checks') && spec274.includes('1123 checks'), '');
+    check('274-C docs : ROADMAP row 274 + ✅ fait (274) ; SPEC **274** ; 1126 checks',
+      rm274.split('\n').some(l => l.startsWith('| 274 |')) && rm274.includes('✅ fait (274)') && spec274.includes('**274**') && rm274.includes('1126 checks') && spec274.includes('1126 checks'), '');
   }
 
 
-  sec('275. Pronostics gratuits (points, jamais d’argent) : table `pronostic` (UNIQUE compte/tournoi/type/cible, modifiable tant que le résultat est inconnu) ; GET /api/pronostics (mes pronos + classement, points calculés à la volée depuis champion_id/gagnant_id : champion exact 10 pts, gagnant de match exact 2 pts) ; POST /api/pronostics (401 sans compte ; champion uniquement en phase inscription, match uniquement prevu/pret, valeur = l’un des 2 joueurs, upsert, audit) ; panneau tournoi.html (select champion, boutons gagnant par match pret, top 5, partage UTM source=prono 267) ; i18n 8 clés x4 ; sw v253 ; ROADMAP row 275 ; SPEC 275 ; 1123 checks');
+  sec('275. Pronostics gratuits (points, jamais d’argent) : table `pronostic` (UNIQUE compte/tournoi/type/cible, modifiable tant que le résultat est inconnu) ; GET /api/pronostics (mes pronos + classement, points calculés à la volée depuis champion_id/gagnant_id : champion exact 10 pts, gagnant de match exact 2 pts) ; POST /api/pronostics (401 sans compte ; champion uniquement en phase inscription, match uniquement prevu/pret, valeur = l’un des 2 joueurs, upsert, audit) ; panneau tournoi.html (select champion, boutons gagnant par match pret, top 5, partage UTM source=prono 267) ; i18n 8 clés x4 ; sw v253 ; ROADMAP row 275 ; SPEC 275 ; 1126 checks');
   {
     const db275 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const srv275 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -8725,7 +8725,7 @@ async function nouveauTournoi(body) {
     const sw275 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const cle275 = ['Pronostics', 'Qui sera champion ?', 'Connecte-toi pour pronostiquer', 'Pronostiquer', 'Pronostic enregistré ✅', 'Gagnant des prochains matchs', 'Classement des pronostiqueurs', 'points', 'Partager mes pronostics'];
     check('275-A statique : table pronostic + routes GET/POST /api/pronostics (points à la volée, 401 sans compte, 409 hors fenêtre, upsert, audit) ; tournoi.html renderPronos275 + pronoMatch275 + appel dans init + partage source=prono ; i18n 8 clés x4 ; sw v253',
-      db275.includes('CREATE TABLE IF NOT EXISTS pronostic') && db275.includes("UNIQUE (compte_id, tournoi_id, type, cible_id)") && srv275.includes("app.get('/api/pronostics'") && srv275.includes("app.post('/api/pronostics'") && srv275.includes("pointsDe275") && srv275.includes("ON CONFLICT(compte_id, tournoi_id, type, cible_id) DO UPDATE") && srv275.includes('Compte requis pour pronostiquer') && cjs275.includes('function renderPronos277(') && cjs275.includes('function pronoMatch277(') && tn275.includes('renderPronos277(t, p275, tournoiId)') && cjs275.includes("source: 'prono'") && cle275.every(k => (cjs275.split('"' + k + '":').length - 1) === 4) && sw275.includes('tpc-app-v264') && sw275.includes('tpc-api-v264'),
+      db275.includes('CREATE TABLE IF NOT EXISTS pronostic') && db275.includes("UNIQUE (compte_id, tournoi_id, type, cible_id)") && srv275.includes("app.get('/api/pronostics'") && srv275.includes("app.post('/api/pronostics'") && srv275.includes("pointsDe275") && srv275.includes("ON CONFLICT(compte_id, tournoi_id, type, cible_id) DO UPDATE") && srv275.includes('Compte requis pour pronostiquer') && cjs275.includes('function renderPronos277(') && cjs275.includes('function pronoMatch277(') && tn275.includes('renderPronos277(t, p275, tournoiId)') && cjs275.includes("source: 'prono'") && cle275.every(k => (cjs275.split('"' + k + '":').length - 1) === 4) && sw275.includes('tpc-app-v265') && sw275.includes('tpc-api-v265'),
       JSON.stringify({ i18n: cle275.map(k => cjs275.split('"' + k + '":').length - 1) }));
 
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
@@ -8757,19 +8757,19 @@ async function nouveauTournoi(body) {
 
     const rm275 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec275 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('275-C docs : ROADMAP row 275 + ✅ fait (275) ; SPEC **275** ; 1123 checks',
-      rm275.split('\n').some(l => l.startsWith('| 275 |')) && rm275.includes('✅ fait (275)') && spec275.includes('**275**') && rm275.includes('1123 checks') && spec275.includes('1123 checks'), '');
+    check('275-C docs : ROADMAP row 275 + ✅ fait (275) ; SPEC **275** ; 1126 checks',
+      rm275.split('\n').some(l => l.startsWith('| 275 |')) && rm275.includes('✅ fait (275)') && spec275.includes('**275**') && rm275.includes('1126 checks') && spec275.includes('1126 checks'), '');
   }
 
 
-  sec('276. Agent récap auto (idée disruptive #3) : outil d’action `recap_tour` — publie une actu récap des 6 derniers matchs terminés du tournoi actif (codes wb1-001, scores, vainqueurs, forfait), 409 si aucun match terminé, audit agent_action ; stub « récap/résumé/dernier tour » ; label 📝 ; règle prompt ; bouton table de marque « 🤖 Récap auto du tour » (ouvre le panneau agent + envoie la demande) ; i18n x4 ; sw v254 ; ROADMAP row 276 ; SPEC 276 ; 1123 checks');
+  sec('276. Agent récap auto (idée disruptive #3) : outil d’action `recap_tour` — publie une actu récap des 6 derniers matchs terminés du tournoi actif (codes wb1-001, scores, vainqueurs, forfait), 409 si aucun match terminé, audit agent_action ; stub « récap/résumé/dernier tour » ; label 📝 ; règle prompt ; bouton table de marque « 🤖 Récap auto du tour » (ouvre le panneau agent + envoie la demande) ; i18n x4 ; sw v254 ; ROADMAP row 276 ; SPEC 276 ; 1126 checks');
   {
     const ag276 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const ad276 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const cjs276 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw276 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('276-A statique : outil recap_tour (actu INSERT + audit agent_action, 409 si aucun match terminé) ; stub récap/résumé ; label case ; règle prompt 276 ; bouton btn-recap-agent-276 (ouvre btn-agent-242 + POST /api/agent/message) ; i18n « Récap auto du tour » x4 ; sw v254',
-      ag276.includes("name: 'recap_tour'") && ag276.includes("INSERT INTO actu (club_id, texte, epingle)") && ag276.includes('Aucun match terminé pour l’instant') && ag276.includes("call('recap_tour', {})") && ag276.includes("case 'recap_tour':") && ag276.includes('recap_tour (actu auto') && ad276.includes("id: 'btn-recap-agent-276'") && ad276.includes("btn-agent-242") && (cjs276.split('"Récap auto du tour":').length - 1) === 4 && sw276.includes('tpc-app-v264') && sw276.includes('tpc-api-v264'),
+      ag276.includes("name: 'recap_tour'") && ag276.includes("INSERT INTO actu (club_id, texte, epingle)") && ag276.includes('Aucun match terminé pour l’instant') && ag276.includes("call('recap_tour', {})") && ag276.includes("case 'recap_tour':") && ag276.includes('recap_tour (actu auto') && ad276.includes("id: 'btn-recap-agent-276'") && ad276.includes("btn-agent-242") && (cjs276.split('"Récap auto du tour":').length - 1) === 4 && sw276.includes('tpc-app-v265') && sw276.includes('tpc-api-v265'),
       '');
 
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
@@ -8806,12 +8806,12 @@ async function nouveauTournoi(body) {
 
     const rm276 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec276 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('276-C docs : ROADMAP row 276 + ✅ fait (276) ; SPEC **276** ; 1123 checks',
-      rm276.split('\n').some(l => l.startsWith('| 276 |')) && rm276.includes('✅ fait (276)') && spec276.includes('**276**') && rm276.includes('1123 checks') && spec276.includes('1123 checks'), '');
+    check('276-C docs : ROADMAP row 276 + ✅ fait (276) ; SPEC **276** ; 1126 checks',
+      rm276.split('\n').some(l => l.startsWith('| 276 |')) && rm276.includes('✅ fait (276)') && spec276.includes('**276**') && rm276.includes('1126 checks') && spec276.includes('1126 checks'), '');
   }
 
 
-  sec('277. Panneau prono partout + récap auto avec retour : renderPronos277/pronoMatch277 déplacés dans common.js et appelés AUSSI depuis l’accueil (index.html, sous l’affiche du tournoi actif) et /tournoi.html ; bouton btn-recap-agent-276 avec retour visuel « ✅ Demande envoyée à l’assistant » (et alert si le panneau agent est introuvable) ; i18n x4 ; sw v255 ; ROADMAP row 277 ; SPEC 277 ; 1123 checks');
+  sec('277. Panneau prono partout + récap auto avec retour : renderPronos277/pronoMatch277 déplacés dans common.js et appelés AUSSI depuis l’accueil (index.html, sous l’affiche du tournoi actif) et /tournoi.html ; bouton btn-recap-agent-276 avec retour visuel « ✅ Demande envoyée à l’assistant » (et alert si le panneau agent est introuvable) ; i18n x4 ; sw v255 ; ROADMAP row 277 ; SPEC 277 ; 1126 checks');
   {
     const cjs277 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const tn277 = fs.readFileSync(path.join(__dirname, '..', 'public', 'tournoi.html'), 'utf8');
@@ -8819,7 +8819,7 @@ async function nouveauTournoi(body) {
     const ad277 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const sw277 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('277-A statique : renderPronos277/pronoMatch277 dans common.js ; tournoi.html appelle renderPronos277(t, p275, tournoiId) sans redéfinir ; index.html affiche le panneau pronos sur l’accueil ; bouton récap avec retour « Demande envoyée à l’assistant » + alert si panneau absent ; i18n x4 ; sw v255',
-      cjs277.includes('function renderPronos277(') && cjs277.includes('function pronoMatch277(') && tn277.includes('renderPronos277(t, p275, tournoiId)') && !tn277.includes('function renderPronos275(') && ix277.includes('renderPronos277(t277i, p277, t277i.tournoi.id)') && ix277.includes("/api/pronostics?tournoi_id=") && ad277.includes('Demande envoyée à l’assistant') && ad277.includes('btn-agent-242') && (cjs277.split('"Demande envoyée à l’assistant":').length - 1) === 4 && sw277.includes('tpc-app-v264') && sw277.includes('tpc-api-v264'),
+      cjs277.includes('function renderPronos277(') && cjs277.includes('function pronoMatch277(') && tn277.includes('renderPronos277(t, p275, tournoiId)') && !tn277.includes('function renderPronos275(') && ix277.includes('renderPronos277(t277i, p277, t277i.tournoi.id)') && ix277.includes("/api/pronostics?tournoi_id=") && ad277.includes('Demande envoyée à l’assistant') && ad277.includes('btn-agent-242') && (cjs277.split('"Demande envoyée à l’assistant":').length - 1) === 4 && sw277.includes('tpc-app-v265') && sw277.includes('tpc-api-v265'),
       '');
 
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
@@ -8866,17 +8866,17 @@ async function nouveauTournoi(body) {
 
     const rm277 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec277 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('277-C docs : ROADMAP row 277 + ✅ fait (277) ; SPEC **277** ; 1123 checks',
-      rm277.split('\n').some(l => l.startsWith('| 277 |')) && rm277.includes('✅ fait (277)') && spec277.includes('**277**') && rm277.includes('1123 checks') && spec277.includes('1123 checks'), '');
+    check('277-C docs : ROADMAP row 277 + ✅ fait (277) ; SPEC **277** ; 1126 checks',
+      rm277.split('\n').some(l => l.startsWith('| 277 |')) && rm277.includes('✅ fait (277)') && spec277.includes('**277**') && rm277.includes('1126 checks') && spec277.includes('1126 checks'), '');
   }
 
 
-  sec('278. Navigation club : les pages compte (compte/parametres/amis/mes-matchs) suivent le club quand ?club= est présent (avant 219: forcées plateforme -> depuis « Mon compte » on retombait sur le hub) ; sans ?club= elles restent plateforme ; joueurs/dispos/defis/auth restent plateforme ; SEUL le logo haut-gauche (logo-plateforme-22a -> /?hub=1) renvoie à la plateforme ; l’intercepteur 17s ajoute ?club= aux liens internes depuis toute page club ; sw v256 ; ROADMAP row 278 ; SPEC 278 ; 1123 checks');
+  sec('278. Navigation club : les pages compte (compte/parametres/amis/mes-matchs) suivent le club quand ?club= est présent (avant 219: forcées plateforme -> depuis « Mon compte » on retombait sur le hub) ; sans ?club= elles restent plateforme ; joueurs/dispos/defis/auth restent plateforme ; SEUL le logo haut-gauche (logo-plateforme-22a -> /?hub=1) renvoie à la plateforme ; l’intercepteur 17s ajoute ?club= aux liens internes depuis toute page club ; sw v256 ; ROADMAP row 278 ; SPEC 278 ; 1126 checks');
   {
     const cjs278 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw278 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     check('278-A statique : le hardcode 219 « pages compte toujours plateforme même avec ?club= » est supprimé (les pages compte retombent sur `return !p20b.get("club")`) ; intercepteur 17s intact (ajoute ?club= hors pages plateforme, garde ?hub=1) ; seul logo-plateforme-22a pointe /?hub=1 ; auth (connexion/inscription/oubli) toujours neutres ; sw v256',
-      !cjs278.includes("même avec ?club= (miroir de dispos 215)") && cjs278.includes('278: pages compte') && cjs278.includes("if (/[?&]hub=/.test(href)) return;") && cjs278.includes("if (pageSansClub20a()) return;") && cjs278.includes("btnPlateforme20b.addEventListener('click', () => { location.href = '/?hub=1'; })") && cjs278.includes("['/connexion.html', '/inscription.html', '/oubli.html'].includes(location.pathname)") && sw278.includes('tpc-app-v264') && sw278.includes('tpc-api-v264'),
+      !cjs278.includes("même avec ?club= (miroir de dispos 215)") && cjs278.includes('278: pages compte') && cjs278.includes("if (/[?&]hub=/.test(href)) return;") && cjs278.includes("if (pageSansClub20a()) return;") && cjs278.includes("btnPlateforme20b.addEventListener('click', () => { location.href = '/?hub=1'; })") && cjs278.includes("['/connexion.html', '/inscription.html', '/oubli.html'].includes(location.pathname)") && sw278.includes('tpc-app-v265') && sw278.includes('tpc-api-v265'),
       '');
 
     // 278-B vm : pageSansClub20a avec common.js réel — ?club= présent -> page club (même compte.html) ; sans -> plateforme ; defis/auth restent plateforme
@@ -8899,20 +8899,20 @@ async function nouveauTournoi(body) {
 
     const rm278 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec278 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('278-C docs : ROADMAP row 278 + ✅ fait (278) ; SPEC **278** ; 1123 checks',
-      rm278.split('\n').some(l => l.startsWith('| 278 |')) && rm278.includes('✅ fait (278)') && spec278.includes('**278**') && rm278.includes('1123 checks') && spec278.includes('1123 checks'), '');
+    check('278-C docs : ROADMAP row 278 + ✅ fait (278) ; SPEC **278** ; 1126 checks',
+      rm278.split('\n').some(l => l.startsWith('| 278 |')) && rm278.includes('✅ fait (278)') && spec278.includes('**278**') && rm278.includes('1126 checks') && spec278.includes('1126 checks'), '');
   }
 
 
-  sec('279. Modération scoping tournoi courant + purge des anciens : GET /api/admin/signalements?tournoi_id= filtre par tournoi (panneau = tournoi courant par défaut, case « Voir aussi les anciens tournois ») ; DELETE /api/admin/signalements/purge-anciens (requireAdmin + requireConfirmPin) supprime signalements ET fil_msg des tournois TERMINÉS du club, audit purge_anciens_279 ; front : chargerSignalements205(box, tournoiId), #voir-anciens-279, #btn-purge-anciens-279 (adminApiDestructif) ; i18n 3 clés x4 ; sw v264 ; ROADMAP row 279 ; SPEC 279 ; 1123 checks');
+  sec('279. Modération scoping tournoi courant + purge des anciens : GET /api/admin/signalements?tournoi_id= filtre par tournoi (panneau = tournoi courant par défaut, case « Voir aussi les anciens tournois ») ; DELETE /api/admin/signalements/purge-anciens (requireAdmin + requireConfirmPin) supprime signalements ET fil_msg des tournois TERMINÉS du club, audit purge_anciens_279 ; front : chargerSignalements205(box, tournoiId), #voir-anciens-279, #btn-purge-anciens-279 (adminApiDestructif) ; i18n 3 clés x4 ; sw v265 ; ROADMAP row 279 ; SPEC 279 ; 1126 checks');
   {
     const srv279 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
     const ad279 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const cjs279 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw279 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const cle279 = ['tournoi courant', 'Voir aussi les anciens tournois', 'Purger les anciens tournois'];
-    check('279-A statique : GET signalements avec ?tournoi_id= (tid279) ; DELETE purge-anciens (requireAdmin+requireConfirmPin, DELETE signalement+fil_msg des terminés, audit purge_anciens_279) ; front : chargerSignalements205(box, tournoiId), #voir-anciens-279, #btn-purge-anciens-279 (adminApiDestructif), appel avec tournoiIdActif279 ; i18n x4 ; sw v264',
-      srv279.includes('const tid279 = Number(req.query.tournoi_id)') && srv279.includes('AND s.tournoi_id = ?') && srv279.includes("app.delete('/api/admin/signalements/purge-anciens'") && srv279.includes('purge_anciens_279') && srv279.includes('DELETE FROM fil_msg WHERE club_id = ? AND tournoi_id IN') && ad279.includes('chargerSignalements205(box, tournoiId)') && ad279.includes("id: 'voir-anciens-279'") && ad279.includes("id: 'btn-purge-anciens-279'") && ad279.includes('adminApiDestructif') && ad279.includes('tournoiIdActif279 = t && t.tournoi ? t.tournoi.id : null') && cle279.every(k => (cjs279.split('"' + k + '":').length - 1) === 4) && sw279.includes('tpc-app-v264'),
+    check('279-A statique : GET signalements avec ?tournoi_id= (tid279) ; DELETE purge-anciens (requireAdmin+requireConfirmPin, DELETE signalement+fil_msg des terminés, audit purge_anciens_279) ; front : chargerSignalements205(box, tournoiId), #voir-anciens-279, #btn-purge-anciens-279 (adminApiDestructif), appel avec tournoiIdActif279 ; i18n x4 ; sw v265',
+      srv279.includes('const tid279 = Number(req.query.tournoi_id)') && srv279.includes('AND s.tournoi_id = ?') && srv279.includes("app.delete('/api/admin/signalements/purge-anciens'") && srv279.includes('purge_anciens_279') && srv279.includes('DELETE FROM fil_msg WHERE club_id = ? AND tournoi_id IN') && ad279.includes('chargerSignalements205(box, tournoiId)') && ad279.includes("id: 'voir-anciens-279'") && ad279.includes("id: 'btn-purge-anciens-279'") && ad279.includes('adminApiDestructif') && ad279.includes('tournoiIdActif279 = t && t.tournoi ? t.tournoi.id : null') && cle279.every(k => (cjs279.split('"' + k + '":').length - 1) === 4) && sw279.includes('tpc-app-v265'),
       '');
 
     for (const a of ((await api('/api/etat')).data.actifs || [])) await del('/api/admin/tournoi/' + a.id).catch(() => {});
@@ -8943,18 +8943,18 @@ async function nouveauTournoi(body) {
 
     const rm279 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec279 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('279-C docs : ROADMAP row 279 + ✅ fait (279) ; SPEC **279** ; 1123 checks',
-      rm279.split('\n').some(l => l.startsWith('| 279 |')) && rm279.includes('✅ fait (279)') && spec279.includes('**279**') && rm279.includes('1123 checks') && spec279.includes('1123 checks'), '');
+    check('279-C docs : ROADMAP row 279 + ✅ fait (279) ; SPEC **279** ; 1126 checks',
+      rm279.split('\n').some(l => l.startsWith('| 279 |')) && rm279.includes('✅ fait (279)') && spec279.includes('**279**') && rm279.includes('1126 checks') && spec279.includes('1126 checks'), '');
   }
 
 
-  sec('280. admin-tournoi : bouton assistant + récap VRAIMENT visibles et page repliée (avant : panneau agent créé en bas de page = "le bouton n\'ouvre rien", plantage de render possible entre les deux, et le récap refermait le panneau s\'il était déjà ouvert) : barre d\'actions sticky en haut (btn-agent-242 + btn-tout-replier-280) ; panel-agent-242 créé juste sous la barre, AVANT le reste du render enveloppé en try/catch (erreur affichée inline) ; scrollIntoView à l\'ouverture ; récap : b.click() seulement si panneau fermé + scrollIntoView ; panneaux secondaires en <details class="panneau-replie-280"> repliés par défaut (checklist, signalements auto-ouvert si ouverts>0, chat, overlays, sauvegarde, auto, alertes, distances x2, joueurs 111, simu) + état persisté entre les re-rendus SSE (etatsPanneaux280 + toggle délégué capture) + basculerTout280 ; i18n 2 clés x4 ; sw v264 ; ROADMAP row 280 ; SPEC 280 ; 1123 checks');
+  sec('280. admin-tournoi : bouton assistant + récap VRAIMENT visibles et page repliée (avant : panneau agent créé en bas de page = "le bouton n\'ouvre rien", plantage de render possible entre les deux, et le récap refermait le panneau s\'il était déjà ouvert) : barre d\'actions sticky en haut (btn-agent-242 + btn-tout-replier-280) ; panel-agent-242 créé juste sous la barre, AVANT le reste du render enveloppé en try/catch (erreur affichée inline) ; scrollIntoView à l\'ouverture ; récap : b.click() seulement si panneau fermé + scrollIntoView ; panneaux secondaires en <details class="panneau-replie-280"> repliés par défaut (checklist, signalements auto-ouvert si ouverts>0, chat, overlays, sauvegarde, auto, alertes, distances x2, joueurs 111, simu) + état persisté entre les re-rendus SSE (etatsPanneaux280 + toggle délégué capture) + basculerTout280 ; i18n 2 clés x4 ; sw v265 ; ROADMAP row 280 ; SPEC 280 ; 1126 checks');
   {
     const ad280 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-tournoi.html'), 'utf8');
     const cjs280 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const sw280 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
-    check('280-A statique : barre-actions-280 sticky + btn-tout-replier-280 ; panel-agent-242 entre la barre et `const t = adminTournoiActif()` ; try/catch (e280) ; scrollIntoView x2 (bascule + récap) ; récap `!agentOuvert242` ; attrsDetails280/panneauRepliable280/etatsPanneaux280/toggle délégué/basculerTout280 ; >=4 attrsDetails280(\' et >=7 panneauRepliable280(\' ; signalements auto-ouvert si ouverts205 > 0 ; i18n Tout replier/Tout déplier x4 ; sw v264',
-      ad280.includes('barre-actions-280') && ad280.includes("id: 'btn-tout-replier-280'") && ad280.indexOf('barre-actions-280') < ad280.indexOf("const pAgent242 = el('div'") && ad280.indexOf("const pAgent242 = el('div'") < ad280.indexOf('\n  const t = adminTournoiActif();') && ad280.includes('catch (e280)') && (ad280.match(/scrollIntoView/g) || []).length >= 2 && ad280.includes('!agentOuvert242') && ad280.includes('function attrsDetails280(') && ad280.includes('function panneauRepliable280(') && ad280.includes('etatsPanneaux280') && ad280.includes('function basculerTout280(') && ad280.includes("addEventListener('toggle'") && (ad280.match(/attrsDetails280\('/g) || []).length >= 4 && (ad280.match(/panneauRepliable280\('/g) || []).length >= 7 && ad280.includes('ouverts205 > 0') && ['Tout replier', 'Tout déplier'].every(k => (cjs280.split('"' + k + '":').length - 1) === 4) && sw280.includes('tpc-app-v264') && sw280.includes('tpc-api-v264'),
+    check('280-A statique : barre-actions-280 sticky + btn-tout-replier-280 ; panel-agent-242 entre la barre et `const t = adminTournoiActif()` ; try/catch (e280) ; scrollIntoView x2 (bascule + récap) ; récap `!agentOuvert242` ; attrsDetails280/panneauRepliable280/etatsPanneaux280/toggle délégué/basculerTout280 ; >=4 attrsDetails280(\' et >=7 panneauRepliable280(\' ; signalements auto-ouvert si ouverts205 > 0 ; i18n Tout replier/Tout déplier x4 ; sw v265',
+      ad280.includes('barre-actions-280') && ad280.includes("id: 'btn-tout-replier-280'") && ad280.indexOf('barre-actions-280') < ad280.indexOf("const pAgent242 = el('div'") && ad280.indexOf("const pAgent242 = el('div'") < ad280.indexOf('\n  const t = adminTournoiActif();') && ad280.includes('catch (e280)') && (ad280.match(/scrollIntoView/g) || []).length >= 2 && ad280.includes('!agentOuvert242') && ad280.includes('function attrsDetails280(') && ad280.includes('function panneauRepliable280(') && ad280.includes('etatsPanneaux280') && ad280.includes('function basculerTout280(') && ad280.includes("addEventListener('toggle'") && (ad280.match(/attrsDetails280\('/g) || []).length >= 4 && (ad280.match(/panneauRepliable280\('/g) || []).length >= 7 && ad280.includes('ouverts205 > 0') && ['Tout replier', 'Tout déplier'].every(k => (cjs280.split('"' + k + '":').length - 1) === 4) && sw280.includes('tpc-app-v265') && sw280.includes('tpc-api-v265'),
       JSON.stringify({ ordre: [ad280.indexOf('barre-actions-280'), ad280.indexOf("const pAgent242 = el('div'"), ad280.indexOf('\n  const t = adminTournoiActif();')], attrs: (ad280.match(/attrsDetails280\('/g) || []).length, pr: (ad280.match(/panneauRepliable280\('/g) || []).length, scroll: (ad280.match(/scrollIntoView/g) || []).length }));
     {
       const vm280 = require('vm');
@@ -9026,20 +9026,20 @@ async function nouveauTournoi(body) {
     }
     const rm280 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec280 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('280-C docs : ROADMAP row 280 + ✅ fait (280) ; SPEC **280** ; 1123 checks',
-      rm280.split('\n').some(l => l.startsWith('| 280 |')) && rm280.includes('✅ fait (280)') && spec280.includes('**280**') && rm280.includes('1123 checks') && spec280.includes('1123 checks'), '');
+    check('280-C docs : ROADMAP row 280 + ✅ fait (280) ; SPEC **280** ; 1126 checks',
+      rm280.split('\n').some(l => l.startsWith('| 280 |')) && rm280.includes('✅ fait (280)') && spec280.includes('**280**') && rm280.includes('1126 checks') && spec280.includes('1126 checks'), '');
   }
 
 
-  sec('281. Assistant « pro » : suggestions cliquables à l’ouverture + listes en tableaux Markdown rendus en vrais <table> : common.js SUGGESTIONS_AGENT_281 + blocSuggestions281 (6 chips, clic = envoi du message) + majSuggestions281 dans le panneau (conversation vide / après « Nouvelle conversation ») ; renduContenu281 (HTML échappé puis tableaux |…| -> <table class="tbl-agent-281">, **gras**, `code`, listes -) + classe bulle-agent-281 sur les messages ; style.css tbl-agent-281 / chip-sugg-281 / bulle-agent-281 ; agent.js : règle 281 dans systemPrompt240 (tableau Markdown obligatoire pour les listes) + tableMd281 dans le stub (JSON -> tableau) + branches stub « liste des joueurs » (avant /inscri[st]/) et « en cours » -> lire_etat ; i18n 6 clés x4 ; sw v264 ; ROADMAP row 281 ; SPEC 281 ; 1123 checks');
+  sec('281. Assistant « pro » : suggestions cliquables à l’ouverture + listes en tableaux Markdown rendus en vrais <table> : common.js SUGGESTIONS_AGENT_281 + blocSuggestions281 (6 chips, clic = envoi du message) + majSuggestions281 dans le panneau (conversation vide / après « Nouvelle conversation ») ; renduContenu281 (HTML échappé puis tableaux |…| -> <table class="tbl-agent-281">, **gras**, `code`, listes -) + classe bulle-agent-281 sur les messages ; style.css tbl-agent-281 / chip-sugg-281 / bulle-agent-281 ; agent.js : règle 281 dans systemPrompt240 (tableau Markdown obligatoire pour les listes) + tableMd281 dans le stub (JSON -> tableau) + branches stub « liste des joueurs » (avant /inscri[st]/) et « en cours » -> lire_etat ; i18n 6 clés x4 ; sw v265 ; ROADMAP row 281 ; SPEC 281 ; 1126 checks');
   {
     const cjs281 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const css281 = fs.readFileSync(path.join(__dirname, '..', 'public', 'style.css'), 'utf8');
     const ag281 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const sw281 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const cle281 = ['Voir les joueurs inscrits', 'Matchs en cours', 'Modifier un score', 'Créer un tournoi', 'Corriger un match', 'Récap du dernier tour'];
-    check('281-A statique : SUGGESTIONS_AGENT_281 (6) + blocSuggestions281 + renduContenu281 + inline281 ; bulle-agent-281 + renduContenu281(m.contenu) dans bulle ; majSuggestions281() appelé dans charger + vider + init ; CSS tbl-agent-281/chip-sugg-281/bulle-agent-281/suggestions-agent-281 ; agent.js tableMd281 + règle « TABLEAU Markdown » + branche /liste.*joueurs/ avant /inscri[st]/ + branche en cours -> lire_etat ; i18n 6 clés x4 ; sw v264',
-      cjs281.includes('SUGGESTIONS_AGENT_281') && (cjs281.match(/^\s*\['👥',/gm) || []).length >= 1 && cjs281.includes("function blocSuggestions281(") && cjs281.includes('function renduContenu281(') && cjs281.includes('function inline281(') && cjs281.includes('bulle-agent-281') && cjs281.includes('renduContenu281(m.contenu)') && (cjs281.match(/majSuggestions281\(\)/g) || []).length >= 3 && cjs281.includes('function majSuggestions281(') && css281.includes('.tbl-agent-281') && css281.includes('.tbl-agent-281 th') && css281.includes('.chip-sugg-281') && css281.includes('.bulle-agent-281') && css281.includes('.suggestions-agent-281') && ag281.includes('function tableMd281(') && ag281.includes('TABLEAU Markdown') && ag281.includes("/liste.*joueurs|joueurs du tournoi|voir les joueurs/") && ag281.indexOf("/liste.*joueurs|") < ag281.indexOf('if (/inscri[st]/.test(txt)) {') && ag281.includes("call('lire_etat', {}); // 281") && cle281.every(k => (cjs281.split('"' + k + '":').length - 1) === 4) && sw281.includes('tpc-app-v264') && sw281.includes('tpc-api-v264'),
+    check('281-A statique : SUGGESTIONS_AGENT_281 (6) + blocSuggestions281 + renduContenu281 + inline281 ; bulle-agent-281 + renduContenu281(m.contenu) dans bulle ; majSuggestions281() appelé dans charger + vider + init ; CSS tbl-agent-281/chip-sugg-281/bulle-agent-281/suggestions-agent-281 ; agent.js tableMd281 + règle « TABLEAU Markdown » + branche /liste.*joueurs/ avant /inscri[st]/ + branche en cours -> lire_etat ; i18n 6 clés x4 ; sw v265',
+      cjs281.includes('SUGGESTIONS_AGENT_281') && (cjs281.match(/^\s*\['👥',/gm) || []).length >= 1 && cjs281.includes("function blocSuggestions281(") && cjs281.includes('function renduContenu281(') && cjs281.includes('function inline281(') && cjs281.includes('bulle-agent-281') && cjs281.includes('renduContenu281(m.contenu)') && (cjs281.match(/majSuggestions281\(\)/g) || []).length >= 3 && cjs281.includes('function majSuggestions281(') && css281.includes('.tbl-agent-281') && css281.includes('.tbl-agent-281 th') && css281.includes('.chip-sugg-281') && css281.includes('.bulle-agent-281') && css281.includes('.suggestions-agent-281') && ag281.includes('function tableMd281(') && ag281.includes('TABLEAU Markdown') && ag281.includes("/liste.*joueurs|joueurs du tournoi|voir les joueurs/") && ag281.indexOf("/liste.*joueurs|") < ag281.indexOf('if (/inscri[st]/.test(txt)) {') && ag281.includes("call('lire_etat', {}); // 281") && cle281.every(k => (cjs281.split('"' + k + '":').length - 1) === 4) && sw281.includes('tpc-app-v265') && sw281.includes('tpc-api-v265'),
       '');
     {
       const vm281 = require('vm');
@@ -9092,20 +9092,20 @@ async function nouveauTournoi(body) {
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
     const rm281 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec281 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('281-D docs : ROADMAP row 281 + ✅ fait (281) ; SPEC **281** ; 1123 checks',
-      rm281.split('\n').some(l => l.startsWith('| 281 |')) && rm281.includes('✅ fait (281)') && spec281.includes('**281**') && rm281.includes('1123 checks') && spec281.includes('1123 checks'), '');
+    check('281-D docs : ROADMAP row 281 + ✅ fait (281) ; SPEC **281** ; 1126 checks',
+      rm281.split('\n').some(l => l.startsWith('| 281 |')) && rm281.includes('✅ fait (281)') && spec281.includes('**281**') && rm281.includes('1126 checks') && spec281.includes('1126 checks'), '');
   }
 
 
-  sec('282. Agent : « modifier le score » sans match -> propose la liste des matchs en tableau + récap du tour EN TABLEAU : stub /(modif|corrig|sais[ie]|score)/ && !mm -> lire_etat (placé après le calcul de mm, avant /bande/) ; règle 282 dans systemPrompt240 (lire_etat d’abord, choisir le code wb1-002, puis saisir_manche/corriger_match) ; recap_tour publie un tableau Markdown « | Match | Score | Vainqueur | » + |---|---|---| dans l’actu ; actus rendues via renduContenu281 (index.html, leclub.html, admin-actu.html) -> vrais <table> ; sw v264 ; ROADMAP row 282 ; SPEC 282 ; 1123 checks');
+  sec('282. Agent : « modifier le score » sans match -> propose la liste des matchs en tableau + récap du tour EN TABLEAU : stub /(modif|corrig|sais[ie]|score)/ && !mm -> lire_etat (placé après le calcul de mm, avant /bande/) ; règle 282 dans systemPrompt240 (lire_etat d’abord, choisir le code wb1-002, puis saisir_manche/corriger_match) ; recap_tour publie un tableau Markdown « | Match | Score | Vainqueur | » + |---|---|---| dans l’actu ; actus rendues via renduContenu281 (index.html, leclub.html, admin-actu.html) -> vrais <table> ; sw v265 ; ROADMAP row 282 ; SPEC 282 ; 1126 checks');
   {
     const ag282 = fs.readFileSync(path.join(__dirname, '..', 'src', 'agent.js'), 'utf8');
     const idx282 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
     const lc282 = fs.readFileSync(path.join(__dirname, '..', 'public', 'leclub.html'), 'utf8');
     const aa282 = fs.readFileSync(path.join(__dirname, '..', 'public', 'admin-actu.html'), 'utf8');
     const sw282 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
-    check('282-A statique : recap_tour -> tableau Markdown | Match | Score | Vainqueur | + |---|---|---| dans l’actu ; stub branche /(modif|corrig|sais[ie]|score)/ && !mm -> lire_etat placée après mmRef261 et avant /bande/ ; règle 282 « SANS match désigné » dans le prompt ; index/leclub/admin-actu rendent les actus via renduContenu281 ; sw v264',
-      ag282.includes('| Match | Score | Vainqueur |') && ag282.includes('|---|---|---|') && ag282.includes("(modif|corrig|sais[ie]|score)/.test(txt) && !mm") && ag282.indexOf('!mm) return call(\'lire_etat\'') > ag282.indexOf('const mmRef261') && ag282.indexOf('!mm) return call(\'lire_etat\'') < ag282.indexOf("if (/bande/.test(txt) && mm)") && ag282.includes('SANS match désigné') && idx282.includes('renduContenu281(a.texte)') && lc282.includes('renduContenu281(a27.texte)') && aa282.includes('renduContenu281(a27.texte)') && sw282.includes('tpc-app-v264') && sw282.includes('tpc-api-v264'),
+    check('282-A statique : recap_tour -> tableau Markdown | Match | Score | Vainqueur | + |---|---|---| dans l’actu ; stub branche /(modif|corrig|sais[ie]|score)/ && !mm -> lire_etat placée après mmRef261 et avant /bande/ ; règle 282 « SANS match désigné » dans le prompt ; index/leclub/admin-actu rendent les actus via renduContenu281 ; sw v265',
+      ag282.includes('| Match | Score | Vainqueur |') && ag282.includes('|---|---|---|') && ag282.includes("(modif|corrig|sais[ie]|score)/.test(txt) && !mm") && ag282.indexOf('!mm) return call(\'lire_etat\'') > ag282.indexOf('const mmRef261') && ag282.indexOf('!mm) return call(\'lire_etat\'') < ag282.indexOf("if (/bande/.test(txt) && mm)") && ag282.includes('SANS match désigné') && idx282.includes('renduContenu281(a.texte)') && lc282.includes('renduContenu281(a27.texte)') && aa282.includes('renduContenu281(a27.texte)') && sw282.includes('tpc-app-v265') && sw282.includes('tpc-api-v265'),
       '');
     // 282-B live : tournoi + 1 match terminé -> récap agent en tableau dans l'actu ; « modifier le score » sans match -> réponse en tableau des matchs
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
@@ -9143,20 +9143,20 @@ async function nouveauTournoi(body) {
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
     const rm282 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec282 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('282-C docs : ROADMAP row 282 + ✅ fait (282) ; SPEC **282** ; 1123 checks',
-      rm282.split('\n').some(l => l.startsWith('| 282 |')) && rm282.includes('✅ fait (282)') && spec282.includes('**282**') && rm282.includes('1123 checks') && spec282.includes('1123 checks'), '');
+    check('282-C docs : ROADMAP row 282 + ✅ fait (282) ; SPEC **282** ; 1126 checks',
+      rm282.split('\n').some(l => l.startsWith('| 282 |')) && rm282.includes('✅ fait (282)') && spec282.includes('**282**') && rm282.includes('1126 checks') && spec282.includes('1126 checks'), '');
   }
 
 
-  sec('283. Panneau pronostics (pronos + classement) sur TOUTES les pages publiques : leclub.html (page club « Paris » etc.) et tableau.html (tableau public) l’avaient manqué — désormais, comme l’accueil (277) et /tournoi.html (275), si un tournoi est en inscription/en cours : fetch /api/etat puis /api/pronostics?tournoi_id= et append renderPronos277 ; sw v264 ; ROADMAP row 283 ; SPEC 283 ; 1123 checks');
+  sec('283. Panneau pronostics (pronos + classement) sur TOUTES les pages publiques : leclub.html (page club « Paris » etc.) et tableau.html (tableau public) l’avaient manqué — désormais, comme l’accueil (277) et /tournoi.html (275), si un tournoi est en inscription/en cours : fetch /api/etat puis /api/pronostics?tournoi_id= et append renderPronos277 ; sw v265 ; ROADMAP row 283 ; SPEC 283 ; 1126 checks');
   {
     const lc283 = fs.readFileSync(path.join(__dirname, '..', 'public', 'leclub.html'), 'utf8');
     const tb283 = fs.readFileSync(path.join(__dirname, '..', 'public', 'tableau.html'), 'utf8');
     const idx283 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
     const to283 = fs.readFileSync(path.join(__dirname, '..', 'public', 'tournoi.html'), 'utf8');
     const sw283 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
-    check('283-A statique : renderPronos277 branché sur les 4 pages publiques (index 277, tournoi 275, leclub 283, tableau 283) avec /api/pronostics?tournoi_id= ; sw v264',
-      lc283.includes("renderPronos277(t283, p283, t283.tournoi.id)") && lc283.includes("/api/pronostics?tournoi_id=") && tb283.includes("renderPronos277(t283, p283, t283.tournoi.id)") && tb283.includes("/api/pronostics?tournoi_id=") && idx283.includes('renderPronos277(t277i, p277, t277i.tournoi.id)') && to283.includes('renderPronos277(t, p275, tournoiId)') && sw283.includes('tpc-app-v264') && sw283.includes('tpc-api-v264'),
+    check('283-A statique : renderPronos277 branché sur les 4 pages publiques (index 277, tournoi 275, leclub 283, tableau 283) avec /api/pronostics?tournoi_id= ; sw v265',
+      lc283.includes("renderPronos277(t283, p283, t283.tournoi.id)") && lc283.includes("/api/pronostics?tournoi_id=") && tb283.includes("renderPronos277(t283, p283, t283.tournoi.id)") && tb283.includes("/api/pronostics?tournoi_id=") && idx283.includes('renderPronos277(t277i, p277, t277i.tournoi.id)') && to283.includes('renderPronos277(t, p275, tournoiId)') && sw283.includes('tpc-app-v265') && sw283.includes('tpc-api-v265'),
       '');
     // 283-B live : GET /api/pronostics?tournoi_id= -> 200 {tournoi, mes, classement} ; POST champion (compte) -> 200 ; re-GET -> mes=1 + classement avec le pseudo
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
@@ -9175,12 +9175,12 @@ async function nouveauTournoi(body) {
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
     const rm283 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec283 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('283-C docs : ROADMAP row 283 + ✅ fait (283) ; SPEC **283** ; 1123 checks',
-      rm283.split('\n').some(l => l.startsWith('| 283 |')) && rm283.includes('✅ fait (283)') && spec283.includes('**283**') && rm283.includes('1123 checks') && spec283.includes('1123 checks'), '');
+    check('283-C docs : ROADMAP row 283 + ✅ fait (283) ; SPEC **283** ; 1126 checks',
+      rm283.split('\n').some(l => l.startsWith('| 283 |')) && rm283.includes('✅ fait (283)') && spec283.includes('**283**') && rm283.includes('1126 checks') && spec283.includes('1126 checks'), '');
   }
 
   // ---------- 284. Pronos « tournoi dans le tournoi » : page de saisie dédiée + classement de la saison (podium) + gestion des points ----------
-  sec('284. Pronos « tournoi dans le tournoi » : /pronos.html (saisie champion + matchs à venir/terminés en tableaux, mes points, classement tournoi, panneau admin barème + ajustements audités) + /classement-pronos.html (sélecteur saison, podium 🥇🥈🥉, classement saison avec ajustements) ; barème par club (club.prono_pts_champion/match, défaut 10/2) appliqué à la volée (GET /api/pronostics renvoie regles) + GET /api/pronostics/saison?annee= ; admin PUT regles / POST ajustement / GET ajustements / DELETE ajustement/:id (confirm_pin, audits prono_regles_284, prono_ajustement_284, prono_ajustement_suppr_284) ; table prono_ajustement ; liens depuis renderPronos277 (4 pages) ; i18n 18 clés ×4 ; sw v264 ; ROADMAP 284 ; SPEC 284 ; 1123 checks');
+  sec('284. Pronos « tournoi dans le tournoi » : /pronos.html (saisie champion + matchs à venir/terminés en tableaux, mes points, classement tournoi, panneau admin barème + ajustements audités) + /classement-pronos.html (sélecteur saison, podium 🥇🥈🥉, classement saison avec ajustements) ; barème par club (club.prono_pts_champion/match, défaut 10/2) appliqué à la volée (GET /api/pronostics renvoie regles) + GET /api/pronostics/saison?annee= ; admin PUT regles / POST ajustement / GET ajustements / DELETE ajustement/:id (confirm_pin, audits prono_regles_284, prono_ajustement_284, prono_ajustement_suppr_284) ; table prono_ajustement ; liens depuis renderPronos277 (4 pages) ; i18n 18 clés ×4 ; sw v265 ; ROADMAP 284 ; SPEC 284 ; 1126 checks');
   {
     const db284 = fs.readFileSync(path.join(__dirname, '..', 'src', 'db.js'), 'utf8');
     const srv284 = fs.readFileSync(path.join(__dirname, '..', 'src', 'server.js'), 'utf8');
@@ -9189,11 +9189,11 @@ async function nouveauTournoi(body) {
     const pr284 = fs.readFileSync(path.join(__dirname, '..', 'public', 'pronos.html'), 'utf8');
     const cp284 = fs.readFileSync(path.join(__dirname, '..', 'public', 'classement-pronos.html'), 'utf8');
     const keys284 = ['Pronos', 'Saison', 'Podium', 'Mes points', 'Matchs à venir', 'Matchs terminés', 'Mon pronostic', 'Gestion des points', 'Classement de la saison', 'Points champion', 'Points par match', 'Ajustement manuel', 'Page pronos dédiée', 'Voir le classement de la saison', 'Aucun pronostic pour l’instant', 'Total', 'Motif', 'Rang'];
-    check('284-A statique : db (prono_ajustement + club.prono_pts_champion/match) ; serveur (reglesProno284, GET pronostics renvoie regles + barème appliqué, routes saison/regles/ajustement/ajustements/suppr) ; 2 pages dans SHELL_175 avec marqueurs ; liens /pronos.html + /classement-pronos.html dans renderPronos277 ; i18n 18 clés ×4 ; sw v264',
+    check('284-A statique : db (prono_ajustement + club.prono_pts_champion/match) ; serveur (reglesProno284, GET pronostics renvoie regles + barème appliqué, routes saison/regles/ajustement/ajustements/suppr) ; 2 pages dans SHELL_175 avec marqueurs ; liens /pronos.html + /classement-pronos.html dans renderPronos277 ; i18n 18 clés ×4 ; sw v265',
       db284.includes('CREATE TABLE IF NOT EXISTS prono_ajustement') && db284.includes('prono_pts_champion') && db284.includes('prono_pts_match') &&
       srv284.includes('function reglesProno284') && srv284.includes('regles: regles284') && srv284.includes('regles284.champion') && srv284.includes('regles284.match') &&
       srv284.includes("app.get('/api/pronostics/saison'") && srv284.includes("app.put('/api/admin/pronostics/regles'") && srv284.includes("app.post('/api/admin/pronostics/ajustement'") && srv284.includes("app.get('/api/admin/pronostics/ajustements'") && srv284.includes("app.delete('/api/admin/pronostics/ajustement/:id'") &&
-      sw284.includes("'/pronos.html'") && sw284.includes("'/classement-pronos.html'") && sw284.includes('tpc-app-v264') && sw284.includes('tpc-api-v264') &&
+      sw284.includes("'/pronos.html'") && sw284.includes("'/classement-pronos.html'") && sw284.includes('tpc-app-v265') && sw284.includes('tpc-api-v265') &&
       pr284.includes('tbl-avenir-284') && pr284.includes('tbl-termines-284') && pr284.includes('sel-champion-284') && pr284.includes('panel-admin-prono-284') && pr284.includes('panel-pronos-284') &&
       cp284.includes("'podium-' + (i + 1) + '-284'") && cp284.includes('tbl-saison-284') && cp284.includes('sel-saison-284') && cp284.includes('panel-mes-points-284') &&
       cjs284.includes("href: '/pronos.html' + qsClub17n()") && cjs284.split('Page pronos dédiée').length - 1 === 4 && // 286: raccourci pronos déplacé dans le burger Compte, retiré du panneau (clé i18n restante = dict x4 seulement)
@@ -9241,8 +9241,8 @@ async function nouveauTournoi(body) {
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
     const rm284 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec284 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('284-C docs : ROADMAP row 284 + ✅ fait (284) ; SPEC **284** ; 1123 checks',
-      rm284.split('\n').some(l => l.startsWith('| 284 |')) && rm284.includes('✅ fait (284)') && spec284.includes('**284**') && rm284.includes('1123 checks') && spec284.includes('1123 checks'), '');
+    check('284-C docs : ROADMAP row 284 + ✅ fait (284) ; SPEC **284** ; 1126 checks',
+      rm284.split('\n').some(l => l.startsWith('| 284 |')) && rm284.includes('✅ fait (284)') && spec284.includes('**284**') && rm284.includes('1126 checks') && spec284.includes('1126 checks'), '');
     // 285/284-D front : /pronos.html ne doit PLUS appeler api(...).data (api() renvoie le JSON direct et throw si !ok -> page blanche) ;
     // smoke vm : le script inline de pronos.html se charge sans exception et remplit #main (tournoi + matchs à venir + mes points)
     {
@@ -9303,20 +9303,20 @@ async function nouveauTournoi(body) {
   }
 
   // ---------- 286. Navigation pronos + saison embarquée + rappel au lancement ----------
-  sec('286. Raccourci 🎯 Pronos déplacé dans le burger Compte (compte connecté, pages club) et retiré de renderPronos277 (plus sur l’accueil) ; /pronos.html embarque le classement de la SAISON en bas de page (top 10 visibles, le reste replié via btn-tout-saison-286 / lignes .ligne-suite-286) + lien page complète ; rappelPronos286 : popup overlay-prono-286 à la 1re visite de l’accueil après le lancement (statut en_cours), comptes connectés sans aucun prono, 1x par (club,tournoi,compte) via localStorage ebpc_prono_rappel_286_*, lien direct /pronos.html?tournoi_id= — appelé dans init() et le handler SSE d’index.html ; i18n 5 clés ×4 ; sw v264 ; ROADMAP 286 ; SPEC 286 ; 1123 checks');
+  sec('286. Raccourci 🎯 Pronos déplacé dans le burger Compte (compte connecté, pages club) et retiré de renderPronos277 (plus sur l’accueil) ; /pronos.html embarque le classement de la SAISON en bas de page (top 10 visibles, le reste replié via btn-tout-saison-286 / lignes .ligne-suite-286) + lien page complète ; rappelPronos286 : popup overlay-prono-286 à la 1re visite de l’accueil après le lancement (statut en_cours), comptes connectés sans aucun prono, 1x par (club,tournoi,compte) via localStorage ebpc_prono_rappel_286_*, lien direct /pronos.html?tournoi_id= — appelé dans init() et le handler SSE d’index.html ; i18n 5 clés ×4 ; sw v265 ; ROADMAP 286 ; SPEC 286 ; 1126 checks');
   {
     const cjs286 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const idx286 = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
     const pr286 = fs.readFileSync(path.join(__dirname, '..', 'public', 'pronos.html'), 'utf8');
     const sw286 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
     const keys286 = ['Pense à tes pronos !', 'Je fais mes pronos', 'Plus tard', 'Voir les suivants', 'Page complète'];
-    check('286-A statique : burger Compte -> /pronos.html + qsClub17n() gardé par !sansClub92 (connecté, pages club) ; renderPronos277 sans lien pronos ; rappelPronos286 dans common.js, appelé 2x dans index.html (init + SSE), overlay-prono-286 + clé localStorage ebpc_prono_rappel_286_ ; pronos.html : panel-saison-286 + tbl-saison-embed-286 + btn-tout-saison-286 + repli i>=10 (.ligne-suite-286) + api direct sans .data. ; i18n 5 clés ×4 ; sw v264',
+    check('286-A statique : burger Compte -> /pronos.html + qsClub17n() gardé par !sansClub92 (connecté, pages club) ; renderPronos277 sans lien pronos ; rappelPronos286 dans common.js, appelé 2x dans index.html (init + SSE), overlay-prono-286 + clé localStorage ebpc_prono_rappel_286_ ; pronos.html : panel-saison-286 + tbl-saison-embed-286 + btn-tout-saison-286 + repli i>=10 (.ligne-suite-286) + api direct sans .data. ; i18n 5 clés ×4 ; sw v265',
       cjs286.includes("if (!sansClub92) drop.append(el('a', { href: '/pronos.html' + qsClub17n(), role: 'menuitem' }, t('Pronos')))") && !cjs286.includes("🎯 ' + t('Pronos')") && // 287: plus d'emoji dans le menu Compte
       cjs286.split('Page pronos dédiée').length - 1 === 4 &&
       cjs286.includes('async function rappelPronos286(etat)') && cjs286.includes('overlay-prono-286') && cjs286.includes("'ebpc_prono_rappel_286_'") &&
       (idx286.match(/rappelPronos286\(/g) || []).length === 2 &&
       pr286.includes('panel-saison-286') && pr286.includes('tbl-saison-embed-286') && pr286.includes('btn-tout-saison-286') && pr286.includes('ligne-suite-286') && pr286.includes('i >= 10') && !/\b\w+\.data\./.test(pr286) &&
-      sw286.includes('tpc-app-v264') && sw286.includes('tpc-api-v264') &&
+      sw286.includes('tpc-app-v265') && sw286.includes('tpc-api-v265') &&
       keys286.every(k => cjs286.split('"' + k + '":').length - 1 === 4),
       'i18n manquantes: ' + keys286.filter(k => cjs286.split('"' + k + '":').length - 1 !== 4).join(','));
     // 286-B live : T286 + tirage -> en_cours, pronos mes 0 -> 1 ; vm smoke de rappelPronos286 (4 scénarios)
@@ -9376,24 +9376,24 @@ async function nouveauTournoi(body) {
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
     const rm286 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec286 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('286-C docs : ROADMAP row 286 + ✅ fait (286) ; SPEC **286** ; 1123 checks',
-      rm286.split('\n').some(l => l.startsWith('| 286 |')) && rm286.includes('✅ fait (286)') && spec286.includes('**286**') && rm286.includes('1123 checks') && spec286.includes('1123 checks'), '');
+    check('286-C docs : ROADMAP row 286 + ✅ fait (286) ; SPEC **286** ; 1126 checks',
+      rm286.split('\n').some(l => l.startsWith('| 286 |')) && rm286.includes('✅ fait (286)') && spec286.includes('**286**') && rm286.includes('1126 checks') && spec286.includes('1126 checks'), '');
   }
 
   // ---------- 287. Privacy suivi.html + menu Compte sans emoji + pronos.html anti-doublon & header saison mobile ----------
-  sec('287. suivi.html : joueur avec compte visible/sélectionnable UNIQUEMENT par son propre compte (invité ou compte connecté non inscrit -> seulement les joueurs sans compte, garde aussi sur un joueurId mémorisé périmé) ; entrée Pronos du burger Compte sans emoji 🎯 ; pronos.html : garde genProno287 après chaque await (init + SSE ne dupliquent plus le panneau) + en-tête saison incassable (h2 flex:1 min-width:0, lien Page complète nowrap) ; sw v264 ; ROADMAP 287 ; SPEC 287 ; 1123 checks');
+  sec('287. suivi.html : joueur avec compte visible/sélectionnable UNIQUEMENT par son propre compte (invité ou compte connecté non inscrit -> seulement les joueurs sans compte, garde aussi sur un joueurId mémorisé périmé) ; entrée Pronos du burger Compte sans emoji 🎯 ; pronos.html : garde genProno287 après chaque await (init + SSE ne dupliquent plus le panneau) + en-tête saison incassable (h2 flex:1 min-width:0, lien Page complète nowrap) ; sw v265 ; ROADMAP 287 ; SPEC 287 ; 1126 checks');
   {
     const sv287 = fs.readFileSync(path.join(__dirname, '..', 'public', 'suivi.html'), 'utf8');
     const cjs287 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
     const pr287 = fs.readFileSync(path.join(__dirname, '..', 'public', 'pronos.html'), 'utf8');
     const sw287 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
-    check('287-A statique : suivi.html visibles = !compte_id OU compte_id == compte courant + garde render() joueurId périmé ; menu Compte Pronos sans 🎯 ; pronos.html genProno287 + 5 gardes après await + header saison (flex:1;min-width:0 / nowrap;flex-shrink:0) ; sw v264',
+    check('287-A statique : suivi.html visibles = !compte_id OU compte_id == compte courant + garde render() joueurId périmé ; menu Compte Pronos sans 🎯 ; pronos.html genProno287 + 5 gardes après await + header saison (flex:1;min-width:0 / nowrap;flex-shrink:0) ; sw v265',
       sv287.includes('const visibles = t.joueurs.filter(j => !j.compte_id || (compteId0 && j.compte_id === compteId0));') &&
       sv287.includes('if (j0 && j0.compte_id && j0.compte_id !== cid0)') &&
       cjs287.includes("}, t('Pronos')));") && !cjs287.includes("🎯 ' + t('Pronos')") &&
       pr287.includes('const g287 = ++genProno287;') && (pr287.match(/if \(g287 !== genProno287\) return;/g) || []).length === 5 &&
       pr287.includes("flex:1;min-width:0;overflow-wrap:anywhere") && pr287.includes('white-space:nowrap;flex-shrink:0') &&
-      sw287.includes('tpc-app-v264') && sw287.includes('tpc-api-v264'),
+      sw287.includes('tpc-app-v265') && sw287.includes('tpc-api-v265'),
       'gardes=' + (pr287.match(/if \(g287 !== genProno287\) return;/g) || []).length);
     // 287-B live + vm smoke suivi.html (4 scénarios de visibilité)
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
@@ -9441,18 +9441,85 @@ async function nouveauTournoi(body) {
     const s2 = await runSuivi287({ compte: { id: 42, pseudo: 'SebM' }, joueurIdStocke: 0 }); // compte inscrit : auto-sélection SebM
     const s3 = await runSuivi287({ compte: { id: 99, pseudo: 'Inv99' }, joueurIdStocke: 2 }); // compte non inscrit + joueurId périmé (joueur d'un autre compte)
     const s4 = await runSuivi287({ compte: null, joueurIdStocke: 2 });            // invité + joueurId périmé
-    check('287-B live+vm : /api/etat expose compte_id sur les joueurs ; /suivi.html et /pronos.html 200 ; vm suivi.html : invité voit UNIQUEMENT les joueurs sans compte ; compte inscrit auto-sélectionné (joueurId=2) ; compte non inscrit avec joueurId périmé -> reset, voit seulement sans-compte ; invité avec joueurId périmé -> idem',
+    check('287-B live+vm : /api/etat expose compte_id sur les joueurs ; /suivi.html et /pronos.html 200 ; vm suivi.html : invité voit UNIQUEMENT les joueurs sans compte ; compte inscrit auto-sélectionné (joueurId=2) ; compte non inscrit avec joueurId périmé -> reset, ne voit RIEN (288) ; invité avec joueurId périmé -> voit seulement les sans-compte',
       et287.status === 200 && et287.data.actif.joueurs.every(j => 'compte_id' in j) && svHtml287.status === 200 && svHtml287.data && prHtml287.status === 200 &&
       !s1.txt.includes('SebM') && s1.txt.includes('Anon1') &&
       s2.joueurId === '2' && s2.txt.includes('SebM') &&
-      !s3.joueurId && !s3.txt.includes('SebM') && s3.txt.includes('Anon1') &&
+      !s3.joueurId && !s3.txt.includes('SebM') && !s3.txt.includes('Anon1') && s3.txt.includes('inscrit') && // 288: compte non inscrit ne voit RIEN
       !s4.joueurId && !s4.txt.includes('SebM') && s4.txt.includes('Anon1'),
       JSON.stringify({ etat: et287.status, sv: svHtml287.status, pr: prHtml287.status, s1: s1.txt.slice(0, 60), s1id: s1.joueurId, s2id: s2.joueurId, s2: s2.txt.slice(0, 60), s3id: s3.joueurId, s3: s3.txt.slice(0, 60), s4id: s4.joueurId }));
     for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
     const rm287 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
     const spec287 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
-    check('287-C docs : ROADMAP row 287 + ✅ fait (287) ; SPEC **287** ; 1123 checks',
-      rm287.split('\n').some(l => l.startsWith('| 287 |')) && rm287.includes('✅ fait (287)') && spec287.includes('**287**') && rm287.includes('1123 checks') && spec287.includes('1123 checks'), '');
+    check('287-C docs : ROADMAP row 287 + ✅ fait (287) ; SPEC **287** ; 1126 checks',
+      rm287.split('\n').some(l => l.startsWith('| 287 |')) && rm287.includes('✅ fait (287)') && spec287.includes('**287**') && rm287.includes('1126 checks') && spec287.includes('1126 checks'), '');
+  }
+
+  // ---------- 288. suivi.html : compte connecté mais PAS inscrit au tournoi -> aucun joueur visible (même sans compte) ----------
+  sec('288. suivi.html : compte connecté non inscrit au tournoi -> panneau 🔒 « Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre » et AUCUN bouton joueur (même les joueurs sans compte sont cachés) ; invité (pas de compte) -> toujours uniquement les joueurs sans compte ; compte inscrit -> auto-sélection inchangée ; i18n 1 clé ×4 ; sw v265 ; ROADMAP 288 ; SPEC 288 ; 1126 checks');
+  {
+    const sv288 = fs.readFileSync(path.join(__dirname, '..', 'public', 'suivi.html'), 'utf8');
+    const cjs288 = fs.readFileSync(path.join(__dirname, '..', 'public', 'common.js'), 'utf8');
+    const sw288 = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
+    const key288 = 'Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.';
+    check('288-A statique : suivi.html bloc 288 (state.compte && !inscrit -> panneau 🔒 + return, avant le sélecteur) + visibles inchangé pour invité ; i18n clé 288 ×4 ; sw v265',
+      sv288.includes("if (state.compte && !t.joueurs.some(x => x.compte_id === compteId0))") && sv288.includes('🔒') && sv288.includes("const visibles = t.joueurs.filter(j => !j.compte_id || (compteId0 && j.compte_id === compteId0));") &&
+      cjs288.split('"' + key288 + '":').length - 1 === 4 &&
+      sw288.includes('tpc-app-v265') && sw288.includes('tpc-api-v265'),
+      'i18n=' + (cjs288.split('"' + key288 + '":').length - 1));
+    // 288-B live + vm smoke (2 scénarios)
+    for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
+    const c288 = await post('/api/admin/tournoi', { nom: 'T288', regle: 'blackball', taille: 16, format: 'simple', nb_tables: 2, notif_push: false }, { useCookie: true });
+    const tid288 = (c288.data.actifs || []).find(a => a.nom === 'T288').id;
+    await post('/api/admin/joueurs/simulation', { count: 4, prefix: 'S288', tournoi_id: tid288 }, { useCookie: true });
+    const et288 = await api('/api/etat?tournoi_id=' + tid288, { useCookie: true });
+    const svHtml288 = await api('/suivi.html', { pin: null });
+    const vm288 = require('vm');
+    const srcSv288 = [...sv288.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map(mm => mm[1]).pop();
+    const mkEl288 = (tag) => {
+      const e = { nodeType: 1, tagName: String(tag || 'div').toUpperCase(), children: [], style: {}, attrs: {}, className: '', id: '' };
+      e.setAttribute = (k, v) => { e.attrs[k] = String(v); if (k === 'id') e.id = v; };
+      e.append = (...c) => { for (const x of c) { if (x == null || x === false) continue; if (Array.isArray(x)) { e.append(...x); continue; } e.children.push(x.nodeType ? x : { nodeType: 3, text: String(x) }); } };
+      e.appendChild = (c) => { e.append(c); return c; };
+      e.addEventListener = () => {}; e.remove = () => {};
+      Object.defineProperty(e, 'innerHTML', { set(v) { e.children = []; }, get() { return ''; } });
+      return e;
+    };
+    const textOf288 = (e) => (e.children || []).map(c => c.nodeType === 3 ? c.text : textOf288(c)).join(' ');
+    const runSuivi288 = async ({ compte, joueurIdStocke }) => {
+      const store = {}; if (joueurIdStocke) store['ebpc_joueur_id'] = String(joueurIdStocke);
+      const els = { main: mkEl288('main'), nav: mkEl288('div') };
+      const sb = {
+        console, JSON, Math, Date, Number, String, Array, Object, Promise, RegExp, Error, setTimeout,
+        localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
+        document: { getElementById: (id) => els[id] || null, createElement: mkEl288, createTextNode: (x) => ({ nodeType: 3, text: String(x) }), body: mkEl288('body') },
+        location: { href: 'http://x/suivi.html', pathname: '/suivi.html', search: '' },
+        t: (s) => String(s),
+        el: (tag, attrs, ...ch) => { const e = mkEl288(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (v != null && v !== false) e.setAttribute(k, v === true ? '' : v); } e.append(...ch); return e; },
+        nav: () => mkEl288('div'),
+        urlEtat19a: () => '/api/etat',
+        connecterSSE: () => {},
+        matchCard: (m) => mkEl288('div'),
+        matchUrl: (m, q) => '/match.html?id=' + m.id,
+        api: async () => ({ compte, actif: { tournoi: { id: tid288, nom: 'T288', statut: 'en_cours' }, joueurs: [{ id: 1, pseudo: 'Anon1', compte_id: null }, { id: 2, pseudo: 'SebM', compte_id: 42 }], matchs: [], tables: [] } }),
+      };
+      sb.window = sb; sb.globalThis = sb;
+      vm288.runInContext(srcSv288, vm288.createContext(sb), { filename: 'suivi.html#smoke288' });
+      await new Promise(r => setTimeout(r, 120));
+      return { txt: textOf288(els.main), joueurId: store['ebpc_joueur_id'] || null };
+    };
+    const w1 = await runSuivi288({ compte: { id: 99, pseudo: 'Inv99' }, joueurIdStocke: 0 }); // compte NON inscrit -> RIEN
+    const w2 = await runSuivi288({ compte: null, joueurIdStocke: 0 });                           // invité -> seulement sans-compte
+    check('288-B live+vm : T288 créé + /api/etat 200 (compte_id exposé) + /suivi.html 200 ; vm : compte connecté NON inscrit -> panneau « inscrit » + AUCUN joueur (ni Anon1 ni SebM) ; invité -> uniquement Anon1 (pas SebM)',
+      et288.status === 200 && et288.data.actif.joueurs.every(j => 'compte_id' in j) && svHtml288.status === 200 &&
+      w1.txt.includes('inscrit') && !w1.txt.includes('Anon1') && !w1.txt.includes('SebM') && !w1.joueurId &&
+      w2.txt.includes('Anon1') && !w2.txt.includes('SebM'),
+      JSON.stringify({ etat: et288.status, sv: svHtml288.status, w1: w1.txt.slice(0, 80), w2: w2.txt.slice(0, 60) }));
+    for (const a of ((await api('/api/etat', { useCookie: true })).data.actifs || [])) await del('/api/admin/tournoi/' + a.id, { useCookie: true }).catch(() => {});
+    const rm288 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
+    const spec288 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
+    check('288-C docs : ROADMAP row 288 + ✅ fait (288) ; SPEC **288** ; 1126 checks',
+      rm288.split('\n').some(l => l.startsWith('| 288 |')) && rm288.includes('✅ fait (288)') && spec288.includes('**288**') && rm288.includes('1126 checks') && spec288.includes('1126 checks'), '');
   }
 
   // ---------- 26. Infra CI/CD : app de test auto sur main, prod uniquement à la demande ----------
@@ -9464,14 +9531,14 @@ async function nouveauTournoi(body) {
   const spec26 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
 
 
-  check('infra: app de test ebpc-tournoi-billard-test déployée automatiquement sur la branche staging après CI verte (job deploy-test, fly.test.toml, volume tournoi_data séparé, notice et saut si FLY_TEST_TOKEN absent) + prod déployée automatiquement sur push main (intégration GitHub Fly conservée) + workflow « Déployer prod » conservé en plan B (confirmation PROD, FLY_PROD_TOKEN) + GUIDE_DEPLOY.md + SPEC/ROADMAP à jour', flt26.includes("app = 'ebpc-tournoi-billard-test'") && flt26.includes("source = 'tournoi_data'") && flt26.includes("DB_PATH = '/data/tournoi.db'") && tw26.includes('deploy-test:') && tw26.includes('fly.test.toml') && tw26.includes('refs/heads/staging') && tw26.includes('branches: [main, staging]') && tw26.includes('FLY_TEST_TOKEN') && tw26.includes('needs: tests') && dp26.includes('workflow_dispatch:') && dp26.includes('!= "PROD"') && dp26.includes('FLY_PROD_TOKEN') && dp26.includes('flyctl deploy') && gd26.includes('fly tokens create deploy -a ebpc-tournoi-billard-test') && gd26.includes('fly volumes create tournoi_data') && rm26.includes('ebpc-tournoi-billard-test') && spec26.includes('1123 checks'), '');
+  check('infra: app de test ebpc-tournoi-billard-test déployée automatiquement sur la branche staging après CI verte (job deploy-test, fly.test.toml, volume tournoi_data séparé, notice et saut si FLY_TEST_TOKEN absent) + prod déployée automatiquement sur push main (intégration GitHub Fly conservée) + workflow « Déployer prod » conservé en plan B (confirmation PROD, FLY_PROD_TOKEN) + GUIDE_DEPLOY.md + SPEC/ROADMAP à jour', flt26.includes("app = 'ebpc-tournoi-billard-test'") && flt26.includes("source = 'tournoi_data'") && flt26.includes("DB_PATH = '/data/tournoi.db'") && tw26.includes('deploy-test:') && tw26.includes('fly.test.toml') && tw26.includes('refs/heads/staging') && tw26.includes('branches: [main, staging]') && tw26.includes('FLY_TEST_TOKEN') && tw26.includes('needs: tests') && dp26.includes('workflow_dispatch:') && dp26.includes('!= "PROD"') && dp26.includes('FLY_PROD_TOKEN') && dp26.includes('flyctl deploy') && gd26.includes('fly tokens create deploy -a ebpc-tournoi-billard-test') && gd26.includes('fly volumes create tournoi_data') && rm26.includes('ebpc-tournoi-billard-test') && spec26.includes('1126 checks'), '');
 
   // ---------- 27. Roadmap : cap produit plateforme documente (centralise, separation logique) ----------
   const rm27 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ROADMAP.md'), 'utf8');
   const spec27 = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SPEC_FONCTIONNELLE.md'), 'utf8');
 
 
-  check('roadmap: cap produit plateforme confirme dans l en-tete + nouveaux chantiers documentes : vidéo live (embed externe puis WebRTC/HLS) + chat live modéré (modération admin, anti-flood, distinct du chat par match) + disciplines paramétrables par club (vocabulaire, format de score, règles activables) + super admin plateforme (gestion clubs, KPI globaux) + KPI enrichis santé d usage + ordre conseillé axe plateforme (20 -> 37 -> 19 -> 31 -> 36)', rm27.includes('tout centralisé, séparation logique') && rm27.includes('**Vidéo live du tournoi**') && rm27.includes('**Chat live modéré**') && rm27.includes('**Disciplines paramétrables par club**') && rm27.includes('**Super admin plateforme**') && rm27.includes("santé d'usage") && rm27.includes('cap plateforme confirmé : multi-club (20)') && spec27.includes('1123 checks'), '');
+  check('roadmap: cap produit plateforme confirme dans l en-tete + nouveaux chantiers documentes : vidéo live (embed externe puis WebRTC/HLS) + chat live modéré (modération admin, anti-flood, distinct du chat par match) + disciplines paramétrables par club (vocabulaire, format de score, règles activables) + super admin plateforme (gestion clubs, KPI globaux) + KPI enrichis santé d usage + ordre conseillé axe plateforme (20 -> 37 -> 19 -> 31 -> 36)', rm27.includes('tout centralisé, séparation logique') && rm27.includes('**Vidéo live du tournoi**') && rm27.includes('**Chat live modéré**') && rm27.includes('**Disciplines paramétrables par club**') && rm27.includes('**Super admin plateforme**') && rm27.includes("santé d'usage") && rm27.includes('cap plateforme confirmé : multi-club (20)') && spec27.includes('1126 checks'), '');
 
   // ---------- Garde syntaxe front : chaque bloc <script> inline de public/*.html doit compiler ----------
   // (regression 81: parenthese en trop dans admin-tournoi.html -> script inline illisible -> page morte)
@@ -9572,7 +9639,7 @@ async function nouveauTournoi(body) {
   md += `- Alertes table de marque (section 82): seuils match long / table libre en minutes (defaut 60/30, 0-240, 400 sinon), scan a chaque broadcast + intervalle 60s, push envoyerAdminsClub aux admins du club (role admin/super_admin ou compte_club admin), une alerte par match et par periode libre, etat par tournoi dans settings nettoye a la terminaison, audit alerte_match_long/alerte_table_libre SANS snapshot\n`;
   md += `- Séries en cours sur le fil (section 83): lignes live 🔥 « X en série : N victoires de suite » dérivées des matchs finis du tournoi (ordre chrono, une défaite casse la série), seuil N >= 2, 4 variantes i18n x 5 langues (cDyn = 140, 127: +15 formulations)\n`;
   md += `- Mode démo par club (section 84): flag demo réservé au super-admin (PUT /api/admin/club, 400/403), exposé (/api/clubs, /api/club-theme, /api/etat), badge 🧪 dans le bandeau + hub, reset POST /api/admin/club/demo/reset réservé demo=1 + confirm_pin (401/409), purge tournois/actus/usage/audit du club (comptes conservés, cascade consolante 81), bannière + bouton dans la table de marque, toggle + reset dans la console super-admin\n`;
-  md += `- Identité visuelle du club (section 17n): favicon de l onglet = logo du club (repli favicon.svg), bannière de l accueil + photo de fond TV importées (PNG/JPG/SVG, 8 Mo, réduites à 1600/1280 px, plafond 400 000 caractères) servies par /api/club-banniere et /api/club-tv-fond (?club=, 204 sans image, jamais dans le payload club-theme), page publique « Le club » (leclub.html, lien du menu : bannière + nom + adresse + présentation 500 + contact 200) avec fond TV assombri par dégradé pour garder les scores lisibles, gardes pliées dans le check 17k réinitialisation (1123 checks conservés)\n`;
+  md += `- Identité visuelle du club (section 17n): favicon de l onglet = logo du club (repli favicon.svg), bannière de l accueil + photo de fond TV importées (PNG/JPG/SVG, 8 Mo, réduites à 1600/1280 px, plafond 400 000 caractères) servies par /api/club-banniere et /api/club-tv-fond (?club=, 204 sans image, jamais dans le payload club-theme), page publique « Le club » (leclub.html, lien du menu : bannière + nom + adresse + présentation 500 + contact 200) avec fond TV assombri par dégradé pour garder les scores lisibles, gardes pliées dans le check 17k réinitialisation (1126 checks conservés)\n`;
   md += `- i18n FR/EN/ES/IT/DE (section 19): header X-Lang (en/es/it/de) -> erreurs API traduites (Route inconnue -> Unknown route / Ruta desconocida / Percorso sconosciuto / Unbekannte Route), defaut fr inchange, couverture front complete dans common.js (~490 entrees x 4 langues cibles + ~66 regles dynamiques x 4 via I18N_ES/IT/DE + REPS_DYN, LANG multi-valeurs, t(), traduireDomStatique, X-Lang sur api() ET les appels admin, alert/confirm natifs traduits, titre de page traduit, attributs placeholder/title/aria-label/alt), selecteur de langue 5 entrees dans le bandeau (FR/EN/ES/IT/DE data-driven via LANGUES, drapeaux + libelles natifs, ancienne rangee Langue retiree de parametres.html ; interrupteurs theme alignes .pref-row, sous-sections Preferences et Notifications, sans texte d aide; checkboxes de reglages habillees en interrupteurs toggle-mini, burger compte a entrees dynamiques vers des pages dediees (login/register, parametres, amis, mes matchs, ma fiche, deconnexion, table de marque seule si role admin), append filtre les null; selecteur langue colle a l extremite droite de l ecran, sur desktop comme sur mobile <=560px (#nav flex + margin-left auto, #nav pleine largeur en colonne mobile ; listes deroulantes du bandeau alignees sur le bord droit de leur bouton ; entree Accueil ex-Tournoi du menu principal, traduite Home en EN) ; push traduits par destinataire en 5 langues (compte.lang, repli X-Lang pour le test manuel, payloads par langue dans push.js + envoyerTous versions {en,es,it,de}) ; limite restante: payload SSE restent en francais)\n`;
   fs.writeFileSync(RAPPORT, md);
   console.log(`\n=== ${passed} OK / ${failed} ÉCHEC en ${duree}s — rapport: ${RAPPORT} ===`);
