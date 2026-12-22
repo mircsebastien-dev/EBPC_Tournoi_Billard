@@ -1,6 +1,6 @@
 // 290. Banque de questions du quiz du jour (éducatif, SANS classement) — règles, matériel, histoire, joueurs, compétitions.
 // Chaque question : { cat, q, options[4], a (index bonne réponse), exp (explication affichée après réponse) }
-// questionDuJour(clubId, 'YYYY-MM-DD') : déterministe (même question pour tout le club un jour donné).
+// questionDuJour('YYYY-MM-DD') : déterministe par jour — 292: même question pour TOUTE la plateforme (plus par club).
 
 const QUESTIONS = [
   // ---- Règles blackball (FFB / WEPF) ----
@@ -83,8 +83,9 @@ function hash290(s) {
 }
 
 // Question du jour, déterministe par (club, jour UTC) : tout le club a la même question.
-function questionDuJour(clubId, jour) {
-  const index = hash290('quiz290|' + clubId + '|' + jour) % QUESTIONS.length;
+// 292: quiz au niveau PLATEFORME : plus de clubId dans le hash, la question du jour est identique pour tous les clubs
+function questionDuJour(jour) {
+  const index = hash290('quiz290|' + jour) % QUESTIONS.length;
   return { index, ...QUESTIONS[index] };
 }
 

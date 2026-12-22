@@ -5279,7 +5279,7 @@ function nav(active) {
       if (compteNav.role === 'admin' || compteNav.role === 'super_admin') drop.append(el('a', { href: '/admin.html', role: 'menuitem' }, 'Table de marque')); // 17i
     }
     if (!sansClub92) drop.append(el('a', { href: '/pronos.html' + qsClub17n(), role: 'menuitem' }, t('Pronos'))); // 286+287: raccourci Pronos dans le burger Compte (compte connecté, pages club), sans emoji
-    if (!sansClub92) drop.append(el('a', { href: '/quiz.html' + qsClub17n(), role: 'menuitem' }, t('Quiz du jour'))); // 290: entrée Quiz du jour dans le burger Compte (compte connecté, pages club)
+    drop.append(el('a', { href: '/quiz.html', role: 'menuitem' }, t('Quiz du jour'))); // 290+292: entrée Quiz du jour dans le burger Compte (compte connecté), AUSSI sur le hub — le quiz est au niveau plateforme
     drop.append(el('a', { href: '#', role: 'menuitem', onclick: async (e) => { e.preventDefault(); if (!confirm('Se déconnecter ?')) return; try { await api('/api/compte/deconnexion', { method: 'POST' }); } catch {} location.href = '/'; } }, 'Se déconnecter'));
   });
   // 20b/22a. Retour au hub de la plateforme : petit logo bille 8 en haut à GAUCHE du bandeau (avant

@@ -981,15 +981,25 @@ db.exec('CREATE INDEX IF NOT EXISTS idx_prono_ajust_club ON prono_ajustement(clu
 // ---------- 290. Quiz du jour (éducatif, SANS classement) : une réponse unique par (compte, club, jour UTC) ----------
 db.exec(`CREATE TABLE IF NOT EXISTS quiz_reponse (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  club_id INTEGER NOT NULL REFERENCES club(id) ON DELETE CASCADE,
+  club_id INTEGER NOT NULL REFERENCES club(id) ON DELETE CASCADE, -- club d'où la réponse a été faite (info seulement)
   compte_id INTEGER NOT NULL REFERENCES compte(id) ON DELETE CASCADE,
   jour TEXT NOT NULL, -- YYYY-MM-DD (UTC)
   reponse INTEGER NOT NULL,   -- index de l'option choisie
   bonne INTEGER NOT NULL,    -- 1 si reponse == bonne réponse
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  UNIQUE (compte_id, club_id, jour)
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`);
-db.exec('CREATE INDEX IF NOT EXISTS idx_quiz_reponse_compte ON quiz_reponse(compte_id, club_id, jour)');
+// 292: quiz au niveau PLATEFORME -> une seule réponse par (compte, jour), quel que soit le club (index nommé pour détecter la migration)
+if (!db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_quiz_compte_jour'").get()) {
+  if (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='quiz_reponse'").get()) {
+    // ancienne table 290 avec UNIQUE(compte_id, club_id, jour) : on recrée proprement en gardant la 1re réponse de chaque (compte, jour)
+    db.exec(`CREATE TABLE quiz_reponse_mig292 (id INTEGER PRIMARY KEY AUTOINCREMENT, club_id INTEGER NOT NULL, compte_id INTEGER NOT NULL, jour TEXT NOT NULL, reponse INTEGER NOT NULL, bonne INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+    db.exec(`INSERT OR IGNORE INTO quiz_reponse_mig292 (club_id, compte_id, jour, reponse, bonne, created_at) SELECT club_id, compte_id, jour, reponse, bonne, created_at FROM quiz_reponse`);
+    db.exec('DROP TABLE quiz_reponse');
+    db.exec('ALTER TABLE quiz_reponse_mig292 RENAME TO quiz_reponse');
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_quiz_compte_jour ON quiz_reponse(compte_id, jour)');
+}
+db.exec('CREATE INDEX IF NOT EXISTS idx_quiz_reponse_compte ON quiz_reponse(compte_id, jour)');
 
 if (!db.prepare("PRAGMA table_info(club)").all().some(c => c.name === 'prono_pts_champion'))
   db.exec('ALTER TABLE club ADD COLUMN prono_pts_champion INTEGER NOT NULL DEFAULT 10'); // 284. points du prono champion (defaut 10)

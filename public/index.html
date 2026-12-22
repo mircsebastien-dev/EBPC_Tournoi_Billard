@@ -425,7 +425,9 @@ function grouperParJour168(tt) {
 }
 
 async function initHub20a() {
-  main.innerHTML = '';
+  main.innerHTML = '';  { const qd292 = await api('/api/quiz/jour', { pin: null }).catch(() => null); // 292: widget quiz aussi sur l'accueil hub (plateforme)
+    if (qd292 && qd292.question && typeof renderQuizWidget290 === 'function') main.append(renderQuizWidget290(qd292)); }
+
   let clubs17v = [];
   try { clubs17v = (await api('/api/clubs')).clubs || []; } catch (e) {}
   // 172 (ROADMAP 169) : favoris clubs — compte : serveur /api/compte/favoris (donnée privée), anonyme : localStorage ebpc_favoris (slugs)
