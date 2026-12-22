@@ -40,7 +40,10 @@ function renderSelecteur() {
     const jCourant = t.joueurs.find(x => x.id === joueurId);
     if (jCourant && jCourant.compte_id) { joueurId = 0; localStorage.removeItem('ebpc_joueur_id'); }
   }
-  const visibles = t.joueurs.filter(j => connecte || !j.compte_id);
+  const compteId0 = (state.compte && state.compte.id) || 0;
+  // 287: un joueur AVEC compte n'est visible/sélectionnable que par son PROPRE compte ;
+  // invité (pas de compte) ou compte connecté NON inscrit au tournoi -> uniquement les joueurs SANS compte
+  const visibles = t.joueurs.filter(j => !j.compte_id || (compteId0 && j.compte_id === compteId0));
   main.append(el('div', { class: 'panel' },
     el('div', { class: 'hero-title' }, 'Qui es-tu ?'),
     el('p', { class: 'muted', style: 'margin-bottom:14px' }, 'Touche ton pseudo ci-dessous.'),
@@ -81,7 +84,15 @@ function renderMatchs() {
   }
 }
 
-function render() { if (joueurId && state && state.actif) renderMatchs(); else renderSelecteur(); }
+function render() {
+  // 287: un joueur avec compte n'est atteignable que par son propre compte, même avec un joueurId mémorisé périmé
+  if (joueurId && state && state.actif) {
+    const j0 = state.actif.joueurs.find(x => x.id === joueurId);
+    const cid0 = (state.compte && state.compte.id) || 0;
+    if (j0 && j0.compte_id && j0.compte_id !== cid0) { joueurId = 0; localStorage.removeItem('ebpc_joueur_id'); }
+  }
+  if (joueurId && state && state.actif) renderMatchs(); else renderSelecteur();
+}
 
 async function init() {
   state = await api(urlEtat19a()); // 19a: suit le tournoi choisi (sélecteur du bandeau)

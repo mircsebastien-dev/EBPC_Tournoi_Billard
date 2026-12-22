@@ -25,16 +25,22 @@ function codeMatch284(m) { return String(m.bracket || '').toLowerCase() + m.tour
 function pseudoJoueur284(tv, id) { const j = (tv.joueurs || []).find(x => x.id === id); return j ? j.pseudo : '#' + id; }
 function estAdminProno284() { try { return estSessionAdmin(); } catch (e) { return false; } }
 
+let genProno287 = 0; // 287: compteur de génération anti-doublon (init + SSE)
+
 async function chargerProno284() {
   main.innerHTML = '';
+  const g287 = ++genProno287; // 287: si un appel plus récent démarre, celui-ci abandonne après son prochain await
   let tid = 0;
   try {
     const s = await api(urlEtat19a()); // 19a/128 : ?tournoi_id=N de l'URL gagne
+    if (g287 !== genProno287) return; // 287
     if (!s || !s.actif) { main.append(el('div', { class: 'panel', style: 'text-align:center' }, el('p', { class: 'muted' }, t('Aucun tournoi actif')))); return; }
     tid = s.actif.tournoi.id;
   } catch (e) { main.append(el('div', { class: 'panel' }, el('p', { class: 'muted' }, e.message))); return; }
   const tv = (await api('/api/tournois/' + tid)).tournoi; // api() renvoie le JSON directement (et throw si !ok)
+  if (g287 !== genProno287) return; // 287
   const p = await api('/api/pronostics?tournoi_id=' + tid);
+  if (g287 !== genProno287) return; // 287
   const regles = p.regles || { champion: 10, match: 2 };
   metaOG266({ title: '🎯 ' + t('Pronos') + ' — ' + tv.tournoi.nom, description: '🏆 ' + tv.tournoi.nom + ' — ' + t('Points champion') + ' ' + regles.champion + ' pts · ' + t('Points par match') + ' ' + regles.match + ' pts', url: location.href });
   document.title = '🎯 ' + t('Pronos') + ' — ' + tv.tournoi.nom;
@@ -150,6 +156,7 @@ async function chargerProno284() {
     main.append(panel);
     try {
       const a = await adminApi('/api/admin/pronostics/ajustements');
+      if (g287 !== genProno287) return; // 287
       liste.innerHTML = '';
       if (!a.ajustements || !a.ajustements.length) liste.append(el('p', { class: 'muted small' }, '—'));
       else liste.append(el('div', { class: 'table-wrap' }, el('table', { class: 'audit', id: 'tbl-ajust-284' },
@@ -167,11 +174,12 @@ async function chargerProno284() {
   // 286. Classement de la SAISON embarqué en bas de page : top 10 visibles, le reste replié derrière « Voir les suivants »
   try {
     const s = await api('/api/pronostics/saison'); // api() renvoie le JSON direct
+    if (g287 !== genProno287) return; // 287
     const cls = (s && s.classement) || [];
     const panel = el('div', { class: 'panel', id: 'panel-saison-286', style: 'margin-top:10px' },
-      el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between' },
-        el('h2', { style: 'margin:0' }, '🏆 ' + t('Classement de la saison') + ' ' + (s.annee || '')),
-        el('a', { href: '/classement-pronos.html' + qsClub17n(), class: 'secondary', style: 'padding:4px 10px;border-radius:8px;text-decoration:none;font-size:12px' }, '↗ ' + t('Page complète'))));
+      el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, // 287: incassable sur mobile (h2 rogne, lien jamais tronqué)
+        el('h2', { style: 'margin:0;flex:1;min-width:0;overflow-wrap:anywhere' }, '🏆 ' + t('Classement de la saison') + ' ' + (s.annee || '')),
+        el('a', { href: '/classement-pronos.html' + qsClub17n(), class: 'secondary', style: 'padding:4px 10px;border-radius:8px;text-decoration:none;font-size:12px;white-space:nowrap;flex-shrink:0' }, '↗ ' + t('Page complète'))));
     if (!cls.length) {
       panel.append(el('p', { class: 'muted small', style: 'margin:8px 0 0' }, t('Aucun pronostic pour l’instant')));
     } else {
