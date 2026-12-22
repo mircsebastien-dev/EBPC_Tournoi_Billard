@@ -675,6 +675,7 @@ const I18N = {
   "Créer un tournoi": "Create a tournament",
   "Corriger un match": "Correct a match",
   "Récap du dernier tour": "Recap of the last round",
+  "Match lancé — pronostic fermé": "Match started — prediction closed",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "You are not registered for this tournament — no players to follow.",
   "Pense à tes pronos !": "Remember your predictions!",
   "Je fais mes pronos": "I place my predictions",
@@ -1772,6 +1773,7 @@ const I18N_ES = {
   "Créer un tournoi": "Crear un torneo",
   "Corriger un match": "Corregir un partido",
   "Récap du dernier tour": "Resumen de la última ronda",
+  "Match lancé — pronostic fermé": "Partido iniciado — pronóstico cerrado",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "No estás inscrito en este torneo — ningún jugador que seguir.",
   "Pense à tes pronos !": "¡No olvides tus pronósticos!",
   "Je fais mes pronos": "Hago mis pronósticos",
@@ -2869,6 +2871,7 @@ const I18N_IT = {
   "Créer un tournoi": "Crea un torneo",
   "Corriger un match": "Correggi una partita",
   "Récap du dernier tour": "Riepilogo dell'ultimo turno",
+  "Match lancé — pronostic fermé": "Partita iniziata — pronostico chiuso",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "Non sei iscritto a questo torneo — nessun giocatore da seguire.",
   "Pense à tes pronos !": "Non dimenticare i tuoi pronostici!",
   "Je fais mes pronos": "Faccio i miei pronostici",
@@ -3966,6 +3969,7 @@ const I18N_DE = {
   "Créer un tournoi": "Turnier erstellen",
   "Corriger un match": "Spiel korrigieren",
   "Récap du dernier tour": "Rückblick auf die letzte Runde",
+  "Match lancé — pronostic fermé": "Spiel gestartet — Tipp geschlossen",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "Du bist für dieses Turnier nicht angemeldet — keine Spieler zu verfolgen.",
   "Pense à tes pronos !": "Denk an deine Tipps!",
   "Je fais mes pronos": "Ich gebe meine Tipps ab",
@@ -6406,6 +6410,11 @@ async function pronoMatch277(tournoiId, matchId, joueurId) {
     if (typeof location !== 'undefined' && location.reload) location.reload();
   } catch (e) { alert(e.message); }
 }
+// 289: prono de match ouvert tant qu'aucune manche n'est terminée (prevu/pret, ou en cours à 0-0) — anti-triche : dès qu'un point est marqué, c'est fermé
+function pronoOuvert289(m) {
+  return !!(m && m.joueur1 && m.joueur2 && (['prevu', 'pret'].includes(m.etat) || (m.etat === 'en_cours' && ((m.score1 || 0) + (m.score2 || 0)) === 0)));
+}
+
 function renderPronos277(tv, data, tournoiId) {
   const wrap = el('div', { class: 'panel', id: 'panel-pronos-277' });
   wrap.append(el('h2', {}, '🎯 ' + globalThis.t('Pronostics')));
@@ -6429,7 +6438,7 @@ function renderPronos277(tv, data, tournoiId) {
         } catch (e) { alert(e.message); }
       } }, globalThis.t('Pronostiquer'))));
   }
-  const prets = (tv.matchs || []).filter(m => !m.virtuel && m.etat === 'pret' && m.joueur1 && m.joueur2);
+  const prets = (tv.matchs || []).filter(m => !m.virtuel && ['prevu', 'pret', 'en_cours'].includes(m.etat) && m.joueur1 && m.joueur2); // 289: inclut en cours (prono encore ouvert à 0-0)
   if (tv.tournoi.statut === 'en_cours' && prets.length) {
     wrap.append(el('p', { class: 'muted small', style: 'margin:10px 0 4px' }, '🔮 ' + globalThis.t('Gagnant des prochains matchs') + ' :'));
     for (const m of prets.slice(0, 6)) {
@@ -6437,8 +6446,8 @@ function renderPronos277(tv, data, tournoiId) {
       const code = `${m.bracket.toLowerCase()}${m.tour}-${String(m.position).padStart(3, '0')}`;
       wrap.append(el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin:4px 0;align-items:center' },
         el('span', { class: 'chip' }, code + (mon ? ' ✅' : '')),
-        el('button', { class: mon && mon.valeur === m.joueur1.id ? '' : 'secondary', onclick: () => pronoMatch277(tournoiId, m.id, m.joueur1.id) }, m.joueur1.pseudo),
-        el('button', { class: mon && mon.valeur === m.joueur2.id ? '' : 'secondary', onclick: () => pronoMatch277(tournoiId, m.id, m.joueur2.id) }, m.joueur2.pseudo)));
+        el('button', { class: mon && mon.valeur === m.joueur1.id ? '' : 'secondary', disabled: pronoOuvert289(m) ? null : true, title: pronoOuvert289(m) ? '' : t('Match lancé — pronostic fermé'), onclick: () => pronoMatch277(tournoiId, m.id, m.joueur1.id) }, m.joueur1.pseudo),
+        el('button', { class: mon && mon.valeur === m.joueur2.id ? '' : 'secondary', disabled: pronoOuvert289(m) ? null : true, title: pronoOuvert289(m) ? '' : t('Match lancé — pronostic fermé'), onclick: () => pronoMatch277(tournoiId, m.id, m.joueur2.id) }, m.joueur2.pseudo)));
     }
   }
   const cls = data.classement || [];

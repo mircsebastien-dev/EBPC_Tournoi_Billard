@@ -73,20 +73,24 @@ async function chargerProno284() {
           } }, t('Pronostiquer') + (monChamp ? ' (' + t('Mon pronostic') + ' : #' + monChamp.valeur + ')' : '')))));
     }
     // matchs à venir (non lancés) : pronostiquer le gagnant
-    const avenir = (tv.matchs || []).filter(m => !m.virtuel && (m.etat === 'prevu' || m.etat === 'pret') && m.joueur1 && m.joueur2);
+    // 289: on affiche TOUS les matchs non terminés (prevu/pret/en_cours) — avant, un match auto-lancé (en_cours) disparaissait de la liste
+    const avenir = (tv.matchs || []).filter(m => !m.virtuel && ['prevu', 'pret', 'en_cours'].includes(m.etat));
     if (tv.tournoi.statut === 'en_cours' && avenir.length) {
       main.append(el('div', { class: 'panel' },
-        el('h2', {}, '🔮 ' + t('Matchs à venir')),
+        el('h2', {}, '🔮 ' + t('Matchs à venir') + (avenir.some(m => m.etat === 'en_cours') ? ' · 🔴 ' + t('En cours') : '')),
         el('div', { class: 'table-wrap' }, el('table', { class: 'audit', id: 'tbl-avenir-284' },
-          el('tr', {}, el('th', {}, 'Match'), el('th', {}, t('Gagnant')), el('th', {}, t('Mon pronostic'))),
+          el('tr', {}, el('th', {}, 'Match'), el('th', {}, 'Score'), el('th', {}, t('Gagnant')), el('th', {}, t('Mon pronostic'))),
           ...avenir.map(m => {
             const mon = mes.find(x => x.type === 'match' && x.cible_id === m.id);
+            const ouvert = pronoOuvert289(m); // 289: ouvert tant qu'aucune manche terminée
+            const btn = (j) => el('button', { class: mon && mon.valeur === j.id ? '' : 'secondary', disabled: ouvert ? null : true, title: ouvert ? '' : t('Match lancé — pronostic fermé'), onclick: () => pronoMatch277(tid, m.id, j.id) }, j.pseudo);
             return el('tr', {},
-              el('td', {}, el('span', { class: 'chip' }, codeMatch284(m))),
-              el('td', {}, el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' },
-                el('button', { class: mon && mon.valeur === m.joueur1.id ? '' : 'secondary', onclick: () => pronoMatch277(tid, m.id, m.joueur1.id) }, m.joueur1.pseudo),
-                el('button', { class: mon && mon.valeur === m.joueur2.id ? '' : 'secondary', onclick: () => pronoMatch277(tid, m.id, m.joueur2.id) }, m.joueur2.pseudo))),
-              el('td', {}, mon ? '✅ #' + mon.valeur : '—'));
+              el('td', {}, el('span', { class: 'chip' }, codeMatch284(m) + (m.etat === 'en_cours' ? ' 🔴' : ''))),
+              el('td', {}, m.etat === 'en_cours' ? (m.score1 ?? 0) + ' - ' + (m.score2 ?? 0) : '—'),
+              el('td', {}, m.joueur1 && m.joueur2
+                ? el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, btn(m.joueur1), btn(m.joueur2))
+                : el('span', { class: 'muted small' }, '…')),
+              el('td', {}, mon ? '✅ #' + mon.valeur : (ouvert ? '—' : '🔒')));
           })))));
     }
     // matchs terminés : score, gagnant, mon prono ✅/❌ + points

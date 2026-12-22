@@ -1257,7 +1257,9 @@ app.post('/api/pronostics', (req, res) => {
   } else {
     const m = db.prepare('SELECT * FROM match WHERE id = ? AND tournoi_id = ?').get(cible, t.id);
     if (!m) return res.status(404).json({ error: 'Match introuvable' });
-    if (!['prevu', 'pret'].includes(m.etat)) return res.status(409).json({ error: 'Pronostic ouvert uniquement sur un match non lancé (prevu/pret)' });
+    // 289: un match auto-lancé (en_cours) à 0-0 ne divulgue encore rien -> prono autorisé ; dès qu'une manche est terminée (score > 0), c'est fermé (anti-triche)
+    if (!['prevu', 'pret', 'en_cours'].includes(m.etat) || (m.etat === 'en_cours' && ((m.score1 || 0) + (m.score2 || 0)) > 0))
+      return res.status(409).json({ error: 'Pronostic ouvert uniquement avant la première manche terminée (prevu/pret, ou en cours à 0-0)' });
     if (m.joueur1_id !== valeur && m.joueur2_id !== valeur) return res.status(400).json({ error: 'valeur doit être l’un des 2 joueurs du match' });
   }
   db.prepare(`INSERT INTO pronostic (club_id, tournoi_id, compte_id, type, cible_id, valeur) VALUES (?, ?, ?, ?, ?, ?)
