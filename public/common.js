@@ -675,6 +675,7 @@ const I18N = {
   "Créer un tournoi": "Create a tournament",
   "Corriger un match": "Correct a match",
   "Récap du dernier tour": "Recap of the last round",
+  "Lancement estimé": "Estimated start",
   "Temps restant": "Time left",
   "Mort subite": "Sudden death",
 
@@ -1787,6 +1788,7 @@ const I18N_ES = {
   "Créer un tournoi": "Crear un torneo",
   "Corriger un match": "Corregir un partido",
   "Récap du dernier tour": "Resumen de la última ronda",
+  "Lancement estimé": "Inicio estimado",
   "Temps restant": "Tiempo restante",
   "Mort subite": "Muerte súbita",
 
@@ -2899,6 +2901,7 @@ const I18N_IT = {
   "Créer un tournoi": "Crea un torneo",
   "Corriger un match": "Correggi una partita",
   "Récap du dernier tour": "Riepilogo dell'ultimo turno",
+  "Lancement estimé": "Inizio previsto",
   "Temps restant": "Tempo rimanente",
   "Mort subite": "Morte improvvisa",
 
@@ -4011,6 +4014,7 @@ const I18N_DE = {
   "Créer un tournoi": "Turnier erstellen",
   "Corriger un match": "Spiel korrigieren",
   "Récap du dernier tour": "Rückblick auf die letzte Runde",
+  "Lancement estimé": "Voraussichtlicher Start",
   "Temps restant": "Verbleibende Zeit",
   "Mort subite": "Sudden Death",
 
@@ -5344,6 +5348,13 @@ function chipChrono298(m) {
   return el('span', { class: 'chip chip-chrono-298', 'data-deadline': String(m.time_clock.deadline_ms), title: t('Temps restant') + ' — ' + m.time_clock.minutes + ' min' }, '⏱');
 }
 
+// 299. Prévision de lancement (niveau tableau) : chip « ≈ HH:MM » sur les matchs prevu/pret (est_lancement_ms fourni par le serveur).
+function chipEstLancement299(m) {
+  if (!m || !m.est_lancement_ms || (m.etat !== 'prevu' && m.etat !== 'pret')) return null;
+  const d = new Date(m.est_lancement_ms);
+  return el('span', { class: 'chip chip-est-299', title: t('Lancement estimé') }, '≈ ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+}
+
 function matchCard(m, opts = {}) {
   const j1g = m.gagnant_id && m.joueur1 && m.gagnant_id === m.joueur1.id;
   const j2g = m.gagnant_id && m.joueur2 && m.gagnant_id === m.joueur2.id;
@@ -5367,6 +5378,7 @@ function matchCard(m, opts = {}) {
       m.started_at ? el('span', {}, `⏱ début ${fmtHeureSql(m.started_at)}`) : null,
       (typeof chipChrono298 === 'function' ? chipChrono298(m) : null), // 298: ⏱ time-clock si actif sur le tournoi (garde typeof : vm tests / version mixte SW)
       m.mort_subite ? el('span', { class: 'chip', style: 'color:#e8a33d;font-weight:700' }, '⚡ ' + t('Mort subite')) : null, // 298
+      (typeof chipEstLancement299 === 'function' ? chipEstLancement299(m) : null), // 299: ≈ heure estimée de lancement (prevu/pret)
       m.casseur ? el('span', { class: 'chip', title: 'Casse la manche en cours' }, `⚪ casse`) : null,
       m.amical ? el('span', { class: 'chip', title: t('Match amical (hors stats et ELO)') }, '⚔️ amical') : null, // 216
       m.duree_s != null ? el('span', {}, `⏳ ${fmtDuree(m.duree_s)}`) : null,

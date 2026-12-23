@@ -707,10 +707,12 @@ function vueTournoiComplet(t, compteMoi197) { // 197: flag mine sur fil_msgs (co
       duree_s: null,
     }));
   }
+  const prev299 = matchsVirtuels ? null : previsionsLancement299(t, matchs); // 299
   return {
     tournoi: t,
     joueurs,
-    matchs: matchsVirtuels ? matchs : matchs.map(vueMatch),
+    matchs: (matchsVirtuels ? matchs : matchs.map(vueMatch)).map(mv => { if (prev299 && prev299.est[mv.id]) mv.est_lancement_ms = prev299.est[mv.id]; return mv; }), // 299: est_lancement_ms sur les matchs prevu/pret
+    prevision299: prev299 ? { duree_moyenne_s: prev299.duree_moyenne_s } : null,
     rounds,
     tables,
     champion,
@@ -891,6 +893,39 @@ function verifierTimeClocks298() {
   }
 }
 setInterval(() => { try { verifierTimeClocks298(); } catch (e) { console.error('[TIMECLOCK]', e.message); } }, 5000); // 298
+
+// 299. Prévision de lancement des matchs à venir (indication au niveau du tableau) :
+// durée moyenne constatée des matchs TERMINÉS du tournoi (started_at/ended_at), sinon le time-clock
+// s'il est actif, sinon 25 min. Chaque match en cours libère sa table à started_at + durée moyenne
+// (plafonné à la deadline du time-clock si actif) ; une table libre lance tout de suite.
+// File d'attente des matchs prevu/pret ordonnée par (bracket WB<LB<F, tour, position).
+function previsionsLancement299(t, matchsRows) {
+  const durees299 = matchsRows.filter(m => m.started_at && m.ended_at && m.etat === 'termine')
+    .map(m => (new Date(m.ended_at.replace(' ', 'T') + 'Z').getTime() - new Date(m.started_at.replace(' ', 'T') + 'Z').getTime()))
+    .filter(d => d > 0);
+  const dureeMoy299 = durees299.length ? (durees299.reduce((a, b) => a + b, 0) / durees299.length) : (t.time_clock_minutes > 0 ? t.time_clock_minutes * 60000 : 25 * 60000);
+  const now299 = Date.now();
+  const enCours299 = matchsRows.filter(m => m.etat === 'en_cours' && m.started_at);
+  const freeTimes = [];
+  const libres299 = Math.max(0, (t.nb_tables || 8) - enCours299.length);
+  for (let i = 0; i < libres299; i++) freeTimes.push(now299);
+  for (const m of enCours299) {
+    const s = new Date(m.started_at.replace(' ', 'T') + 'Z').getTime();
+    let e = s + dureeMoy299;
+    if (t.time_clock_minutes > 0) e = Math.min(e, s + t.time_clock_minutes * 60000); // 298: plafonné à la deadline
+    freeTimes.push(Math.max(now299, e));
+  }
+  freeTimes.sort((a, b) => a - b);
+  const ordreBracket = { WB: 0, LB: 1, F: 2 };
+  const pending = matchsRows.filter(m => !m.virtuel && (m.etat === 'prevu' || m.etat === 'pret'))
+    .sort((a, b) => (ordreBracket[a.bracket] - ordreBracket[b.bracket]) || (a.tour - b.tour) || (a.position - b.position));
+  const est = {};
+  pending.forEach((m, i) => {
+    while (freeTimes.length <= i) freeTimes.push(freeTimes[freeTimes.length - 1] + dureeMoy299);
+    est[m.id] = freeTimes[i];
+  });
+  return { duree_moyenne_s: Math.round(dureeMoy299 / 1000), est };
+}
 
 function etatGlobal(req) {
   try { verifierTimeClocks298(); } catch (e) {} // 298: vérif aussi à chaque lecture d'état (déterministe)
