@@ -321,6 +321,8 @@ function renderCreer() {
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'auto', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Ajuster auto la taille au nombre de payés')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'notifpush', type: 'checkbox', class: 'toggle-mini', checked: '' }), '🔔 Notif push « inscriptions ouvertes »')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'scoreprotege', type: 'checkbox', class: 'toggle-mini', checked: '' }), '🔒 Saisie des scores protégée par code (par match)')) , // 259
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'timeclock', type: 'checkbox', class: 'toggle-mini' }), '⏱ Time-clock (durée max du match)')), // 298: OFF par défaut à la création
+      el('div', { style: 'flex:0 0 110px' }, el('label', { for: 'timeclock-min' }, 'Durée (min)'), el('input', { id: 'timeclock-min', type: 'number', value: 60, min: 1, max: 480, title: '1 à 480 min — défaut 60 = 1h' })), // 298
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'consolante', type: 'checkbox', class: 'toggle-mini' }), '🎮 Consolante auto')),
       el('div', { style: 'flex:0 0 110px' }, el('label', {}, 'Tours → consolante'), el('input', { id: 'consolante-tours', type: 'number', value: 1, min: 1, max: 3, title: '1, 2 ou 3' }))),
     el('div', { class: 'row' },
@@ -357,7 +359,7 @@ function renderCreer() {
         nom: val('nom'), regle: val('regle'), taille: Number(val('taille')), format: val('format'), dko_tours: Number(val('dko')),
         tetes_de_serie: document.getElementById('tds').checked, nb_tables: Number(val('nbtables')),
         ajustement_auto: document.getElementById('auto').checked, seuil_distance: val('seuil'), distance_speciale: Number(val('distspe')),
-        date_heure: val('dateheure'), lieu: val('lieu'), zone_tables: val('zone'), notif_push: document.getElementById('notifpush').checked, score_protege: document.getElementById('scoreprotege').checked, // 259
+        date_heure: val('dateheure'), lieu: val('lieu'), zone_tables: val('zone'), notif_push: document.getElementById('notifpush').checked, score_protege: document.getElementById('scoreprotege').checked, time_clock: document.getElementById('timeclock').checked, time_clock_minutes: Number(val('timeclock-min')) || 60, // 259+298
         evenement: val('evenement'), categorie: val('categorie'), // 176 (ROADMAP 138)
         consolante: document.getElementById('consolante').checked, consolante_tours: Number(val('consolante-tours')),
         rating_officiel: document.getElementById('rating-off').checked, rating_min: Number(val('rating-min')), validation_requise: document.getElementById('valreq').checked, // 202+204
@@ -412,6 +414,8 @@ function ouvrirCreation19c(t) { // modale (même pattern que 17y/24a) : la saisi
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'auto', type: 'checkbox', class: 'toggle-mini', checked: '' }), 'Ajuster auto la taille au nombre de payés')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'notifpush', type: 'checkbox', class: 'toggle-mini', checked: '' }), '🔔 Notif push « inscriptions ouvertes »')),
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'scoreprotege', type: 'checkbox', class: 'toggle-mini', checked: '' }), '🔒 Saisie des scores protégée par code (par match)')) , // 259
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'timeclock', type: 'checkbox', class: 'toggle-mini' }), '⏱ Time-clock (durée max du match)')), // 298: OFF par défaut à la création
+      el('div', { style: 'flex:0 0 110px' }, el('label', { for: 'timeclock-min' }, 'Durée (min)'), el('input', { id: 'timeclock-min', type: 'number', value: 60, min: 1, max: 480, title: '1 à 480 min — défaut 60 = 1h' })), // 298
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'consolante', type: 'checkbox', class: 'toggle-mini' }), '🎮 Consolante auto')),
       el('div', { style: 'flex:0 0 110px' }, el('label', {}, 'Tours → consolante'), el('input', { id: 'consolante-tours', type: 'number', value: 1, min: 1, max: 3, title: '1, 2 ou 3' }))),
     el('div', { class: 'row' },
@@ -522,6 +526,8 @@ function renderInscriptions(t) {
       el('div', { style: 'flex:0 0 150px' }, el('label', { for: 'edit-rating-min' }, 'ELO min (0 = ouvert)'), el('input', { id: 'edit-rating-min', type: 'number', value: tn.rating_min || 0, min: 0, max: 3000 })), // 202
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'edit-valreq', type: 'checkbox', class: 'toggle-mini', ...(tn.validation_requise ? { checked: '' } : {}) }), 'Préinscriptions à valider par le club')), // 204
       el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'edit-scoreprotege', type: 'checkbox', class: 'toggle-mini', ...(tn.score_protege ? { checked: '' } : {}) }), '🔒 Saisie des scores protégée par code')), // 259
+      el('div', {}, el('label', { style: 'display:flex;gap:8px;align-items:center' }, el('input', { id: 'edit-timeclock', type: 'checkbox', class: 'toggle-mini', ...(tn.time_clock_minutes > 0 ? { checked: '' } : {}) }), '⏱ Time-clock (durée max du match)')), // 298: modifiable même tournoi lancé
+      el('div', { style: 'flex:0 0 110px' }, el('label', { for: 'edit-timeclock-min' }, 'Durée (min)'), el('input', { id: 'edit-timeclock-min', type: 'number', value: tn.time_clock_minutes > 0 ? tn.time_clock_minutes : 60, min: 1, max: 480 })), // 298
       el('div', { style: 'flex:0 0 auto' }, el('button', { class: 'secondary', onclick: majInfos }, 'Enregistrer date/lieu'))),
     el('div', { class: 'row' },
       el('div', {}, el('label', { for: 'pseudo' }, 'Pseudo'), el('input', { id: 'pseudo', maxlength: 40, placeholder: 'Nouveau joueur', autocomplete: 'off', disabled: tn.inscriptions_cloturees ? '' : null })), // 128
@@ -569,7 +575,7 @@ function renderInscriptions(t) {
       await adminApi('/api/admin/tournoi', { method: 'PUT', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, 
         nom: tn.nom, tetes_de_serie: tn.tetes_de_serie, nb_tables: tn.nb_tables, ajustement_auto: tn.ajustement_auto,
         date_heure: val('edit-dateheure'), lieu: val('edit-lieu'), zone_tables: val('edit-zone'), evenement: val('edit-evenement'), categorie: val('edit-categorie'), // 176
-        rating_officiel: document.getElementById('edit-rating-off').checked, rating_min: Number(val('edit-rating-min')), validation_requise: document.getElementById('edit-valreq').checked, score_protege: document.getElementById('edit-scoreprotege').checked, // 202+204+259
+        rating_officiel: document.getElementById('edit-rating-off').checked, rating_min: Number(val('edit-rating-min')), validation_requise: document.getElementById('edit-valreq').checked, score_protege: document.getElementById('edit-scoreprotege').checked, time_clock: document.getElementById('edit-timeclock').checked, time_clock_minutes: Number(val('edit-timeclock-min')) || 60, // 202+204+259+298
       })) });
     } catch (e) { alert(e.message); }
   }

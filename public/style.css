@@ -478,3 +478,6 @@ html.bg-transparent, html.bg-transparent body { background: transparent !importa
 .suggestions-agent-281 { border-top: 1px dashed var(--line); padding-top: 8px; }
 .chip-sugg-281 { border: 1px solid var(--line); background: var(--panel2); color: inherit; border-radius: 8px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; }
 .chip-sugg-281:hover { border-color: var(--gold); }
+
+/* 298: chip time-clock */
+.chip-chrono-298.urgent { color: #ff5d5d; font-weight: 700; }

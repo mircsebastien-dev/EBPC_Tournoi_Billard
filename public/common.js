@@ -675,6 +675,8 @@ const I18N = {
   "Créer un tournoi": "Create a tournament",
   "Corriger un match": "Correct a match",
   "Récap du dernier tour": "Recap of the last round",
+  "Temps restant": "Time left",
+  "Mort subite": "Sudden death",
 
   "Quiz du jour": "Daily quiz",
   "Question du jour": "Question of the day",
@@ -1785,6 +1787,8 @@ const I18N_ES = {
   "Créer un tournoi": "Crear un torneo",
   "Corriger un match": "Corregir un partido",
   "Récap du dernier tour": "Resumen de la última ronda",
+  "Temps restant": "Tiempo restante",
+  "Mort subite": "Muerte súbita",
 
   "Quiz du jour": "Cuestionario del día",
   "Question du jour": "Pregunta del día",
@@ -2895,6 +2899,8 @@ const I18N_IT = {
   "Créer un tournoi": "Crea un torneo",
   "Corriger un match": "Correggi una partita",
   "Récap du dernier tour": "Riepilogo dell'ultimo turno",
+  "Temps restant": "Tempo rimanente",
+  "Mort subite": "Morte improvvisa",
 
   "Quiz du jour": "Quiz del giorno",
   "Question du jour": "Domanda del giorno",
@@ -4005,6 +4011,8 @@ const I18N_DE = {
   "Créer un tournoi": "Turnier erstellen",
   "Corriger un match": "Spiel korrigieren",
   "Récap du dernier tour": "Rückblick auf die letzte Runde",
+  "Temps restant": "Verbleibende Zeit",
+  "Mort subite": "Sudden Death",
 
   "Quiz du jour": "Tägliches Quiz",
   "Question du jour": "Frage des Tages",
@@ -5315,6 +5323,27 @@ function feederLabels(t, m) {
   return { lbl1: m.joueur1 ? null : srcOf(1), lbl2: m.joueur2 ? null : srcOf(2) };
 }
 
+// 298 (#7). Time-clock global du match : chip ⏱ compte à rebours (deadline absolue en ms fournie par le serveur).
+// Un seul ticker global met à jour tous les .chip-chrono-298 (attribut data-deadline).
+function fmtRestant298(ms298) {
+  const neg = ms298 < 0; const a = Math.abs(Math.round(ms298 / 1000));
+  const h = Math.floor(a / 3600), mn = Math.floor((a % 3600) / 60), s = a % 60;
+  return (neg ? '-' : '') + (h > 0 ? h + ':' + String(mn).padStart(2, '0') : String(mn)) + ':' + String(s).padStart(2, '0');
+}
+function chipChrono298(m) {
+  if (!m || !m.time_clock || !m.time_clock.deadline_ms) return null;
+  if (!window.__tickChrono298) {
+    window.__tickChrono298 = setInterval(() => {
+      document.querySelectorAll('.chip-chrono-298').forEach(c => {
+        const r = Number(c.dataset.deadline) - Date.now();
+        c.textContent = '⏱ ' + fmtRestant298(r);
+        c.classList.toggle('urgent', r < 60000);
+      });
+    }, 1000);
+  }
+  return el('span', { class: 'chip chip-chrono-298', 'data-deadline': String(m.time_clock.deadline_ms), title: t('Temps restant') + ' — ' + m.time_clock.minutes + ' min' }, '⏱');
+}
+
 function matchCard(m, opts = {}) {
   const j1g = m.gagnant_id && m.joueur1 && m.gagnant_id === m.joueur1.id;
   const j2g = m.gagnant_id && m.joueur2 && m.gagnant_id === m.joueur2.id;
@@ -5336,6 +5365,8 @@ function matchCard(m, opts = {}) {
       m.table != null ? el('span', { class: 'table-badge' }, `🎱 Table ${m.table}`) : null,
       el('span', {}, `race to ${m.manches}`),
       m.started_at ? el('span', {}, `⏱ début ${fmtHeureSql(m.started_at)}`) : null,
+      (typeof chipChrono298 === 'function' ? chipChrono298(m) : null), // 298: ⏱ time-clock si actif sur le tournoi (garde typeof : vm tests / version mixte SW)
+      m.mort_subite ? el('span', { class: 'chip', style: 'color:#e8a33d;font-weight:700' }, '⚡ ' + t('Mort subite')) : null, // 298
       m.casseur ? el('span', { class: 'chip', title: 'Casse la manche en cours' }, `⚪ casse`) : null,
       m.amical ? el('span', { class: 'chip', title: t('Match amical (hors stats et ELO)') }, '⚔️ amical') : null, // 216
       m.duree_s != null ? el('span', {}, `⏳ ${fmtDuree(m.duree_s)}`) : null,

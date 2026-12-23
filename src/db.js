@@ -196,7 +196,7 @@ CREATE TABLE IF NOT EXISTS match_event (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   match_id INTEGER NOT NULL REFERENCES match(id),
   joueur_id INTEGER REFERENCES joueur(id),
-  type TEXT NOT NULL CHECK (type IN ('manche', 'runout', 'correction', 'forfait', 'lancement', 'bye', 'tirage', 'bande')),
+  type TEXT NOT NULL CHECK (type IN ('manche', 'runout', 'correction', 'forfait', 'lancement', 'bye', 'tirage', 'bande', 'time_clock')),
   detail TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -350,13 +350,13 @@ if (matchCols.length > 0) {
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_joueur_tournoi_pseudo_nocase ON joueur(tournoi_id, pseudo COLLATE NOCASE)');
   // migration match_event: ajouter 'bande' à la CHECK (SQLite -> recréer la table)
   const evSql = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='match_event'").get();
-  if (evSql && !evSql.sql.includes("'bande'")) {
+  if (evSql && (!evSql.sql.includes("'bande'") || !evSql.sql.includes("'time_clock'"))) {
     db.exec(`
       CREATE TABLE match_event_new (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         match_id INTEGER NOT NULL REFERENCES match(id),
         joueur_id INTEGER REFERENCES joueur(id),
-        type TEXT NOT NULL CHECK (type IN ('manche', 'runout', 'correction', 'forfait', 'lancement', 'bye', 'tirage', 'bande')),
+        type TEXT NOT NULL CHECK (type IN ('manche', 'runout', 'correction', 'forfait', 'lancement', 'bye', 'tirage', 'bande', 'time_clock')),
         detail TEXT,
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
       );
@@ -445,6 +445,10 @@ if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'consol
   db.exec('ALTER TABLE tournoi ADD COLUMN consolante_tours INTEGER NOT NULL DEFAULT 0');
 if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'consolante_id'))
   db.exec('ALTER TABLE tournoi ADD COLUMN consolante_id INTEGER');
+if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'time_clock_minutes'))
+  db.exec('ALTER TABLE tournoi ADD COLUMN time_clock_minutes INTEGER NOT NULL DEFAULT 0'); // 298 (#7): 0 = OFF (défaut, inactif à la création), sinon durée max du match en minutes (UI défaut 60 = 1h), modifiable même tournoi lancé
+if (!db.prepare("PRAGMA table_info(match)").all().some(c => c.name === 'mort_subite'))
+  db.exec('ALTER TABLE match ADD COLUMN mort_subite INTEGER NOT NULL DEFAULT 0'); // 298: 1 = time clock atteint à égalité -> la prochaine manche déclarée termine le match (mort subite)
 if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'est_consolante'))
   db.exec('ALTER TABLE tournoi ADD COLUMN est_consolante INTEGER NOT NULL DEFAULT 0');
 if (!db.prepare("PRAGMA table_info(tournoi)").all().some(c => c.name === 'evenement'))

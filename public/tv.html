@@ -248,7 +248,8 @@ function render() {
           el('div', { class: 'cell-code' }, el('span', {}, codeMatch(m)), el('span', { class: 'cell-race' }, `race to ${m.manches}`)),
           el('div', { class: 'cell-vs' }, `${m.joueur1 ? m.joueur1.pseudo : '…'} – ${m.joueur2 ? m.joueur2.pseudo : '…'}`),
           el('div', { class: 'cell-score' }, `${m.score1} – ${m.score2}` + (m.table != null ? ` · 🎱${m.table}` : '')),
-          el('div', { class: 'cell-meta' }, (r ? r.label : '') + (m.etat === 'en_cours' ? ' · ● LIVE' : ''))));
+          el('div', { class: 'cell-meta' }, (r ? r.label : '') + (m.etat === 'en_cours' ? ' · ● LIVE' : '')),
+          (typeof chipChrono298 === 'function' ? chipChrono298(m) : null)));
       }
       div.append(
         el('div', { class: 'tv-next-title' }, `🔴 En direct — page ${s.page}/${s.total} (${s.items.length} matchs)`),
@@ -263,7 +264,8 @@ function render() {
           el('div', {}, el('div', { class: 'p' }, m.joueur1 ? m.joueur1.pseudo : '—'), el('div', { class: 's' }, String(m.score1))),
           el('div', { class: 's', style: 'font-size:clamp(30px,6vw,70px);color:var(--muted)' }, '–'),
           el('div', {}, el('div', { class: 'p' }, m.joueur2 ? m.joueur2.pseudo : '—'), el('div', { class: 's' }, String(m.score2)))),
-        m.table != null ? el('div', { class: 'tv-table' }, `🎱 Table n° ${m.table}`) : null);
+        m.table != null ? el('div', { class: 'tv-table' }, `🎱 Table n° ${m.table}`) : null,
+        (typeof chipChrono298 === 'function' ? chipChrono298(m) : null)); // 298
     } else if (s.type === 'champion') {
       div.append(el('div', { class: 'tv-champion' }, `🏆 ${s.t.champion.pseudo}`), el('div', { class: 'tv-big', style: 'color:var(--muted)' }, 'Champion de The Pool Corner'));
     } else if (s.type === 'attente') {

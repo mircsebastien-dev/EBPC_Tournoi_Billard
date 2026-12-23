@@ -583,6 +583,8 @@ function vueMatch(m) {
     suivant_slot: m.suivant_slot,
     perdant_id: m.perdant_id,
     perdant_slot: m.perdant_slot,
+    mort_subite: !!m.mort_subite, // 298
+    time_clock: (() => { const tt298 = m.tournoi_id ? db.prepare('SELECT time_clock_minutes tc FROM tournoi WHERE id = ?').get(m.tournoi_id) : null; if (!tt298 || !tt298.tc || tt298.tc <= 0 || m.etat !== 'en_cours' || !m.started_at) return null; const dms298 = new Date(m.started_at.replace(' ', 'T') + 'Z').getTime() + tt298.tc * 60000; return { minutes: tt298.tc, deadline_ms: dms298, deadline: new Date(dms298).toISOString() }; })(), // 298 (#7): time-clock global du match (deadline absolue, countdown front)
     started_at: m.started_at,
     ended_at: m.ended_at,
     duree_s: (m.started_at && m.ended_at)
@@ -857,7 +859,41 @@ function themeDuClub(cible) {
   };
 }
 
+// 298 (#7). Time-clock global du match : si tournoi.time_clock_minutes > 0, un match en_cours se termine
+// automatiquement à started_at + time_clock_minutes (source de vérité = timestamp en base, aucun arbitre requis).
+// Le leader (+ de manches) gagne ; à égalité -> mort_subite, et la prochaine manche déclarée termine le match.
+function verifierTimeClocks298() {
+  let rows298 = [];
+  try {
+    rows298 = db.prepare(`SELECT m.*, t.time_clock_minutes tc FROM match m JOIN tournoi t ON t.id = m.tournoi_id WHERE m.etat = 'en_cours' AND m.started_at IS NOT NULL AND t.time_clock_minutes > 0`).all();
+  } catch (e) { return; }
+  const now298 = Date.now();
+  for (const m of rows298) {
+    const startMs298 = new Date(m.started_at.replace(' ', 'T') + 'Z').getTime();
+    if (Number.isNaN(startMs298) || now298 < startMs298 + m.tc * 60000) continue;
+    const club298 = db.prepare('SELECT club_id FROM tournoi WHERE id = ?').get(m.tournoi_id);
+    let g298, p298;
+    if (m.score1 > m.score2) { g298 = m.joueur1_id; p298 = m.joueur2_id; }
+    else if (m.score2 > m.score1) { g298 = m.joueur2_id; p298 = m.joueur1_id; }
+    else {
+      if (!m.mort_subite) {
+        db.prepare(`UPDATE match SET mort_subite = 1, updated_at = datetime('now') WHERE id = ?`).run(m.id);
+        db.prepare(`INSERT INTO match_event (match_id, joueur_id, type, detail) VALUES (?, ?, 'time_clock', ?)`).run(m.id, null, JSON.stringify({ raison: 'mort_subite', score1: m.score1, score2: m.score2, minutes: m.tc }));
+        logAudit('time_clock_mort_subite', `match ${m.id} (${codeMatchRow(m)})`, null, { tournoi: m.tournoi_id, score1: m.score1, score2: m.score2, minutes: m.tc }, club298 ? club298.club_id : null);
+        majEtBroadcast();
+      }
+      continue;
+    }
+    db.prepare(`INSERT INTO match_event (match_id, joueur_id, type, detail) VALUES (?, ?, 'time_clock', ?)`).run(m.id, g298, JSON.stringify({ raison: 'temps écoulé', score1: m.score1, score2: m.score2, minutes: m.tc }));
+    logAudit('time_clock_fin', `match ${m.id} (${codeMatchRow(m)}) — ${M.pseudo(g298)} gagne ${m.score1}-${m.score2} au time clock`, null, { tournoi: m.tournoi_id, minutes: m.tc, score1: m.score1, score2: m.score2 }, club298 ? club298.club_id : null);
+    M.terminerMatch(m.id, g298, p298, 'time clock atteint (durée max du match)');
+    majEtBroadcast();
+  }
+}
+setInterval(() => { try { verifierTimeClocks298(); } catch (e) { console.error('[TIMECLOCK]', e.message); } }, 5000); // 298
+
 function etatGlobal(req) {
+  try { verifierTimeClocks298(); } catch (e) {} // 298: vérif aussi à chaque lecture d'état (déterministe)
   const clubId = req && req.club ? req.club.id : undefined;
   // 19a: lecture multi-tournois : le front peut cibler un tournoi précis du club (?tournoi_id=, sélecteur du
   // bandeau), forcément ACTIF dans le club OUVERT sinon repli silencieux sur le tournoi actif du club
@@ -1840,7 +1876,7 @@ app.post('/api/admin/evenement', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
-  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege } = req.body; // 259: score_protege (défaut API 0 = ouvert ; le formulaire envoie 1 par défaut)
+  const { nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege, time_clock, time_clock_minutes } = req.body; // 259: score_protege (défaut API 0 = ouvert ; le formulaire envoie 1 par défaut)
   // 176 (ROADMAP 138): événement multi-catégories — une catégorie appartient à un événement (les deux sont libres, vides = tournoi autonome)
   const ev176 = normTxt187(evenement, 80); // 187
   const cat176 = normTxt187(categorie, 40);
@@ -1870,6 +1906,8 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   const rOff202 = rating_officiel === false ? 0 : 1;
   const rMin202 = Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0)));
   const valReq204 = validation_requise === true ? 1 : 0; // 204 (#131): préinscriptions à valider par le club
+  const tcOn298 = time_clock === true || time_clock === 'true' || time_clock === 1;
+  const tcMin298 = tcOn298 ? Math.max(1, Math.min(480, Math.floor(Number(time_clock_minutes) || 60))) : 0; // 298 (#7): OFF par défaut ; si activé, défaut 60 min (1h), 1..480
   if (nbTables19d > MAX_TABLES) return res.status(400).json({ error: `Trop de tables : ${MAX_TABLES} max par tournoi (reçu ${nbTables19d})` }); // 118
   let zoneSave19d = null;
   if (req.body.zone_tables != null && typeof req.body.zone_tables !== 'string') {
@@ -1891,9 +1929,9 @@ app.post('/api/admin/tournoi', requireAdmin, (req, res) => {
   const th17j = themeDuClub(req.club); // 17j v2: repli sur l adresse par défaut du club si définie, sinon Le 147 (comportement d origine)
   const lieuT = (typeof lieu === 'string' && lieu.trim()) ? lieu.trim().slice(0, 200) : (th17j.adresse || 'Le 147, 12 Rue des Amidonniers 31000 Toulouse');
   const info = db.prepare(`
-    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege, statut)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
-  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202, valReq204, score_protege ? 1 : 0); // 259
+    INSERT INTO tournoi (club_id, nom, regle, taille, format, dko_tours, tetes_de_serie, nb_tables, ajustement_auto, seuil_distance, distance_speciale, date_heure, lieu, zone_tables, consolante_tours, evenement, categorie, rating_officiel, rating_min, validation_requise, score_protege, time_clock_minutes, statut)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inscription')
+  `).run(req.club.id, nom || ('Tournoi ' + req.club.nom), regle, Number(taille), format, k, tetes_de_serie ? 1 : 0, Math.max(1, Number(nb_tables) || 8), ajustement_auto === false ? 0 : 1, seuil, distSpe, dateH, lieuT, zoneSave19d, consTours81, ev176, cat176, rOff202, rMin202, valReq204, score_protege ? 1 : 0, tcMin298); // 259+298
   const t = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(Number(info.lastInsertRowid));
   for (let i = 1; i <= t.nb_tables; i++) {
     db.prepare('INSERT INTO table_billard (tournoi_id, numero) VALUES (?, ?)').run(t.id, i);
@@ -1993,7 +2031,7 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   if (!t) return;
   const enCours = t.statut === 'en_cours';
   if (t.statut !== 'inscription' && !enCours) return res.status(409).json({ error: 'Tournoi terminé, config verrouillée' });
-  const { nom, tetes_de_serie, nb_tables, ajustement_auto, date_heure, lieu, rating_officiel, rating_min, validation_requise, score_protege } = req.body; // 259: score_protege modifiable à tout moment (pas verrouillé)
+  const { nom, tetes_de_serie, nb_tables, ajustement_auto, date_heure, lieu, rating_officiel, rating_min, validation_requise, score_protege, time_clock, time_clock_minutes } = req.body; // 259+298: score_protege et time_clock modifiables à tout moment (pas verrouillés)
   const setDate = (typeof date_heure === 'string' && date_heure.trim()) ? date_heure.trim().slice(0, 16) : t.date_heure;
   const setLieu = (typeof lieu === 'string') ? (lieu.trim() ? lieu.trim().slice(0, 200) : t.lieu) : t.lieu;
   // En cours : nom/têtes/ajustement verrouillés, mais nb_tables modifiable (ajout ou retrait de tables LIBRES)
@@ -2052,8 +2090,11 @@ app.put('/api/admin/tournoi', requireAdmin, (req, res) => {
   const rMinEdit202 = enCours ? t.rating_min : ('rating_min' in req.body ? Math.max(0, Math.min(3000, Math.floor(Number(rating_min) || 0))) : t.rating_min);
   const valEdit204 = enCours ? t.validation_requise : ('validation_requise' in req.body ? (validation_requise === true ? 1 : 0) : t.validation_requise);
   const spEdit259 = 'score_protege' in req.body ? (req.body.score_protege ? 1 : 0) : t.score_protege; // 259: bascule à tout moment
-  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ?, rating_officiel = ?, rating_min = ?, validation_requise = ?, score_protege = ? WHERE id = ?')
-    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, rOffEdit202, rMinEdit202, valEdit204, spEdit259, t.id);
+  const tcEdit298 = ('time_clock' in req.body || 'time_clock_minutes' in req.body) // 298: modifiable à tout moment, même tournoi lancé (logué dans l'audit maj_tournoi)
+    ? ((time_clock === false || Number(time_clock_minutes) === 0) ? 0 : Math.max(1, Math.min(480, Math.floor(Number(time_clock_minutes) || 60))))
+    : t.time_clock_minutes;
+  db.prepare('UPDATE tournoi SET nom = ?, tetes_de_serie = ?, nb_tables = ?, ajustement_auto = ?, date_heure = ?, lieu = ?, zone_tables = ?, consolante_tours = ?, categorie = ?, evenement = ?, rating_officiel = ?, rating_min = ?, validation_requise = ?, score_protege = ?, time_clock_minutes = ? WHERE id = ?')
+    .run(enCours ? t.nom : (nom || t.nom), enCours ? t.tetes_de_serie : (tetes_de_serie ? 1 : 0), nbCible, enCours ? t.ajustement_auto : (ajustement_auto === false ? 0 : 1), setDate, setLieu, zoneEdit19d, consEdit81, enCours ? t.categorie : catEdit176, enCours ? t.evenement : evEdit176, rOffEdit202, rMinEdit202, valEdit204, spEdit259, tcEdit298, t.id);
   const t2 = db.prepare('SELECT * FROM tournoi WHERE id = ?').get(t.id);
   const existantes2 = db.prepare('SELECT numero FROM table_billard WHERE tournoi_id = ?').all(t.id).map(r => r.numero);
   // ne recréer des tables que si on a AUGMENTÉ (en phase inscriptions ou ajout en cours) — jamais après une réduction

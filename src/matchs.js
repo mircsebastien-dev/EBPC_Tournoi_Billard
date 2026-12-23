@@ -241,6 +241,12 @@ function declarerManche(matchId, joueurId) {
     const perdant = s1 > s2 ? cur.joueur2_id : cur.joueur1_id;
     terminerMatch(matchId, gagnant, perdant, 'distance atteinte');
   }
+  const ms298 = matchById(matchId); // 298: time clock atteint à égalité -> la manche déclarée termine le match (mort subite)
+  if (ms298.etat === 'en_cours' && ms298.mort_subite) {
+    const g298 = s1 > s2 ? ms298.joueur1_id : ms298.joueur2_id;
+    const p298 = s1 > s2 ? ms298.joueur2_id : ms298.joueur1_id;
+    terminerMatch(matchId, g298, p298, 'mort subite (time clock atteint à égalité)');
+  }
   return matchById(matchId);
 }
 
@@ -320,6 +326,12 @@ function declarerRunout(matchId, joueurId, kind = 'reprise') {
     const gagnant = s1 > s2 ? cur.joueur1_id : cur.joueur2_id;
     const perdant = s1 > s2 ? cur.joueur2_id : cur.joueur1_id;
     terminerMatch(matchId, gagnant, perdant, k === 'casse' ? 'casse ferme (8 à la casse)' : 'reprise ferme (run out)');
+  }
+  const ms298b = matchById(matchId); // 298: idem runout
+  if (ms298b.etat === 'en_cours' && ms298b.mort_subite) {
+    const g298b = s1 > s2 ? ms298b.joueur1_id : ms298b.joueur2_id;
+    const p298b = s1 > s2 ? ms298b.joueur2_id : ms298b.joueur1_id;
+    terminerMatch(matchId, g298b, p298b, 'mort subite (time clock atteint à égalité)');
   }
   return matchById(matchId);
 }
