@@ -39,6 +39,10 @@ a { color: var(--accent); }
 .tv-mock .score { font-size: clamp(2.4rem, 8vw, 6rem); color: var(--rose); font-family: 'Orbitron', sans-serif; }
 .tv-mock .manches { color: var(--accent); font-size: clamp(1rem, 2.5vw, 1.8rem); letter-spacing: 0.4em; }
 .tv-mock .infos { color: var(--muted); margin-top: 2vh; font-size: clamp(0.8rem, 1.8vw, 1.1rem); }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6vh 1.6vw; align-content: start; }
+.grid2 figure { margin: 0; }
+.grid2 img { width: 100%; border-radius: 10px; border: 1px solid #2a3245; box-shadow: 0 6px 24px rgba(0,0,0,0.45); display: block; }
+.grid2 figcaption { color: var(--muted); font-size: clamp(0.7rem, 1.4vw, 0.9rem); margin-top: 0.3em; }
 #barre { position: fixed; top: 0; left: 0; height: 4px; background: var(--rose); width: 0; transition: width .2s; z-index: 9; }
 #prog { position: fixed; bottom: 14px; right: 18px; color: var(--muted); font-size: 0.9rem; z-index: 9; font-family: 'Orbitron', sans-serif; }
 #aide { position: fixed; bottom: 20px; left: 18px; color: var(--muted); font-size: 0.8rem; z-index: 9; }
@@ -89,13 +93,43 @@ a { color: var(--accent); }
 </section>
 
 <section class="slide">
-  <h2>Le produit en images</h2>
-  <div class="shots">
-    <figure><img src="/pitch/accueil.png" alt="Accueil — liste des tournois du club"><figcaption>Accueil — les tournois en cours et à venir du club</figcaption></figure>
-    <figure><img src="/pitch/splash.png" alt="Écran de lancement de la PWA"><figcaption>PWA installable — écran de lancement à la marque</figcaption></figure>
-    <figure><img src="/pitch/partage.png" alt="Carte de partage générée par le serveur"><figcaption>Carte de partage générée (1200×630) pour les réseaux</figcaption></figure>
+  <h2>Le produit — accueil &amp; communauté</h2>
+  <div class="grid2">
+    <figure><img src="/pitch/hub.png" alt="Hub plateforme"><figcaption>Hub plateforme — quiz du jour, tournois, mes clubs favoris, annuaire des salles</figcaption></figure>
+    <figure><img src="/pitch/accueil-club.png" alt="Accueil du club"><figcaption>Accueil du club — tournoi en inscription, chat live du tournoi</figcaption></figure>
+    <figure><img src="/pitch/pronos.png" alt="Page pronos"><figcaption>Pronostics — saisie des pronos du tournoi en cours</figcaption></figure>
+    <figure><img src="/pitch/defis.png" alt="Page défis"><figcaption>Défis — défier un joueur de la plateforme</figcaption></figure>
   </div>
-  <p class="muted petit">Capture réelle de l'app + visuels générés par le serveur — remplaçables par tes propres captures (TV, tableau, pronos) déposées dans <code>public/pitch/</code>.</p>
+</section>
+
+<section class="slide">
+  <h2>Le produit — le tournoi en direct</h2>
+  <div class="grid2">
+    <figure><img src="/pitch/tableau-matchs.png" alt="Tableau des matchs sur mobile"><figcaption>Tableau des matchs sur mobile — gagnants et consolante (double KO)</figcaption></figure>
+    <figure><img src="/pitch/tableau-tournoi.png" alt="Page tableau du tournoi"><figcaption>Page tableau — matchs en attente du tournoi</figcaption></figure>
+    <figure><img src="/pitch/table-marque.png" alt="Table de marque"><figcaption>Table de marque — tournoi en cours, saisie du score</figcaption></figure>
+    <figure><img src="/pitch/gestion-tournoi.png" alt="Gestion du tournoi"><figcaption>Gestion du tournoi — inscriptions, tirage, matchs</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Le produit — joueurs &amp; assistant</h2>
+  <div class="grid2">
+    <figure><img src="/pitch/fiche-joueur.png" alt="Fiche joueur"><figcaption>Ma fiche joueur — profil et statistiques</figcaption></figure>
+    <figure><img src="/pitch/mes-matchs.png" alt="Mes matchs"><figcaption>Mes matchs — prochains matchs et résultats</figcaption></figure>
+    <figure><img src="/pitch/annuaire-joueurs.png" alt="Annuaire des joueurs"><figcaption>Annuaire plateforme — rechercher un joueur</figcaption></figure>
+    <figure><img src="/pitch/assistant.png" alt="Assistant IA"><figcaption>Assistant IA — chat du club + propositions cliquables</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Admin &amp; marque</h2>
+  <div class="shots">
+    <figure><img src="/pitch/console.png" alt="Console super-admin"><figcaption>Console super-admin — clubs, comptes, KPI de la plateforme</figcaption></figure>
+    <figure><img src="/pitch/splash.png" alt="Écran de lancement de la PWA"><figcaption>PWA installable — écran de lancement à la marque (1280×720)</figcaption></figure>
+    <figure><img src="/pitch/partage.png" alt="Carte de partage générée"><figcaption>Carte de partage générée (1200×630) pour les réseaux</figcaption></figure>
+  </div>
+  <p class="muted petit">Captures réelles de l'app + visuels générés par le serveur — remplaçables à volonté : déposer de nouvelles captures dans <code>public/pitch/</code> et référencer le fichier dans le deck.</p>
 </section>
 
 <section class="slide">
@@ -207,7 +241,7 @@ a { color: var(--accent); }
 </div>
 <button id="btn-prev-296" title="Slide précédente">◀</button>
 <button id="btn-next-296" title="Slide suivante">▶</button>
-<div id="prog">1 / 14</div>
+<div id="prog">1 / 17</div>
 <div id="aide">← → ou ◀ ▶ ou glisser · #n dans l'URL · Échap = début · imprimer = PDF</div>
 <script>
 (function () {

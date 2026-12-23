@@ -1,6 +1,6 @@
 # PITCH — The Pool Corner (support de présentation)
 
-Deck projetable : **`/pitch.html`** (14 slides, nav ← → / boutons ◀ ▶ / glisser / clic, `#n` dans l'URL éditable en direct, impression = PDF).
+Deck projetable : **`/pitch.html`** (17 slides, nav ← → / boutons ◀ ▶ / glisser / clic, `#n` dans l'URL éditable en direct, impression = PDF).
 Ce document = **script de parole slide par slide** + sources + chiffres à jour + FAQ.
 **Règle éditoriale : on ne publie PAS nos propres tarifs dans le deck** (slide modèle éco sans montants) — seuls les prix indicatifs des concurrents figurent (slide concurrence).
 
@@ -18,31 +18,50 @@ Ce document = **script de parole slide par slide** + sources + chiffres à jour 
 - Écran TV dans la salle qui s'adapte à la résolution, page publique du tableau.
 - Push « ton prochain match », suivi de joueurs favoris, PWA installable, **hors-ligne**.
 
-## Slide 4 — Le produit en images
-- 3 visuels servis depuis `public/pitch/` : `accueil.png` (capture réelle de l'accueil — liste des tournois du club), `splash.png` (écran de lancement PWA, marque plateforme 1280×720), `partage.png` (carte de partage générée 1200×630).
-- **Remplaçables à volonté** : déposer de nouvelles captures (écran TV, tableau en direct, page pronos, classement) dans `public/pitch/` sous les mêmes noms (ou ajouter des `<figure>` dans le deck).
+## Slide 4 — Le produit : accueil & communauté
+- `hub.png` — hub plateforme : quiz du jour, tournois en cours, mes clubs favoris, annuaire des salles.
+- `accueil-club.png` — accueil du club : tournoi en inscription, chat live du tournoi.
+- `pronos.png` — page pronos : saisie des pronostics du tournoi en cours.
+- `defis.png` — défis : défier un joueur de la plateforme.
 
-## Slide 5 — L'écran TV dans la salle
+## Slide 5 — Le produit : le tournoi en direct
+- `tableau-matchs.png` — tableau des matchs sur mobile (gagnants + consolante, double KO).
+- `tableau-tournoi.png` — page tableau : matchs en attente du tournoi.
+- `table-marque.png` — table de marque : tournoi en cours, saisie du score.
+- `gestion-tournoi.png` — gestion du tournoi : inscriptions, tirage, matchs.
+
+## Slide 6 — Le produit : joueurs & assistant
+- `fiche-joueur.png` — ma fiche joueur (profil, stats).
+- `mes-matchs.png` — mes matchs (prochains matchs, résultats).
+- `annuaire-joueurs.png` — annuaire plateforme (rechercher un joueur).
+- `assistant.png` — assistant IA : chat du club + propositions cliquables.
+
+## Slide 7 — Admin & marque
+- `console.png` — console super-admin : clubs, comptes, KPI de la plateforme.
+- `splash.png` — PWA installable : écran de lancement à la marque (1280×720).
+- `partage.png` — carte de partage générée par le serveur (1200×630).
+- Remplaçables à volonté : déposer de nouvelles captures (ex. écran TV en match) dans `public/pitch/` et référencer le fichier dans le deck.
+## Slide 8 — L'écran TV dans la salle
 - Maquette CSS du scoreboard TV : noms, score 2–1, manches ● ● ○, table, tour.
 - Dire : « dans la salle, tout le monde voit le match en cours, en temps réel, sans appli à installer ».
 
-## Slide 6 — La communauté (le différenciateur)
+## Slide 9 — La communauté (le différenciateur)
 - Pronostics « tournoi dans le tournoi » + **classement de saison** (podium 🥇🥈🥉, barème par club, ajustements audités).
 - **Quiz du jour** niveau plateforme : 101 questions vérifiées (blackball FFB/WEPF, ultimate FBEP/IEPF, 8-ball WPA, snooker, matériel, histoire, joueurs pros), explication pédagogique, série 🔥.
 - Partage social natif + cartes PNG (match 1200×630, affiche Story 1080×1920).
 
-## Slide 7 — Multi-club SaaS
+## Slide 10 — Multi-club SaaS
 - Un compte joueur = tous les clubs (hub plateforme). Marque par club : logo, couleurs, bannière, page « Le club », PWA dédiée (icône écran d'accueil).
 - Console super-admin : clubs, comptes, quotas, KPI, sauvegardes, audit. Recherche géo des clubs.
 
-## Slide 8 — Assistant IA
+## Slide 11 — Assistant IA
 - Chat en langage naturel (« crée un tournoi 32 joueurs samedi », « saisis la manche de Seb »).
 - Propositions **cliquables** exécutées en un clic après confirmation ; dictée vocale ; quotas mensuels ; audit.
 
-## Slide 9 — Confiance & sécurité
+## Slide 12 — Confiance & sécurité
 - Code d'accès match, score protégé (anti-triche), anti-spoof, modération, sauvegardes complètes/par club, confidentialité RGPD, hébergement Europe (Fly.io), 5 langues.
 
-## Slide 10 — Concurrence (veille fin 2025 / 2026)
+## Slide 13 — Concurrence (veille fin 2025 / 2026)
 | Solution | Prix indicatif | Force | Limite |
 |---|---|---|---|
 | CueScore (BE, fédé norvégienne) | gratuit + Pro | écosystème EU, livescores, classements, livestream | pas de gestion de club, pas de multi-club |
@@ -58,28 +77,28 @@ Ce document = **script de parole slide par slide** + sources + chiffres à jour 
 
 Sources : cuescore.com (+ /pro), scoreholio.com (+ docs subscriptions), racker-tracker.com/compare/best-pool-tournament-apps-2026.html, apps.apple.com DigitalPool, challonge.com/pricing, tournamentapp.de/sale.php, score-billard.fr, compethub.com/logiciel-tournoi-billard, protournoi.fr, apps.apple.com FFBaD, ffbillard.com.
 
-## Slide 11 — Différenciation
+## Slide 14 — Différenciation
 - France d'abord : blackball **et ultimate (FBEP/IEPF)**, 5 langues, ancré en Europe.
 - Tournoi + communauté (pronos, quiz, partage) : personne ne combine les deux.
 - Multi-club SaaS + PWA hors-ligne + TV + push.
 - Pont CueScore/AllScores prévu : on importe les données, on ne ferme pas la porte.
 
-## Slide 12 — Modèle économique (SANS nos montants)
+## Slide 15 — Modèle économique (SANS nos montants)
 - Freemium par club : gratuit pour démarrer (quotas), puis abonnement mensuel récurrent. **Les montants ne sont pas publiés dans ce deck** — communiqués à l'inscription.
 - Tout inclus : tournois, communauté, TV, push, assistant IA, multi-club.
 - Infra légère (Fly.io) → marge saine dès quelques dizaines de clubs. Paiement en ligne (Stripe) en roadmap.
 
-## Slide 13 — Roadmap
+## Slide 16 — Roadmap
 - 💳 Paiement en ligne (Stripe #106) + landing publique (#159b) + géo-recherche des clubs.
 - 🔌 Pont CueScore/AllScores (#107/#136). ⏱️ shot-clock (#7), poules/Suisse (#17/#105), handicap (#18), export PDF (#24), mails (#25), API publique (#26).
 - 🎥 Vidéo live (#133/#34), multi-sport (#108). 🚀 Go prod : PR staging→main + `fly volumes snapshot`.
 
-## Slide 14 — Démo & contact
+## Slide 17 — Démo & contact
 - App de test : **https://ebpc-tournoi-billard-test.fly.dev** (déploiement auto après chaque CI verte sur `staging`).
 - PWA installable iOS/Android. Repo : github.com/mircsebastien-dev/EBPC_Tournoi_Billard.
 
 ## Chiffres à jour (à citer)
-- Batterie de tests : **1150 checks OK / 0 échec** + suites e2e / fullrun / simu invariants / chaos / push / purge / repair / smoke / regression (CI GitHub 3/3).
+- Batterie de tests : **1153 checks OK / 0 échec** + suites e2e / fullrun / simu invariants / chaos / push / purge / repair / smoke / regression (CI GitHub 3/3).
 - Quiz : **101 questions**. SW : v270. Staging en avance de 20+ commits sur `main` (prod) — go prod à la demande.
 - Clubs de test : ebpc, dmo, dmo2.
 
