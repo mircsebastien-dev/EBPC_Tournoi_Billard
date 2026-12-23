@@ -155,11 +155,13 @@ function rowClub(c, estDefaut) {
       } }, '🗑️ Reset démo')] : []),
       el('button', { class: 'secondary', style: 'padding:5px 10px;font-size:13px;margin-right:6px', onclick: async () => {
         const q = c.quotas || { tournois_actifs: 0, joueurs: 0, agent_msgs: 0 };
-        const brut = prompt(`Quotas du club « ${c.nom} » (0 = illimité)\nligne 1 : tournois actifs max\nligne 2 : joueurs max au total (tous tournois)\nligne 3 : messages LLM de l'agent max / mois (265)`, q.tournois_actifs + '\n' + q.joueurs + '\n' + (q.agent_msgs || 0));
+        const brut = prompt(`Quotas du club « ${c.nom} » (0 = illimité) — 3 valeurs : tournois actifs max · joueurs max au total · msgs LLM agent max / mois. Séparateurs acceptés : espaces, virgules, points-virgules ou retours à la ligne (ex : 3 50 100)`, q.tournois_actifs + '\n' + q.joueurs + '\n' + (q.agent_msgs || 0)); // 300: parsing tolérant — « 3 50 100 » sur UNE ligne accepté
         if (brut == null) return;
-        const l = String(brut).split('\n');
-        const ta = Number(String(l[0] || '').trim()), jo = Number(String(l[1] || '').trim()), am = Number(String(l[2] || '0').trim() || '0');
-        if (!Number.isInteger(ta) || ta < 0 || ta > 50 || !Number.isInteger(jo) || jo < 0 || jo > 100000 || !Number.isInteger(am) || am < 0 || am > 1000000) { alert('Quotas invalides : entiers >= 0 (max 50 tournois / 100000 joueurs / 1000000 msgs LLM), 0 = illimité.'); return; }
+        const nums300 = String(brut).split(/[\n,;]+/).flatMap(x => String(x).trim().split(/\s+/)).filter(x => x !== ''); // 300: espaces / virgules / points-virgules / retours à la ligne
+        const ta = Number(nums300[0] != null ? nums300[0] : '0'), jo = Number(nums300[1] != null ? nums300[1] : '0'), am = Number(nums300[2] != null ? nums300[2] : '0'); // 300: valeur absente = 0 (illimité)
+        const champs300 = [{ nom: 'tournois actifs', brut: nums300[0], v: ta, max: 50 }, { nom: 'joueurs max', brut: nums300[1], v: jo, max: 100000 }, { nom: 'msgs LLM/mois', brut: nums300[2], v: am, max: 1000000 }];
+        const err300 = champs300.map(c => (!Number.isInteger(c.v) || c.v < 0 || c.v > c.max) ? c.nom + ' : « ' + (c.brut != null ? c.brut : '') + ' » invalide (entier 0-' + c.max + ' attendu, 0 = illimité)' : null).filter(Boolean)[0];
+        if (err300) { alert('Quotas invalides — ' + err300); return; } // 300: message par champ, avec la valeur reçue
         try { await adminApi('/api/super/club', { method: 'PUT', body: JSON.stringify({ slug: c.slug, quotas: { tournois_actifs: ta, joueurs: jo, agent_msgs: am }, confirm_pin: adminPin }) }); charger(); } // 265: agent_msgs transmis
         catch (e) { alert(e.message); }
       } }, '🎫 Quotas'),
