@@ -1,5 +1,6 @@
 // Web Push (PWA) : VAPID + envoi "à toi de jouer" quand un match d'un joueur abonné est lancé
 const webpush = require('web-push');
+const express = require('express'); // 306: pushRoutes306 retourne un express.Router()
 const crypto = require('crypto');
 const { db, getSetting, setSetting } = require('./db');
 
@@ -438,9 +439,10 @@ async function envoyerAdminsClub(payloadObj, clubId, autres) {
   } catch (e) { console.error('[PUSH] envoyerAdminsClub:', e.message); return 0; }
 }
 
-function registerPushRoutes(app, { vueMatch }) {
-  app.get('/api/push/vapid-public', (req, res) => res.json({ publicKey: publicKey() }));
-  app.post('/api/push/subscribe', (req, res) => {
+function pushRoutes306({ vueMatch }) { // 306: Router factory (app -> router), chemins complets conservés
+  const router = express.Router();
+  router.get('/api/push/vapid-public', (req, res) => res.json({ publicKey: publicKey() }));
+  router.post('/api/push/subscribe', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     try {
       // 173 (ROADMAP 170): club_id === null explicite = abonnement "TOUS mes clubs" (club_id NULL en base) ;
@@ -450,11 +452,12 @@ function registerPushRoutes(app, { vueMatch }) {
     } catch (e) { return res.status(400).json({ error: e.message }); }
     res.json({ ok: true });
   });
-  app.post('/api/push/unsubscribe', (req, res) => {
+  router.post('/api/push/unsubscribe', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     unsubscribe(req.compte.id, String(req.body.endpoint || ''));
     res.json({ ok: true });
   });
+  return router;
 }
 
 // --- tests manuels de push (sans tournoi) ---
@@ -772,4 +775,4 @@ async function notifierDefiStatut216(compteId, statut, ciblePseudo, manches, def
   } catch (e) { console.error('[PUSH] notifierDefiStatut216:', e.message); return 0; }
 }
 
-module.exports = { registerPushRoutes, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203, notifierStatutInscription204, notifierSignalementTraite205, notifierDefiRecu216, notifierDefiStatut216 };
+module.exports = { pushRoutes306, notifierMatchLance, notifierProchainMatch17p, notifierInscriptionAmi, publicKey, envoyerTest, envoyerTestAmi, envoyerTous, envoyerAdminsClub, notifierRappelPaiement, notifierDispoPrise, notifierEncourage194, notifierRsvpVeille203, notifierStatutInscription204, notifierSignalementTraite205, notifierDefiRecu216, notifierDefiStatut216 };

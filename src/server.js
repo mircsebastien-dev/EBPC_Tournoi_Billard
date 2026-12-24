@@ -4451,7 +4451,7 @@ app.get('/api/joueur/:id/historique', (req, res) => {
 });
 
 app.use(require('./routes/comptes')({ baseUrl: BASE_URL, tournoiActif, tournoiInscription19c, majEtBroadcast, vueMatch })); // 304: routeur comptes via src/routes/comptes.js (Router, chemins complets conservés, même position) — tournoiInscription19c: course d inscription ciblée (19c)
-push.registerPushRoutes(app, { vueMatch });
+app.use(require('./routes/push')({ vueMatch })); // 306: routeur push via src/routes/push.js (Router, chemins complets conservés, même position)
 
 app.get('/api/qrcode.svg', async (req, res) => {
   const text = String(req.query.text || BASE_URL).slice(0, 500);
