@@ -139,13 +139,14 @@ function pageSansClub20a() {
     const p20b = new URLSearchParams(location.search);
     // 113+114: les pages d'authentification sont TOUJOURS neutres plateforme (jamais de contexte club)
     if (['/connexion.html', '/inscription.html', '/oubli.html'].includes(location.pathname)) return true;
-    const PAGES_HUB20a = ['/', '/index.html', '/joueurs.html', '/dispos.html', '/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html', '/defis.html', '/annuaire.html', '/aide.html', '/confidentialite.html']; // 114+215+237: annuaire = plateforme aussi
+    const PAGES_HUB20a = ['/', '/index.html', '/joueurs.html', '/dispos.html', '/compte.html', '/parametres.html', '/amis.html', '/mes-matchs.html', '/defis.html', '/annuaire.html', '/quiz.html', '/aide.html', '/confidentialite.html']; // 114+215+237: annuaire = plateforme aussi
     if (!PAGES_HUB20a.includes(location.pathname)) return false;
     if (p20b.get('hub')) return true; // 20b: ?hub=1 force le hub (retour depuis une page de club), même avec un club mémorisé
     if (location.pathname === '/joueurs.html') return true; // 20b: page joueur = toujours plateforme
     if (location.pathname === '/dispos.html') return true;
     // 278: pages compte (compte/parametres/amis/mes-matchs) suivent le club quand ?club= est présent (avant 219: toujours plateforme, même avec ?club=) -> elles tombent dans le return général `return !p20b.get('club')` ci-dessous ; sans ?club= elles restent plateforme
     if (location.pathname === '/defis.html') return true; // 221: page défis = toujours plateforme // 215: page dispo = toujours plateforme (jamais de ?club= injecté ni de thème de club : clic « Je suis dispo aussi » reste sur la plateforme)
+    if (location.pathname === '/quiz.html') return true; // 303: quiz du jour = TOUJOURS plateforme (niveau plateforme depuis 292), même avec ?club= ou un club mémorisé
     if (hoteSousDomaine20() && localStorage.getItem(CLUB_HOTE_OK) === '1') return false; // 20. sous-domaine d'un club valide: page DE club, même sans ?club=
     return !p20b.get('club');
   } catch (e) { return false; }
@@ -158,6 +159,7 @@ document.addEventListener('click', (e) => {
     if (!href.startsWith('/') || href.startsWith('//')) return;
     if (/[?&]hub=/.test(href)) return; // 20b: ?hub=1 (retour au hub de la plateforme) : pas une page de club, jamais de club ajouté
     if (href.startsWith('/connexion.html') || href.startsWith('/inscription.html')) return; // 113: pages d'authentification plateforme : jamais de ?club= ajouté (le compte est global 17u, la session n est pas liée au club)
+    if (href.startsWith('/quiz.html')) return; // 303: quiz = page plateforme, jamais de ?club= ajouté au clic (même depuis une page club : entrée burger hub + lien du widget)
     if (typeof pageSansClub20a === 'function' && pageSansClub20a()) return; // 114: depuis une page PLATEFORME (hub, compte, auth, joueurs, parametres, amis...), aucun ?club= n'est ajouté aux liens internes — vérifie tous les cas (parametres, amis, etc. depuis le hub)
     if (/[?&]club=/.test(href)) return; // le club est déjà explicite dans le lien
     const param17s = clubParam17s();
