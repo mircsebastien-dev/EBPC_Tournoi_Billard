@@ -89,13 +89,8 @@ if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 app.use(comptes.middlewareSession);
 
-const clients = new Set();
-function broadcast(event, data) {
-  const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-  for (const res of clients) {
-    try { res.write(payload); } catch { clients.delete(res); }
-  }
-}
+// 307. Hub SSE de l'état (/api/events) + broadcast extraits dans src/routes/sse.js (mêmes noms exposés)
+const { router: sseRouter307, broadcast, clients } = require('./routes/sse')();
 
 // ---------- anti brute-force sur le code PIN admin ----------
 // fenêtre glissante d'échecs par IP + lockout temporaire (même le bon code est refusé pendant le lockout)
@@ -1579,18 +1574,7 @@ app.get('/api/classement-saison', (req, res) => {
   });
 });
 
-app.get('/api/events', (req, res) => {
-  res.writeHead(200, {
-    'Content-Type': 'text/event-stream',
-    'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive',
-    'X-Accel-Buffering': 'no',
-  });
-  res.write('event: hello\ndata: {}\n\n');
-  clients.add(res);
-  const ping = setInterval(() => { try { res.write(': ping\n\n'); } catch {} }, 25000);
-  req.on('close', () => { clearInterval(ping); clients.delete(res); });
-});
+app.use(sseRouter307); // 307: GET /api/events, monté à la même place — hub (clients/broadcast) dans src/routes/sse.js
 
 function codeMatchRow(r) {
   return `${String(r.bracket || '').toLowerCase()}${r.tour}-${String(r.position).padStart(3, '0')}`;
