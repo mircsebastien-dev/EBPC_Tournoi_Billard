@@ -1,5 +1,6 @@
 // Comptes joueurs : pseudo + email + mot de passe (scrypt), sessions cookie, réinit par mail (Resend)
 const crypto = require('crypto');
+const express = require('express'); // 304: compteRoutes304 retourne un express.Router()
 const { db, logAudit, clubParDefaut, quotasClub } = require('./db');
 const logAuditC = (req, ...a) => logAudit(...a, req && req.club ? req.club.id : undefined);
 
@@ -118,9 +119,10 @@ function rattacherJoueursAnonymes(compteId, pseudo, clubId) {
               AND tournoi_id IN (SELECT id FROM tournoi WHERE club_id = ?)`).run(compteId, pseudo, clubId);
 }
 
-function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19c, majEtBroadcast, vueMatch }) {
+function compteRoutes304({ baseUrl, tournoiActif, tournoiInscription19c, majEtBroadcast, vueMatch }) {
+  const router = express.Router();
   // inscription compte
-  app.post('/api/compte/inscription', (req, res) => {
+  router.post('/api/compte/inscription', (req, res) => {
     const ip = ipClient(req);
     if (!rateLimit('insc:' + ip, 5, 10 * 60 * 1000)) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' });
     const pseudo = String(req.body.pseudo || '').trim();
@@ -144,7 +146,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // connexion
-  app.post('/api/compte/connexion', (req, res) => {
+  router.post('/api/compte/connexion', (req, res) => {
     const ip = ipClient(req);
     if (!rateLimit('conn:' + ip, 10, 10 * 60 * 1000)) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' });
     const pseudo = String(req.body.pseudo || '').trim();
@@ -163,7 +165,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // déconnexion
-  app.post('/api/compte/email', (req, res) => {
+  router.post('/api/compte/email', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     if (!rateLimit('email:' + ipClient(req), Number(process.env.RATE_EMAIL_MAX) || 5, 10 * 60 * 1000)) return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); // 256
     const email = String(req.body.email || '').trim().toLowerCase();
@@ -175,7 +177,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // ---- Amis ----
-  app.get('/api/compte/amis', (req, res) => {
+  router.get('/api/compte/amis', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     // amis par compte + suivis de pseudo sans compte, fusionnés
     const rows = db.prepare(`
@@ -222,7 +224,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     }) });
   });
 
-  app.post('/api/compte/amis', (req, res) => {
+  router.post('/api/compte/amis', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const pseudo = String(req.body.pseudo || '').trim();
     const c = db.prepare('SELECT id, pseudo FROM compte WHERE pseudo = ? COLLATE NOCASE AND club_id = ?').get(pseudo, (req.compte && req.compte.club_id) || (req.club && req.club.id)); // 17f: amis uniquement parmi les comptes de mon club
@@ -234,14 +236,14 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     res.json({ ok: true, ami: { id: c.id, pseudo: c.pseudo } });
   });
 
-  app.delete('/api/compte/amis/:compteId', (req, res) => {
+  router.delete('/api/compte/amis/:compteId', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     db.prepare('DELETE FROM ami WHERE compte_id = ? AND ami_compte_id = ?').run(req.compte.id, Number(req.params.compteId));
     res.json({ ok: true });
   });
 
   // suivre un joueur par son pseudo, SANS compte (ex: ami qui ne veut pas créer de compte)
-  app.post('/api/compte/amis-pseudo', (req, res) => {
+  router.post('/api/compte/amis-pseudo', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const pseudo = String(req.body.pseudo || '').trim().slice(0, 40);
     if (!pseudo) return res.status(400).json({ error: 'Pseudo requis' });
@@ -257,14 +259,14 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     }
   });
 
-  app.delete('/api/compte/amis-pseudo/:id', (req, res) => {
+  router.delete('/api/compte/amis-pseudo/:id', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     db.prepare('DELETE FROM ami_pseudo WHERE id = ? AND compte_id = ?').run(Number(req.params.id), req.compte.id);
     res.json({ ok: true });
   });
 
   // recherche de comptes par pseudo (pseudos publics uniquement)
-  app.get('/api/comptes/recherche', (req, res) => {
+  router.get('/api/comptes/recherche', (req, res) => {
     const q = String(req.query.q || '').trim().toLowerCase();
     if (q.length < 2) return res.json({ comptes: [] });
     const clubRech = ((req.compte && req.compte.club_id) || (req.club && req.club.id) || clubParDefaut().id); // 17f: recherche cloisonnée au club
@@ -274,7 +276,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // RGPD: export de toutes les données du compte (JSON téléchargeable)
-  app.get('/api/compte/export', (req, res) => {
+  router.get('/api/compte/export', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const c = req.compte;
     const joueurs = db.prepare(`SELECT tournoi_id, pseudo, statut, tete_de_serie, created_at FROM joueur WHERE compte_id = ?`).all(c.id);
@@ -295,7 +297,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     });
   });
 
-  app.post('/api/push/test', async (req, res) => {
+  router.post('/api/push/test', async (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const { envoyerTest } = require('./push');
     // langue du compte prioritaire, repli sur le header X-Lang du client (langue affichée actuellement)
@@ -303,7 +305,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     res.json({ ok: true, ...r });
   });
 
-  app.post('/api/compte/deconnexion', (req, res) => {
+  router.post('/api/compte/deconnexion', (req, res) => {
     const cookies = parseCookies(req);
     const token = cookies[SESSION_COOKIE];
     if (token) db.prepare('DELETE FROM session WHERE token_hash = ?').run(hashToken(token));
@@ -312,7 +314,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // moi
-  app.get('/api/compte/moi', (req, res) => {
+  router.get('/api/compte/moi', (req, res) => {
     if (!req.compte) return res.json({ compte: null, joueur_id: null });
     // 17x: joueur_id scopé au club OUVERT (le compte est plateforme 17u mais la fiche vit dans son club) :
     // avant, le plus grand id toutes plateformes confondues faisait pointer « Ma fiche joueur » sur un joueur
@@ -354,7 +356,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     try { const p = JSON.parse(row && row.profil_json || '{}'); return { club: String(p.club || ''), pays: String(p.pays || ''), cuescore: String(p.cuescore || '') }; }
     catch { return { club: '', pays: '', cuescore: '' }; }
   }
-  app.put('/api/compte/profil', (req, res) => {
+  router.put('/api/compte/profil', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Compte requis' });
     const club = String(req.body.club || '').trim().replace(/\s+/g, ' ').slice(0, 60);
     const pays = String(req.body.pays || '').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -369,7 +371,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     res.json({ ok: true, profil: { club, pays, cuescore } });
   });
   // 181: « Mes matchs » du hub — matchs terminés/forfaits du compte sur TOUTE la plateforme, paginés (10/page par défaut)
-  app.get('/api/compte/moi/matchs/historique', (req, res) => { // 182: /historique pour ne PAS masquer la route mes-matchs.html (vueMatch)
+  router.get('/api/compte/moi/matchs/historique', (req, res) => { // 182: /historique pour ne PAS masquer la route mes-matchs.html (vueMatch)
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const page181 = Math.max(1, parseInt(req.query.page, 10) || 1);
     const parPage181 = Math.min(50, Math.max(1, parseInt(req.query.parPage, 10) || 10));
@@ -417,7 +419,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // préférences du compte (notifs amis — désactivables depuis /parametres.html ; langue fr/en/es/it/de des notifications push)
-  app.post('/api/compte/preferences', (req, res) => {
+  router.post('/api/compte/preferences', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const maj = {};
     for (const cle of ['notif_amis_inscription', 'notif_amis_match']) {
@@ -453,11 +455,11 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
 
   // 172 (ROADMAP 169). Favoris clubs du compte — PRIVÉS (jamais dans /api/plateforme, /api/clubs, /api/etat) ; plafond 20 ; anonyme = localStorage côté front
   const listeFavoris172 = (compteId) => db.prepare('SELECT f.club_id, c.slug, c.nom FROM favori f JOIN club c ON c.id = f.club_id WHERE f.compte_id = ? AND c.actif = 1 ORDER BY f.created_at DESC, f.club_id DESC LIMIT 20').all(compteId);
-  app.get('/api/compte/favoris', (req, res) => {
+  router.get('/api/compte/favoris', (req, res) => {
     if (!req.compte) return res.json({ favoris: [] });
     res.json({ favoris: listeFavoris172(req.compte.id) });
   });
-  app.post('/api/compte/favoris', (req, res) => {
+  router.post('/api/compte/favoris', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const clubId = Number(req.body && req.body.club_id) || 0;
     if (!db.prepare('SELECT id FROM club WHERE id = ? AND actif = 1').get(clubId)) return res.status(404).json({ error: 'Club inconnu ou inactif' });
@@ -466,7 +468,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     db.prepare('INSERT INTO favori (compte_id, club_id) VALUES (?, ?)').run(req.compte.id, clubId);
     res.json({ ok: true, favoris: listeFavoris172(req.compte.id) });
   });
-  app.delete('/api/compte/favoris/:club_id', (req, res) => {
+  router.delete('/api/compte/favoris/:club_id', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     const clubId = Number(req.params.club_id) || 0;
     const r = db.prepare('DELETE FROM favori WHERE compte_id = ? AND club_id = ?').run(req.compte.id, clubId);
@@ -475,7 +477,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // mes matchs (via les joueurs liés à mon compte)
-  app.get('/api/compte/moi/matchs', (req, res) => {
+  router.get('/api/compte/moi/matchs', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Non connecté' });
     // 17x+218: mes matchs scopés au club OUVERT : un match d un autre club ne s y ouvre pas (isolation)
     const rows = db.prepare(`
@@ -488,7 +490,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // mot de passe oublié -> mail avec lien de réinit
-  app.post('/api/compte/oubli', async (req, res) => {
+  router.post('/api/compte/oubli', async (req, res) => {
     const ip = ipClient(req);
     if (!rateLimit('oubli:' + ip, 3, 60 * 60 * 1000)) return res.status(429).json({ error: 'Trop de demandes, réessaie plus tard' });
     const email = String(req.body.email || '').trim().toLowerCase();
@@ -516,7 +518,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // réinitialisation via token
-  app.post('/api/compte/reinit', (req, res) => {
+  router.post('/api/compte/reinit', (req, res) => {
     if (!rateLimit('reinit:' + ipClient(req), Number(process.env.RATE_REINIT_MAX) || 10, 10 * 60 * 1000)) { logAuditC(req, 'reinit_429', 'ip ' + ipClient(req), null, { path: '/api/compte/reinit' }); return res.status(429).json({ error: 'Trop de tentatives, réessaie dans 10 min' }); } // 256 + 259: anti bruteforce du token, 429 audité
     const token = String(req.body.token || '');
     const password = req.body.password;
@@ -537,7 +539,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   });
 
   // self-enrollment au tournoi actif avec le pseudo du compte
-  app.post('/api/tournoi/inscrire', (req, res) => {
+  router.post('/api/tournoi/inscrire', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Crée un compte ou connecte-toi d\'abord (pseudo + email + mot de passe)' });
     // 17u: compte plateforme -> la session sert dans TOUS les clubs (l inscription au tournoi n est plus refusée hors du club d origine)
     // 19c: la course d inscription rejoint le tournoi CHOISI (le sélecteur du bandeau l envoie), sinon l unique ouvert aux inscriptions
@@ -587,7 +589,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
   // même garde-fou que la désinscription admin : impossible une fois le tournoi lancé
   // 19c: cible explicite par tournoi_id, sinon résolution DEPUIS LE JOUEUR (le tournoi du compte
   // reste trouvé même lancé, pour refuser avec la vraie cause au lieu d un 404 d absence d ouverte)
-  app.delete('/api/tournoi/desinscrire', (req, res) => {
+  router.delete('/api/tournoi/desinscrire', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Connecte-toi à ton compte pour te désinscrire' });
     const actifs19c = db.prepare(`SELECT * FROM tournoi WHERE club_id = ? AND statut IN ('inscription','en_cours') ORDER BY id`).all(req.club.id);
     let t = null;
@@ -614,6 +616,7 @@ function registerCompteRoutes(app, { baseUrl, tournoiActif, tournoiInscription19
     majEtBroadcast();
     res.json({ ok: true, pseudo: j.pseudo });
   });
+  return router;
 }
 
 
@@ -684,4 +687,4 @@ function ensureAdminCompte(email, password) {
   return Number(info.lastInsertRowid);
 }
 
-module.exports = { supprimerCompte, purgerComptesInactifs, setPasswordAdmin, setPseudoAdmin, registerCompteRoutes, middlewareSession, hashToken, ensureAdminCompte, SESSION_COOKIE };
+module.exports = { supprimerCompte, purgerComptesInactifs, setPasswordAdmin, setPseudoAdmin, compteRoutes304, middlewareSession, hashToken, ensureAdminCompte, SESSION_COOKIE };

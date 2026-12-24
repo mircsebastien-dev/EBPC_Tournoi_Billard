@@ -4730,7 +4730,7 @@ app.get('/api/joueur/:id/historique', (req, res) => {
   });
 });
 
-comptes.registerCompteRoutes(app, { baseUrl: BASE_URL, tournoiActif, tournoiInscription19c, majEtBroadcast, vueMatch }); // tournoiInscription19c: course d inscription ciblée (19c)
+app.use(require('./routes/comptes')({ baseUrl: BASE_URL, tournoiActif, tournoiInscription19c, majEtBroadcast, vueMatch })); // 304: routeur comptes via src/routes/comptes.js (Router, chemins complets conservés, même position) — tournoiInscription19c: course d inscription ciblée (19c)
 push.registerPushRoutes(app, { vueMatch });
 
 app.get('/api/qrcode.svg', async (req, res) => {
