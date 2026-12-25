@@ -6516,6 +6516,23 @@ function pronoOuvert289(m) {
 // 319: true si le match implique le compte connecté (prono sur soi interdit côté serveur, 409)
 function estMonMatch319(m) { return !!(m && compteCourant && compteCourant.id && ((m.joueur1 && m.joueur1.compte_id === compteCourant.id) || (m.joueur2 && m.joueur2.compte_id === compteCourant.id))); }
 
+// 320: bascule plein écran (scoreboard /match.html) — API Fullscreen + préfixes, sinon repli CSS .fs320
+// (iPhone Safari n'a pas requestFullscreen sur les éléments, webview/iframe la refuse) ; jamais silencieux ; re-clic = sortie
+function basculerPleinEcran320(target) {
+  if (!target) return;
+  if (document.fullscreenElement === target) { if (document.exitFullscreen) document.exitFullscreen().catch(() => {}); return; }
+  if (target.classList.contains('fs320')) { target.classList.remove('fs320'); return; }
+  const req = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen;
+  if (req) {
+    try {
+      const p = req.call(target);
+      if (p && p.catch) p.catch(() => { if (!document.fullscreenElement) target.classList.add('fs320'); });
+      return;
+    } catch (e) { /* repli CSS ci-dessous */ }
+  }
+  target.classList.add('fs320');
+}
+
 function renderPronos277(tv, data, tournoiId) {
   const wrap = el('div', { class: 'panel', id: 'panel-pronos-277' });
   wrap.append(el('h2', {}, '🎯 ' + globalThis.t('Pronostics')));

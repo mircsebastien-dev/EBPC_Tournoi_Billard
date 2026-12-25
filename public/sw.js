@@ -4,8 +4,8 @@
 // /api/events et /sw.js lui-même ne sont JAMAIS interceptés. Les mutations (POST/PUT/DELETE) ne passent pas
 // par le SW : elles sont mises en file côté client (common.js apiHorsLigne, X-HL-Id) et rejouées en ligne.
 // 183: version de cache bumpée à chaque livraison front (sinon le cache-first sert l'ancien shell indéfiniment)
-const SW_CACHE_175 = 'tpc-app-v275';
-const SW_CACHE_API_175 = 'tpc-api-v275';
+const SW_CACHE_175 = 'tpc-app-v276';
+const SW_CACHE_API_175 = 'tpc-api-v276';
 const SHELL_175 = ['/', '/index.html', '/match.html', '/tableau.html', '/tv.html', '/suivi.html', '/tournoi.html', '/joueur.html', '/joueurs.html', '/dispos.html', '/stats.html', '/classement.html', '/historique.html', '/leclub.html', '/aide.html', '/confidentialite.html', '/compte.html', '/parametres.html', '/connexion.html', '/inscription.html', '/oubli.html', '/reinit.html', '/amis.html', '/mes-matchs.html', '/defis.html', '/annuaire.html', '/agent.html', '/pronos.html', '/classement-pronos.html', '/quiz.html', '/clubs.html', '/embed.html', '/admin.html', '/admin-tournoi.html', '/admin-historique.html', '/admin-journal.html', '/admin-comptes.html', '/admin-data.html', '/admin-apparence.html', '/admin-actu.html', '/admin-aide.html', '/console.html', '/super-clubs.html', '/super-comptes.html', '/super-base.html', '/super-kpi.html', '/super-journal.html', '/common.js', '/admin-common.js', '/compte-vues.js', '/push-client.js', '/style.css', '/favicon.svg', '/favicon-plateforme.svg', '/logo-plateforme.svg', '/logo-plateforme-clair.svg', '/icon-plateforme-192.png', '/icon-plateforme-512.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest', '/fonts/orbitron-latin.woff2', '/fonts/rajdhani-latin-700.woff2', '/fonts/audiowide-latin.woff2']; // 235: polices scoreboard en precache (hors ligne OK)
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SW_CACHE_175).then((c) => Promise.all(SHELL_175.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));

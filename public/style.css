@@ -437,10 +437,12 @@ button.toggle-mini, input[type="checkbox"].toggle-mini { border-radius: 999px !i
 .pool-table { position: absolute; width: min(430px, 82%); height: 150px; right: -46px; bottom: -34px; transform: rotate(-12deg); border: 12px solid #4a3423; border-radius: 16px; background: repeating-linear-gradient(90deg, #1e5c38, #1e5c38 4px, #226b40 5px); box-shadow: 0 18px 40px rgba(0,0,0,.5), inset 0 0 22px rgba(0,0,0,.45); outline: 3px solid rgba(217,184,120,.45); pointer-events: none; z-index: 0; opacity: .9; }
 .pool-table .pt-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 46px; color: rgba(255,255,255,.88); text-shadow: 0 2px 8px rgba(0,0,0,.65); letter-spacing: .02em; }
 /* ===== 144: scoreboard en plein écran (bouton ⛶ de /match.html) ===== */
-.scoreboard:fullscreen { background: var(--bg); margin: 0; padding: 6vh 4vw; display: flex; flex-direction: column; justify-content: center; }
-.scoreboard:fullscreen .s { font-size: clamp(120px, 30vw, 320px); }
-.scoreboard:fullscreen .p { font-size: clamp(24px, 6vw, 56px); }
-.scoreboard:fullscreen .mid { font-size: clamp(16px, 3vw, 30px); }
+/* 320: .fs320 = repli CSS plein écran quand l'API Fullscreen est indisponible ou refusée (iPhone, webview) */
+.scoreboard:fullscreen, .scoreboard.fs320 { background: var(--bg); margin: 0; padding: 6vh 4vw; display: flex; flex-direction: column; justify-content: center; }
+.scoreboard:fullscreen .s, .scoreboard.fs320 .s { font-size: clamp(120px, 30vw, 320px); }
+.scoreboard:fullscreen .p, .scoreboard.fs320 .p { font-size: clamp(24px, 6vw, 56px); }
+.scoreboard:fullscreen .mid, .scoreboard.fs320 .mid { font-size: clamp(16px, 3vw, 30px); }
+.scoreboard.fs320 { position: fixed; inset: 0; z-index: 9999; }
 /* ===== 145: coach mark 1ère visite ===== */
 .coach-146 { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9998; max-width: 92vw; background: var(--panel); border: 1px solid var(--pink-fort); border-radius: var(--radius); box-shadow: 0 14px 44px rgba(0,0,0,.55); padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
 .coach-146 p { margin: 0; font-size: 14px; }
