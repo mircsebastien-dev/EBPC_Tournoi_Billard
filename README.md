@@ -123,7 +123,7 @@ Pages :
 
 ```bash
 PORT=4100 DB_PATH=/tmp/t.db ADMIN_PIN=0000 node src/server.js &   # serveur frais
-BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1209 checks → test/rapport.md
+BASE=http://127.0.0.1:4100 ADMIN_PIN=0000 node test/batterie.js    # 1210 checks → test/rapport.md
 BASE=http://127.0.0.1:4100 node test/e2e.js                        # structure DKO, SSE…
 BASE=http://127.0.0.1:4100 node test/fullrun.js                    # simulations complètes 16/32 joueurs
 node test/push-unit.js                                             # push (web-push mocké), sans serveur
@@ -233,6 +233,7 @@ src/
 - **Multi-club (étapes 1-2, sans impact mono-club)** : table `club` (slug, nom, `pin_hash` par club), `club_id` backfillé sur `tournoi`/`audit_log`/`audit_snapshot`/`push_subscription` au boot ; le club courant est résolu par header `X-Club` ou `?club=<slug>` (404 si slug inconnu, club par défaut sinon, propagé automatiquement par le front) ; toutes les routes (etat, tournois, stats, matchs, joueurs, admin, audit, export/import, rollback) sont scopées `club_id` avec isolation cross-club (404) ; `GET /api/clubs` + `POST /api/admin/club` ; push « inscriptions ouvertes » envoyé au seul club concerné.
 - **Session table de marque limitée à 8 h** : le PIN mémorisé expire (re-saisie obligatoire) + bouton **🔒 Verrouiller** dans le menu admin pour l'effacer ; rate-limit des comptes keyé sur `x-forwarded-for` (IP réelle derrière le proxy Fly).
 - **Robustesse** : middleware d'erreur global 100 % JSON (400 JSON malformé, 413 body > 256 ko, 404 JSON sur `/api/*`), `/api/health` (check BDD pour le monitoring), `unhandledRejection`/`uncaughtException` logués sans crash, arrêt propre SIGTERM/SIGINT (SSE fermés + `db.close()`), SQLite `synchronous=FULL` + WAL + `busy_timeout`, entrées nettoyées (pseudo tronqué à 40 caractères sans caractères de contrôle, toutes les requêtes paramétrées), XSS impossible côté front (`createTextNode` partout).
+- **Architecture technique détaillée** (stack, arborescence `src/`, assemblage de `server.js`, routeurs, sécurité, tests/CI, déploiement, conventions) : `docs/ARCHITECTURE.md`
 - Feuille de route produit (idées multi-club, poules, ELO…) : `docs/ROADMAP.md`
 - Agent LLM du club (providers, tiers gratuits, secrets Fly, dépannage 402/429) : `docs/GUIDE_LLM.md`
 
