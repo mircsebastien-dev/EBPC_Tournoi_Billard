@@ -1,6 +1,6 @@
 # ARCHITECTURE — EBPC Tournoi Billard / The Pool Corner (specs techniques détaillées)
 
-Dernière mise à jour : ticket 316 (ménage) + 317 (ce doc). Batterie : 1210 checks.
+Dernière mise à jour : ticket 316 (ménage) + 317 (ce doc) + 318 (banque quiz 500+ : `src/quiz-bank/`). Batterie : 1213 checks.
 
 ## 1. Stack
 
@@ -25,7 +25,8 @@ Dernière mise à jour : ticket 316 (ménage) + 317 (ce doc). Batterie : 1210 ch
 | `comptes.js` | Comptes plateforme multi-club, sessions, rôles (`compteRoutes304` = routeur Express) | 690 |
 | `push.js` | web-push VAPID, abonnements, notificateurs métier (`pushRoutes306` = routeur) | 778 |
 | `agent.js` | Agent LLM du club (chatbot admin, tools, quotas, SSE) | 745 |
-| `quiz.js` | Banque de questions + scoring quiz (`quizRoutes301`) | 147 |
+| `quiz.js` | Quiz du jour (`questionDuJour`, hash déterministe plateforme) + exports `QUESTIONS`/`questionDuJour` ; scoring via `routes/quiz.js` (`quizRoutes301`) | 21 |
+| `quiz-bank.js` + `quiz-bank/*.js` | **Banque du quiz (318)** : 12 fichiers concaténés par l’index (`[].concat(require(...))`), 524 questions FR, 16 catégories | 596 + index |
 | `i18n.js` | Traductions serveur (`traduireErreur`) | 380 |
 | `routes/` | **11 routeurs** (voir §4) | 47–1042 |
 | `middleware/auth.js` | Auth : sessions, PIN admin (hash), anti brute-force, rate-limits (`authMiddleware308`, **factory à état : ne JAMAIS l'appeler deux fois**) | 137 |
@@ -136,7 +137,7 @@ textuellement valides.
 
 ## 9. Tests & CI
 
-- **`test/batterie.js`** : ~1210 checks en sections numérotées (statique `includes/match` sur les
+- **`test/batterie.js`** : ~1213 checks en sections numérotées (statique `includes/match` sur les
   fichiers + live contre le serveur lancé par la CI/local). Helpers : `api/post/put/del`,
   `check(name, cond, detail)`, `sec()`. Les assertions statiques lisent les modules via des globales
   (`RMATCH`, `RTOUR`, `RADM`, `RPUB`, `RPAGES`, `LHELP`, `SVCETAT`, `SVCAUDIT`…) — **à chaque
