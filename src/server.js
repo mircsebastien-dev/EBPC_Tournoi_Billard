@@ -336,14 +336,10 @@ app.use(express.static(path.join(__dirname, '..', 'public'), {
 // UNIQUEMENT s il correspond à un club existant) ; sinon club par défaut (mono-club: comportement inchangé).
 // Un sous-domaine INCONNU retombe sur le club par défaut (jamais 404 : le domaine racine de l instance
 // genre ebpc-tournoi-billard.fly.dev a aussi 3 labels et son 1er label n est pas un club).
-function clubDepuisHote20(host) {
-  if (!host) return null;
-  const labels = String(host).split(':')[0].toLowerCase().split('.').filter(Boolean);
-  if (labels.length < 3) return null;
-  const premier = labels[0];
-  if (premier === 'www' || !/^[a-z0-9][a-z0-9-]{1,29}$/.test(premier)) return null;
-  return clubParSlug(premier);
-}
+// 309. Résolution du club courant (req.club) extraite dans src/middleware/club.js — mêmes noms exposés
+const { clubDepuisHote20, middleware: clubCourant309 } = require('./middleware/club')({ clubParSlug, clubParDefaut });
+app.use(clubCourant309);
+
 app.use((req, res, next) => {
   const slug = String(req.headers['x-club'] || req.query.club || '').trim();
   let club = null;
