@@ -90,14 +90,15 @@ async function chargerProno284() {
           ...avenir.map(m => {
             const mon = mes.find(x => x.type === 'match' && x.cible_id === m.id);
             const ouvert = pronoOuvert289(m); // 289: ouvert tant qu'aucune manche terminée
-            const btn = (j) => el('button', { class: mon && mon.valeur === j.id ? '' : 'secondary', disabled: ouvert ? null : true, title: ouvert ? '' : t('Match lancé — pronostic fermé'), onclick: () => pronoMatch277(tid, m.id, j.id) }, j.pseudo);
+            const monMatch319 = (typeof estMonMatch319 === 'function') ? estMonMatch319(m) : false; // 319 (repli SW mixte 291)
+            const btn = (j) => el('button', { class: mon && mon.valeur === j.id ? '' : 'secondary', disabled: ouvert && !monMatch319 ? null : true, title: !ouvert ? t('Match lancé — pronostic fermé') : (monMatch319 ? t('C’est ton match — pronostic sur soi interdit') : ''), onclick: () => pronoMatch277(tid, m.id, j.id) }, j.pseudo);
             return el('tr', {},
               el('td', {}, el('span', { class: 'chip' }, codeMatch284(m) + (m.etat === 'en_cours' ? ' 🔴' : ''))),
               el('td', {}, m.etat === 'en_cours' ? (m.score1 ?? 0) + ' - ' + (m.score2 ?? 0) : '—'),
               el('td', {}, m.joueur1 && m.joueur2
                 ? el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, btn(m.joueur1), btn(m.joueur2))
                 : el('span', { class: 'muted small' }, '…')),
-              el('td', {}, mon ? '✅ #' + mon.valeur : (ouvert ? '—' : '🔒')));
+              el('td', {}, mon ? '✅ #' + mon.valeur : (ouvert ? (monMatch319 ? '🚫' : '—') : '🔒')));
           })))));
     }
     // matchs terminés : score, gagnant, mon prono ✅/❌ + points

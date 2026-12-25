@@ -693,6 +693,7 @@ const I18N = {
   "Connecte-toi pour répondre au quiz": "Log in to answer the quiz",
   "Mes stats quiz": "My quiz stats",
   "Match lancé — pronostic fermé": "Match started — prediction closed",
+  "C’est ton match — pronostic sur soi interdit": "That’s your match — no predicting yourself",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "You are not registered for this tournament — no players to follow.",
   "Pense à tes pronos !": "Remember your predictions!",
   "Je fais mes pronos": "I place my predictions",
@@ -1806,6 +1807,7 @@ const I18N_ES = {
   "Connecte-toi pour répondre au quiz": "Inicia sesión para responder",
   "Mes stats quiz": "Mis estadísticas del quiz",
   "Match lancé — pronostic fermé": "Partido iniciado — pronóstico cerrado",
+  "C’est ton match — pronostic sur soi interdit": "Es tu partido — no se puede pronosticar uno mismo",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "No estás inscrito en este torneo — ningún jugador que seguir.",
   "Pense à tes pronos !": "¡No olvides tus pronósticos!",
   "Je fais mes pronos": "Hago mis pronósticos",
@@ -2919,6 +2921,7 @@ const I18N_IT = {
   "Connecte-toi pour répondre au quiz": "Accedi per rispondere al quiz",
   "Mes stats quiz": "Le mie statistiche del quiz",
   "Match lancé — pronostic fermé": "Partita iniziata — pronostico chiuso",
+  "C’est ton match — pronostic sur soi interdit": "È la tua partita — niente pronostico su te stesso",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "Non sei iscritto a questo torneo — nessun giocatore da seguire.",
   "Pense à tes pronos !": "Non dimenticare i tuoi pronostici!",
   "Je fais mes pronos": "Faccio i miei pronostici",
@@ -4032,6 +4035,7 @@ const I18N_DE = {
   "Connecte-toi pour répondre au quiz": "Melde dich an, um zu antworten",
   "Mes stats quiz": "Meine Quiz-Statistik",
   "Match lancé — pronostic fermé": "Spiel gestartet — Tipp geschlossen",
+  "C’est ton match — pronostic sur soi interdit": "Das ist dein Spiel — keine Tipps auf dich selbst",
   "Tu n’es pas inscrit à ce tournoi — aucun joueur à suivre.": "Du bist für dieses Turnier nicht angemeldet — keine Spieler zu verfolgen.",
   "Pense à tes pronos !": "Denk an deine Tipps!",
   "Je fais mes pronos": "Ich gebe meine Tipps ab",
@@ -6509,6 +6513,9 @@ function pronoOuvert289(m) {
   return !!(m && m.joueur1 && m.joueur2 && (['prevu', 'pret'].includes(m.etat) || (m.etat === 'en_cours' && ((m.score1 || 0) + (m.score2 || 0)) === 0)));
 }
 
+// 319: true si le match implique le compte connecté (prono sur soi interdit côté serveur, 409)
+function estMonMatch319(m) { return !!(m && compteCourant && compteCourant.id && ((m.joueur1 && m.joueur1.compte_id === compteCourant.id) || (m.joueur2 && m.joueur2.compte_id === compteCourant.id))); }
+
 function renderPronos277(tv, data, tournoiId) {
   const wrap = el('div', { class: 'panel', id: 'panel-pronos-277' });
   wrap.append(el('h2', {}, '🎯 ' + globalThis.t('Pronostics')));
@@ -6540,8 +6547,8 @@ function renderPronos277(tv, data, tournoiId) {
       const code = `${m.bracket.toLowerCase()}${m.tour}-${String(m.position).padStart(3, '0')}`;
       wrap.append(el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin:4px 0;align-items:center' },
         el('span', { class: 'chip' }, code + (mon ? ' ✅' : '')),
-        el('button', { class: mon && mon.valeur === m.joueur1.id ? '' : 'secondary', disabled: pronoOuvert289(m) ? null : true, title: pronoOuvert289(m) ? '' : t('Match lancé — pronostic fermé'), onclick: () => pronoMatch277(tournoiId, m.id, m.joueur1.id) }, m.joueur1.pseudo),
-        el('button', { class: mon && mon.valeur === m.joueur2.id ? '' : 'secondary', disabled: pronoOuvert289(m) ? null : true, title: pronoOuvert289(m) ? '' : t('Match lancé — pronostic fermé'), onclick: () => pronoMatch277(tournoiId, m.id, m.joueur2.id) }, m.joueur2.pseudo)));
+        el('button', { class: mon && mon.valeur === m.joueur1.id ? '' : 'secondary', disabled: pronoOuvert289(m) && !estMonMatch319(m) ? null : true, title: !pronoOuvert289(m) ? t('Match lancé — pronostic fermé') : (estMonMatch319(m) ? t('C’est ton match — pronostic sur soi interdit') : ''), onclick: () => pronoMatch277(tournoiId, m.id, m.joueur1.id) }, m.joueur1.pseudo),
+        el('button', { class: mon && mon.valeur === m.joueur2.id ? '' : 'secondary', disabled: pronoOuvert289(m) && !estMonMatch319(m) ? null : true, title: !pronoOuvert289(m) ? t('Match lancé — pronostic fermé') : (estMonMatch319(m) ? t('C’est ton match — pronostic sur soi interdit') : ''), onclick: () => pronoMatch277(tournoiId, m.id, m.joueur2.id) }, m.joueur2.pseudo)));
     }
   }
   const cls = data.classement || [];

@@ -282,6 +282,9 @@ module.exports = function publicRoutes314({ ACCENT_PLATEFORME_226, BASE_URL, EMO
       // 289: un match auto-lancé (en_cours) à 0-0 ne divulgue encore rien -> prono autorisé ; dès qu'une manche est terminée (score > 0), c'est fermé (anti-triche)
       if (!['prevu', 'pret', 'en_cours'].includes(m.etat) || (m.etat === 'en_cours' && ((m.score1 || 0) + (m.score2 || 0)) > 0))
         return res.status(409).json({ error: 'Pronostic ouvert uniquement avant la première manche terminée (prevu/pret, ou en cours à 0-0)' });
+      // 319: un joueur ne peut PAS pronostiquer son propre match (compte rattaché à joueur1 ou joueur2) — le prono « champion = soi » reste autorisé en phase inscriptions
+      if (db.prepare('SELECT 1 FROM joueur WHERE id IN (?, ?) AND compte_id = ?').get(m.joueur1_id, m.joueur2_id, req.compte.id))
+        return res.status(409).json({ error: 'Pronostic sur son propre match interdit' });
       if (m.joueur1_id !== valeur && m.joueur2_id !== valeur) return res.status(400).json({ error: 'valeur doit être l’un des 2 joueurs du match' });
     }
     db.prepare(`INSERT INTO pronostic (club_id, tournoi_id, compte_id, type, cible_id, valeur) VALUES (?, ?, ?, ?, ?, ?)
