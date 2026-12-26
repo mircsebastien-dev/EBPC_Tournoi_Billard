@@ -182,8 +182,14 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   if (/corrig/.test(txt) && mm) {
     const sc = txt.slice(txt.indexOf(mm[0])).match(/(\d+)\s*[-–]\s*(\d+)/); // 245: score lu APRÈS la réf du match (sinon « wb1-002 » fausse le score)
     const mo = txt.match(/motif\s+["«]?\s*([^"»]+)/);
-    const args = { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1], score1: sc ? Number(sc[1]) : 0, score2: sc ? Number(sc[2]) : 0, motif: mo ? mo[1].trim() : '' }; // 245
     const m = matchStub240(mm[1]); // 245
+    const scApres330 = txt.slice(txt.indexOf(mm[0]) + mm[0].length).match(/(\d+)\s*[-\u2013]\s*(\d+)/); // 330: score lu APRÈS le code (sinon le code wb3-001 donne « 3-001 »)
+    if (!scApres330 && !/invers/.test(txt) && m) { // 330: code cliqué sans score -> chips d'action (inverser avec le score ACTUEL + forfait de chaque joueur), jamais de reset 0-0
+      const calls330 = [{ id: 'stub330-inv', type: 'function', function: { name: 'corriger_match', arguments: JSON.stringify({ match_id: mmRef261, score1: m.score1, score2: m.score2, manches: m.manches, inverser: true, motif: 'inversion du vainqueur (clic admin)' }) } }];
+      for (const jid of [m.joueur1_id, m.joueur2_id]) if (jid != null) calls330.push({ id: 'stub330-f' + jid, type: 'function', function: { name: 'forfait_match', arguments: JSON.stringify({ match_id: mmRef261, joueur: M.pseudo(jid) }) } });
+      return { content: `Match ${mm[1]} : ${m.score1}-${m.score2}, ${m.etat}${m.gagnant_id ? ', gagnant ' + (M.pseudo(m.gagnant_id) || m.gagnant_id) : ''} — choisis une action (rien à saisir) :`, tool_calls: calls330 };
+    }
+    const args = { match_id: /^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1], score1: sc ? Number(sc[1]) : 0, score2: sc ? Number(sc[2]) : 0, motif: mo ? mo[1].trim() : '' }; // 245
     if (m) { args.manches = m.manches; if (/invers/.test(txt)) { args.inverser = true; args.gagnant_id = (m.gagnant_id === m.joueur1_id ? m.joueur2_id : m.joueur1_id); } } // 249
     return call('corriger_match', args);
   }
@@ -672,7 +678,8 @@ Règles strictes :
 - 281: pour TOUTE liste de données (joueurs, matchs, scores, classement, dispos, actus…), réponds avec un TABLEAU Markdown : en-tête « | Colonne | Colonne | », ligne de séparation « |---|---| », puis une ligne par élément « | a | b | » — jamais de puces pour des données tabulaires (l'interface rend le tableau en vrai tableau pro).
 - 282: pour modifier/corriger un score SANS match désigné, appelle d'abord lire_etat et présente les matchs en cours/prêts en tableau (colonne code) pour que l'admin choisisse le code (wb1-002), puis propose saisir_manche/corriger_match avec ce code. Le récap du tour (recap_tour) publie un tableau « | Match | Score | Vainqueur | ».
 - 328: après chaque action exécutée (clic sur une proposition), propose TOUJOURS la suite logique du processus sous forme de NOUVELLES propositions cliquables (ex : après creer_tournoi -> inscrire_joueur ou faire_tirage ; après faire_tirage -> lancer_match ; après un match lancé -> saisir_bande puis saisir_manche), sans jamais re-proposer une action déjà exécutée.
-- 329: pour corriger un match SANS match désigné, après lire_etat propose IMMÉDIATEMENT une proposition cliquable par match (corriger_match avec le code affiché, le score actuel, inverser: true et un motif renseigné) — le workflow de correction se fait entièrement en clics, sans rien taper. Après chaque correction exécutée, relire l'état et repropose les matchs restants.
+- 329: pour corriger un match SANS match désigné, après lire_etat propose IMMÉDIATEMENT une proposition cliquable par match (corriger_match avec le code affiché, le score actuel, inverser: true et un motif renseigné) — le workflow de correction se fait entièrement en clics, sans rien taper.
+- 330: les codes de matchs (wb1-002…) dans tes tableaux sont CLIQUABLES côté interface — après un clic sur un code, propose les actions pour CE match (inverser le vainqueur avec le score actuel, forfait de chaque joueur) en propositions cliquables ; ne JAMAIS proposer corriger_match avec un score 0-0 implicite quand aucun score n'a été donné. Après chaque correction exécutée, relire l'état et repropose les matchs restants.
 `; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.

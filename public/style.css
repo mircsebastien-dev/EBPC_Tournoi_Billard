@@ -506,3 +506,7 @@ html.bg-transparent, html.bg-transparent body { background: transparent !importa
 .typing-dots-327 .dot:nth-child(3) { animation-delay: .3s; }
 @keyframes dot327 { 0%,100% { transform: translateY(0); opacity: .45; } 50% { transform: translateY(-4px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .typing-dots-327 .dot { animation: none; opacity: .8; } }
+
+/* 330: codes de matchs cliquables dans les tableaux de l'agent */
+.code-match-330 { background: var(--panel2, #1c1c22); color: var(--gold, #d4af37); border: 1px solid var(--line, #333); border-radius: 8px; padding: 1px 7px; font: inherit; font-weight: 700; cursor: pointer; }
+.code-match-330:hover { border-color: var(--gold, #d4af37); background: rgba(212,175,55,.12); }

@@ -5558,7 +5558,8 @@ function blocSuggestions281(onPick) { // 281: chips de propositions (conversatio
     ...SUGGESTIONS_AGENT_281.map(([ic, label, msg]) => el('button', { class: 'chip-sugg-281', onclick: () => onPick(msg) }, ic + ' ' + t(label))));
 }
 function inline281(s) { // contenu déjà échappé : **gras** et `code`
-  return String(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  return String(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\b((?:wb|lb|f)\d+-\d{3})\b/gi, '<button type="button" class="code-match-330" data-code="$1">$1</button>'); // 330: codes de matchs cliquables
 }
 function renduContenu281(contenu) { // 281: rendu pro du contenu agent — tableaux Markdown -> <table>, gras, code, listes ; HTML échappé d'abord (anti-XSS)
   const esc = String(contenu || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -5583,6 +5584,7 @@ function renduContenu281(contenu) { // 281: rendu pro du contenu agent — table
   }
   const d = el('div', { class: 'contenu-agent-281' });
   d.innerHTML = html || '&nbsp;';
+  d.querySelectorAll('.code-match-330').forEach(b => b.addEventListener('click', () => { try { window.dispatchEvent(new CustomEvent('agent-code-330', { detail: b.getAttribute('data-code') })); } catch (e) {} })); // 330
   return d;
 }
 
@@ -5681,6 +5683,8 @@ async function envoyer() {
     finally { btn.disabled = false; inp.focus(); }
   }
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') envoyer(); });
+  const onCode330 = (e) => { inp.value = 'corrige le match ' + (e.detail || ''); envoyer(); }; // 330: clic sur un code du tableau -> message envoyé direct
+  window.addEventListener('agent-code-330', onCode330);
   // 261: entrée vocale (Web Speech API) — bouton 🎤 entre le champ et Envoyer, masqué si le navigateur ne supporte pas SpeechRecognition
   const SR261 = (typeof globalThis !== 'undefined') ? (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition) : null;
   let reco261 = null, ecoute261 = false;
@@ -5725,7 +5729,7 @@ async function envoyer() {
     } catch (e) { es260 = null; }
   }
   timer = setInterval(() => charger(false), es260 ? 8000 : 1500); // 262: poll de secours même avec SSE (8 s), 1,5 s sinon — le panneau ne peut plus rester figé
-  return { charger, detruire() { if (timer) clearInterval(timer); if (es260) { try { es260.close(); } catch {} } if (reco261) { try { reco261.stop(); } catch {} } panneau.remove(); } }; // 260 + 261: ferme aussi la SSE et le micro
+  return { charger, detruire() { if (timer) clearInterval(timer); if (es260) { try { es260.close(); } catch {} } if (reco261) { try { reco261.stop(); } catch {} } window.removeEventListener('agent-code-330', onCode330); panneau.remove(); } }; // 260 + 261 + 330: ferme aussi la SSE, le micro et l'écouteur de codes
 }
 
 function connecterSSE(onUpdate) {
