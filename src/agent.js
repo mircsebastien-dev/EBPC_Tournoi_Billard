@@ -101,11 +101,31 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const last = [...messages].reverse().find(m => m.role === 'user');
   const raw = String((last && last.content) || '');
   const txt = raw.toLowerCase();
-  const lastTool = [...messages].reverse().find(m => m.role === 'tool'); // 250: après un outil de LECTURE, le stub répond avec le résultat (sinon la boucle ré-appelle l'outil en boucle)
+  const lastTool = [...messages].reverse().find(m => m.role === 'tool');
+  // 329: correction SANS match désigné (ou relance 328 "propose la suite" après une correction) :
+  // après lire_etat, renvoyer le tableau + UNE proposition cliquable par match (inverser le vainqueur, motif renseigné)
+  const mm329 = txt.match(/match\s*#?\s*([a-z0-9]+(?:-\d+)?)/i);
+  if (lastTool && String(lastTool.content || '') && !/^PROPOSITION/.test(String(lastTool.content)) && /(corrig|modif|sais[ie]|score|propose la suite)/.test(txt) && (!mm329 || /propose la suite/i.test(txt))) {
+    try {
+      const etat329 = JSON.parse(lastTool.content);
+      const prio329 = (e) => e === 'en_cours' ? 0 : e === 'termine' ? 1 : e === 'forfait' ? 2 : 3;
+      const matchs329 = (etat329.matchs_liste || []).filter(m => ['en_cours', 'pret', 'termine', 'forfait'].includes(m.etat) && m.j1 && m.j2) // 329: byes exclus (j1/j2 renseignés), vrais matchs d'abord
+        .sort((a, b) => prio329(a.etat) - prio329(b.etat)).slice(0, 4);
+      if (matchs329.length) {
+        const calls329 = matchs329.map(m => {
+          const sc = String(m.score || '0-0').split('-').map(Number);
+          return { id: 'stub329-' + m.code, type: 'function', function: { name: 'corriger_match', arguments: JSON.stringify({ match_id: m.code, score1: sc[0] || 0, score2: sc[1] || 0, inverser: true, motif: 'inversion du vainqueur (clic admin)' }) } };
+        });
+        return { content: 'Voici les matchs concernés :\n\n' + (tableMd281(lastTool.content) || String(lastTool.content).slice(0, 800)) + '\n\nClique sur une correction (rien à saisir) :', tool_calls: calls329 };
+      }
+    } catch (e) {}
+  }
+ // 250: après un outil de LECTURE, le stub répond avec le résultat (sinon la boucle ré-appelle l'outil en boucle)
   if (lastTool && String(lastTool.content || '').length && !/^PROPOSITION/.test(String(lastTool.content))) { const tbl281 = tableMd281(lastTool.content); return { content: tbl281 ? 'Voici le résultat :\n\n' + tbl281 : 'Voici le résultat : ' + String(lastTool.content).slice(0, 900), tool_calls: null }; } // 281: liste JSON -> tableau Markdown
   const call = (name, args) => ({ content: '', tool_calls: [{ id: 'stub-' + name, type: 'function', function: { name, arguments: JSON.stringify(args) } }] });
   if (/propose la suite/i.test(txt)) { // 328: relance après exec -> étape suivante selon l'action exécutée
     if (/cr[eé]er le tournoi|cr[eé]e?r?\s+(un\s+)?tournoi/i.test(raw)) return call('faire_tirage', {}); // après création d'un tournoi -> proposer le tirage
+    if (/corriger le match|forfait|rouvrir|suspendre/i.test(raw)) return call('lire_etat', {}); // 329: après une correction -> relire l'état pour enchaîner les chips restantes
     return { content: '✅ Action exécutée. Tu peux continuer en langage naturel, ou cliquer sur une proposition.', tool_calls: null };
   }
   if (/dispo/.test(txt)) return call('lire_dispos', {}); // 260
@@ -652,6 +672,7 @@ Règles strictes :
 - 281: pour TOUTE liste de données (joueurs, matchs, scores, classement, dispos, actus…), réponds avec un TABLEAU Markdown : en-tête « | Colonne | Colonne | », ligne de séparation « |---|---| », puis une ligne par élément « | a | b | » — jamais de puces pour des données tabulaires (l'interface rend le tableau en vrai tableau pro).
 - 282: pour modifier/corriger un score SANS match désigné, appelle d'abord lire_etat et présente les matchs en cours/prêts en tableau (colonne code) pour que l'admin choisisse le code (wb1-002), puis propose saisir_manche/corriger_match avec ce code. Le récap du tour (recap_tour) publie un tableau « | Match | Score | Vainqueur | ».
 - 328: après chaque action exécutée (clic sur une proposition), propose TOUJOURS la suite logique du processus sous forme de NOUVELLES propositions cliquables (ex : après creer_tournoi -> inscrire_joueur ou faire_tirage ; après faire_tirage -> lancer_match ; après un match lancé -> saisir_bande puis saisir_manche), sans jamais re-proposer une action déjà exécutée.
+- 329: pour corriger un match SANS match désigné, après lire_etat propose IMMÉDIATEMENT une proposition cliquable par match (corriger_match avec le code affiché, le score actuel, inverser: true et un motif renseigné) — le workflow de correction se fait entièrement en clics, sans rien taper. Après chaque correction exécutée, relire l'état et repropose les matchs restants.
 `; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
@@ -709,7 +730,7 @@ async function runAgent240(ctx) {
           messages.push({ role: 'tool', tool_call_id: tc.id, content: resTxt.slice(0, 3000) });
         }
       }
-      if (queDesActions) break; // que des propositions -> on s'arrête, le texte final les listera
+      if (queDesActions) { if (resp.content) finalContent = resp.content; break; } // que des propositions -> on s'arrête ; 329: on garde le texte (tableau) s'il accompagne les props
       continue;
     }
     finalContent = resp.content || '';
