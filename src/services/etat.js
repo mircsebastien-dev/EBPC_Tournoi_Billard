@@ -171,10 +171,12 @@ module.exports = function createEtatServices310({ broadcast, verifierAlertes82, 
     const freeTimes = [];
     const libres299 = Math.max(0, (t.nb_tables || 8) - enCours299.length);
     for (let i = 0; i < libres299; i++) freeTimes.push(now299);
+    const estFin324 = {}; // 324: libération prédite de la table par match en cours (uniquement si time-clock actif)
     for (const m of enCours299) {
       const s = new Date(m.started_at.replace(' ', 'T') + 'Z').getTime();
       let e = s + dureeMoy299;
       if (t.time_clock_minutes > 0) e = Math.min(e, s + t.time_clock_minutes * 60000); // 298: plafonné à la deadline
+      if (t.time_clock_minutes > 0) estFin324[m.id] = Math.max(now299, e); // 324
       freeTimes.push(Math.max(now299, e));
     }
     freeTimes.sort((a, b) => a - b);
@@ -186,7 +188,8 @@ module.exports = function createEtatServices310({ broadcast, verifierAlertes82, 
       while (freeTimes.length <= i) freeTimes.push(freeTimes[freeTimes.length - 1] + dureeMoy299);
       est[m.id] = freeTimes[i];
     });
-    return { duree_moyenne_s: Math.round(dureeMoy299 / 1000), est };
+    const prochain324 = t.time_clock_minutes > 0 && pending.length ? freeTimes[0] : null; // 324: heure prédite du prochain match de la file (1re table qui se libère) — seulement si time-clock actif
+    return { duree_moyenne_s: Math.round(dureeMoy299 / 1000), est, estFin: estFin324, prochain_lancement_ms: prochain324 };
   }
 
   function calculerStats(tournoiId) {
@@ -287,8 +290,8 @@ module.exports = function createEtatServices310({ broadcast, verifierAlertes82, 
     return {
       tournoi: t,
       joueurs,
-      matchs: (matchsVirtuels ? matchs : matchs.map(vueMatch)).map(mv => { if (prev299 && prev299.est[mv.id]) mv.est_lancement_ms = prev299.est[mv.id]; return mv; }), // 299: est_lancement_ms sur les matchs prevu/pret
-      prevision299: prev299 ? { duree_moyenne_s: prev299.duree_moyenne_s } : null,
+      matchs: (matchsVirtuels ? matchs : matchs.map(vueMatch)).map(mv => { if (prev299 && prev299.est[mv.id]) mv.est_lancement_ms = prev299.est[mv.id]; if (prev299 && prev299.estFin && prev299.estFin[mv.id]) mv.est_fin_ms = prev299.estFin[mv.id]; return mv; }), // 299+324: est_lancement_ms (prevu/pret) + est_fin_ms (en_cours, clock actif)
+      prevision299: prev299 ? { duree_moyenne_s: prev299.duree_moyenne_s, prochain_lancement_ms: prev299.prochain_lancement_ms || null } : null, // 299+324
       rounds,
       tables,
       champion,

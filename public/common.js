@@ -679,6 +679,7 @@ const I18N = {
   "Récap du dernier tour": "Recap of the last round",
   "Lancement estimé": "Estimated start",
   "Temps restant": "Time left",
+  "Match suivant estimé": "Next match (est.)",
   "Mort subite": "Sudden death",
 
   "Quiz du jour": "Daily quiz",
@@ -1793,6 +1794,7 @@ const I18N_ES = {
   "Récap du dernier tour": "Resumen de la última ronda",
   "Lancement estimé": "Inicio estimado",
   "Temps restant": "Tiempo restante",
+  "Match suivant estimé": "Siguiente partido (est.)",
   "Mort subite": "Muerte súbita",
 
   "Quiz du jour": "Cuestionario del día",
@@ -2907,6 +2909,7 @@ const I18N_IT = {
   "Récap du dernier tour": "Riepilogo dell'ultimo turno",
   "Lancement estimé": "Inizio previsto",
   "Temps restant": "Tempo rimanente",
+  "Match suivant estimé": "Prossima partita (stim.)",
   "Mort subite": "Morte improvvisa",
 
   "Quiz du jour": "Quiz del giorno",
@@ -4021,6 +4024,7 @@ const I18N_DE = {
   "Récap du dernier tour": "Rückblick auf die letzte Runde",
   "Lancement estimé": "Voraussichtlicher Start",
   "Temps restant": "Verbleibende Zeit",
+  "Match suivant estimé": "Nächstes Spiel (geschätzt)",
   "Mort subite": "Sudden Death",
 
   "Quiz du jour": "Tägliches Quiz",
@@ -5361,6 +5365,14 @@ function chipEstLancement299(m) {
   return el('span', { class: 'chip chip-est-299', title: t('Lancement estimé') }, '≈ ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
 }
 
+// 324. Prédiction de l’heure du match suivant quand le time-clock est actif : chip « ⏭ ≈ HH:MM » sur les matchs en cours
+// (est_fin_ms = libération prédite de la table, plafonnée à la deadline 298 ; affiché seulement si m.time_clock présent).
+function chipProchain324(m) {
+  if (!m || m.etat !== 'en_cours' || !m.est_fin_ms || !m.time_clock) return null;
+  const d = new Date(m.est_fin_ms);
+  return el('span', { class: 'chip chip-prochain-324', title: t('Match suivant estimé') }, '⏭ ≈ ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+}
+
 function matchCard(m, opts = {}) {
   const j1g = m.gagnant_id && m.joueur1 && m.gagnant_id === m.joueur1.id;
   const j2g = m.gagnant_id && m.joueur2 && m.gagnant_id === m.joueur2.id;
@@ -5383,6 +5395,7 @@ function matchCard(m, opts = {}) {
       el('span', {}, `race to ${m.manches}`),
       m.started_at ? el('span', {}, `⏱ début ${fmtHeureSql(m.started_at)}`) : null,
       (typeof chipChrono298 === 'function' ? chipChrono298(m) : null), // 298: ⏱ time-clock si actif sur le tournoi (garde typeof : vm tests / version mixte SW)
+      (typeof chipProchain324 === 'function' ? chipProchain324(m) : null), // 324: ⏭ ≈ heure du match suivant sur la table, seulement si time-clock actif (est_fin_ms + time_clock)
       m.mort_subite ? el('span', { class: 'chip', style: 'color:#e8a33d;font-weight:700' }, '⚡ ' + t('Mort subite')) : null, // 298
       (typeof chipEstLancement299 === 'function' ? chipEstLancement299(m) : null), // 299: ≈ heure estimée de lancement (prevu/pret)
       m.casseur ? el('span', { class: 'chip', title: 'Casse la manche en cours' }, `⚪ casse`) : null,
