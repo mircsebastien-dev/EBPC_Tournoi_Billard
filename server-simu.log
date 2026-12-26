@@ -1,0 +1,4 @@
+EBPC Tournoi Billard démarré sur 0.0.0.0:4103
+PIN admin: défini via ADMIN_PIN (secret)
+[PUSH] VAPID générée et persistée en base: BBNFV6BPSpUzx4DAQe17JQk5HP4qIDtYkEKjNUTzx01rSzyOUm2kSwiNpd6XIcwYm01ugxfiGO1_Y2zkAfDRMQ8 (les abonnements existants doivent être réactivés une fois)
+[SIGTERM] arrêt propre…
