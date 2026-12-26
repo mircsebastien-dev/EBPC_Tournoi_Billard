@@ -1,6 +1,6 @@
 # ARCHITECTURE — EBPC Tournoi Billard / The Pool Corner (specs techniques détaillées)
 
-Dernière mise à jour : ticket 316 (ménage) + 317 (ce doc) + 318 (banque quiz 500+ : `src/quiz-bank/`). Batterie : 1225 checks.
+Dernière mise à jour : ticket 316 (ménage) + 317 (ce doc) + 318 (banque quiz 500+ : `src/quiz-bank/`). Batterie : 1228 checks.
 
 ## 1. Stack
 
@@ -137,7 +137,7 @@ textuellement valides.
 
 ## 9. Tests & CI
 
-- **`test/batterie.js`** : ~1225 checks en sections numérotées (statique `includes/match` sur les
+- **`test/batterie.js`** : ~1228 checks en sections numérotées (statique `includes/match` sur les
   fichiers + live contre le serveur lancé par la CI/local). Helpers : `api/post/put/del`,
   `check(name, cond, detail)`, `sec()`. Les assertions statiques lisent les modules via des globales
   (`RMATCH`, `RTOUR`, `RADM`, `RPUB`, `RPAGES`, `LHELP`, `SVCETAT`, `SVCAUDIT`…) — **à chaque

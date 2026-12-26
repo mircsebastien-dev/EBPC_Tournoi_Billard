@@ -50,7 +50,7 @@ module.exports = function createEtatServices310({ broadcast, verifierAlertes82, 
       perdant_id: m.perdant_id,
       perdant_slot: m.perdant_slot,
       mort_subite: !!m.mort_subite, // 298
-      time_clock: (() => { const tt298 = m.tournoi_id ? db.prepare('SELECT time_clock_minutes tc FROM tournoi WHERE id = ?').get(m.tournoi_id) : null; if (!tt298 || !tt298.tc || tt298.tc <= 0 || m.etat !== 'en_cours' || !m.started_at) return null; const dms298 = new Date(m.started_at.replace(' ', 'T') + 'Z').getTime() + tt298.tc * 60000; return { minutes: tt298.tc, deadline_ms: dms298, deadline: new Date(dms298).toISOString() }; })(), // 298 (#7): time-clock global du match (deadline absolue, countdown front)
+      time_clock: (() => { const tt298 = m.tournoi_id ? db.prepare('SELECT time_clock_minutes tc FROM tournoi WHERE id = ?').get(m.tournoi_id) : null; if (!tt298 || !tt298.tc || tt298.tc <= 0 || (m.etat !== 'en_cours' && m.etat !== 'pret') || !m.started_at) return null; const dms298 = new Date(m.started_at.replace(' ', 'T') + 'Z').getTime() + tt298.tc * 60000; return { minutes: tt298.tc, deadline_ms: dms298, deadline: new Date(dms298).toISOString() }; })(), // 298 (#7) + 323 : time-clock global du match — démarre au tirage à la bande (started_at posé par setBande), visible dès l’état pret (attente de table) ; deadline absolue, countdown front
       started_at: m.started_at,
       ended_at: m.ended_at,
       duree_s: (m.started_at && m.ended_at)

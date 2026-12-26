@@ -204,7 +204,7 @@ function setBande(matchId, joueurId) {
   if (!m) throw httpError(404, 'Match introuvable');
   if (m.joueur1_id !== joueurId && m.joueur2_id !== joueurId) throw httpError(403, 'Vous ne jouez pas ce match');
 
-  db.prepare("UPDATE match SET casseur_id = ?, updated_at = datetime('now') WHERE id = ?").run(joueurId, matchId);
+  db.prepare("UPDATE match SET casseur_id = ?, started_at = COALESCE(started_at, datetime('now')), updated_at = datetime('now') WHERE id = ?").run(joueurId, matchId); // 323: le time-clock (298) démarre au tirage à la bande, pas au lancement
   insererEvent(matchId, joueurId, 'bande', { gagnant_bande: pseudo(joueurId) });
   return matchById(matchId);
 }

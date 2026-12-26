@@ -317,7 +317,7 @@ function verifierTimeClocks298() {
   try {
     rows298 = db.prepare(`SELECT m.*, t.time_clock_minutes tc FROM match m JOIN tournoi t ON t.id = m.tournoi_id WHERE m.etat = 'en_cours' AND m.started_at IS NOT NULL AND t.time_clock_minutes > 0`).all();
   } catch (e) { return; }
-  const now298 = Date.now();
+  const now298 = Date.now(); // 323: started_at peut être posé dès le tirage à la bande (setBande) — l’attente de table compte dans le clock ; le filtre reste sur etat='en_cours' (à la deadline d’un match lancé, le leader gagne / égalité = mort subite)
   for (const m of rows298) {
     const startMs298 = new Date(m.started_at.replace(' ', 'T') + 'Z').getTime();
     if (Number.isNaN(startMs298) || now298 < startMs298 + m.tc * 60000) continue;
