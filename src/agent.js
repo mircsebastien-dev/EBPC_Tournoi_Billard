@@ -104,6 +104,10 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const lastTool = [...messages].reverse().find(m => m.role === 'tool'); // 250: après un outil de LECTURE, le stub répond avec le résultat (sinon la boucle ré-appelle l'outil en boucle)
   if (lastTool && String(lastTool.content || '').length && !/^PROPOSITION/.test(String(lastTool.content))) { const tbl281 = tableMd281(lastTool.content); return { content: tbl281 ? 'Voici le résultat :\n\n' + tbl281 : 'Voici le résultat : ' + String(lastTool.content).slice(0, 900), tool_calls: null }; } // 281: liste JSON -> tableau Markdown
   const call = (name, args) => ({ content: '', tool_calls: [{ id: 'stub-' + name, type: 'function', function: { name, arguments: JSON.stringify(args) } }] });
+  if (/propose la suite/i.test(txt)) { // 328: relance après exec -> étape suivante selon l'action exécutée
+    if (/cr[eé]er le tournoi|cr[eé]e?r?\s+(un\s+)?tournoi/i.test(raw)) return call('faire_tirage', {}); // après création d'un tournoi -> proposer le tirage
+    return { content: '✅ Action exécutée. Tu peux continuer en langage naturel, ou cliquer sur une proposition.', tool_calls: null };
+  }
   if (/dispo/.test(txt)) return call('lire_dispos', {}); // 260
   if (/actus?|news/.test(txt)) { // 260
     if (/publie|ajoute|cr[ée]e?r? une actu/.test(txt)) {
@@ -647,6 +651,7 @@ Règles strictes :
 - 276: « récap du tour » / « publie un résumé du dernier tour » -> propose l’outil recap_tour (actu auto des derniers matchs terminés, codes + scores + vainqueurs).
 - 281: pour TOUTE liste de données (joueurs, matchs, scores, classement, dispos, actus…), réponds avec un TABLEAU Markdown : en-tête « | Colonne | Colonne | », ligne de séparation « |---|---| », puis une ligne par élément « | a | b | » — jamais de puces pour des données tabulaires (l'interface rend le tableau en vrai tableau pro).
 - 282: pour modifier/corriger un score SANS match désigné, appelle d'abord lire_etat et présente les matchs en cours/prêts en tableau (colonne code) pour que l'admin choisisse le code (wb1-002), puis propose saisir_manche/corriger_match avec ce code. Le récap du tour (recap_tour) publie un tableau « | Match | Score | Vainqueur | ».
+- 328: après chaque action exécutée (clic sur une proposition), propose TOUJOURS la suite logique du processus sous forme de NOUVELLES propositions cliquables (ex : après creer_tournoi -> inscrire_joueur ou faire_tirage ; après faire_tirage -> lancer_match ; après un match lancé -> saisir_bande puis saisir_manche), sans jamais re-proposer une action déjà exécutée.
 `; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
 // 260: lire_dispos / lire_actus pour les dispos et actus du club ; publier_actu et terminer_tournoi sont des ACTIONS (propositions cliquables) — ne termine un tournoi que si l'admin te le demande explicitement.
 // 252: les recherches par nom de joueur sont INSENSIBLES À LA CASSE (lire_joueurs accepte un filtre pseudo partiel, lire_matchs_joueur aussi) ; les tables s'expriment par leur NUMÉRO (table 7), jamais par l'id interne.
@@ -661,14 +666,15 @@ function bumpAgentTokens260(clubId, tokens) { // 260: cumule les tokens LLM du m
 }
 async function runAgent240(ctx) {
   const { club, compte } = ctx;
-  const userMsg = db.prepare('SELECT * FROM agent_msg WHERE id = ? AND club_id = ?').get(ctx.msgId, club.id);
-  if (!userMsg) throw err240(404, 'Message introuvable');
+  if (ctx.msgId != null) { const userMsg = db.prepare('SELECT * FROM agent_msg WHERE id = ? AND club_id = ?').get(ctx.msgId, club.id); if (!userMsg) throw err240(404, 'Message introuvable'); } // 328: msgId optionnel (relance après exec)
   const hist = db.prepare('SELECT * FROM agent_msg WHERE club_id = ? ORDER BY id DESC LIMIT 20').all(club.id).reverse();
   const messages = [{ role: 'system', content: systemPrompt240(club) }];
   for (const m of hist) messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.contenu });
+  if (ctx.extraUser) messages.push({ role: 'user', content: String(ctx.extraUser) }); // 328: consigne de suite après un exec
   const tools = TOOLS240.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
   const props = [];
   const propsVus = new Set();
+  for (const m of hist) { try { for (const p of JSON.parse(m.props_json || '[]')) if (p.fait) propsVus.add(p.tool + '|' + JSON.stringify(p.args)); } catch (e) {} } // 328: ne jamais re-proposer une action déjà exécutée (fait=true)
   let finalContent = '';
   let tokens260 = 0; // 260
   for (let i = 0; i < 4; i++) {
@@ -742,4 +748,9 @@ function insererMsgAssistant240(clubId, contenu) {
   return Number(info.lastInsertRowid);
 }
 
-module.exports = { runAgent240, execProposition240, insererMsgAssistant240, TOOLS240, callLLM240, llmConfig240 };
+// 328: après l'exec d'une proposition (clic admin), relance la boucle pour proposer la SUITE en props cliquables
+async function runApresExec328(ctx, label, resultat) {
+  return runAgent240({ ...ctx, msgId: null, extraUser: `L'action « ${label} » vient d'être exécutée par l'admin (résultat : ${String(resultat || '').slice(0, 300)}). Propose la suite logique du processus sous forme de propositions cliquables — ne re-propose pas une action déjà exécutée.` });
+}
+
+module.exports = { runAgent240, runApresExec328, execProposition240, insererMsgAssistant240, TOOLS240, callLLM240, llmConfig240 };

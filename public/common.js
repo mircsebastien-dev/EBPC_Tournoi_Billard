@@ -5606,7 +5606,7 @@ function monterPanneauAgent240(container, opts = {}) {
               const r = await adminCall('/api/agent/exec', { method: 'POST', body: JSON.stringify({ msg_id: m.id, index: i }) });
               p.fait = true;
               Array.from(zoneP.children).forEach(c => { c.disabled = true; }); // 268: un HTMLCollection n'a pas de forEach (NodeList oui) -> TypeError au clic apres l'exec serveur
-              alert(t('Proposition exécutée ✅') + '\n' + (r.message && r.message.contenu || ''));
+              toast325(t('Proposition exécutée ✅') + ' — ' + String(r.message && r.message.contenu || '').slice(0, 120)); // 328: toast, pas d'alert qui masque les nouvelles propositions
               charger(true);
             } catch (e) {
               if (e.status === 403) alert(t('Admin du club requis pour exécuter cette action'));
