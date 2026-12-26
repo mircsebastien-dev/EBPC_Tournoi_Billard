@@ -40,6 +40,7 @@ const REF199 = params.get('ref') || ''; // 199: lien arbitre du match (token sec
 let refOk199 = false;
 const joueurId = Number(params.get('joueur')) || Number(localStorage.getItem('ebpc_joueur_id') || 0);
 let state = null;
+let matchHorsEtat322 = null; // 322: match chargé via GET /api/match/:id (hors tournoi actif sélectionné, multi-tournois 19c)
 // 267: partage natif du match (Web Share + UTM) + carte PNG téléchargeable
 document.getElementById('nav').append(
   boutonPartager267({ source: 'match', title: () => document.title, text: () => { const m = monMatch(); return m ? `🎱 ${(m.joueur1 && m.joueur1.pseudo) || '…'} ${m.score1}-${m.score2} ${(m.joueur2 && m.joueur2.pseudo) || '…'} — viens voir le match en direct !` : 'Match en direct — The Pool Corner'; }, url: () => location.href }, '📤 ' + t('Partager')),
@@ -63,9 +64,9 @@ function monMatch() {
   if (t) { const m = t.matchs.find(m => m.id === matchId); if (m) { if (m.acces) globalThis.__matchK259 = m.acces; majMetaMatch266(m); return m; } }
   const a = state && state.amical; // 216: match amical (défi accepté)
   const mA = a && a.matchs.find(m => m.id === matchId);
-  if (mA && mA.acces) globalThis.__matchK259 = mA.acces;
-  majMetaMatch266(mA);
-  return mA || null;
+  if (mA) { if (mA.acces) globalThis.__matchK259 = mA.acces; majMetaMatch266(mA); return mA; }
+  if (matchHorsEtat322 && matchHorsEtat322.id === matchId) { const m = matchHorsEtat322; if (m.acces) globalThis.__matchK259 = m.acces; majMetaMatch266(m); return m; } // 322: match d'un AUTRE tournoi actif du club (notif push multi-tournois)
+  return null;
 }
 
 function majMetaMatch266(m) { // 266: OG du match (titre = score + code affiché)
@@ -188,7 +189,7 @@ function render() {
 }
 
 function pseudoDe(targetId) {
-  const m = state && state.actif ? state.actif.matchs.find(x => x.id === matchId) : null;
+  const m = monMatch(); // 322: recherche aussi hors tournoi actif (matchHorsEtat322)
   if (!m) return '?';
   return (m.joueur1 && m.joueur1.id === targetId) ? m.joueur1.pseudo : (m.joueur2 ? m.joueur2.pseudo : '?');
 }
@@ -208,7 +209,7 @@ const btnRunout = (target, kind, m) => {
 
 // Modale de confirmation quand le point saisi termine le match (anti fausse manip)
 function confirmerFin(targetId, pseudo, nvScore, autreScore, isRunout, kind) {
-  const m = state && state.actif ? state.actif.matchs.find(x => x.id === matchId) : null;
+  const m = monMatch(); // 322: recherche aussi hors tournoi actif (matchHorsEtat322)
   const gagnant = nvScore > autreScore ? pseudo : (m ? (m.joueur1.id === targetId ? (m.joueur2||{}).pseudo : (m.joueur1||{}).pseudo) : '?');
   const overlay = el('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999' });
   const box = el('div', { class: 'panel', style: 'max-width:360px;text-align:center' },
@@ -233,7 +234,7 @@ async function envoyer(targetId, plus, isRunout, kind) {
 
 // intercepte le +1/runout qui atteindrait la distance -> confirmation d'abord
 function envoyerAvecConfirm(targetId, plus, isRunout, kind, pseudo) {
-  const m = state && state.actif ? state.actif.matchs.find(x => x.id === matchId) : null;
+  const m = monMatch(); // 322: recherche aussi hors tournoi actif (matchHorsEtat322)
   if (!m) return envoyer(targetId, plus, isRunout, kind);
   if (!plus) return envoyer(targetId, false);
   const s1 = m.joueur1.id === targetId ? m.score1 + 1 : m.score1;
@@ -278,6 +279,8 @@ async function init() {
     }
     throw e;
   }
+  // 322: le match peut appartenir à un AUTRE tournoi actif du club (multi-tournois 19c) — hors state.actif -> route publique dédiée
+  if (matchId && !monMatch()) { try { const r322 = await api('/api/match/' + matchId, { pin: null }); if (r322 && r322.match) matchHorsEtat322 = r322.match; } catch (e) {} }
   if (REF199) { // 199: vérifie le lien arbitre -> panneau arbitre affiché seulement si valide
     try { await api('/api/match/' + matchId + '/arbitre?ref=' + encodeURIComponent(REF199)); refOk199 = true; }
     catch (e) { refOk199 = false; }

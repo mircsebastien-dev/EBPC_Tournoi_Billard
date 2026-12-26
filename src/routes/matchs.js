@@ -12,6 +12,12 @@ const push = require('../push');
 module.exports = function matchRoutes311({ matchDuClub, accesMatch259, tokenRef199, refTokenMatch199, requireAdminOuRef199, requireAdmin, requireConfirmPin, auteurAdmin, estAdminSession, roleClubSession, ipClient, ratePublic256, codeMatchRow, logAuditReq, majEtBroadcast, vueMatch }) {
   const router = express.Router();
 
+  router.get('/api/match/:id', (req, res) => { // 322: vue publique d'un match scopée au club (matchDuClub) — fallback de /match.html quand le match n'est PAS dans le tournoi actif sélectionné (multi-tournois 19c, notif push)
+    const m = matchDuClub(req, req.params.id);
+    if (!m) return res.status(404).json({ error: 'Match introuvable' });
+    res.json({ match: vueMatch(m) });
+  });
+
   router.get('/api/match/:id/stats', (req, res) => {
     const m = db.prepare('SELECT id, etat, score1, score2, manches FROM match WHERE id = ?').get(Number(req.params.id));
     if (!m) return res.status(404).json({ error: 'Match introuvable' });

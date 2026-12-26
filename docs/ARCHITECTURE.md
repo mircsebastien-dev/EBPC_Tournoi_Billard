@@ -1,6 +1,6 @@
 # ARCHITECTURE — EBPC Tournoi Billard / The Pool Corner (specs techniques détaillées)
 
-Dernière mise à jour : ticket 316 (ménage) + 317 (ce doc) + 318 (banque quiz 500+ : `src/quiz-bank/`). Batterie : 1222 checks.
+Dernière mise à jour : ticket 316 (ménage) + 317 (ce doc) + 318 (banque quiz 500+ : `src/quiz-bank/`). Batterie : 1225 checks.
 
 ## 1. Stack
 
@@ -129,7 +129,7 @@ textuellement valides.
 - **i18n** : 4 dictionnaires (fr/en/es/it/de — 4 langues) dans `common.js` uniquement ; une clé
   compte exactement 4 occurrences (`"clé":`).
 - **Service worker** `sw.js` : navigations network-first, assets cache-first + revalidation,
-  `/api/*` network-first, SSE et `/sw.js` exclus ; versions `tpc-app-v277`/`tpc-api-v277` (actuellement **v274**,, à bumper à chaque livraison front : `tpc-app-vNNN`/`tpc-api-vNNN`) — l'utilisateur doit faire
+  `/api/*` network-first, SSE et `/sw.js` exclus ; versions `tpc-app-v278`/`tpc-api-v278` (actuellement **v274**,, à bumper à chaque livraison front : `tpc-app-vNNN`/`tpc-api-vNNN`) — l'utilisateur doit faire
   **« recharge 2× »** (ou désinscrire le SW) pour vider l'ancien cache.
 - Pages : index (hub), leclub, tournoi, tableau, match, admin-*, super-*, compte, pronos,
   classement-pronos, suivi, quiz, tv, dispos, defis, joueurs, confidentialite, splash/manifestes
@@ -137,7 +137,7 @@ textuellement valides.
 
 ## 9. Tests & CI
 
-- **`test/batterie.js`** : ~1222 checks en sections numérotées (statique `includes/match` sur les
+- **`test/batterie.js`** : ~1225 checks en sections numérotées (statique `includes/match` sur les
   fichiers + live contre le serveur lancé par la CI/local). Helpers : `api/post/put/del`,
   `check(name, cond, detail)`, `sec()`. Les assertions statiques lisent les modules via des globales
   (`RMATCH`, `RTOUR`, `RADM`, `RPUB`, `RPAGES`, `LHELP`, `SVCETAT`, `SVCAUDIT`…) — **à chaque

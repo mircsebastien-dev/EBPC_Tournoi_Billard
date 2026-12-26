@@ -250,7 +250,7 @@ async function notifierProchainMatch17p(matchId) {
     adversaireDe17p[m.joueur2_id] = j1.pseudo;
     // payloads par langue du destinataire (compte.lang, defaut fr), adversaire propre à chaque joueur
     // 173: clubIdProch116 est calculé plus haut, avant la requête d'abonnés (filtre push_mute)
-    const urlProchain17s = urlClub17s('/match.html?id=' + m.id, clubIdProch116); // 17s: le club du tournoi dans l URL
+    const urlProchain17s = urlClub17s(`/match.html?id=${m.id}${m.code_acces ? '&k=' + encodeURIComponent(m.code_acces) : ''}`, clubIdProch116); // 17s + 322: club dans l'URL + code k (comme le lancement) // 17s: le club du tournoi dans l URL
     const titres17p = {
       fr: '🕐 Ton prochain match arrive',
       en: "🕐 Your next match is coming up",
