@@ -5601,6 +5601,7 @@ function monterPanneauAgent240(container, opts = {}) {
           disabled: p.fait ? '' : null,
           title: p.fait ? t('Proposition déjà exécutée') : t('Exécuter'),
           onclick: async () => {
+            const attente327 = bulleAttente327(); zone.append(attente327); zone.scrollTop = zone.scrollHeight; // 327: l'agent exécute la proposition
             try {
               const r = await adminCall('/api/agent/exec', { method: 'POST', body: JSON.stringify({ msg_id: m.id, index: i }) });
               p.fait = true;
@@ -5611,7 +5612,7 @@ function monterPanneauAgent240(container, opts = {}) {
               if (e.status === 403) alert(t('Admin du club requis pour exécuter cette action'));
               else if (e.status === 409) alert(t('Proposition déjà exécutée'));
               else alert(e.message);
-            }
+            } finally { attente327.remove(); } // 327
           },
         }, (p.fait ? '✅ ' : '') + p.label));
       });
@@ -5631,7 +5632,7 @@ function monterPanneauAgent240(container, opts = {}) {
       const liste = r.messages || [];
       if (liste.length) {
         for (const m of liste) { dernierId = Math.max(dernierId, m.id); zone.append(bulle(m)); }
-        zone.querySelectorAll('.agent-reflechit-269').forEach(n => n.remove()); // 269: réponse arrivée -> on arrête le clignotement
+        if (liste.some(m => m.role === 'assistant')) zone.querySelectorAll('.agent-reflechit-269').forEach(n => n.remove()); // 327: retirée seulement à l'arrivée d'une réponse assistant (avant: supprimée dès l'écho du message user) // 269: réponse arrivée -> on arrête le clignotement
         zone.scrollTop = zone.scrollHeight;
       }
       majSuggestions281(); // 281: chips de suggestions tant que la conversation est vide
@@ -5661,15 +5662,22 @@ function monterPanneauAgent240(container, opts = {}) {
   const zone = el('div', { class: 'zone-msgs-agent-242', style: 'max-height:45vh;overflow:auto;margin:10px 0;padding:4px' });
   const inp = el('input', { class: 'inp-agent-242', placeholder: t('Écris un message à l’assistant…'), maxlength: 1000, style: 'flex:1 1 auto;min-width:200px' });
   const btn = el('button', { onclick: envoyer }, '📨 ' + t('Envoyer'));
-  async function envoyer() {
+  // 327: bulle d'attente animée (3 points qui rebondissent) tant que l'agent n'a pas répondu
+function bulleAttente327() {
+  return el('div', { class: 'agent-reflechit-269 agent-typing-327' },
+    el('span', { class: 'typing-dots-327' }, el('span', { class: 'dot' }), el('span', { class: 'dot' }), el('span', { class: 'dot' })),
+    el('span', { class: 'muted small' }, '🤖 ' + t('L’assistant réfléchit…')));
+}
+async function envoyer() {
     const contenu = inp.value.trim();
     if (!contenu) return;
     btn.disabled = true; inp.value = '';
+    const attente327 = bulleAttente327(); // 327: visible IMMÉDIATEMENT (POST = 202, l'agent travaille en arrière-plan)
+    zone.append(attente327); zone.scrollTop = zone.scrollHeight;
     try {
       await api('/api/agent/message', { method: 'POST', pin: null, body: { contenu } }); // 242: api() normalise le body objet en JSON
-      zone.append(el('p', { class: 'muted small agent-reflechit-269' }, '🤖 ' + t('L’assistant réfléchit…'))); // 269: clignote tant que l'agent n'a pas répondu
       charger(true); majQuota260(); // 260
-    } catch (e) { alert(e.message); }
+    } catch (e) { attente327.remove(); alert(e.message); }
     finally { btn.disabled = false; inp.focus(); }
   }
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') envoyer(); });

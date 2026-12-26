@@ -497,3 +497,12 @@ html.bg-transparent, html.bg-transparent body { background: transparent !importa
 .modal-row-326 { display: flex; justify-content: flex-end; gap: 8px; }
 @keyframes mod326in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mod326pop { from { opacity: 0; transform: scale(.94) translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 327: bulle "l'assistant réfléchit" — 3 points qui rebondissent */
+.agent-typing-327 { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 9px 13px; width: fit-content; background: var(--panel2, #1c1c22); border: 1px solid var(--line, #333); border-radius: 12px; }
+.typing-dots-327 { display: inline-flex; gap: 4px; }
+.typing-dots-327 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold, #d4af37); animation: dot327 .9s ease-in-out infinite; }
+.typing-dots-327 .dot:nth-child(2) { animation-delay: .15s; }
+.typing-dots-327 .dot:nth-child(3) { animation-delay: .3s; }
+@keyframes dot327 { 0%,100% { transform: translateY(0); opacity: .45; } 50% { transform: translateY(-4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .typing-dots-327 .dot { animation: none; opacity: .8; } }
