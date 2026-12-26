@@ -613,7 +613,7 @@ function renderInscriptions(t) {
   // Rappel de paiement : push ciblé aux inscrits NON payés du tournoi actif (ayant un compte abonné)
   async function rappelPaiement() {
     const nb = t.joueurs.filter(j => j.statut !== 'paye').length;
-    if (!confirm(globalThis.t('Rappel de paiement aux inscrits non payés ?') + ` (${nb})`)) return;
+    // 325: rappel de paiement direct, sans boîte
     try {
       const r = await adminApi('/api/admin/tournoi/rappel-paiement', { method: 'POST' });
       alert(`${r.envoyes}/${r.non_payes} ${globalThis.t('rappel(s) de paiement envoyé(s)')} ` + ' ✅ ');
@@ -630,13 +630,13 @@ function renderInscriptions(t) {
   }
   // 128. clôture explicite des inscriptions avant le tirage (le serveur fige la liste, 409 aux ajouts ensuite)
   async function cloturer128() {
-    if (!confirmer('Clôturer les inscriptions de ce tournoi ? Plus aucun joueur ne pourra s\'inscrire avant le tirage.')) return;
+    // 325: clôture des inscriptions directe, sans boîte
     try { await adminApi('/api/admin/tournoi/cloturer', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, })) }); } catch (e) { alert(e.message); }
   }
 
   // 148. réouverture des inscriptions (inverse de la clôture 128) : le serveur repasse inscriptions_cloturees à 0, les ajouts redeviennent possibles
   async function rouvrir148() {
-    if (!confirmer('Réouvrir les inscriptions de ce tournoi ? De nouveaux joueurs pourront s\'inscrire à nouveau avant le tirage.')) return;
+    // 325: réouverture des inscriptions directe, sans boîte
     try { await adminApi('/api/admin/tournoi/rouvrir', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, })) }); } catch (e) { alert(e.message); }
   }
   async function supprimer() {
@@ -799,9 +799,9 @@ function openFicheJoueur(j, t) {
     j.statut === 'demande' && !enCours23a ? el('div', { style: 'margin:12px 0' }, // 204 (#131): validation / refus de la préinscription
       el('div', { class: 'row' },
         el('button', { style: 'flex:1', onclick: async () => { try { await adminApi(`/api/admin/joueur/${j.id}/valider`, { method: 'POST' }); } catch (e) { alert(e.message); return; } apres(); } }, '✅ ' + globalThis.t('Valider')),
-        el('button', { class: 'danger', style: 'flex:1;margin-left:8px', onclick: async () => { if (!confirmer(`Refuser la préinscription de ${j.pseudo} ?`)) return; try { await adminApi(`/api/admin/joueur/${j.id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); return; } apres(); } }, '❌ ' + globalThis.t('Refuser')))) : null,
+        el('button', { class: 'danger', style: 'flex:1;margin-left:8px', onclick: async () => { try { await adminApi(`/api/admin/joueur/${j.id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); return; } apres(); } }, '❌ ' + globalThis.t('Refuser')))) : null,
     enCours23a ? null : el('div', { style: 'margin:12px 0' }, el('button', { class: 'danger', style: 'width:100%', onclick: async () => {
-      if (!confirmer(`Retirer ${j.pseudo} du tournoi ?`)) return;
+      // 325: retrait direct, sans boîte
       try { await adminApi(`/api/admin/joueur/${j.id}`, { method: 'DELETE' }); } catch (e) { alert(e.message); return; }
       apres();
     } }, ['🗑 ', 'Retirer du tournoi'])),

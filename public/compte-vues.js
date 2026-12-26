@@ -22,11 +22,11 @@ async function vueParametres(main) {
   // sous-section Notifications (connecte uniquement) : push + preferences notifs amis
   const notifOk = await pushEstActif().catch(() => false);
   const btnNotif = notifOk
-    ? el('button', { class: 'secondary', style: 'width:100%', onclick: async () => { try { await pushDesactiver(); alert('Notifications désactivées'); location.reload(); } catch (e) { alert(e.message); } } }, 'Désactiver')
-    : el('button', { style: 'width:100%', onclick: async () => { try { await pushActiver(); alert('Notifications activées !'); location.reload(); } catch (e) { alert(e.message); } } }, 'Activer les notifications');
+    ? el('button', { class: 'secondary', style: 'width:100%', onclick: async () => { try { await pushDesactiver(); toast325('Notifications désactivées'); location.reload(); } catch (e) { toast325(e.message, false); } } }, 'Désactiver')
+    : el('button', { style: 'width:100%', onclick: async () => { try { await pushActiver(); toast325('Notifications activées !'); location.reload(); } catch (e) { toast325(e.message, false); } } }, 'Activer les notifications');
   const btnTest = el('button', { class: 'secondary', style: 'width:100%', onclick: async () => {
-    try { const r = await api('/api/push/test', { method: 'POST', pin: null }); alert(r.envoyes > 0 ? '📨 Notif de test envoyée (' + r.envoyes + ' appareil(s)) !' : '⚠️ Aucun appareil abonné — active les notifications avant.'); }
-    catch (e) { alert(e.message); }
+    try { const r = await api('/api/push/test', { method: 'POST', pin: null }); toast325(r.envoyes > 0 ? '📨 Notif de test envoyée (' + r.envoyes + ' appareil(s)) !' : '⚠️ Aucun appareil abonné — active les notifications avant.'); }
+    catch (e) { toast325(e.message, false); } // 325
   } }, 'Tester la notification');
   panneauParams.append(...[
     el('div', { class: 'pref-sub' }, 'Notifications'),
@@ -144,7 +144,7 @@ async function vueAmis(main) {
           ? el('a', { href: `/joueur.html?id=${a.joueur_id}`, title: `Fiche de ${a.pseudo}`, style: 'color:inherit;text-decoration:none' }, el('div', { style: 'font-weight:700' }, libelle, ' ›'))
           : el('div', { style: 'font-weight:700' }, libelle), el('div', { class: 'muted small' }, stTxt)),
         el('button', { class: 'danger', style: 'padding:3px 10px;font-size:12px', onclick: async () => {
-          if (!confirm('Retirer ' + a.pseudo + ' de tes amis ?')) return;
+          // 325: retrait d'ami direct, sans boîte
           await api(a.sans_compte ? '/api/compte/amis-pseudo/' + a.id : '/api/compte/amis/' + a.compte_id, { method: 'DELETE' }); renderAmis();
         } }, '🗑')));
     }
@@ -165,7 +165,7 @@ async function annulerDefi216(id) { // 216: le créateur annule son défi en att
   location.reload();
 }
 async function annulerMatchAmical216(mid) { // 216: annuler un match amical (tant qu'aucune manche jouée)
-  if (!confirm(t('Match amical annulé.') + ' ?')) return;
+  // 325: annulation directe, sans boîte
   try { await api('/api/match/' + mid + '/annuler216', { method: 'POST' }); location.reload(); } catch (e) { alert(e.message); }
 }
 async function panneauDefis216(main, opts = {}) { // 218: opts.entree = entrée rendue même vide // 216: défis reçus/envoyés + matchs amicaux acceptés (annulables)
@@ -225,8 +225,8 @@ async function vueMesMatchs(main) {
           ? el('p', { class: 'muted small' }, '💰 Déjà payé : la désinscription se fait auprès de la table de marque (remboursement à voir avec le club).')
           : el('div', {},
               el('button', { class: 'danger', onclick: async () => {
-                  if (!confirm('Te désinscrire du tournoi « ' + t.tournoi.nom + ' » ?')) return;
-                  try { await api('/api/tournoi/desinscrire', { method: 'DELETE' }); init(); } catch (e) { alert(e.message); }
+                  // 325: désinscription directe, sans boîte
+                  try { await api('/api/tournoi/desinscrire', { method: 'DELETE' }); init(); } catch (e) { toast325(e.message, false); } // 325
                 } }, 'Me désinscrire'),
               el('p', { class: 'muted small', style: 'margin-top:6px' }, 'Possible tant que les inscriptions sont ouvertes et que tu n\'as pas payé.'))) : null));
   }

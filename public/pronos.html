@@ -74,9 +74,9 @@ async function chargerProno284() {
           el('button', { onclick: async () => {
             try {
               await api('/api/pronostics', { method: 'POST', pin: null, body: { tournoi_id: tid, type: 'champion', valeur: Number(sel.value) } });
-              alert(t('Pronostic enregistré ✅'));
+              toast325(t('Pronostic enregistré ✅')); // 325
               chargerPronoSecurise284();
-            } catch (e2) { alert(e2.message); }
+            } catch (e2) { toast325(e2.message, false); } // 325
           } }, t('Pronostiquer') + (monChamp ? ' (' + t('Mon pronostic') + ' : #' + monChamp.valeur + ')' : '')))));
     }
     // matchs à venir (non lancés) : pronostiquer le gagnant
@@ -147,9 +147,9 @@ async function chargerProno284() {
       el('button', { onclick: async () => {
         try {
           await adminApi('/api/admin/pronostics/regles', { method: 'PUT', body: { champion: Number(inCh.value), match: Number(inMt.value) } });
-          alert(t('Enregistrer') + ' ✅');
+          toast325(t('Enregistrer') + ' ✅'); // 325
           chargerPronoSecurise284();
-        } catch (e2) { alert(e2.message); }
+        } catch (e2) { toast325(e2.message, false); } // 325
       } }, t('Enregistrer'))));
     const inPs = el('input', { id: 'pr-pseudo-284', class: 'inp', placeholder: t('Pseudo'), style: 'width:150px' });
     const inDl = el('input', { id: 'pr-delta-284', class: 'inp', type: 'number', min: -10000, max: 10000, placeholder: '+5 / -3', style: 'width:90px' });
@@ -161,7 +161,7 @@ async function chargerProno284() {
         try {
           await adminApi('/api/admin/pronostics/ajustement', { method: 'POST', body: { pseudo: inPs.value, delta: Number(inDl.value), motif: inMo.value } });
           chargerPronoSecurise284();
-        } catch (e2) { alert(e2.message); }
+        } catch (e2) { toast325(e2.message, false); } // 325
       } }, t('Ajouter'))));
     const liste = el('div', { id: 'liste-ajust-284', style: 'margin-top:8px' });
     panel.append(liste);
@@ -179,7 +179,7 @@ async function chargerProno284() {
           el('td', { class: 'small' }, x.motif || '—'),
           el('td', { class: 'small muted' }, x.par || '—'),
           el('td', {}, el('button', { class: 'secondary', style: 'padding:2px 8px', onclick: async () => {
-            try { await adminApiDestructif('/api/admin/pronostics/ajustement/' + x.id, { method: 'DELETE' }, t('Supprimer')); chargerPronoSecurise284(); } catch (e2) { alert(e2.message); }
+            try { await adminApiDestructif('/api/admin/pronostics/ajustement/' + x.id, { method: 'DELETE' }, t('Supprimer')); chargerPronoSecurise284(); } catch (e2) { toast325(e2.message, false); } // 325
           } }, '🗑')))))));
     } catch (e) {}
   }

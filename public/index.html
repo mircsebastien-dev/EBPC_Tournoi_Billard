@@ -270,7 +270,7 @@ async function inscrireRapide177(a, btn) { // 177: inscription en 1 clic à UNE 
       await api('/api/joueur', { method: 'POST', body: JSON.stringify({ pseudo: pseudo.trim(), tournoi_id: a.id }) });
     }
     if (btn) { btn.textContent = '✅ ' + t('Inscrit ✓'); btn.disabled = true; }
-  } catch (e) { alert(e.message); }
+  } catch (e) { toast325(e.message, false); } // 325
 }
 
 async function inscrireCompte() {
@@ -282,7 +282,7 @@ async function inscrireCompte() {
 }
 
 async function desinscrireCompte() {
-  if (!confirm('Te désinscrire du tournoi ?')) return;
+  // 325: désinscription directe, sans boîte
   try {
     await apiTournoi19c('/api/tournoi/desinscrire', { method: 'DELETE', body: JSON.stringify(avecTournoiCible19c({})) }); // 19c v2 // 19c: quitte le tournoi choisi
     state = await api(urlEtat19a()); // 19a: suit le tournoi choisi (sélecteur du bandeau)
@@ -803,7 +803,7 @@ function estMoiMsg197(l) { // 197/198 + 259: flag mine (compte) OU même pseudo 
   return !!localStorage.getItem('tpc_msgtok_' + l.id);
 }
 async function supprimerMsg197(tv, id) { // 197: l auteur supprime SON encouragement (DELETE /api/fil/msg/:id, pseudo pour les anonymes)
-  if (!confirm(t('Supprimer ce message ?'))) return;
+  // 325: suppression directe, sans boîte
   try {
     await api('/api/fil/msg/' + id, { method: 'DELETE', body: JSON.stringify({ token: localStorage.getItem('tpc_msgtok_' + id) || '' }) }); // 259: token anti-spoof
     try { localStorage.setItem('ebpc_mes_msgs', JSON.stringify(mesIdsMsg197().filter(x => x !== id))); } catch {}
@@ -833,7 +833,7 @@ async function envoyerChat206() { // 206 (ROADMAP 35): envoi d'un message du cha
   } catch (e) { alert(e.message); }
 }
 async function supprimerChat206(id) { // 206: l'auteur supprime son message (compte ou pseudo)
-  if (!confirm(globalThis.t('Supprimer') + ' ?')) return;
+  // 325: suppression directe, sans boîte
   let pseudo = ''; try { pseudo = localStorage.getItem('ebpc_msg_pseudo') || ''; } catch {}
   try { await apiTournoi19c(`/api/chat/msg/${id}`, { method: 'DELETE', body: JSON.stringify({ token: localStorage.getItem('tpc_msgtok_' + id) || '' }) }); } catch (e) { alert(e.message); } // 259: token anti-spoof
 }

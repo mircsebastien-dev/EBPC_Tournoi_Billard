@@ -153,7 +153,7 @@ function adminNav(active) {
   n.append(el('button', {
     class: 'secondary', type: 'button', style: 'padding:4px 10px;font-size:12px;margin-left:8px',
     title: 'Effacer le code mémorisé (sera redemandé à la prochaine action admin)',
-    onclick: () => { if (confirm('Verrouiller la table de marque ? Le code PIN sera redemandé.')) verrouillerAdmin(); },
+    onclick: () => { verrouillerAdmin(); }, // 325: direct, sans boîte
   }, '🔒 Verrouiller'));
   return n;
 }

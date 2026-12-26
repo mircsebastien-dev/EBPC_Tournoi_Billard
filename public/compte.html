@@ -35,7 +35,7 @@ async function init() {
       el('p', { class: 'muted' }, 'Connecté'),
       el('div', { class: 'row', style: 'justify-content:center' },
         joueur_id ? el('a', { href: '/joueur.html?id=' + joueur_id }, el('button', { class: 'secondary' }, 'Ma fiche joueur')) : null,
-        el('button', { class: 'danger', onclick: () => { if (confirm('Se déconnecter ?')) deconnexion(); } }, 'Se déconnecter'))));
+        el('button', { class: 'danger', onclick: () => { deconnexion(); } }, 'Se déconnecter')))); // 325: direct, sans boîte
     // 210: lien vers la page dédiée « disponibles pour jouer »
     main.append(el('div', { class: 'panel', style: 'max-width:420px;margin:0 auto 20px;text-align:center' },
       el('a', { href: '/dispos.html' }, el('button', { class: 'secondary', style: 'width:100%' }, '🎯 ' + t('Qui est dispo pour jouer ?'))),

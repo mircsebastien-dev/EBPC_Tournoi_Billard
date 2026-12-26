@@ -5302,7 +5302,7 @@ function nav(active) {
     }
     if (!sansClub92) drop.append(el('a', { href: '/pronos.html' + qsClub17n(), role: 'menuitem' }, t('Pronos'))); // 286+287: raccourci Pronos dans le burger Compte (compte connecté, pages club), sans emoji
     if (sansClub92) drop.append(el('a', { href: '/quiz.html', role: 'menuitem' }, t('Quiz du jour'))); // 290+292+294: entrée Quiz du jour UNIQUEMENT sur le hub (plateforme) — retirée du menu des pages club
-    drop.append(el('a', { href: '#', role: 'menuitem', onclick: async (e) => { e.preventDefault(); if (!confirm('Se déconnecter ?')) return; try { await api('/api/compte/deconnexion', { method: 'POST' }); } catch {} location.href = '/'; } }, 'Se déconnecter'));
+    drop.append(el('a', { href: '#', role: 'menuitem', onclick: async (e) => { e.preventDefault(); try { await api('/api/compte/deconnexion', { method: 'POST' }); } catch {} location.href = '/'; } }, 'Se déconnecter')); // 325: déconnexion directe, sans boîte
   });
   // 20b/22a. Retour au hub de la plateforme : petit logo bille 8 en haut à GAUCHE du bandeau (avant
   // le titre), à la place de l ancien gros bouton « 🏠 Plateforme » ; un clic ouvre /?hub=1 (l intercepteur
@@ -5754,6 +5754,20 @@ function connecterSSE(onUpdate) {
 }
 
 function confirmer(msg) { return window.confirm(msg); }
+
+// 325: toast non bloquant — remplace alert/confirm sur les actions de routine (pronos, notifs push, inscriptions, déconnexion...)
+function toast325(msg, ok = true) {
+  try {
+    if (typeof document === 'undefined' || !document.body) return;
+    let zone = document.getElementById('toast-zone-325');
+    if (!zone) { zone = document.createElement('div'); zone.id = 'toast-zone-325'; document.body.append(zone); }
+    const tEl = document.createElement('div');
+    tEl.className = 'toast-325' + (ok ? '' : ' err');
+    tEl.textContent = String(msg);
+    zone.append(tEl);
+    setTimeout(() => { tEl.classList.add('out'); setTimeout(() => { try { tEl.remove(); } catch (e2) {} }, 350); }, 2600);
+  } catch (e) {}
+}
 
 /* ===== Bracket visuel partagé (tableau.html actif + tournoi.html archivé) ===== */
 let bracketTab = (typeof localStorage !== 'undefined' && localStorage.getItem('ebpc_bracket_tab')) || 'tout';
@@ -6517,9 +6531,9 @@ function affichePoster271(o) { // poster 1080x1920 inspiré de l'affiche d'accue
 async function pronoMatch277(tournoiId, matchId, joueurId) {
   try {
     await api('/api/pronostics', { method: 'POST', pin: null, body: { tournoi_id: tournoiId, type: 'match', cible_id: matchId, valeur: joueurId } });
-    alert(globalThis.t('Pronostic enregistré ✅'));
+    toast325(globalThis.t('Pronostic enregistré ✅')); // 325: toast, plus d'alert bloquant
     if (typeof location !== 'undefined' && location.reload) location.reload();
-  } catch (e) { alert(e.message); }
+  } catch (e) { toast325(e.message, false); }
 }
 // 289: prono de match ouvert tant qu'aucune manche n'est terminée (prevu/pret, ou en cours à 0-0) — anti-triche : dès qu'un point est marqué, c'est fermé
 function pronoOuvert289(m) {
@@ -6564,9 +6578,9 @@ function renderPronos277(tv, data, tournoiId) {
       el('button', { onclick: async () => {
         try {
           await api('/api/pronostics', { method: 'POST', pin: null, body: { tournoi_id: tournoiId, type: 'champion', valeur: Number(sel.value) } });
-          alert(globalThis.t('Pronostic enregistré ✅'));
+          toast325(globalThis.t('Pronostic enregistré ✅')); // 325
           if (typeof location !== 'undefined' && location.reload) location.reload();
-        } catch (e) { alert(e.message); }
+        } catch (e) { toast325(e.message, false); }
       } }, globalThis.t('Pronostiquer'))));
   }
   const prets = (tv.matchs || []).filter(m => !m.virtuel && ['prevu', 'pret', 'en_cours'].includes(m.etat) && m.joueur1 && m.joueur2); // 289: inclut en cours (prono encore ouvert à 0-0)
