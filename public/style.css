@@ -489,3 +489,11 @@ html.bg-transparent, html.bg-transparent body { background: transparent !importa
 .toast-325 { background: var(--panel2, #1c1c22); color: var(--text, #eee); border: 1px solid var(--line, #333); border-radius: 10px; padding: 9px 16px; font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.45); opacity: 1; transition: opacity .3s, transform .3s; }
 .toast-325.err { border-color: #ff5d5d; color: #ffb3b3; }
 .toast-325.out { opacity: 0; transform: translateY(8px); }
+
+/* 326: modale de confirmation custom */
+.modal-ov-326 { position: fixed; inset: 0; z-index: 10001; background: rgba(5,5,8,.72); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: mod326in .15s ease-out; }
+.modal-box-326 { background: var(--panel, #17171d); border: 1px solid var(--line, #333); border-radius: 14px; max-width: 460px; width: 100%; padding: 20px; box-shadow: 0 18px 60px rgba(0,0,0,.6); animation: mod326pop .18s ease-out; }
+.modal-msg-326 { white-space: pre-line; font-size: 14.5px; line-height: 1.55; color: var(--text, #eee); margin-bottom: 16px; word-break: break-word; }
+.modal-row-326 { display: flex; justify-content: flex-end; gap: 8px; }
+@keyframes mod326in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mod326pop { from { opacity: 0; transform: scale(.94) translateY(8px); } to { opacity: 1; transform: none; } }

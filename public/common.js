@@ -5650,7 +5650,7 @@ function monterPanneauAgent240(container, opts = {}) {
       el('h2', { style: 'margin:0' }, '🤖 ' + t('Assistant du club')),
       qEl260, // 260: quota LLM du club
       el('button', { class: 'secondary', id: 'btn-vider-agent-246', title: t('Nouvelle conversation'), onclick: async () => { // 246: vider la conversation du club pour en redémarrer une autre
-        if (!confirmer(t('Vider toute la conversation de l’agent pour ce club ?'))) return;
+        if (!await confirmer(t('Vider toute la conversation de l’agent pour ce club ?'))) return;
         try {
           await adminCall('/api/agent/messages', { method: 'DELETE' }); // admin requis côté serveur, audit agent_conversation_effacee
           zone.innerHTML = ''; dernierId = 0; majSuggestions281(); // 281: conversation vidée -> suggestions de nouveau
@@ -5753,7 +5753,31 @@ function connecterSSE(onUpdate) {
   return src;
 }
 
-function confirmer(msg) { return window.confirm(msg); }
+// 326: modale de confirmation custom (remplace le confirm() natif) — promesse : Échap / clic overlay = annuler, Entrée = confirmer
+function modalConfirm326(msg) {
+  return new Promise((resolve) => {
+    try {
+      if (typeof document === 'undefined' || !document.body) { resolve(true); return; }
+      const m = typeof msg === 'string' ? t(msg) : msg;
+      const ov = document.createElement('div'); ov.className = 'modal-ov-326';
+      const box = document.createElement('div'); box.className = 'modal-box-326';
+      const msgEl = document.createElement('div'); msgEl.className = 'modal-msg-326'; msgEl.textContent = String(m);
+      const row = document.createElement('div'); row.className = 'modal-row-326';
+      const bAnn = document.createElement('button'); bAnn.className = 'secondary'; bAnn.textContent = t('Annuler');
+      const bOk = document.createElement('button'); bOk.className = 'danger'; bOk.textContent = t('Confirmer');
+      row.append(bAnn, bOk); box.append(msgEl, row); ov.append(box); document.body.append(ov);
+      let done = false;
+      const fin = (v) => { if (done) return; done = true; document.removeEventListener('keydown', onKey, true); try { ov.remove(); } catch (e2) {} resolve(v); };
+      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); fin(false); } else if (e.key === 'Enter') { e.preventDefault(); fin(true); } };
+      document.addEventListener('keydown', onKey, true);
+      bAnn.onclick = () => fin(false);
+      bOk.onclick = () => fin(true);
+      ov.onclick = (e) => { if (e.target === ov) fin(false); };
+      bOk.focus();
+    } catch (e) { resolve(true); }
+  });
+}
+async function confirmer(msg) { return modalConfirm326(msg); } // 326: confirmer devient async (modale custom)
 
 // 325: toast non bloquant — remplace alert/confirm sur les actions de routine (pronos, notifs push, inscriptions, déconnexion...)
 function toast325(msg, ok = true) {
@@ -6082,10 +6106,10 @@ async function openMatchEditor(m, onChange, opts) { opts = opts || {};
   const aval236 = [];
   { const vus236 = new Set(); const pile236 = [m.suivant_id, m.perdant_id]; while (pile236.length) { const id = pile236.shift(); if (id == null || vus236.has(id)) continue; vus236.add(id); const x = matchs236.find(mm => mm.id === id); if (!x) continue; aval236.push(x); pile236.push(x.suivant_id, x.perdant_id); } }
   const txtAval236 = aval236.length ? aval236.map(x => x.bracket + x.tour + ' #' + x.position + ' (' + x.etat + ')').join(', ') : t('aucun match en aval');
-  const confirmerAval236 = () => confirmer(t("Correction d'un match terminé") + ' — ' + t("l'aval sera recalculé") + ' :\n' + txtAval236 + '\n\n' + t('Confirmer ?'));
+  const confirmerAval236 = async () => confirmer(t("Correction d'un match terminé") + ' — ' + t("l'aval sera recalculé") + ' :\n' + txtAval236 + '\n\n' + t('Confirmer ?'));
   const envoyer236 = async (body) => {
     if (termine236 && !motif.value.trim()) { msg.textContent = t("Motif obligatoire pour corriger un match terminé"); msg.style.display = 'block'; return; }
-    if (termine236 && !confirmerAval236()) return;
+    if (termine236 && !(await confirmerAval236())) return;
     await adminCall('/api/admin/match/' + m.id + '/correction', { method: 'POST', body: JSON.stringify(body) });
   };
   const btn = (label, cls, fn) => el('button', { class: cls, onclick: async () => {

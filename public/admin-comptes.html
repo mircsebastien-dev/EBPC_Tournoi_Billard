@@ -109,10 +109,10 @@ function openFicheCompte(c) {
           const remettre = () => { ev.target.value = c.role_club || ''; };
           try {
             if (v === '') {
-              if (!confirm(`Retirer le rôle de « ${c.pseudo} » sur le club ${clubCtx.slug} ?\nSes sessions perdront l'accès admin de ce club.`)) return remettre();
+              if (!await confirmer(`Retirer le rôle de « ${c.pseudo} » sur le club ${clubCtx.slug} ?\nSes sessions perdront l'accès admin de ce club.`)) return remettre();
               await adminApiDestructif('/api/admin/club/compte', { method: 'DELETE', body: JSON.stringify({ compte_id: c.id }) }, `retirer le rôle club de ${c.pseudo}`);
             } else {
-              if (!confirm(v === 'admin'
+              if (!await confirmer(v === 'admin'
                 ? `Promouvoir « ${c.pseudo} » en ADMIN du club ${clubCtx.slug} ?\nSa connexion suffira pour l'admin complet de ce club, sans PIN.`
                 : `Attribuer à « ${c.pseudo} » le rôle OPÉRATEUR du club ${clubCtx.slug} ?\nRoutes admin ouvertes, confirmations destructives et gestion des rôles refusées.`)) return remettre();
               await adminApi('/api/admin/club/compte', { method: 'PUT', body: JSON.stringify({ pseudo: c.pseudo, role: v }) });
@@ -125,7 +125,7 @@ function openFicheCompte(c) {
           el('option', { value: 'admin', selected: c.role_club === 'admin' ? true : null }, '👑 Club : admin'))))] : []),
     ...(superAdminComptes ? [el('div', { style: 'margin:12px 0' }, el('button', { class: 'secondary', style: 'width:100%', title: c.role === 'admin' ? "Rétrograder en simple utilisateur plateforme (le badge disparaît de toutes les fenêtres club)" : "Rôle PLATEFORME admin : admin de SON club d origine uniquement (19b), même réglage affiché dans toutes les fenêtres club", onclick: async () => {
       const cible = (c.role === 'admin' || c.role === 'super_admin') ? 'user' : 'admin'; // 17i: retrait super_admin -> user
-      if (!confirm(`${cible === 'admin' ? 'Promouvoir' : 'Rétrograder'} « ${c.pseudo} » en ${cible === 'admin' ? 'admin PLATEFORME (admin de son club d origine uniquement, pas des autres clubs)' : 'user'} ?`)) return;
+      if (!await confirmer(`${cible === 'admin' ? 'Promouvoir' : 'Rétrograder'} « ${c.pseudo} » en ${cible === 'admin' ? 'admin PLATEFORME (admin de son club d origine uniquement, pas des autres clubs)' : 'user'} ?`)) return;
       try { await adminApi(`/api/admin/compte/${c.id}/role`, { method: 'POST', body: JSON.stringify({ role: cible }) }); apres(); }
       catch (e) { alert(e.message); }
     } }, (c.role === 'admin' || c.role === 'super_admin') ? '👑\u2193 user' : '👑 admin plateforme'))] : []),
@@ -143,7 +143,7 @@ function openFicheCompte(c) {
         catch (e) { alert(e.message); }
       } }, '🔑 mdp'),
       el('button', { class: 'danger', onclick: async () => {
-        if (!confirm(`Supprimer le compte « ${c.pseudo} » ?\nLes joueurs rattachés sont détachés (l'historique des matchs est conservé), les sessions et abonnements push sont supprimés.`)) return;
+        if (!await confirmer(`Supprimer le compte « ${c.pseudo} » ?\nLes joueurs rattachés sont détachés (l'historique des matchs est conservé), les sessions et abonnements push sont supprimés.`)) return;
         try { await adminApiDestructif(`/api/admin/compte/${c.id}`, { method: 'DELETE' }, `supprimer le compte « ${c.pseudo} »`); apres(); }
         catch (e) { alert(e.message); }
       } }, ['🗑 ', 'Supprimer'])),

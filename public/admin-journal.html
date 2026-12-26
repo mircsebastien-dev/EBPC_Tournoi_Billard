@@ -37,7 +37,7 @@ async function confirmerRollback(a) {
     }
   } else lignes.push('Diff indisponible: ' + (diff && diff.error));
   lignes.push('', 'Le contenu actuel du tournoi sera remplacé.');
-  if (!confirm(`Restaurer le tournoi actif à l'état de cet événement ?\n\n` + lignes.join('\n'))) return;
+  if (!await confirmer(`Restaurer le tournoi actif à l'état de cet événement ?\n\n` + lignes.join('\n'))) return;
   try {
     await adminApiDestructif('/api/admin/tournoi/rollback', { method: 'POST', body: JSON.stringify({ audit_id: a.id }) }, `restaurer le tournoi à l'événement #${a.id} (${a.action})`);
     alert('✅ Tournoi restauré');
@@ -93,7 +93,7 @@ async function render() {
   el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px' },
     el('div', { class: 'hero-title' }, 'Journal d\'audit'),
     el('button', { class: 'danger', onclick: async () => {
-      if (!confirm('Vider tout le journal d\'audit ? (irréversible)')) return;
+      if (!await confirmer('Vider tout le journal d\'audit ? (irréversible)')) return;
       try {
         const r = await adminApiDestructif('/api/admin/audit', { method: 'DELETE' }, 'vider tout le journal d\'audit');
         alert('🗑 ' + t(r.supprimes + ' entrées supprimées'));

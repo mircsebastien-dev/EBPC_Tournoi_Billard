@@ -416,7 +416,7 @@ function panelAnnuaire238() {
         el('span', { class: 'muted small' }, [s.adresse, (s.cp + ' ' + s.ville).trim()].filter(Boolean).join(' · ') + (discs ? ' · 🎱 ' + discs : '')),
         el('button', { class: 'secondary', style: 'padding:2px 8px;font-size:12px', title: t('Modifier'), onclick: () => remplirForm238(s) }, '✏️ ' + t('Modifier')), // 239: édition
         el('button', { class: 'danger', style: 'padding:2px 8px;font-size:12px', onclick: async () => {
-          if (!confirmer(t('Supprimer cette salle ?') + ' — ' + s.nom)) return;
+          if (!await confirmer(t('Supprimer cette salle ?') + ' — ' + s.nom)) return;
           try {
             await adminApi('/api/super/annuaire/' + s.id, { method: 'DELETE', body: JSON.stringify({ confirm_pin: (typeof adminPin !== 'undefined' && adminPin) || '' }) });
             alert(t('Salle supprimée'));

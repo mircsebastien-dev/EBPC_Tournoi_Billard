@@ -590,7 +590,7 @@ function renderInscriptions(t) {
     } catch (e) {
       // pseudo d'un compte existant: demander confirmation explicite avant d'inscrire à la place du titulaire
       if (e.data && e.data.compte_pseudo) {
-        if (confirm(`Un compte existe déjà avec le pseudo « ${pseudo} ».\n\nInscrire quand même ce joueur ? Il sera rattaché à ce compte (notifications « à toi de jouer » et amis incluses).\n\nSinon, le titulaire peut s'inscrire lui-même depuis son compte.`)) {
+        if (await confirmer(`Un compte existe déjà avec le pseudo « ${pseudo} ».\n\nInscrire quand même ce joueur ? Il sera rattaché à ce compte (notifications « à toi de jouer » et amis incluses).\n\nSinon, le titulaire peut s'inscrire lui-même depuis son compte.`)) {
           try { await adminApi('/api/admin/joueur', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id,  ...body, confirme: true })) }); }
           catch (e2) { alert(e2.message); }
         }
@@ -625,7 +625,7 @@ function renderInscriptions(t) {
     try { await adminApi('/api/admin/distances', { method: 'PUT', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id,  distances })) }); } catch (e) { alert(e.message); }
   }
   async function tirage() {
-    if (!confirmer('Lancer le tirage ? Inscriptions closes.')) return;
+    if (!await confirmer('Lancer le tirage ? Inscriptions closes.')) return;
     try { await adminApi('/api/admin/tirage', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, })) }); } catch (e) { alert(e.message); }
   }
   // 128. clôture explicite des inscriptions avant le tirage (le serveur fige la liste, 409 aux ajouts ensuite)
@@ -640,7 +640,7 @@ function renderInscriptions(t) {
     try { await adminApi('/api/admin/tournoi/rouvrir', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, })) }); } catch (e) { alert(e.message); }
   }
   async function supprimer() {
-    if (!confirmer('Supprimer le tournoi et TOUT son contenu ?')) return;
+    if (!await confirmer('Supprimer le tournoi et TOUT son contenu ?')) return;
     // 19c: supprime le tournoi CHOISI (le sélecteur du bandeau), pas « le plus grand id » par accident
     try { await adminApiDestructif('/api/admin/tournoi', { method: 'DELETE', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, })) }, 'supprimer CE tournoi et tout son contenu'); } catch (e) { alert(e.message); }
   }
@@ -712,7 +712,7 @@ function ouvrirTirageManuel117(t) {
           slots.push([a, b]);
         }
         if (nbReels < 2) { alert('Au moins 2 joueurs réels dans le tableau'); return; }
-        if (!confirmer('Lancer le tirage MANUEL avec ce tableau ? Les inscriptions seront closes.')) return;
+        if (!await confirmer('Lancer le tirage MANUEL avec ce tableau ? Les inscriptions seront closes.')) return;
         try {
           await adminApi('/api/admin/tirage', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id,  slots })) }); // 117: slots = saisie manuelle
           overlay.remove();
@@ -773,7 +773,7 @@ function openFicheJoueur(j, t) {
           catch (e) {
             // pseudo d un compte existant: confirmation explicite avant de rattacher le remplaçant au compte
             if (e.data && e.data.compte_pseudo) {
-              if (confirm(`Un compte existe déjà avec le pseudo « ${p} ».\n\nRemplacer quand même ? Le remplaçant sera rattaché à ce compte (notifications « à toi de jouer » et amis incluses).`)) {
+              if (await confirmer(`Un compte existe déjà avec le pseudo « ${p} ».\n\nRemplacer quand même ? Le remplaçant sera rattaché à ce compte (notifications « à toi de jouer » et amis incluses).`)) {
                 try { await adminApi(`/api/admin/joueur/${j.id}/remplace`, { method: 'POST', body: JSON.stringify({ pseudo: p, confirme: true }) }); }
                 catch (e2) { alert(e2.message); return; }
               } else return;
@@ -902,11 +902,11 @@ function renderTournoi(t) {
   }
   async function forfait(m, joueurId) {
     const qui = joueurId === m.joueur1.id ? m.joueur1.pseudo : m.joueur2.pseudo;
-    if (!confirmer(`Forfait de ${qui} ?`)) return;
+    if (!await confirmer(`Forfait de ${qui} ?`)) return;
     try { await adminApi(`/api/admin/match/${m.id}/forfait`, { method: 'POST', body: JSON.stringify({ joueur_id: joueurId }) }); } catch (e) { alert(e.message); }
   }
   async function suspendre(m) { // 23b: match 0-0 remis en attente, table libérée, le joueur redevient remplaçable (23a)
-    if (!confirmer(`Suspendre ${m.joueur1 ? m.joueur1.pseudo : ''} vs ${m.joueur2 ? m.joueur2.pseudo : ''} ? Le match repasse à 0-0 en attente de lancement, sa table est libérée, la manche entamée est à rejouer.`)) return;
+    if (!await confirmer(`Suspendre ${m.joueur1 ? m.joueur1.pseudo : ''} vs ${m.joueur2 ? m.joueur2.pseudo : ''} ? Le match repasse à 0-0 en attente de lancement, sa table est libérée, la manche entamée est à rejouer.`)) return;
     try { await adminApi(`/api/admin/match/${m.id}/suspendre`, { method: 'POST', body: '{}' }); } catch (e) { alert(e.message); }
   }
   function openGestion24a(m) { // 24a: toutes les actions du match regroupées en modale (plus de pile de boutons sous chaque carte)
@@ -974,7 +974,7 @@ function renderTournoi(t) {
         } catch (e) { alert(e.message); }
       } }, '🔗 ' + globalThis.t('Lien arbitre du match'))),
       el('div', { style: 'margin:12px 0' }, el('button', { class: 'secondary', style: 'width:100%', onclick: async () => { // 199: régénère le lien (l'ancien est invalidé)
-        if (!confirmer(globalThis.t('Régénérer le lien arbitre (ancien lien invalidé) ?'))) return;
+        if (!await confirmer(globalThis.t('Régénérer le lien arbitre (ancien lien invalidé) ?'))) return;
         try {
           const r = await adminApi(`/api/admin/match/${m.id}/referee/regenerer`, { method: 'POST', body: '{}' });
           const url = location.origin + r.url;
@@ -989,18 +989,18 @@ function renderTournoi(t) {
     if (!estEnCours) sel.focus(); // 28c: autofocus ; 106: plus de champ score en match en cours (zone 28a supprimée), focus sur le select table au lancement
   }
   async function rouvrir(m) {
-    if (!confirmer(`Rouvrir le match #${m.position} ? Le résultat est annulé et les matchs suivants seront vidés.`)) return;
+    if (!await confirmer(`Rouvrir le match #${m.position} ? Le résultat est annulé et les matchs suivants seront vidés.`)) return;
     try { await adminApi(`/api/admin/match/${m.id}/rouvrir`, { method: 'POST', body: '{}' }); } catch (e) { alert(e.message); }
   }
   async function simulerTout() {
-    if (!confirmer('Simuler tout le tournoi (scores aléatoires) jusqu\'au champion ?')) return;
+    if (!await confirmer('Simuler tout le tournoi (scores aléatoires) jusqu\'au champion ?')) return;
     try {
       const r = await adminApi('/api/admin/simuler', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id, })) }); // 90: cible = tournoi choisi dans le bandeau (19c), plus de 409 « plusieurs actifs »
       alert(`Simulation terminée : ${r.matchs_joues} matchs joués. ${r.statut === 'termine' ? '🏆 Champion : ' + r.champion : r.statut}`);
     } catch (e) { alert(e.message); }
   }
   async function terminer() {
-    if (!confirmer('Terminer le tournoi maintenant ?')) return;
+    if (!await confirmer('Terminer le tournoi maintenant ?')) return;
     const cid = val('champion');
     try { await adminApi('/api/admin/terminer', { method: 'POST', body: JSON.stringify(avecTournoiCible19c({ tournoi_id: tn.id,  champion_id: cid ? Number(cid) : null })) }); } catch (e) { alert(e.message); }
   }

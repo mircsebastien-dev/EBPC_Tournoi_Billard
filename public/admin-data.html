@@ -96,7 +96,7 @@ function renderJoueurs(t) {
       catch (e) { alert(e.message); }
     } }, "💾");
     const bDel = el("button", { class: "danger", style: "padding:3px 8px;font-size:12px;margin-left:4px", onclick: async () => {
-      if (!confirm("Supprimer le joueur « " + j.pseudo + " » ?")) return;
+      if (!await confirmer("Supprimer le joueur « " + j.pseudo + " » ?")) return;
       try { await adminApi("/api/admin/joueur/" + j.id, { method: "DELETE" }); charger(); } catch (e) { alert(e.message); }
     } }, "🗑");
     return el("tr", { style: "border-top:1px solid var(--line)" },
@@ -124,7 +124,7 @@ async function renderEvents(t) {
         const label = { manche: "➕ manche", runout: "🎱 run-out", correction: "✏️ correction", bande: "🎲 tirage à la bande", lancement: "🚀 lancement" }[ev.type] || ev.type;
         const d = ev.detail ? JSON.parse(ev.detail) : {};
         const bDel = ev.type === "bande" ? null : el("button", { class: "danger", style: "padding:3px 8px;font-size:12px", onclick: async () => {
-          if (!confirm("Supprimer cet événement ? Le score sera recalculé.")) return;
+          if (!await confirmer("Supprimer cet événement ? Le score sera recalculé.")) return;
           try { await adminApiDestructif(`/api/admin/match/${sel.value}/event/${ev.id}`, { method: "DELETE" }, "supprimer l'événement #" + ev.id + " (recalcul du score)"); loadEv(); charger(); }
           catch (e) { alert(e.message); }
         } }, "🗑");
@@ -170,7 +170,7 @@ async function restaurerClub(fichier) {
   if (!fichier) return;
   try {
     const payload = JSON.parse(await fichier.text());
-    if (!confirm("Restaurer \"" + fichier.name + "\" ? TOUTES les données actuelles de CE club (tournois, joueurs, matchs, journal) seront REMPLACÉES par le contenu du fichier. Les autres clubs et les comptes ne sont pas touchés.")) return;
+    if (!await confirmer("Restaurer \"" + fichier.name + "\" ? TOUTES les données actuelles de CE club (tournois, joueurs, matchs, journal) seront REMPLACÉES par le contenu du fichier. Les autres clubs et les comptes ne sont pas touchés.")) return;
     await adminApiDestructif("/api/admin/base/import-club", { method: "POST", body: JSON.stringify({ payload }) }, "restaurer les données du club depuis " + fichier.name);
     alert("✅ Données du club restaurées.");
     location.reload();

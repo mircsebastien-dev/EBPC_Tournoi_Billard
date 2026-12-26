@@ -90,7 +90,7 @@ async function epingleActu27a(a27) {
 }
 
 async function supprimerActu27a(a27) {
-  if (!confirm('Supprimer cette actualité ?')) return;
+  if (!await confirmer('Supprimer cette actualité ?')) return;
   try { await adminApi('/api/admin/club/actu/' + a27.id, { method: 'DELETE' }); }
   catch (e27) { alert(e27.message); return; }
   if (editionId27a === a27.id) { editionId27a = null; render(); return; }
