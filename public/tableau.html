@@ -104,7 +104,7 @@ function render() {
           },
         },
           el('option', { value: '' }, '— Choisir un tour —'),
-          ...t.rounds.map(r => el('option', { value: 'col-' + r.bracket + r.tour }, `${r.label} · race to ${r.manches}`)));
+          ...t.rounds.slice().reverse().map(r => el('option', { value: 'col-' + r.bracket + r.tour }, `${r.label} · race to ${r.manches}`))); // 321: liste déroulante « Aller au tour » en ordre descendant (dernier tour en haut)
         return sel;
       })()),
     el('div', { class: 'view-switch' },

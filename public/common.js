@@ -5215,7 +5215,6 @@ function nav(active) {
     ...(sansClub92 ? [] : [
       ['/tableau.html', 'tableau', 'Tableau', true],
       ['/tv.html', 'tv', 'TV', true],
-      ['/suivi.html', 'joueur', 'Mon tournoi', true],
       ['/stats.html', 'stats', 'Stats'],
       ['/classement.html', 'classement', 'Classement saison'], // 26a: points cumulés des tournois terminés du club
       ['/historique.html', 'hist', 'Historique'],
@@ -5233,7 +5232,7 @@ function nav(active) {
     // le callback ne tourne qu au clic, donc compteNav est initialisé) ; jamais sur le hub (sansClub92)
     if (!sansClub92 && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin')) drop.append(el('a', { href: '/admin.html', class: active === 'admin' ? 'active' : null, role: 'menuitem' }, 'Table de marque'));
     // 174: lien « 🛡️ Console super-admin » dans le burger de la PLATEFORME (hub inclus, pas de garde sansClub92) dès qu'un compte super_admin est connecté
-    if (compteNav && compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', class: active === 'console' ? 'active' : null, role: 'menuitem' }, '🛡️ Console super-admin'));
+    if (compteNav && compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', class: active === 'console' ? 'active' : null, role: 'menuitem' }, 'Console super-admin'));
   });
   const wrap = el('div', { class: 'nav-menu' }, btn);
   // selecteur de langue a l extremite droite du bandeau (pousse par margin-left auto en CSS),
@@ -5262,7 +5261,7 @@ function nav(active) {
     }
   });
   api('/api/tournois').then((r19a) => {
-    tournoisNav19a = ((r19a && r19a.tournois) || []).filter((t) => t.statut === 'inscription' || t.statut === 'en_cours');
+    tournoisNav19a = ((r19a && r19a.tournois) || []).filter((t) => t.statut === 'inscription' || t.statut === 'en_cours').sort((a, b) => (b.id || 0) - (a.id || 0)); // 321: liste du menu déroulant en ordre descendant (plus récent en haut)
     actifsIds19a = new Set(tournoisNav19a.map((t) => t.id)); // 19a v2 (fix 84): connu du front pour valider le choix mémorisé
     // 19a v2 (fix 84): tournoi mémorisé plus actif (reset démo, supprimé, terminé) -> on l'oublie, MÊME en mono-tournoi
     if (tournoiChoisi19a() != null && !tournoisNav19a.some((t) => t.id === tournoiChoisi19a())) { try { localStorage.removeItem(TOURNOI_SEL_KEY_19a()); } catch {} }
@@ -5288,10 +5287,11 @@ function nav(active) {
       return;
     }
     drop.append(el('a', { href: '/parametres.html', role: 'menuitem' }, 'Paramètres'));
-    if (compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', role: 'menuitem' }, '🛡️ Console super-admin')); // 174: aussi depuis le hub (page plateforme)
+    if (compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', role: 'menuitem' }, 'Console super-admin')); // 174: aussi depuis le hub (page plateforme)
     drop.append(el('a', { href: '/amis.html', role: 'menuitem' }, 'Amis'));
-    if (sansClub92) drop.append(el('a', { href: '/defis.html', role: 'menuitem' }, '⚔️ ' + t('Défis'))); // 220+224: entrée ⚔️ Défis dans le burger Compte, UNIQUEMENT sur la plateforme (hub), jamais sur les pages club
+    if (sansClub92) drop.append(el('a', { href: '/defis.html', role: 'menuitem' }, t('Défis'))); // 220+224: entrée ⚔️ Défis dans le burger Compte, UNIQUEMENT sur la plateforme (hub), jamais sur les pages club
     if (!sansClub92) { // 92: sur le hub, pas d entrees liees au club (Mes matchs / fiche joueur / table de marque sont scopées club)
+      if (tournoiOuvert !== false) drop.append(el('a', { href: '/suivi.html' + qsClub17n(), role: 'menuitem', class: active === 'joueur' ? 'active' : null }, t('Mon tournoi'))); // 321: raccourci « Mon tournoi » déplacé du burger ☰ vers le menu Compte (masqué si aucun tournoi actif, comme avant)
       drop.append(el('a', { href: '/mes-matchs.html', role: 'menuitem' }, 'Mes matchs'));
       drop.append(el('a', { href: joueurIdNav ? '/joueur.html?id=' + joueurIdNav : '/compte.html', role: 'menuitem' }, 'Ma fiche joueur'));
       if (compteNav.role === 'admin' || compteNav.role === 'super_admin') drop.append(el('a', { href: '/admin.html', role: 'menuitem' }, 'Table de marque')); // 17i
