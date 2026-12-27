@@ -5603,6 +5603,7 @@ function monterPanneauAgent240(container, opts = {}) {
           disabled: p.fait ? '' : null,
           title: p.fait ? t('Proposition déjà exécutée') : t('Exécuter'),
           onclick: async () => {
+            if (p.saisie) { inp.value = 'corrige le match ' + p.args.match_id + ' score '; inp.focus(); return; } // 331: chip « modifier le score » -> pré-remplit l'input, pas d'exec
             const attente327 = bulleAttente327(); zone.append(attente327); zone.scrollTop = zone.scrollHeight; // 327: l'agent exécute la proposition
             try {
               const r = await adminCall('/api/agent/exec', { method: 'POST', body: JSON.stringify({ msg_id: m.id, index: i }) });
