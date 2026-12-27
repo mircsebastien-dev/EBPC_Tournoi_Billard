@@ -5684,7 +5684,19 @@ async function envoyer() {
     finally { btn.disabled = false; inp.focus(); }
   }
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') envoyer(); });
-  const onCode330 = (e) => { inp.value = 'corrige le match ' + (e.detail || ''); envoyer(); }; // 330: clic sur un code du tableau -> message envoyé direct
+  const onCode330 = async (e) => { // 330+332: clic sur un code du tableau -> message envoyé + modale de gestion du match ouverte
+    const code = e.detail || '';
+    inp.value = 'corrige le match ' + code; envoyer();
+    try {
+      let t332 = (typeof state !== 'undefined' && state && state.actif) || null;
+      if (!t332) { const s332 = await api(urlEtat19a()); t332 = s332 && s332.actif; }
+      const m332 = t332 && Array.isArray(t332.matchs) ? t332.matchs.find(m => !m.virtuel && codeMatch(m) === code) : null;
+      if (m332) {
+        if (typeof estAdmin110 === 'function' && await estAdmin110() && typeof openMatchEditor === 'function') openMatchEditor(m332, () => { try { charger(true); } catch (e2) {} }); // 332: modale d'édition du match
+        else if (typeof matchUrl === 'function') location.href = matchUrl(m332); // 332: non-admin -> page du match
+      }
+    } catch (err) {}
+  };
   window.addEventListener('agent-code-330', onCode330);
   // 261: entrée vocale (Web Speech API) — bouton 🎤 entre le champ et Envoyer, masqué si le navigateur ne supporte pas SpeechRecognition
   const SR261 = (typeof globalThis !== 'undefined') ? (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition) : null;
