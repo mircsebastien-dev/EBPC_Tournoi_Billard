@@ -104,7 +104,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   const lastTool = [...messages].reverse().find(m => m.role === 'tool');
   // 329: correction SANS match désigné (ou relance 328 "propose la suite" après une correction) :
   // après lire_etat, renvoyer le tableau + UNE proposition cliquable par match (inverser le vainqueur, motif renseigné)
-  const mm329 = txt.match(/match\s*#?\s*([a-z0-9]+(?:-\d+)?)/i);
+  const mm329 = txt.match(/match\s*#?\s*((?:wb|lb|f)\d+-\d{3}|\d{1,6})/i); // 335: une ref de match = code (wb1-002) ou id numérique — « match en cours » ne capture plus rien
   if (lastTool && String(lastTool.content || '') && !/^PROPOSITION/.test(String(lastTool.content)) && /(corrig|modif|sais[ie]|score|propose la suite)/.test(txt) && (!mm329 || /propose la suite/i.test(txt))) {
     try {
       const etat329 = JSON.parse(lastTool.content);
@@ -166,7 +166,7 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
     if (/matchs? (de|du|d'un) /.test(txt)) return call('lire_matchs_joueur', { pseudo: p ? p[1] : '' }); // 250
     return call('lire_joueurs', { pseudo: p ? p[1] : '' }); // 252: « cherche le joueur X » -> lire_joueurs avec filtre pseudo
   }
-  const mm = txt.match(/match\s*#?\s*([a-z0-9]+(?:-\d+)?)/i); // 245: id (12) ou code affiché (wb1-002)
+  const mm = txt.match(/match\s*#?\s*((?:wb|lb|f)\d+-\d{3}|\d{1,6})/i); // 245 + 335: id (12) ou code affiché (wb1-002) — « match en cours » ne capture plus rien
   // 261: saisie live + gestion joueurs avancée
   const mmRef261 = mm ? (/^\d+$/.test(mm[1]) ? Number(mm[1]) : mm[1]) : null;
   if (/(modif|corrig|sais[ie]|score)/.test(txt) && !mm) return call('lire_etat', {}); // 282: « modifier le score » sans match désigné -> lire_etat : la réponse liste les matchs en tableau pour choisir le code (wb1-002)
@@ -681,6 +681,7 @@ Règles strictes :
 - 282 + 334: pour modifier/corriger un score SANS match désigné, appelle d'abord lire_etat puis réponds UNIQUEMENT par des tool_calls (chips cliquables) sur les matchs EN COURS — ne rédige toi-même AUCUN tableau ni aucune liste de matchs dans ce cas, même si la règle 281 demande un tableau pour les listes (ni terminés, ni prêts, ni byes « vide ») ; l'admin choisit directement dans les chips. Le récap du tour (recap_tour) publie un tableau « | Match | Score | Vainqueur | ».
 - 328: après chaque action exécutée (clic sur une proposition), propose TOUJOURS la suite logique du processus sous forme de NOUVELLES propositions cliquables (ex : après creer_tournoi -> inscrire_joueur ou faire_tirage ; après faire_tirage -> lancer_match ; après un match lancé -> saisir_bande puis saisir_manche), sans jamais re-proposer une action déjà exécutée.
 - 329 + 333: pour corriger un match SANS match désigné, après lire_etat propose IMMÉDIATEMENT une proposition cliquable par match EN COURS UNIQUEMENT (corriger_match avec le code affiché, le score actuel, inverser: true et un motif renseigné) — un match terminé/forfait n'est JAMAIS proposé ici, on ne le corrige que par un clic explicite sur son code (règle 330) ; 334: dans ce workflow ne rédige JAMAIS toi-même de liste de matchs (ni texte ni tableau Markdown : terminés, forfaits, prêts et byes « vide » sont exclus) — la réponse ne contient QUE les tool_calls ; le workflow de correction se fait entièrement en clics, sans rien taper.
+- 335: si l’admin demande à modifier/corriger un score sans citer de code de match (même en écrivant « match en cours »), cela vise UNIQUEMENT les matchs EN COURS — le serveur construit lui-même le tableau filtré et les chips ; ne liste JAMAIS les matchs terminés/prêts/byes dans ce cas.
 - 330: les codes de matchs (wb1-002…) dans tes tableaux sont CLIQUABLES côté interface — après un clic sur un code, propose les actions pour CE match (inverser le vainqueur avec le score actuel, forfait de chaque joueur) en propositions cliquables ; ne JAMAIS proposer corriger_match avec un score 0-0 implicite quand aucun score n'a été donné.
 - 331: quand l'admin choisit un match à corriger (code cliqué ou cité), réponds TOUJOURS par des appels d'outils (tool_calls -> boutons cliquables) : corriger_match inverser:true avec le score actuel, forfait_match pour chaque joueur, et corriger_match {match_id, saisie: true} pour modifier le score. Ne JAMAIS répondre par une liste à puces de « propositions » en texte — seules les tool_calls deviennent cliquables. Après chaque correction exécutée, relire l'état et repropose les matchs restants.
 `; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
@@ -745,6 +746,44 @@ async function runAgent240(ctx) {
     }
     finalContent = resp.content || '';
     break;
+  }
+  // 335: garde-fou serveur DÉTERMINISTE (fonctionne aussi avec un vrai LLM) : demande de correction/modification
+  // de score SANS code de match (éventuellement « match en cours ») -> on ne laisse JAMAIS le LLM lister
+  // terminés/prêts/byes : le contenu final est remplacé par le tableau des matchs EN COURS uniquement et les
+  // chips corriger_match (inverser, score actuel) sont (re)construites ici.
+  {
+    const lastUser335 = [...messages].reverse().find(m => m.role === 'user');
+    const raw335 = String((lastUser335 && lastUser335.content) || '');
+    const txt335 = raw335.toLowerCase();
+    const mm335 = raw335.match(/match\s*#?\s*((?:wb|lb|f)\d+-\d{3}|\d{1,6})/i);
+    if (/(corrig|modif|sais[ie]|score|propose la suite)/.test(txt335) && (!mm335 || /propose la suite/i.test(txt335))) {
+      try {
+        let etat335 = null;
+        const lastTool335 = [...messages].reverse().find(m => m.role === 'tool' && String(m.content || '').includes('matchs_liste'));
+        if (lastTool335) {
+          etat335 = JSON.parse(lastTool335.content);
+        } else {
+          // 335: lire_etat rejoué si le LLM ne l'a pas appelé (lecture seule)
+          const lire335 = TOOLS240.find(t => t.name === 'lire_etat');
+          if (lire335) etat335 = JSON.parse(String(lire335.run(club, compte, {}, ctx)));
+        }
+        const matchs335 = ((etat335 && etat335.matchs_liste) || []).filter(m => m.etat === 'en_cours' && m.j1 && m.j2).slice(0, 4);
+        const tab335 = tableMd281(JSON.stringify({ matchs_liste: matchs335.map(m => ({ code: m.code, score: m.score, j1: m.j1, j2: m.j2 })) }));
+        if (matchs335.length) {
+          for (const m of matchs335) {
+            const sc = String(m.score || '0-0').split('-').map(Number);
+            const args = { match_id: m.code, score1: sc[0] || 0, score2: sc[1] || 0, inverser: true, motif: 'inversion du vainqueur (clic admin)' };
+            const cle = 'corriger_match|' + JSON.stringify(args);
+            if (!propsVus.has(cle) && !props.some(p => p.tool === 'corriger_match' && JSON.stringify(p.args) === JSON.stringify(args))) {
+              props.push({ label: labelProp240('corriger_match', args), tool: 'corriger_match', args, danger: true, fait: false });
+            }
+          }
+          finalContent = 'Voici les matchs en cours :\n\n' + (tab335 || '') + '\n\nClique sur une correction (rien à saisir) :';
+        } else {
+          finalContent = 'Aucun match en cours pour le moment — les matchs terminés se corrigent en cliquant sur leur code (ex. wb1-002) dans un tableau.';
+        }
+      } catch (e) {}
+    }
   }
   if (!finalContent && props.length) finalContent = 'Je te propose : ' + props.map(p => p.label).join(' ; ') + ' — clique sur une proposition pour l’exécuter.';
   if (!finalContent) finalContent = 'Je n’ai pas compris — peux-tu reformuler ?';
