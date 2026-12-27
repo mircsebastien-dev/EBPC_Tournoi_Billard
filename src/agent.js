@@ -682,6 +682,7 @@ Règles strictes :
 - 328: après chaque action exécutée (clic sur une proposition), propose TOUJOURS la suite logique du processus sous forme de NOUVELLES propositions cliquables (ex : après creer_tournoi -> inscrire_joueur ou faire_tirage ; après faire_tirage -> lancer_match ; après un match lancé -> saisir_bande puis saisir_manche), sans jamais re-proposer une action déjà exécutée.
 - 329 + 333: pour corriger un match SANS match désigné, après lire_etat propose IMMÉDIATEMENT une proposition cliquable par match EN COURS UNIQUEMENT (corriger_match avec le code affiché, le score actuel, inverser: true et un motif renseigné) — un match terminé/forfait n'est JAMAIS proposé ici, on ne le corrige que par un clic explicite sur son code (règle 330) ; 334: dans ce workflow ne rédige JAMAIS toi-même de liste de matchs (ni texte ni tableau Markdown : terminés, forfaits, prêts et byes « vide » sont exclus) — la réponse ne contient QUE les tool_calls ; le workflow de correction se fait entièrement en clics, sans rien taper.
 - 335: si l’admin demande à modifier/corriger un score sans citer de code de match (même en écrivant « match en cours »), cela vise UNIQUEMENT les matchs EN COURS — le serveur construit lui-même le tableau filtré et les chips ; ne liste JAMAIS les matchs terminés/prêts/byes dans ce cas.
+- 336: les questions « quels matchs… » (en cours, prêts à lancer, terminés, tous) sont répondues DIRECTEMENT par le serveur avec le tableau réel des codes — ne construis JAMAIS toi-même de liste de matchs ni de codes de matchs.
 - 330: les codes de matchs (wb1-002…) dans tes tableaux sont CLIQUABLES côté interface — après un clic sur un code, propose les actions pour CE match (inverser le vainqueur avec le score actuel, forfait de chaque joueur) en propositions cliquables ; ne JAMAIS proposer corriger_match avec un score 0-0 implicite quand aucun score n'a été donné.
 - 331: quand l'admin choisit un match à corriger (code cliqué ou cité), réponds TOUJOURS par des appels d'outils (tool_calls -> boutons cliquables) : corriger_match inverser:true avec le score actuel, forfait_match pour chaque joueur, et corriger_match {match_id, saisie: true} pour modifier le score. Ne JAMAIS répondre par une liste à puces de « propositions » en texte — seules les tool_calls deviennent cliquables. Après chaque correction exécutée, relire l'état et repropose les matchs restants.
 `; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
@@ -696,6 +697,38 @@ function bumpAgentTokens260(clubId, tokens) { // 260: cumule les tokens LLM du m
   db.prepare(`INSERT INTO agent_usage (club_id, mois, msgs, tokens) VALUES (?, ?, 0, ?)
     ON CONFLICT(club_id, mois) DO UPDATE SET tokens = tokens + ?`).run(clubId, mois, tokens, tokens);
 }
+function reponseListeMatchs336(club, compte, ctx, raw) { // 336: liste de matchs = réponse 100% SERVEUR (le LLM n'est pas appelé : zéro code inventé, zéro token)
+  const brut = String(raw || '');
+  const txt = brut.toLowerCase();
+  const estListe = /(quels? matchs|liste(?: des)? matchs|voir les matchs|affiche(?:r)? les matchs|donne(?:-moi)? les matchs|tous les matchs|matchs? (en cours|prêts?|à lancer|terminés?|joués|finis))/i.test(brut);
+  if (!estListe) return null;
+  if (/matchs? (de|du|d'un) /i.test(brut)) return null; // liste par joueur -> LLM (lire_matchs_joueur)
+  const verbesAction = /(corrig|modif|sais[ie]|lanc|forfait|rouvr|suspend|bande|manche|run\s?out)/i;
+  const aCode = /match\s*#?\s*((?:wb|lb|f)\d+-\d{3}|\d{1,6})/i.test(brut);
+  if (/(corrig|modif|sais[ie]|score)/.test(txt) && !aCode) return null; // demande de correction/modification SANS code -> garde-fou 335 (chips matchs en cours), pas une liste
+  if (verbesAction.test(txt) && aCode) return null; // action sur UN match précis (code cité) -> LLM
+  const lire = TOOLS240.find(t => t.name === 'lire_etat');
+  if (!lire) return null;
+  let etat336 = null;
+  try { etat336 = JSON.parse(String(lire.run(club, compte, {}, ctx))); } catch (e) { return null; }
+  const liste = etat336.matchs_liste || [];
+  const reels = liste.filter(m => m.j1 && m.j2); // vrais matchs (byes exclus)
+  let rows, titre;
+  if (/termin|joués?|finis/.test(txt)) {
+    rows = reels.filter(m => m.etat === 'termine' || m.etat === 'forfait');
+    titre = 'Voici les matchs terminés :';
+  } else if (/tous les matchs|quels? matchs|liste|voir|affiche|donne/.test(txt) && !/en cours|prêts?|à lancer/.test(txt)) {
+    rows = liste.filter(m => m.j1 || m.j2); // « tous » inclut les matchs à un joueur (byes en cascade)
+    titre = 'Voici tous les matchs :';
+  } else {
+    rows = reels.filter(m => m.etat === 'en_cours' || m.etat === 'pret');
+    titre = 'Voici les matchs en cours ou prêts à lancer :';
+  }
+  if (!rows.length) return titre + '\n\nAucun match dans cette catégorie pour le moment.';
+  const tab336 = tableMd281(JSON.stringify({ matchs_liste: rows.map(m => ({ code: m.code, etat: m.etat, score: m.score, j1: m.j1, j2: m.j2, table: m.table })) }));
+  return titre + '\n\n' + (tab336 || '') + '\n\nLes codes sont cliquables (ouvrent le match et proposent les actions).';
+}
+
 async function runAgent240(ctx) {
   const { club, compte } = ctx;
   if (ctx.msgId != null) { const userMsg = db.prepare('SELECT * FROM agent_msg WHERE id = ? AND club_id = ?').get(ctx.msgId, club.id); if (!userMsg) throw err240(404, 'Message introuvable'); } // 328: msgId optionnel (relance après exec)
@@ -703,6 +736,16 @@ async function runAgent240(ctx) {
   const messages = [{ role: 'system', content: systemPrompt240(club) }];
   for (const m of hist) messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.contenu });
   if (ctx.extraUser) messages.push({ role: 'user', content: String(ctx.extraUser) }); // 328: consigne de suite après un exec
+  // 336: question « quels matchs… » -> réponse construite 100% serveur, le LLM n'est PAS appelé
+  if (!ctx.extraUser) {
+    const lastUser336 = [...messages].reverse().find(m => m.role === 'user');
+    const rep336 = reponseListeMatchs336(club, compte, ctx, String((lastUser336 && lastUser336.content) || ''));
+    if (rep336 != null) {
+      const info336 = db.prepare("INSERT INTO agent_msg (club_id, compte_id, role, contenu, props_json) VALUES (?, NULL, 'assistant', ?, '[]')").run(club.id, rep336);
+      if (ctx.onChange) { try { ctx.onChange(); } catch (e) {} }
+      return Number(info336.lastInsertRowid);
+    }
+  }
   const tools = TOOLS240.map(t => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
   const props = [];
   const propsVus = new Set();
