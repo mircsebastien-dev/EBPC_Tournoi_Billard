@@ -108,15 +108,14 @@ function callStub240(messages, ctx) { // 248: ctx.club = club courant
   if (lastTool && String(lastTool.content || '') && !/^PROPOSITION/.test(String(lastTool.content)) && /(corrig|modif|sais[ie]|score|propose la suite)/.test(txt) && (!mm329 || /propose la suite/i.test(txt))) {
     try {
       const etat329 = JSON.parse(lastTool.content);
-      const prio329 = (e) => e === 'en_cours' ? 0 : e === 'termine' ? 1 : e === 'forfait' ? 2 : 3;
-      const matchs329 = (etat329.matchs_liste || []).filter(m => ['en_cours', 'pret', 'termine', 'forfait'].includes(m.etat) && m.j1 && m.j2) // 329: byes exclus (j1/j2 renseignés), vrais matchs d'abord
-        .sort((a, b) => prio329(a.etat) - prio329(b.etat)).slice(0, 4);
+      // 329 + 333 : UNIQUEMENT les matchs EN COURS sont proposés ici (terminé/forfait corrigeables uniquement via clic explicite sur le code, branche 330) ; byes exclus (j1/j2 renseignés)
+      const matchs329 = (etat329.matchs_liste || []).filter(m => m.etat === 'en_cours' && m.j1 && m.j2).slice(0, 4);
       if (matchs329.length) {
         const calls329 = matchs329.map(m => {
           const sc = String(m.score || '0-0').split('-').map(Number);
           return { id: 'stub329-' + m.code, type: 'function', function: { name: 'corriger_match', arguments: JSON.stringify({ match_id: m.code, score1: sc[0] || 0, score2: sc[1] || 0, inverser: true, motif: 'inversion du vainqueur (clic admin)' }) } };
         });
-        return { content: 'Voici les matchs concernés :\n\n' + (tableMd281(lastTool.content) || String(lastTool.content).slice(0, 800)) + '\n\nClique sur une correction (rien à saisir) :', tool_calls: calls329 };
+        return { content: 'Voici les matchs en cours :\n\n' + (tableMd281(lastTool.content) || String(lastTool.content).slice(0, 800)) + '\n\nClique sur une correction (rien à saisir) :', tool_calls: calls329 };
       }
     } catch (e) {}
   }
@@ -680,7 +679,7 @@ Règles strictes :
 - 281: pour TOUTE liste de données (joueurs, matchs, scores, classement, dispos, actus…), réponds avec un TABLEAU Markdown : en-tête « | Colonne | Colonne | », ligne de séparation « |---|---| », puis une ligne par élément « | a | b | » — jamais de puces pour des données tabulaires (l'interface rend le tableau en vrai tableau pro).
 - 282: pour modifier/corriger un score SANS match désigné, appelle d'abord lire_etat et présente les matchs en cours/prêts en tableau (colonne code) pour que l'admin choisisse le code (wb1-002), puis propose saisir_manche/corriger_match avec ce code. Le récap du tour (recap_tour) publie un tableau « | Match | Score | Vainqueur | ».
 - 328: après chaque action exécutée (clic sur une proposition), propose TOUJOURS la suite logique du processus sous forme de NOUVELLES propositions cliquables (ex : après creer_tournoi -> inscrire_joueur ou faire_tirage ; après faire_tirage -> lancer_match ; après un match lancé -> saisir_bande puis saisir_manche), sans jamais re-proposer une action déjà exécutée.
-- 329: pour corriger un match SANS match désigné, après lire_etat propose IMMÉDIATEMENT une proposition cliquable par match (corriger_match avec le code affiché, le score actuel, inverser: true et un motif renseigné) — le workflow de correction se fait entièrement en clics, sans rien taper.
+- 329 + 333: pour corriger un match SANS match désigné, après lire_etat propose IMMÉDIATEMENT une proposition cliquable par match EN COURS UNIQUEMENT (corriger_match avec le code affiché, le score actuel, inverser: true et un motif renseigné) — un match terminé/forfait n'est JAMAIS proposé ici, on ne le corrige que par un clic explicite sur son code (règle 330) ; le workflow de correction se fait entièrement en clics, sans rien taper.
 - 330: les codes de matchs (wb1-002…) dans tes tableaux sont CLIQUABLES côté interface — après un clic sur un code, propose les actions pour CE match (inverser le vainqueur avec le score actuel, forfait de chaque joueur) en propositions cliquables ; ne JAMAIS proposer corriger_match avec un score 0-0 implicite quand aucun score n'a été donné.
 - 331: quand l'admin choisit un match à corriger (code cliqué ou cité), réponds TOUJOURS par des appels d'outils (tool_calls -> boutons cliquables) : corriger_match inverser:true avec le score actuel, forfait_match pour chaque joueur, et corriger_match {match_id, saisie: true} pour modifier le score. Ne JAMAIS répondre par une liste à puces de « propositions » en texte — seules les tool_calls deviennent cliquables. Après chaque correction exécutée, relire l'état et repropose les matchs restants.
 `; // 245 + 248 + 249 + 250 + 261 + 263 + 270 + 272 + 273 + 276
