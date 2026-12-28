@@ -697,6 +697,12 @@ function bumpAgentTokens260(clubId, tokens) { // 260: cumule les tokens LLM du m
   db.prepare(`INSERT INTO agent_usage (club_id, mois, msgs, tokens) VALUES (?, ?, 0, ?)
     ON CONFLICT(club_id, mois) DO UPDATE SET tokens = tokens + ?`).run(clubId, mois, tokens, tokens);
 }
+function matchsTournoiActifServeur336(club, ctx) { // 336 + 337: TOUS les matchs du tournoi actif, SANS le plafond slice(0,30) de lire_etat (les réponses serveur ne doivent rien manquer)
+  const t = tournoiActifAgent240(club.id, ctx && ctx.tournoi_id ? ctx.tournoi_id : null);
+  const ms = db.prepare(`SELECT m.id, m.bracket, m.tour, m.position, m.etat, m.score1, m.score2, m.table_id, m.joueur1_id, m.joueur2_id, j1.pseudo AS j1p, j2.pseudo AS j2p FROM match m LEFT JOIN joueur j1 ON j1.id = m.joueur1_id LEFT JOIN joueur j2 ON j2.id = m.joueur2_id WHERE m.tournoi_id = ? ORDER BY m.id`).all(t.id);
+  return ms.map(m => ({ id: m.id, code: (m.bracket || '').toLowerCase() + m.tour + '-' + String(m.position).padStart(3, '0'), etat: m.etat, score: m.score1 + '-' + m.score2, j1: m.j1p || m.joueur1_id, j2: m.j2p || m.joueur2_id, table: m.table_id != null ? M.tableNumero(m.table_id) : null }));
+}
+
 function reponseListeMatchs336(club, compte, ctx, raw) { // 336: liste de matchs = réponse 100% SERVEUR (le LLM n'est pas appelé : zéro code inventé, zéro token)
   const brut = String(raw || '');
   const txt = brut.toLowerCase();
@@ -707,11 +713,8 @@ function reponseListeMatchs336(club, compte, ctx, raw) { // 336: liste de matchs
   const aCode = /match\s*#?\s*((?:wb|lb|f)\d+-\d{3}|\d{1,6})/i.test(brut);
   if (/(corrig|modif|sais[ie]|score)/.test(txt) && !aCode) return null; // demande de correction/modification SANS code -> garde-fou 335 (chips matchs en cours), pas une liste
   if (verbesAction.test(txt) && aCode) return null; // action sur UN match précis (code cité) -> LLM
-  const lire = TOOLS240.find(t => t.name === 'lire_etat');
-  if (!lire) return null;
-  let etat336 = null;
-  try { etat336 = JSON.parse(String(lire.run(club, compte, {}, ctx))); } catch (e) { return null; }
-  const liste = etat336.matchs_liste || [];
+  let liste = null;
+  try { liste = matchsTournoiActifServeur336(club, ctx); } catch (e) { return null; } // 337: requête directe SANS plafond (lire_etat plafonne matchs_liste à 30 lignes)
   const reels = liste.filter(m => m.j1 && m.j2); // vrais matchs (byes exclus)
   let rows, titre;
   if (/termin|joués?|finis/.test(txt)) {
@@ -801,16 +804,8 @@ async function runAgent240(ctx) {
     const mm335 = raw335.match(/match\s*#?\s*((?:wb|lb|f)\d+-\d{3}|\d{1,6})/i);
     if (/(corrig|modif|sais[ie]|score|propose la suite)/.test(txt335) && (!mm335 || /propose la suite/i.test(txt335))) {
       try {
-        let etat335 = null;
-        const lastTool335 = [...messages].reverse().find(m => m.role === 'tool' && String(m.content || '').includes('matchs_liste'));
-        if (lastTool335) {
-          etat335 = JSON.parse(lastTool335.content);
-        } else {
-          // 335: lire_etat rejoué si le LLM ne l'a pas appelé (lecture seule)
-          const lire335 = TOOLS240.find(t => t.name === 'lire_etat');
-          if (lire335) etat335 = JSON.parse(String(lire335.run(club, compte, {}, ctx)));
-        }
-        const matchs335 = ((etat335 && etat335.matchs_liste) || []).filter(m => m.etat === 'en_cours' && m.j1 && m.j2).slice(0, 4);
+        // 337: requête directe SANS le plafond slice(0,30) de lire_etat (sinon les matchs en cours au-delà de l'id 30 sont invisibles)
+        const matchs335 = matchsTournoiActifServeur336(club, ctx).filter(m => m.etat === 'en_cours' && m.j1 && m.j2).slice(0, 4);
         const tab335 = tableMd281(JSON.stringify({ matchs_liste: matchs335.map(m => ({ code: m.code, score: m.score, j1: m.j1, j2: m.j2 })) }));
         if (matchs335.length) {
           for (const m of matchs335) {
