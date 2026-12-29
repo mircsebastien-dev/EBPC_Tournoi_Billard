@@ -848,7 +848,7 @@ async function bannirChat206(pseudo) { // 206: bannissement temporaire depuis l'
 function ajouterChat206(mainEl, t) { // 206 (ROADMAP 35): chat live du tournoi (SSE via etat.chat_msgs), modération admin si compte admin
   if (!t || !t.tournoi) return;
   const msgs = t.chat_msgs || [];
-  const estAdmin206 = !!(typeof compteNav !== 'undefined' && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin'));
+  const estAdmin206 = !!(typeof compteNav !== 'undefined' && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin' || compteNav.role_club)); // 338: rôle club aussi
   const input = el('input', { id: 'chat-texte-206', maxlength: 280, placeholder: globalThis.t('Écris un message…'), style: 'flex:1', value: window.__chatBrouillon206 || '' });
   input.addEventListener('input', () => { window.__chatBrouillon206 = input.value; }); // le brouillon survit aux re-rendus SSE
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') envoyerChat206(); });

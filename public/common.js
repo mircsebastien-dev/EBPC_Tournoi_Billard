@@ -5234,7 +5234,8 @@ function nav(active) {
     // 100. « Table de marque » réservé aux comptes admin/super_admin : ajouté à chaque ouverture du burger
     // selon le compte connecté (compteNav chargé en async par /api/compte/moi, déclaration plus bas dans nav() :
     // le callback ne tourne qu au clic, donc compteNav est initialisé) ; jamais sur le hub (sansClub92)
-    if (!sansClub92 && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin')) drop.append(el('a', { href: '/admin.html', class: active === 'admin' ? 'active' : null, role: 'menuitem' }, 'Table de marque'));
+    // 338: un compte avec un rôle sur le club courant (role_club admin/opérateur) voit aussi « Table de marque »
+    if (!sansClub92 && compteNav && (compteNav.role === 'admin' || compteNav.role === 'super_admin' || compteNav.role_club)) drop.append(el('a', { href: '/admin.html', class: active === 'admin' ? 'active' : null, role: 'menuitem' }, 'Table de marque'));
     // 174: lien « 🛡️ Console super-admin » dans le burger de la PLATEFORME (hub inclus, pas de garde sansClub92) dès qu'un compte super_admin est connecté
     if (compteNav && compteNav.role === 'super_admin') drop.append(el('a', { href: '/console.html', class: active === 'console' ? 'active' : null, role: 'menuitem' }, 'Console super-admin'));
   });
@@ -5298,7 +5299,7 @@ function nav(active) {
       if (tournoiOuvert !== false) drop.append(el('a', { href: '/suivi.html' + qsClub17n(), role: 'menuitem', class: active === 'joueur' ? 'active' : null }, t('Mon tournoi'))); // 321: raccourci « Mon tournoi » déplacé du burger ☰ vers le menu Compte (masqué si aucun tournoi actif, comme avant)
       drop.append(el('a', { href: '/mes-matchs.html', role: 'menuitem' }, 'Mes matchs'));
       drop.append(el('a', { href: joueurIdNav ? '/joueur.html?id=' + joueurIdNav : '/compte.html', role: 'menuitem' }, 'Ma fiche joueur'));
-      if (compteNav.role === 'admin' || compteNav.role === 'super_admin') drop.append(el('a', { href: '/admin.html', role: 'menuitem' }, 'Table de marque')); // 17i
+      if (compteNav.role === 'admin' || compteNav.role === 'super_admin' || compteNav.role_club) drop.append(el('a', { href: '/admin.html', role: 'menuitem' }, 'Table de marque')); // 17i + 338: rôle club aussi
     }
     if (!sansClub92) drop.append(el('a', { href: '/pronos.html' + qsClub17n(), role: 'menuitem' }, t('Pronos'))); // 286+287: raccourci Pronos dans le burger Compte (compte connecté, pages club), sans emoji
     if (sansClub92) drop.append(el('a', { href: '/quiz.html', role: 'menuitem' }, t('Quiz du jour'))); // 290+292+294: entrée Quiz du jour UNIQUEMENT sur le hub (plateforme) — retirée du menu des pages club
@@ -5415,7 +5416,7 @@ function matchCard(m, opts = {}) {
     });
     card.style.cursor = 'pointer';
     if (opts.adminEdit !== false && typeof hasAdminPin === 'function' && hasAdminPin()) card.title = 'Clic = éditer (admin)';
-    if (opts.adminEdit !== false) compteMoi110().then((c) => { if (c && (c.role === 'admin' || c.role === 'super_admin')) card.title = 'Clic = éditer (admin)'; }); // 110
+    if (opts.adminEdit !== false) compteMoi110().then((c) => { if (c && (c.role === 'admin' || c.role === 'super_admin' || c.role_club)) card.title = 'Clic = éditer (admin)'; }); // 110 + 338: rôle club aussi
   }
   return card;
 }
@@ -6093,7 +6094,7 @@ function compteMoi110() { // 110: promise mise en cache du compte courant (/api/
 async function estAdmin110() { // 110: admin = PIN en memoire OU compte connecte avec role admin/super_admin
   if (hasAdminPin()) return true;
   const c = await compteMoi110();
-  return !!(c && (c.role === 'admin' || c.role === 'super_admin'));
+  return !!(c && (c.role === 'admin' || c.role === 'super_admin' || c.role_club)); // 338: rôle club (admin/opérateur) accepté, comme requireAdmin (session_club)
 }
 
 async function adminCall(path, opts = {}) {
