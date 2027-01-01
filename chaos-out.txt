@@ -1,0 +1,372 @@
+=== SÉRIE CHAOS 258 : 3 tournois randomisés — seed=424242 — max taille=32 — 200 steps/tournoi ===
+
+== flux compte (inscription / connexion / profil / prefs / amis / favoris / push / export / oubli / déconnexion) ==
+  OK  inscription compte ChaosC1
+  OK  connexion ChaosC1 -> 200 + cookie
+  OK  GET moi -> compte ChaosC1
+  OK  PUT profil non-500
+  OK  POST preferences lang=en non-500
+  OK  GET comptes/recherche?q= non-500
+  OK  POST amis (par pseudo) 200/409
+  OK  POST amis-pseudo 200
+  OK  GET amis -> liste
+  OK  DELETE ami non-500
+  OK  POST favoris non-500
+  OK  GET favoris 200
+  OK  POST push/test non-500
+  OK  GET export compte (RGPD) non-500
+  OK  POST oubli non-500
+  OK  déconnexion non-500
+  OK  reconnexion ChaosC1 pour la série
+
+== chaos#1 ==
+  OK  chaos#1 création tournoi 32j double k=3
+  OK  chaos#1 id tournoi retrouvé
+  OK  chaos#1 POST admin/joueur non-500
+  OK  chaos#1 simu batch non-500
+  OK  chaos#1 POST admin/joueur non-500
+  OK  chaos#1 POST admin/joueur non-500
+  OK  chaos#1 simu batch non-500
+  OK  chaos#1 POST admin/joueur non-500
+  OK  chaos#1 simu batch non-500
+  OK  chaos#1 simu batch non-500
+  OK  chaos#1 simu batch non-500
+  OK  chaos#1 POST admin/joueur non-500
+  OK  chaos#1 POST /api/joueur (anonyme) non-500
+  OK  chaos#1 POST admin/joueur non-500
+  OK  chaos#1 simu batch non-500
+  OK  chaos#1 POST tournoi/rsvp non-500
+  OK  chaos#1 POST tournoi/rsvp non-500
+  OK  chaos#1 simu batch non-500
+  OK  chaos#1 POST fil/encourager non-500
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 POST tournoi/inscrire (compte) non-500
+  OK  chaos#1 DELETE tournoi/desinscrire non-500
+  OK  chaos#1 GET joueur/:id/stats + /matchs 200
+  OK  chaos#1 GET tournois 200
+  OK  chaos#1 POST joueurs/simulation non-500 (409 hors inscription ok)
+  OK  chaos#1 GET joueur/:id/stats + /matchs 200
+  OK  chaos#1 GET tournois 200
+  OK  chaos#1 paiement non-500
+  OK  chaos#1 PUT joueur non-500
+  OK  chaos#1 POST joueur/rsvp non-500
+  OK  chaos#1 POST joueur/valider non-500
+  OK  chaos#1 GET joueur/:id/stats + /matchs 200
+  OK  chaos#1 GET tournois 200
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 POST club/actu non-500
+  OK  chaos#1 PUT club/actu non-500
+  OK  chaos#1 DELETE club/actu non-500
+  OK  chaos#1 POST tournoi/rsvp non-500
+  OK  chaos#1 POST signalement non-500
+  OK  chaos#1 GET joueur/:id/stats + /matchs 200
+  OK  chaos#1 GET tournois 200
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 agent exec prop « inscrire_joueur » non-500
+  OK  chaos#1 POST tournoi/rsvp non-500
+  OK  chaos#1 POST signalement non-500
+  OK  chaos#1 PUT tournoi (phase inscription) : 200 + nom/lieu édités
+  OK  chaos#1 POST chat non-500
+  OK  chaos#1 DELETE chat/msg admin non-500
+  OK  chaos#1 DELETE chat/msg public (auteur) non-500
+  OK  chaos#1 POST chat/ban non-500
+  OK  chaos#1 POST chat non-500
+  OK  chaos#1 DELETE chat/msg admin non-500
+  OK  chaos#1 DELETE chat/msg public (auteur) non-500
+  OK  chaos#1 PUT tournoi (phase inscription) : 200 + nom/lieu édités
+  OK  chaos#1 POST chat non-500
+  OK  chaos#1 DELETE chat/msg admin non-500
+  OK  chaos#1 DELETE chat/msg public (auteur) non-500
+  OK  chaos#1 POST fil/encourager non-500
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 GET export tournoi 200 + tournoi.nom
+  OK  chaos#1 POST tournoi/inscrire (compte) non-500
+  OK  chaos#1 DELETE tournoi/desinscrire non-500
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 POST chat non-500
+  OK  chaos#1 DELETE chat/msg admin non-500
+  OK  chaos#1 DELETE chat/msg public (auteur) non-500
+  OK  chaos#1 POST fil/encourager non-500
+  OK  chaos#1 POST admin/push-test-ami non-500
+  OK  chaos#1 GET admin/audit -> liste
+  OK  chaos#1 GET admin/tournoi/usage non-500
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 agent exec prop « corriger_match » non-500
+  OK  chaos#1 POST joueurs/simulation non-500 (409 hors inscription ok)
+  OK  chaos#1 POST tournoi/inscrire (compte) non-500
+  OK  chaos#1 DELETE tournoi/desinscrire non-500
+  OK  chaos#1 GET export tournoi 200 + tournoi.nom
+  OK  chaos#1 tirage 200 (ou déjà lancé par l’agent)
+  OK  chaos#1 POST rollback (snapshot post-tirage du tournoi) non-500
+  OK  chaos#1 rollback/diff : au moins un snapshot post-tirage dispo
+  OK  chaos#1 GET joueur/:id/stats + /matchs 200
+  OK  chaos#1 GET tournois 200
+  OK  chaos#1 joueurs manuels wb3-003 non-500 (200 ou 409 rematch)
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 lancer wb1-004 auto non-500
+  OK  chaos#1 forfait wb1-004 non-500
+  OK  chaos#1 lancer wb1-011 auto non-500
+  OK  chaos#1 rouvrir wb1-004 non-500 (200 ou 409 aval)
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 POST chat/ban non-500
+  OK  chaos#1 PUT distances non-500
+  OK  chaos#1 lancer wb1-001 table#1 non-500
+  OK  chaos#1 correction wb1-011 1-3 non-500
+  OK  chaos#1 lancer wb1-016 auto non-500
+  OK  chaos#1 POST signalement non-500
+  OK  chaos#1 agent répond (assistant)
+  OK  chaos#1 POST simuler (peut tout jouer) non-500
+   -> chaos#1 terminé en 17 steps
+
+== chaos#2 ==
+  OK  chaos#2 création tournoi 32j double k=1
+  OK  chaos#2 id tournoi retrouvé
+  OK  chaos#2 simu batch non-500
+  OK  chaos#2 POST /api/joueur (anonyme) non-500
+  OK  chaos#2 POST admin/joueur non-500
+  OK  chaos#2 POST tournoi/inscrire (compte) non-500
+  OK  chaos#2 DELETE tournoi/desinscrire non-500
+  OK  chaos#2 POST /api/joueur (anonyme) non-500
+  OK  chaos#2 POST admin/joueur non-500
+  OK  chaos#2 POST admin/joueur non-500
+  OK  chaos#2 simu batch non-500
+  OK  chaos#2 simu batch non-500
+  OK  chaos#2 simu batch non-500
+  OK  chaos#2 POST tournoi/rsvp non-500
+  OK  chaos#2 POST chat non-500
+  OK  chaos#2 DELETE chat/msg admin non-500
+  OK  chaos#2 DELETE chat/msg public (auteur) non-500
+  OK  chaos#2 GET joueur/:id/stats + /matchs 200
+  OK  chaos#2 GET tournois 200
+  OK  chaos#2 POST admin/push-test-ami non-500
+  OK  chaos#2 GET admin/audit -> liste
+  OK  chaos#2 GET admin/tournoi/usage non-500
+  OK  chaos#2 simu batch non-500
+  OK  chaos#2 POST signalement non-500
+  OK  chaos#2 agent répond (assistant)
+  OK  chaos#2 POST fil/encourager non-500
+  OK  chaos#2 agent répond (assistant)
+  OK  chaos#2 agent exec prop « faire_tirage » non-500
+  OK  chaos#2 GET export tournoi 200 + tournoi.nom
+  OK  chaos#2 tirage 200 (ou déjà lancé par l’agent)
+  OK  chaos#2 POST rollback (snapshot post-tirage du tournoi) non-500
+  OK  chaos#2 rollback/diff : au moins un snapshot post-tirage dispo
+  OK  chaos#2 lancer wb1-003 auto non-500
+  OK  chaos#2 agent répond (assistant)
+  OK  chaos#2 lancer wb1-011 auto non-500
+  OK  chaos#2 manche wb1-003 non-500
+  OK  chaos#2 lancer wb1-009 table#2 non-500
+  OK  chaos#2 retirer (score -1) wb1-003 non-500
+  OK  chaos#2 agent répond (assistant)
+  OK  chaos#2 lancer wb1-002 auto non-500
+  OK  chaos#2 lancer wb1-005 table#2 non-500
+  OK  chaos#2 POST simuler (peut tout jouer) non-500
+   -> chaos#2 terminé en 11 steps
+
+== chaos#3 ==
+  OK  chaos#3 création tournoi 32j simple
+  OK  chaos#3 id tournoi retrouvé
+  OK  chaos#3 POST tournoi/rsvp non-500
+  OK  chaos#3 POST /api/joueur (anonyme) non-500
+  OK  chaos#3 POST signalement non-500
+  OK  chaos#3 POST tournoi/rsvp non-500
+  OK  chaos#3 POST admin/joueur non-500
+  OK  chaos#3 POST tournoi/inscrire (compte) non-500
+  OK  chaos#3 DELETE tournoi/desinscrire non-500
+  OK  chaos#3 simu batch non-500
+  OK  chaos#3 POST tournoi/rsvp non-500
+  OK  chaos#3 POST admin/joueur non-500
+  OK  chaos#3 simu batch non-500
+  OK  chaos#3 simu batch non-500
+  OK  chaos#3 POST admin/joueur non-500
+  OK  chaos#3 simu batch non-500
+  OK  chaos#3 simu batch non-500
+  OK  chaos#3 simu batch non-500
+  OK  chaos#3 POST /api/joueur (anonyme) non-500
+  OK  chaos#3 POST admin/push-test-ami non-500
+  OK  chaos#3 GET admin/audit -> liste
+  OK  chaos#3 GET admin/tournoi/usage non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 POST tournoi/rsvp non-500
+  OK  chaos#3 GET joueur/:id/stats + /matchs 200
+  OK  chaos#3 GET tournois 200
+  OK  chaos#3 cloturer/rouvrir post-tirage non-500 (409 attendu)
+  OK  chaos#3 POST dispo non-500
+  OK  chaos#3 GET dispos 200
+  OK  chaos#3 POST tournoi/rsvp non-500
+  OK  chaos#3 POST fil/encourager non-500
+  OK  chaos#3 POST chat/ban non-500
+  OK  chaos#3 POST signalement non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 agent exec prop « forfait_match » non-500
+  OK  chaos#3 PUT distances non-500
+  OK  chaos#3 POST admin/push-test-ami non-500
+  OK  chaos#3 GET admin/audit -> liste
+  OK  chaos#3 GET admin/tournoi/usage non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 POST club/geocode non-500
+  OK  chaos#3 POST fil/encourager non-500
+  OK  chaos#3 POST club/actu non-500
+  OK  chaos#3 PUT club/actu non-500
+  OK  chaos#3 DELETE club/actu non-500
+  OK  chaos#3 POST dispo non-500
+  OK  chaos#3 GET dispos 200
+  OK  chaos#3 POST tournoi/rsvp non-500
+  OK  chaos#3 POST signalement non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 agent exec prop « forfait_match » non-500
+  OK  chaos#3 GET joueur/:id/stats + /matchs 200
+  OK  chaos#3 GET tournois 200
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 POST tournoi/rsvp non-500
+  OK  chaos#3 GET joueur/:id/stats + /matchs 200
+  OK  chaos#3 GET tournois 200
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 POST dispo non-500
+  OK  chaos#3 GET dispos 200
+  OK  chaos#3 POST chat non-500
+  OK  chaos#3 DELETE chat/msg admin non-500
+  OK  chaos#3 DELETE chat/msg public (auteur) non-500
+  OK  chaos#3 GET joueur/:id/stats + /matchs 200
+  OK  chaos#3 GET tournois 200
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 POST tournoi/inscrire (compte) non-500
+  OK  chaos#3 DELETE tournoi/desinscrire non-500
+  OK  chaos#3 POST rappel-inscriptions non-500
+  OK  chaos#3 POST rappel-paiement non-500
+  OK  chaos#3 POST rappel-veille non-500
+  OK  chaos#3 POST admin/push-test-ami non-500
+  OK  chaos#3 GET admin/audit -> liste
+  OK  chaos#3 GET admin/tournoi/usage non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 agent exec prop « corriger_match » non-500
+  OK  chaos#3 POST tournoi/rsvp non-500
+  OK  chaos#3 POST chat/ban non-500
+  OK  chaos#3 PUT distances non-500
+  OK  chaos#3 tirage 200 (ou déjà lancé par l’agent)
+  OK  chaos#3 POST rollback (snapshot post-tirage du tournoi) non-500
+  OK  chaos#3 rollback/diff : au moins un snapshot post-tirage dispo
+  OK  chaos#3 lancer wb1-015 auto non-500
+  OK  chaos#3 lancer wb1-007 auto non-500
+  OK  chaos#3 lancer wb1-016 auto non-500
+  OK  chaos#3 POST club/geocode non-500
+  OK  chaos#3 PUT club/prefs (accent) non-500
+  OK  chaos#3 PUT distances non-500
+  OK  chaos#3 POST dispo non-500
+  OK  chaos#3 GET dispos 200
+  OK  chaos#3 GET export tournoi 200 + tournoi.nom
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 agent exec prop « faire_tirage » non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 agent exec prop « inscrire_joueur » non-500
+  OK  chaos#3 runout wb1-015 non-500
+  OK  chaos#3 PUT tournoi post-tirage : 200, taille + nom verrouillés inchangés, lieu édité
+  OK  chaos#3 POST club/actu non-500
+  OK  chaos#3 PUT club/actu non-500
+  OK  chaos#3 DELETE club/actu non-500
+  OK  chaos#3 forfait wb1-016 non-500
+  OK  chaos#3 lancer wb1-011 auto non-500
+  OK  chaos#3 POST joueurs/simulation non-500 (409 hors inscription ok)
+  OK  chaos#3 suspendre wb1-011 non-500
+  OK  chaos#3 runout wb1-007 non-500
+  OK  chaos#3 POST club/geocode non-500
+  OK  chaos#3 correction wb1-007 0-2 non-500
+  OK  chaos#3 suspendre wb1-015 non-500
+  OK  chaos#3 correction wb1-007 2-2 non-500
+  OK  chaos#3 forfait wb1-007 non-500
+  OK  chaos#3 joueurs manuels wb2-003 non-500 (200 ou 409 rematch)
+  OK  chaos#3 POST chat/ban non-500
+  OK  chaos#3 PUT distances non-500
+  OK  chaos#3 joueurs manuels wb2-008 non-500 (200 ou 409 rematch)
+  OK  chaos#3 joueurs manuels wb3-001 non-500 (200 ou 409 rematch)
+  OK  chaos#3 POST club/geocode non-500
+  OK  chaos#3 delete event wb1-007 non-500
+  OK  chaos#3 referee/regenerer wb1-007 non-500
+  OK  chaos#3 GET joueur/:id/stats + /matchs 200
+  OK  chaos#3 GET tournois 200
+  OK  chaos#3 joueurs manuels wb2-001 non-500 (200 ou 409 rematch)
+  OK  chaos#3 PUT tournoi post-tirage : 200, taille + nom verrouillés inchangés, lieu édité
+  OK  chaos#3 joueurs manuels wb3-004 non-500 (200 ou 409 rematch)
+  OK  chaos#3 lancer wb1-011 table#4 non-500
+  OK  chaos#3 manche wb1-011 non-500
+  OK  chaos#3 table wb1-011 non-500
+  OK  chaos#3 correction wb1-011 2-5 non-500
+  OK  chaos#3 rouvrir wb1-016 non-500 (200 ou 409 aval)
+  OK  chaos#3 joueurs manuels wb2-005 non-500 (200 ou 409 rematch)
+  OK  chaos#3 lancer wb1-001 table#4 non-500
+  OK  chaos#3 correction wb1-001 4-3 non-500
+  OK  chaos#3 rouvrir wb1-011 non-500 (200 ou 409 aval)
+  OK  chaos#3 rouvrir wb1-016 non-500 (200 ou 409 aval)
+  OK  chaos#3 POST joueurs/simulation non-500 (409 hors inscription ok)
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 PUT distances non-500
+  OK  chaos#3 lancer wb3-004 table#4 non-500
+  OK  chaos#3 lancer wb1-015 auto non-500
+  OK  chaos#3 lancer wb3-004 auto non-500
+  OK  chaos#3 paiement non-500
+  OK  chaos#3 PUT joueur non-500
+  OK  chaos#3 POST joueur/rsvp non-500
+  OK  chaos#3 POST joueur/valider non-500
+  OK  chaos#3 POST admin/push-test-ami non-500
+  OK  chaos#3 GET admin/audit -> liste
+  OK  chaos#3 GET admin/tournoi/usage non-500
+  OK  chaos#3 POST chat non-500
+  OK  chaos#3 DELETE chat/msg admin non-500
+  OK  chaos#3 DELETE chat/msg public (auteur) non-500
+  OK  chaos#3 POST chat/ban non-500
+  OK  chaos#3 POST alertes non-500
+  OK  chaos#3 POST auto non-500
+  OK  chaos#3 correction sur terminé wb1-011 non-500
+  OK  chaos#3 table wb1-015 non-500
+  OK  chaos#3 table wb1-015 non-500
+  OK  chaos#3 GET export tournoi 200 + tournoi.nom
+  OK  chaos#3 table wb3-004 non-500
+  OK  chaos#3 runout wb1-001 non-500
+  OK  chaos#3 lancer wb1-013 table#4 non-500
+  OK  chaos#3 POST joueurs/simulation non-500 (409 hors inscription ok)
+  OK  chaos#3 suspendre wb3-004 non-500
+  OK  chaos#3 GET joueur/:id/stats + /matchs 200
+  OK  chaos#3 GET tournois 200
+  OK  chaos#3 correction wb1-015 2-4 non-500
+  OK  chaos#3 suspendre wb1-001 non-500
+  OK  chaos#3 POST chat/ban non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 lancer wb1-013 auto non-500
+  OK  chaos#3 retirer (score -1) wb1-015 non-500
+  OK  chaos#3 PUT club/prefs (accent) non-500
+  OK  chaos#3 lancer wb1-002 auto non-500
+  OK  chaos#3 manche wb1-013 non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 agent exec prop « inscrire_joueur » non-500
+  OK  chaos#3 POST chat/ban non-500
+  OK  chaos#3 lancer wb1-008 table#4 non-500
+  OK  chaos#3 POST fil/encourager non-500
+  OK  chaos#3 POST dispo non-500
+  OK  chaos#3 GET dispos 200
+  OK  chaos#3 lancer wb1-014 auto non-500
+  OK  chaos#3 POST rappel-inscriptions non-500
+  OK  chaos#3 POST rappel-paiement non-500
+  OK  chaos#3 POST rappel-veille non-500
+  OK  chaos#3 lancer wb1-006 table#4 non-500
+  OK  chaos#3 runout wb1-014 non-500
+  OK  chaos#3 POST alertes non-500
+  OK  chaos#3 POST auto non-500
+  OK  chaos#3 table wb1-001 non-500
+  OK  chaos#3 POST signalement non-500
+  OK  chaos#3 lancer wb1-004 auto non-500
+  OK  chaos#3 suspendre wb1-013 non-500
+  OK  chaos#3 suspendre wb1-015 non-500
+  OK  chaos#3 POST admin/push-test-ami non-500
+  OK  chaos#3 GET admin/audit -> liste
+  OK  chaos#3 GET admin/tournoi/usage non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 retirer (score -1) wb1-015 non-500
+  OK  chaos#3 agent répond (assistant)
+  OK  chaos#3 POST simuler (peut tout jouer) non-500
+   -> chaos#3 terminé en 101 steps
+
+== chaos-terminer ==
+  OK  chaos-terminer terminer manuel -> 200 + statut termine + champion_id = choisi
+  OK  aucune erreur 500 sur toute la série chaos
+
+=== 577 OK / 0 ÉCHEC — 0 erreur(s) 500 ===

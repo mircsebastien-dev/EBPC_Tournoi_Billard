@@ -1,0 +1,11 @@
+EBPC Tournoi Billard démarré sur 0.0.0.0:4108
+PIN admin: défini via ADMIN_PIN (secret)
+[PUSH] VAPID générée et persistée en base: BGISSYYKzxPz3vCVrk6PGXc5KKBvN4njf-l8pJfa2fHmDOBeDGoCMOddgHJCeDF17b6QjwnBVm5wztg-AnaEr5M (les abonnements existants doivent être réactivés une fois)
+[MAIL dev - RESEND_API_KEY absent] to=chaosc1@chaos258.test subject=Réinitialisation de ton mot de passe — Pink City Billard
+Bonjour ChaosC1,
+
+Tu as demandé à réinitialiser ton mot de passe. Clique sur ce lien (valable 1h) :
+http://127.0.0.1:4108/reinit.html?token=2e90e15627b167ad12c5db13e4829ed5ae2c50670e6b33b39d14241c495e68a8
+
+Si tu n'es pas à l'origine de la demande, ignore ce mail.
+[SIGTERM] arrêt propre…

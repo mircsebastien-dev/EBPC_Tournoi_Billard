@@ -1,0 +1,35 @@
+  OK  GET /api/health -> 200 { ok: true }
+  OK  GET /api/plateforme -> 200, clubs non vide, annuaire_total >= 750, tournois tableau
+  OK  GET /api/annuaire -> 200, total >= 750, chaque salle géocodée (lat/lon nombres) + disciplines + flags ffb/salle_commerciale, AUCUN champ « source » (238)
+  OK  GET /api/annuaire?q=Toulouse -> 200 tableau
+  OK  GET /api/annuaire?lat&lon&rayon -> distance_km nombre sur chaque ligne, tri croissant
+  OK  GET /api/clubs -> 200 { clubs: [...] }, chaque club a slug + nom
+  OK  GET /api/etat -> 200, clés actif/amical/historique/club ; si actif : tournoi {id,nom} + matchs [{id,etat}]
+  OK  GET /api/etat avec X-Club inconnu -> 404 « Club inconnu » (isolation)
+  OK  GET /api/agent/messages sans compte -> 401
+  OK  POST /api/agent/message sans compte -> 401 (avant toute écriture)
+  OK  GET /api/nope-247 -> 404 JSON { error }
+  OK  Pages statiques -> 200 (20 pages : hub, tv, match, tableau, agent, annuaire, admin, sw, common…)
+  OK  sw.js : tpc-app-vNNN et tpc-api-vNNN même version + /agent.html et /annuaire.html en precache
+  OK  SHELL_175 (65 entrées extraites du sw.js) : chaque fichier du precache -> 200
+  OK  index.html servi avec le wrapper DOM 232 (__patch232) + gardes txt187(tn.categorie) — anti « nullnull »
+  OK  common.js servi avec txt187 + monterPanneauAgent240 + normalisation body objet (242)
+  OK  admin-tournoi.html : bouton agent btn-agent-242 en globalThis.t (pas de TDZ — 243)
+  OK  admin.html : raccourci agent href /agent.html (243)
+  OK  manifest hub (sans club) -> 200, name « The Pool Corner », start_url hub, icônes >= 2
+  OK  254 GET /api/annuaire?q=<injection SQL> -> 200 JSON tableau (requête paramétrée, jamais de 500)
+  OK  254 GET /api/annuaire?q=<script> -> 200 + Content-Type application/json + body JSON (jamais du HTML rendu)
+  OK  254 GET /api/annuaire?q=5000 cars -> < 500 (jamais de 500)
+  OK  254 GET /api/match/abc/stats (id NaN) -> 404 JSON { error }, pas de 500
+  OK  254 GET /api/etat?tournoi_id=abc -> < 500 (repli sur le tournoi actif)
+  OK  254 POST /api/joueur avec un body > 256ko -> 413 (refusé au parse, aucune écriture)
+  OK  254 headers de sécurité sur /api/health : nosniff + CSP default-src self + X-Frame-Options DENY
+  OK  254 POST /api/agent/exec sans compte -> 401 (avant toute exécution)
+  OK  254 DELETE /api/agent/messages sans compte -> 401 (246)
+  OK  254 GET /api/etat?club=inconnu -> 404 Club inconnu (isolation)
+  OK  254 GET /api/etat avec X-Club valide (1er slug de /api/clubs) -> 200
+  OK  254 i18n common.js : I18N / I18N_ES / I18N_IT / I18N_DE présents et même nb de clés (> 100)
+  OK  254 GET /manifest-plateforme.webmanifest -> 200 name The Pool Corner
+  OK  254 GET /icon-plateforme-192.png -> 200
+
+=== 33 OK / 0 ÉCHEC — BASE=http://127.0.0.1:4107 ===
