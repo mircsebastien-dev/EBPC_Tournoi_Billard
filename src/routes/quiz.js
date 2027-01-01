@@ -19,7 +19,7 @@ module.exports = function quizRoutes301({ db, logAuditReq }) {
 
   router.get('/jour', (req, res) => {
     const jour = new Date().toISOString().slice(0, 10);
-    const q = Q290.questionDuJour(jour);
+    const q = Q290.questionDuJour(jour, req.compte ? req.compte.id : null); // 339: options mélangées, graine = jour + compte
     const row = req.compte ? db.prepare('SELECT reponse, bonne FROM quiz_reponse WHERE compte_id = ? AND jour = ?').get(req.compte.id, jour) : null;
     res.json({
       jour, total: Q290.QUESTIONS.length, index: q.index,
@@ -32,7 +32,7 @@ module.exports = function quizRoutes301({ db, logAuditReq }) {
   router.post('/repondre', (req, res) => {
     if (!req.compte) return res.status(401).json({ error: 'Compte requis pour répondre au quiz' });
     const jour = new Date().toISOString().slice(0, 10);
-    const q = Q290.questionDuJour(jour);
+    const q = Q290.questionDuJour(jour, req.compte ? req.compte.id : null); // 339: options mélangées, graine = jour + compte
     const reponse = Number(req.body && req.body.reponse);
     if (!Number.isInteger(reponse) || reponse < 0 || reponse >= q.options.length) return res.status(400).json({ error: 'reponse = index d’option requis (0..' + (q.options.length - 1) + ')' });
     const deja = db.prepare('SELECT reponse, bonne FROM quiz_reponse WHERE compte_id = ? AND jour = ?').get(req.compte.id, jour);
